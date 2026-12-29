@@ -8,3 +8,10 @@ node_modules
 .claude/settings.local.json
 test-results
 playwright-report
+
+*.tsbuildinfo
+next-env.d.ts
+.pgdata
+.DS_Store
+.fidelite-parts-*
+.captures

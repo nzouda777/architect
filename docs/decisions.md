@@ -23,3 +23,10 @@
 
 ## Journal des choix
 Ajoute ici : date, choix, raison, comment revenir en arrière.
+
+| Date | Choix | Raison | Retour en arrière |
+|---|---|---|---|
+| 2026-12-29 | TypeScript 6.0 et non 7.1 | `typescript-eslint` exige une version sous 6.1 | Monter quand l'outil suit |
+| 2026-12-29 | ESLint 9 et non 10 | `eslint-plugin-react` ne prend pas encore la version 10 | Monter quand l'outil suit |
+| 2026-12-29 | `embedded-postgres` en local | Ni Docker ni Postgres sur la machine | Changer `DATABASE_URL` |
+| 2026-12-29 | `pnpm fidelite` lance le script officiel en trois parts | 539 photos une par une prennent trop de temps ; le seuil et les masques ne changent pas | `node scripts/fidelite.mjs` |
