@@ -1,0 +1,10 @@
+node_modules
+.next
+.env
+.env.*
+!.env.example
+.fidelite
+.claude/worktrees
+.claude/settings.local.json
+test-results
+playwright-report

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Inscription en trois étapes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#2340C8}a:hover{color:#16298A}
+.pp h1,.pp h2,.pp h3{font-family:Gabarito,sans-serif;margin:0;text-wrap:balance}.pp p{margin:0}
+.pp h1{font-size:clamp(38px,4.6vw,60px);line-height:1.04;font-weight:800}.pp h2{font-size:clamp(29px,3.4vw,44px);line-height:1.08;font-weight:800}.pp h3{font-size:22px;line-height:1.25;font-weight:700}
+.pp .sec{padding:clamp(52px,6vw,88px) 20px}.pp .in{max-width:1240px;margin:0 auto}
+.pp .cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 26px;border:0;border-radius:16px;background:#FFC21A;color:#141B3D;font:700 18px/1.2 Figtree,sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.pp input,.pp select,.pp textarea{width:100%;box-sizing:border-box;min-height:54px;padding:10px 16px;border:2px solid #AEB8E6;border-radius:14px;background:#fff;color:#141B3D;font:500 17px Figtree,sans-serif}.pp label{display:grid;gap:6px;font-weight:700}
+.pp .ecr{position:relative;overflow:hidden;text-align:left;border-radius:20px;--k:.5;width:calc(1280px*var(--k));height:calc(var(--h)*var(--k));box-shadow:0 24px 60px rgba(20,27,61,.2)}.pp .ecr>div{width:1280px;transform-origin:0 0;transform:scale(var(--k))}
+@media(max-width:1180px){.pp .ecr{--k:.4}}@media(max-width:700px){.pp .ecr{--k:.272}}
+</style>
+</helmet>
+<div class="pp" style="background: #FFFFFF; color: #141B3D; font-family: Figtree, system-ui, sans-serif; font-size: 18px; line-height: 1.55; overflow: hidden">
+
+<div style="display: flex; flex-wrap: wrap; min-height: 900px"><div style="flex: 1.1 1 460px; min-width: 0; box-sizing: border-box; padding: 34px clamp(20px, 6vw, 96px); display: flex; flex-direction: column; gap: 24px"><a href="Accueil.dc.html" style="font: 800 26px Gabarito, sans-serif; color: #141B3D; text-decoration: none">Architect</a>
+<div role="progressbar" aria-label="Étape {{n}} sur 3" aria-valuemin="1" aria-valuemax="3" aria-valuenow="{{n}}" style="display: flex; gap: 8px"><sc-for list="{{barre}}" as="b" hint-placeholder-count="3"><span style="flex: 1; height: 10px; border-radius: 5px; background: {{b.c}}"></span></sc-for></div>
+<sc-if value="{{e1}}" hint-placeholder-val="{{ true }}"><div style="display: grid; gap: 16px"><h2>Créez votre premier jeu en trois étapes</h2><button type="button" onClick="{{suiv}}" style="min-height: 58px; border: 2px solid #AEB8E6; border-radius: 16px; background: #FFFFFF; color: #141B3D; font: 700 18px Figtree, sans-serif; cursor: pointer">Continuer avec Google</button><button type="button" onClick="{{suiv}}" style="min-height: 58px; border: 2px solid #AEB8E6; border-radius: 16px; background: #FFFFFF; color: #141B3D; font: 700 18px Figtree, sans-serif; cursor: pointer">Continuer avec Microsoft</button><label for="in-c" style="margin-top: 8px">Ou avec votre courriel<input id="in-c" type="email" placeholder="prenom@ecole.ca"></label><button type="button" class="cta" onClick="{{suiv}}">Recevoir mon lien de connexion</button><p style="font-size: 16px; color: #4A5275">Pas de mot de passe à retenir. Pas de carte de crédit.</p></div></sc-if>
+<sc-if value="{{e2}}" hint-placeholder-val="{{ false }}"><div style="display: grid; gap: 18px"><h2>À qui enseignez-vous ?</h2><div role="group" aria-label="Niveau" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><sc-for list="{{niv}}" as="v" hint-placeholder-count="4"><button type="button" onClick="{{v.go}}" aria-pressed="{{v.on}}" style="min-height: 66px; border: 0; border-radius: 16px; background: {{v.bg}}; color: {{v.fg}}; font: 700 19px Gabarito, sans-serif; cursor: pointer">{{v.t}}</button></sc-for></div><label for="in-p">Province<select id="in-p"><option>Québec</option><option>Ontario</option><option>Nouveau-Brunswick</option><option>Autre province ou territoire</option></select></label><button type="button" class="cta" onClick="{{suiv}}">Continuer</button></div></sc-if>
+<sc-if value="{{e3}}" hint-placeholder-val="{{ false }}"><div style="display: grid; gap: 18px"><h2>Quelle leçon voulez-vous réviser ?</h2><label for="in-l">Collez quelques lignes<textarea id="in-l" style="min-height: 170px">L'eau existe sous trois états : solide, liquide et gazeux.</textarea></label><a class="cta" href="StudioIA.dc.html">Voir mon jeu</a><button type="button" style="min-height: 52px; border: 0; background: transparent; color: #2340C8; font: 700 17px Figtree, sans-serif; cursor: pointer">Choisir une leçon d'exemple</button></div></sc-if>
+<button type="button" onClick="{{prec}}" style="margin-top: auto; align-self: flex-start; min-height: 48px; padding: 0; border: 0; background: transparent; color: #4A5275; font: 600 16px Figtree, sans-serif; cursor: pointer">{{ret}}</button></div>
+<div style="flex: 1 1 420px; min-width: 0; box-sizing: border-box; background: #0D1B55; color: #FFFFFF; padding: 48px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px"><div class="ecr" style="--h: 800px; --k: .42"><div><dc-import name="Monde" depart="tri" hint-size="1280px,800px"></dc-import></div></div><div style="max-width: 520px; display: grid; gap: 14px"><h3 style="font-size: 27px">{{ct}}</h3><p>{{cd}}</p></div></div></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { e: 1, v: 1 }; }
+renderVals() {
+const s = this.state;
+const C = [['Votre jeu est prêt avant d’inviter vos élèves', 'Aucun nom d’élève n’est demandé pour commencer.'], ['Un niveau, pour un vocabulaire juste', 'Nous adaptons les consignes et la difficulté à votre groupe.'], ['Vous relisez avant tout le monde', 'Votre leçon reste à vous et n’entraîne aucun modèle d’IA.']];
+return { n: s.e, e1: s.e === 1, e2: s.e === 2, e3: s.e === 3, suiv: () => this.setState({ e: Math.min(3, s.e + 1) }), prec: () => this.setState({ e: Math.max(1, s.e - 1) }), ret: s.e > 1 ? 'Étape précédente' : '', ct: C[s.e - 1][0], cd: C[s.e - 1][1], barre: [1, 2, 3].map((i) => ({ c: i <= s.e ? '#2340C8' : '#DDE1F3' })), niv: ['3e année', '4e année', '5e année', '6e année'].map((t, i) => ({ t, on: s.v === i, bg: s.v === i ? '#2340C8' : '#EDF0FF', fg: s.v === i ? '#FFFFFF' : '#141B3D', go: () => this.setState({ v: i }) })) };
+}
+}
+</script>
+</body>
+</html>

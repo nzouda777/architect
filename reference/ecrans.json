@@ -1,0 +1,2230 @@
+[
+ {
+  "ecran": "Accueil",
+  "titre": "Accueil : page de conversion",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Fonctionnalites",
+  "titre": "Fonctionnalités",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/fonctionnalites",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Tarifs",
+  "titre": "Tarifs et estimateur",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/tarifs",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Inscription",
+  "titre": "Inscription en trois étapes",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/inscription",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "APropos",
+  "titre": "À propos",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/a-propos",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Contact",
+  "titre": "Contact",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/contact",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Legal",
+  "titre": "Confiance, politiques et mentions légales",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/confiance/[document]",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "SitEnseignants",
+  "titre": "Pour les enseignants",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/enseignants",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "SitFamilles",
+  "titre": "Pour les familles",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/familles",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "SitEcoles",
+  "titre": "Pour les écoles",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/ecoles",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "SitJeux",
+  "titre": "Catalogue des jeux",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/jeux",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "SitAide",
+  "titre": "Centre d’aide",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/aide",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "SitArticle",
+  "titre": "Article d’aide",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/aide/[article]",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "SitStatut",
+  "titre": "État du service",
+  "groupe": "site",
+  "acces": "public",
+  "route": "/statut",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptConnexion",
+  "titre": "Connexion : qui êtes-vous ?",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/connexion",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptLien",
+  "titre": "Lien de connexion envoyé",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/connexion/lien-envoye",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptExpire",
+  "titre": "Lien expiré",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/connexion/lien-expire",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptDouble",
+  "titre": "Administration : double vérification",
+  "groupe": "cpt",
+  "acces": "admin",
+  "route": "/admin/verification",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptEleve",
+  "titre": "Élève : entrer avec un code",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/classe",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptImage",
+  "titre": "Élève : image secrète",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/classe/image",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptProfils",
+  "titre": "Qui joue ? Plusieurs enfants sur un appareil",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/profils",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptParent",
+  "titre": "Parent : créer un compte et ajouter son enfant",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/inscription/parent",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptAccord",
+  "titre": "Accord parental",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/accord/[jeton]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptAccordOk",
+  "titre": "Accord enregistré",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/accord/[jeton]/merci",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptRefus",
+  "titre": "Accord refusé",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/accord/[jeton]/refus",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptInvitation",
+  "titre": "Enseignant : invitation de son école",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/invitation/[jeton]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptBloque",
+  "titre": "Trop d’essais de connexion",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/connexion/pause",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptMail",
+  "titre": "Adresse temporaire refusée",
+  "groupe": "cpt",
+  "acces": "public",
+  "route": "/inscription",
+  "etat": "adresse-temporaire",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CptAppareils",
+  "titre": "Enseignant : appareils et connexions",
+  "groupe": "cpt",
+  "acces": "connecte",
+  "route": "/[espace]/compte/appareils",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboOffre",
+  "titre": "Choisir une offre",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/offre",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboPaiement",
+  "titre": "Paiement",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/paiement",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ProPaiement",
+  "titre": "Paiement Pro",
+  "groupe": "pay",
+  "acces": "enseignant",
+  "route": "/enseignant/abonnement/paiement",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PayErreur",
+  "titre": "Champs à corriger",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/paiement",
+  "etat": "champs-invalides",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PayAttente",
+  "titre": "Paiement en cours",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/paiement",
+  "etat": "en-cours",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Pay3DS",
+  "titre": "Vérification de la banque",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/paiement",
+  "etat": "verification-banque",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PayRefus",
+  "titre": "Carte refusée",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/paiement",
+  "etat": "refus",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PayOk",
+  "titre": "Paiement réussi",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/merci",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ProOk",
+  "titre": "Paiement Pro réussi",
+  "groupe": "pay",
+  "acces": "enseignant",
+  "route": "/enseignant/abonnement/merci",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboRecu",
+  "titre": "Reçu de paiement",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/recus/[numero]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboGestion",
+  "titre": "Mon abonnement",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboCarte",
+  "titre": "Changer de carte",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/carte",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboChanger",
+  "titre": "Changer d'offre",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/changer",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboChange",
+  "titre": "Changement confirmé",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/changer/merci",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboAnnuler",
+  "titre": "Arrêter l'abonnement",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/arreter",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboArrete",
+  "titre": "Abonnement arrêté",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/arreter/confirme",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboEchec",
+  "titre": "Paiement échoué",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/regler",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboRegle",
+  "titre": "Paiement régularisé",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/regler/merci",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboRembourse",
+  "titre": "Demander un remboursement",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/remboursement",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AboRembOk",
+  "titre": "Demande de remboursement reçue",
+  "groupe": "pay",
+  "acces": "famille",
+  "route": "/famille/abonnement/remboursement/envoye",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Monde",
+  "titre": "L'archipel des jeux, jouable",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuMots",
+  "titre": "La forêt des mots",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/foret-des-mots",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuPhare",
+  "titre": "Le phare du savoir",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/phare-du-savoir",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuCalcul",
+  "titre": "La tour de calcul",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/tour-de-calcul",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuTri",
+  "titre": "Le marché du tri",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/marche-du-tri",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuPaires",
+  "titre": "La ferme des paires",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/ferme-des-paires",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuPhrase",
+  "titre": "Le pont des phrases",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/pont-des-phrases",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Arcade",
+  "titre": "L'archipel du savoir, jouable",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/archipel-du-savoir",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuIntro",
+  "titre": "Avant de jouer : règle et mode",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/[jeu]",
+  "etat": "regle",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuLettres",
+  "titre": "L'atelier des lettres",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/atelier-des-lettres",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuBingo",
+  "titre": "La fête du bingo",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/fete-du-bingo",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuCartes",
+  "titre": "La serre des souvenirs",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/serre-des-souvenirs",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuTrous",
+  "titre": "Le grand livre de la mer",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/grand-livre-de-la-mer",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuFrise",
+  "titre": "La gare du temps",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/gare-du-temps",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuGeo",
+  "titre": "La baie des cartes",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/baie-des-cartes",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuEnquete",
+  "titre": "Le musée des énigmes",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/musee-des-enigmes",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "JeuFin",
+  "titre": "Fin de partie",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/jeux/[jeu]",
+  "etat": "fin",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvBienvenue",
+  "titre": "Élève : créer son avatar",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/bienvenue",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvMaison",
+  "titre": "Élève : ma maison à construire",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/maison",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvClasses",
+  "titre": "Élève : mes classes",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/classes",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvDefi",
+  "titre": "Élève : avant un défi",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/defis/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvLecon",
+  "titre": "Élève : lire une leçon",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/lecons/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvRendu",
+  "titre": "Élève : travail corrigé",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/travaux/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvEquipe",
+  "titre": "Élève : jouer en équipe",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/equipes/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvProfil",
+  "titre": "Élève : mes progrès et mes badges",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/profil",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvTournoi",
+  "titre": "Élève : tournoi et classement",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/tournoi",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvFinale",
+  "titre": "Élève : finale en direct",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/tournoi/finale",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvTitre",
+  "titre": "Élève : titre remporté",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/tournoi/titre",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvRecherche",
+  "titre": "Élève : recherche",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/recherche",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvMessages",
+  "titre": "Élève : mes nouvelles",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/nouvelles",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvReglages",
+  "titre": "Élève : réglages et accessibilité",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/reglages",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvPause",
+  "titre": "Élève : temps de jeu terminé",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/pause",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "ElvHors",
+  "titre": "Élève : sans connexion",
+  "groupe": "eleve",
+  "acces": "eleve",
+  "route": "/eleve/hors-ligne",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Classe",
+  "titre": "Ma classe",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/classes/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Suivi",
+  "titre": "Suivi des élèves",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/suivi",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Ressource",
+  "titre": "Fiche modifiable",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/ressources/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "StudioIA",
+  "titre": "Cours vers jeu, étape 1 : la leçon",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/cours/nouveau",
+  "etat": "lecon",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "IAJeux",
+  "titre": "Étape 3 : les jeux proposés",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/cours/nouveau",
+  "etat": "jeux",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "IARelecture",
+  "titre": "Étape 4 : la relecture",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/cours/nouveau",
+  "etat": "relecture",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Studio",
+  "titre": "Créer un jeu sans IA",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/studio",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CoursIA",
+  "titre": "Mes cours et l’IA : propositions",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/cours",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "CoursIAAjout",
+  "titre": "Mes cours et l’IA : déposer un cours",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/cours/ajouter",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfAccueil",
+  "titre": "Enseignant : accueil",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfOrganiser",
+  "titre": "Enseignant : organiser son accueil",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/organiser",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfVide",
+  "titre": "Enseignant : première visite",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant",
+  "etat": "premiere-visite",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfNouvelle",
+  "titre": "Enseignant : créer une classe",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/classes/nouvelle",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfEleves",
+  "titre": "Enseignant : ajouter des élèves et suivre les accords",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/classes/[id]/eleves",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfCartes",
+  "titre": "Enseignant : cartes d’accès à imprimer",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/classes/[id]/cartes",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfFiche",
+  "titre": "Enseignant : fiche d’un élève",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/eleves/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfDefis",
+  "titre": "Enseignant : tous les défis",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/defis",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfDefi",
+  "titre": "Enseignant : donner un défi",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/defis/nouveau",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfDefiOk",
+  "titre": "Enseignant : défi donné",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/defis/[id]/donne",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfDirect",
+  "titre": "Enseignant : jouer au tableau, sans appareil",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/tableau/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfDirectOk",
+  "titre": "Enseignant : réponse au tableau",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/tableau/[id]",
+  "etat": "reponse",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfResultats",
+  "titre": "Enseignant : résultats d’un défi",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/defis/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfCorrection",
+  "titre": "Enseignant : corriger un travail écrit",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/travaux/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfBiblio",
+  "titre": "Enseignant : bibliothèque partagée",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/bibliotheque",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfPartage",
+  "titre": "Enseignant : partager un jeu",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/bibliotheque/partager",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfExport",
+  "titre": "Enseignant : exporter une fiche",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/exporter/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfExportOk",
+  "titre": "Enseignant : fichier prêt",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/exporter/[id]/pret",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfPlan",
+  "titre": "Enseignant : planification",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/planification",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfMateriel",
+  "titre": "Enseignant : matériel à imprimer",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/materiel",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfMessages",
+  "titre": "Enseignant : messages aux parents",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/messages",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfTournoi",
+  "titre": "Enseignant : tournoi de classe",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/tournois/nouveau",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfRecherche",
+  "titre": "Enseignant : recherche",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/recherche",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfCompte",
+  "titre": "Enseignant : mon compte",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/compte",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfAbonnement",
+  "titre": "Enseignant : abonnement Pro",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/abonnement",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfCarte",
+  "titre": "Enseignant : changer de carte",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/abonnement/carte",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfArret",
+  "titre": "Enseignant : arrêter l’offre Pro",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/abonnement/arreter",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfArrete",
+  "titre": "Enseignant : offre Pro arrêtée",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/abonnement/arreter/confirme",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "PrfLimite",
+  "titre": "Enseignant : limite de l’offre gratuite",
+  "groupe": "prof",
+  "acces": "enseignant",
+  "route": "/enseignant/cours",
+  "etat": "limite",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "FamAccueil",
+  "titre": "Famille : accueil",
+  "groupe": "fam",
+  "acces": "famille",
+  "route": "/famille",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "FamBilan",
+  "titre": "Famille : bilan de l’enfant",
+  "groupe": "fam",
+  "acces": "famille",
+  "route": "/famille/enfants/[id]/bilan",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "FamTemps",
+  "titre": "Famille : temps de jeu",
+  "groupe": "fam",
+  "acces": "famille",
+  "route": "/famille/enfants/[id]/temps",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "FamMessages",
+  "titre": "Famille : messages avec l’enseignante",
+  "groupe": "fam",
+  "acces": "famille",
+  "route": "/famille/messages",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "FamDonnees",
+  "titre": "Famille : accord et données",
+  "groupe": "fam",
+  "acces": "famille",
+  "route": "/famille/enfants/[id]/donnees",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "FamCopie",
+  "titre": "Famille : copie des données demandée",
+  "groupe": "fam",
+  "acces": "famille",
+  "route": "/famille/enfants/[id]/donnees/copie",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "FamEnfant",
+  "titre": "Famille : ajouter ou modifier un enfant",
+  "groupe": "fam",
+  "acces": "famille",
+  "route": "/famille/enfants/nouveau",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "FamCompte",
+  "titre": "Famille : mon compte",
+  "groupe": "fam",
+  "acces": "famille",
+  "route": "/famille/compte",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoAccueil",
+  "titre": "École : vue d’ensemble",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/ecole",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoEnseignants",
+  "titre": "École : enseignants",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/ecole/enseignants",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoInviter",
+  "titre": "École : inviter des enseignants",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/ecole/enseignants/inviter",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoClasses",
+  "titre": "École : classes et import",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/ecole/classes",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoImport",
+  "titre": "École : vérifier un import",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/ecole/classes/import/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoRapport",
+  "titre": "École : rapport par niveau",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/ecole/rapport",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoLicence",
+  "titre": "École : licence et factures",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/ecole/licence",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoCarte",
+  "titre": "École : payer la licence par carte",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/ecole/licence/paiement",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoPaye",
+  "titre": "École : licence renouvelée",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/ecole/licence/merci",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoDonnees",
+  "titre": "École : renseignements personnels",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/ecole/renseignements",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoCompte",
+  "titre": "École : mon compte",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/ecole/compte",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoDevis",
+  "titre": "École : demander une soumission",
+  "groupe": "ecole",
+  "acces": "public",
+  "route": "/ecoles/soumission",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoDevisOk",
+  "titre": "École : soumission envoyée",
+  "groupe": "ecole",
+  "acces": "public",
+  "route": "/ecoles/soumission/envoyee",
+  "largeurs": [
+   1440,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EcoFacture",
+  "titre": "École : facture",
+  "groupe": "ecole",
+  "acces": "ecole",
+  "route": "/factures/[numero]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "Admin",
+  "titre": "Vue d'ensemble, neuf sections",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdminContenus",
+  "titre": "Contenus à valider",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/contenus",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdminIA",
+  "titre": "Moteur IA : propositions par type de jeu",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/moteur-ia",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdminIAAjout",
+  "titre": "Moteur IA : déposer un cours",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/moteur-ia/ajouter",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdminIATypes",
+  "titre": "Moteur IA : les douze types de jeux",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/moteur-ia/types",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdminIAReglages",
+  "titre": "Moteur IA : réglages du modèle",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/moteur-ia/reglages",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmFiche",
+  "titre": "Admin : fiche d’un utilisateur",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/utilisateurs/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmEcole",
+  "titre": "Admin : fiche d’une école",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/ecoles/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmRelecture",
+  "titre": "Admin : relire un contenu",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/contenus/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmTournoi",
+  "titre": "Admin : créer un tournoi",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/tournois/nouveau",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmPaiement",
+  "titre": "Admin : détail d’un paiement",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/paiements/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmRembourse",
+  "titre": "Admin : remboursement confirmé",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/paiements/[id]/rembourse",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmModele",
+  "titre": "Admin : régler un modèle de jeu",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/jeux/[id]",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmSupport",
+  "titre": "Admin : support",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/support",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmAnnonces",
+  "titre": "Admin : annonces et bandeaux",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/annonces",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmEquipe",
+  "titre": "Admin : équipe et droits",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/equipe",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmSecurite",
+  "titre": "Admin : tentatives de connexion",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/journal/connexions",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdmDomaines",
+  "titre": "Admin : domaines de courriel refusés",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/journal/domaines",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdminUsers",
+  "titre": "Admin : utilisateurs",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/utilisateurs",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdminEcoles",
+  "titre": "Admin : écoles",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/ecoles",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdminJeux",
+  "titre": "Admin : jeux et modèles",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/jeux",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdminTournois",
+  "titre": "Admin : tournois",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/tournois",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdminPaiements",
+  "titre": "Admin : abonnements et paiements",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/paiements",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "AdminJournal",
+  "titre": "Admin : sécurité et journal",
+  "groupe": "admin",
+  "acces": "admin",
+  "route": "/admin/journal",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "MelLien",
+  "titre": "Courriel : lien de connexion",
+  "groupe": "mel",
+  "acces": "courriel",
+  "largeurs": [
+   640
+  ]
+ },
+ {
+  "ecran": "MelAccord",
+  "titre": "Courriel : demande d’accord au parent",
+  "groupe": "mel",
+  "acces": "courriel",
+  "largeurs": [
+   640
+  ]
+ },
+ {
+  "ecran": "MelBienvenue",
+  "titre": "Courriel : bienvenue",
+  "groupe": "mel",
+  "acces": "courriel",
+  "largeurs": [
+   640
+  ]
+ },
+ {
+  "ecran": "MelRecu",
+  "titre": "Courriel : reçu de paiement",
+  "groupe": "mel",
+  "acces": "courriel",
+  "largeurs": [
+   640
+  ]
+ },
+ {
+  "ecran": "MelEchec",
+  "titre": "Courriel : paiement refusé",
+  "groupe": "mel",
+  "acces": "courriel",
+  "largeurs": [
+   640
+  ]
+ },
+ {
+  "ecran": "MelRenouv",
+  "titre": "Courriel : rappel de renouvellement annuel",
+  "groupe": "mel",
+  "acces": "courriel",
+  "largeurs": [
+   640
+  ]
+ },
+ {
+  "ecran": "MelArret",
+  "titre": "Courriel : abonnement arrêté",
+  "groupe": "mel",
+  "acces": "courriel",
+  "largeurs": [
+   640
+  ]
+ },
+ {
+  "ecran": "MelBilan",
+  "titre": "Courriel : bilan de la semaine",
+  "groupe": "mel",
+  "acces": "courriel",
+  "largeurs": [
+   640
+  ]
+ },
+ {
+  "ecran": "MelInvite",
+  "titre": "Courriel : invitation d’un enseignant",
+  "groupe": "mel",
+  "acces": "courriel",
+  "largeurs": [
+   640
+  ]
+ },
+ {
+  "ecran": "MelFacture",
+  "titre": "Courriel : facture de l’école",
+  "groupe": "mel",
+  "acces": "courriel",
+  "largeurs": [
+   640
+  ]
+ },
+ {
+  "ecran": "MelRemb",
+  "titre": "Courriel : remboursement",
+  "groupe": "mel",
+  "acces": "courriel",
+  "largeurs": [
+   640
+  ]
+ },
+ {
+  "ecran": "Sit404",
+  "titre": "Page introuvable (404)",
+  "groupe": "sys",
+  "acces": "systeme",
+  "route": "/not-found",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "SitPanne",
+  "titre": "Service en pause (erreur 500 ou entretien)",
+  "groupe": "sys",
+  "acces": "systeme",
+  "route": "/error",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EtatCharge",
+  "titre": "État : chargement",
+  "groupe": "sys",
+  "acces": "systeme",
+  "route": "/enseignant/defis",
+  "etat": "chargement",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EtatVide",
+  "titre": "État : aucune donnée",
+  "groupe": "sys",
+  "acces": "systeme",
+  "route": "/enseignant/defis",
+  "etat": "vide",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EtatErreur",
+  "titre": "État : erreur de chargement",
+  "groupe": "sys",
+  "acces": "systeme",
+  "route": "/enseignant/defis",
+  "etat": "erreur",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EtatEnreg",
+  "titre": "État : enregistré et annuler",
+  "groupe": "sys",
+  "acces": "systeme",
+  "route": "/enseignant/defis",
+  "etat": "annuler",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EtatSuppr",
+  "titre": "État : confirmer une suppression",
+  "groupe": "sys",
+  "acces": "systeme",
+  "route": "/compte/supprimer",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EtatSupprOk",
+  "titre": "État : compte supprimé",
+  "groupe": "sys",
+  "acces": "systeme",
+  "route": "/compte/supprimer/confirme",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EtatSession",
+  "titre": "État : session expirée",
+  "groupe": "sys",
+  "acces": "systeme",
+  "route": "/connexion/session-fermee",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ },
+ {
+  "ecran": "EtatRefus",
+  "titre": "État : accès refusé",
+  "groupe": "sys",
+  "acces": "systeme",
+  "route": "/acces-refuse",
+  "largeurs": [
+   1280,
+   768,
+   390
+  ]
+ }
+]

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>École : soumission envoyée</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#2340C8}a:hover{color:#16298A}
+@media(max-width:700px){nav[aria-label^=Nav]{flex-direction:row!important;overflow-x:auto;padding:12px!important;align-items:center;gap:6px!important}nav[aria-label^=Nav]>*{flex:none!important;white-space:nowrap;margin:0!important;padding-bottom:0!important}}
+</style>
+</helmet>
+<div style="background: #FFFFFF; font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.45; color: #141B3D; font-size: 18px"><dc-import name="Header" hint-size="100%,74px"></dc-import><section style="background: #FFFFFF; color: #141B3D; padding: clamp(48px, 5.5vw, 80px) 20px"><div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px"><span style="flex: none; width: 84px; height: 84px; border-radius: 50%; background: #D3F1E2; display: flex; align-items: center; justify-content: center"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1B6B3C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12L10 17L19 7"></path></svg></span><h1 style="margin: 0; font: 800 clamp(38px, 4.8vw, 62px)/1.04 Gabarito, sans-serif; text-wrap: balance">Votre soumission est partie</h1><p style="margin: 0; font-size: 20px">Elle arrive à direction@erables.ca avec un PDF de 2 pages, valable 60 jours. Une personne vous propose une heure de démonstration.</p><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 14px"><a href="EcoFacture.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 58px; padding: 0 24px; box-sizing: border-box; border: 2px solid #C9D0F5; border-radius: 14px; background: #FFFFFF; color: #141B3D; font: 700 18px/1.2 Figtree, sans-serif; text-decoration: none; text-align: center; cursor: pointer">Voir un exemple de facture</a><a href="Accueil.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 58px; padding: 0 24px; box-sizing: border-box; border: 0; border-radius: 14px; background: #2340C8; color: #FFFFFF; font: 700 18px/1.2 Figtree, sans-serif; text-decoration: none; text-align: center; cursor: pointer">Retour à l'accueil</a></div></div></section><dc-import name="Footer" hint-size="100%,340px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":800}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { t: [], r: [], i: [] }; }
+renderVals() {
+const s = this.state, v = {};
+s.t.forEach((o, k) => { v['t' + k] = { on: !!o, off: !o, sw: o ? '#1B6B3C' : '#7C86B0', ju: o ? 'flex-end' : 'flex-start', ck: o ? '#2340C8' : '#FFFFFF', op: o ? 1 : 0, bd: o ? '#2340C8' : '#C9D0F5', go: () => this.setState({ t: s.t.map((x, j) => (j === k ? !x : x)) }) }; });
+s.r.forEach((g, k) => { for (let j = 0; j < g[1]; j++) { const o = g[0] === j; v['r' + k + '_' + j] = { on: o, bg: o ? '#141B3D' : 'transparent', fg: o ? '#FFFFFF' : '#141B3D', bgd: o ? '#FFC21A' : 'transparent', fgd: o ? '#141B3D' : '#FFFFFF', bd: o ? '#2340C8' : '#DDE1F3', bl: o ? '#EDF0FF' : '#FFFFFF', go: () => this.setState({ r: s.r.map((x, n) => (n === k ? [j, x[1]] : x)) }) }; } });
+s.i.forEach((x, k) => { v['i' + k] = { v: x, set: (e) => this.setState({ i: s.i.map((y, n) => (n === k ? e.target.value : y)) }) }; });
+return v;
+}
+}
+</script>
+</body>
+</html>

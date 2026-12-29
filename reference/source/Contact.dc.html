@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Contact</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#2340C8}a:hover{color:#16298A}
+.pp h1,.pp h2,.pp h3{font-family:Gabarito,sans-serif;margin:0;text-wrap:balance}.pp p{margin:0}
+.pp h1{font-size:clamp(38px,4.6vw,60px);line-height:1.04;font-weight:800}.pp h2{font-size:clamp(29px,3.4vw,44px);line-height:1.08;font-weight:800}.pp h3{font-size:22px;line-height:1.25;font-weight:700}
+.pp .sec{padding:clamp(52px,6vw,88px) 20px}.pp .in{max-width:1240px;margin:0 auto}
+.pp .cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 26px;border:0;border-radius:16px;background:#FFC21A;color:#141B3D;font:700 18px/1.2 Figtree,sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.pp input,.pp select,.pp textarea{width:100%;box-sizing:border-box;min-height:54px;padding:10px 16px;border:2px solid #AEB8E6;border-radius:14px;background:#fff;color:#141B3D;font:500 17px Figtree,sans-serif}.pp label{display:grid;gap:6px;font-weight:700}
+.pp .ecr{position:relative;overflow:hidden;text-align:left;border-radius:20px;--k:.5;width:calc(1280px*var(--k));height:calc(var(--h)*var(--k));box-shadow:0 24px 60px rgba(20,27,61,.2)}.pp .ecr>div{width:1280px;transform-origin:0 0;transform:scale(var(--k))}
+@media(max-width:1180px){.pp .ecr{--k:.4}}@media(max-width:700px){.pp .ecr{--k:.272}}
+</style>
+</helmet>
+<div class="pp" style="background: #FFFFFF; color: #141B3D; font-family: Figtree, system-ui, sans-serif; font-size: 18px; line-height: 1.55; overflow: hidden">
+<dc-import name="Header" hint-size="100%,74px"></dc-import>
+<section class="sec" style="background: #EDF0FF"><div class="in" style="display: flex; flex-wrap: wrap; gap: 56px"><div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 18px"><h1>Parlons de votre classe</h1><p style="font-size: 20px">Une question, une école à inscrire, ou les données de votre enfant : nous sommes là.</p><div style="border-radius: 22px; background: #FFFFFF; padding: 24px"><strong>Courriel</strong><p>[COURRIEL DE CONTACT]</p><strong style="display: block; margin-top: 12px">Téléphone</strong><p>[NUMÉRO DE TÉLÉPHONE]</p><strong style="display: block; margin-top: 12px">Renseignements personnels</strong><p>[PERSONNE RESPONSABLE]</p></div></div>
+<div style="flex: 1.3 1 440px; min-width: 0; border-radius: 28px; background: #FFFFFF; padding: clamp(24px, 3vw, 40px); box-sizing: border-box"><sc-if value="{{form}}" hint-placeholder-val="{{ true }}"><div style="display: grid; gap: 18px"><div role="group" aria-label="Vous êtes" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{roles}}" as="r" hint-placeholder-count="3"><button type="button" onClick="{{r.go}}" aria-pressed="{{r.on}}" style="min-height: 48px; padding: 0 18px; border: 0; border-radius: 14px; background: {{r.bg}}; color: {{r.fg}}; font: 700 16px Figtree, sans-serif; cursor: pointer">{{r.t}}</button></sc-for></div><label for="ct-n">Votre nom<input id="ct-n" type="text"></label><label for="ct-c">Votre courriel<input id="ct-c" type="email"></label><label for="ct-m">{{q}}<textarea id="ct-m" style="min-height: 130px"></textarea></label><button type="button" class="cta" onClick="{{env}}">Envoyer</button><p style="font-size: 16px; color: #4A5275">Vos coordonnées servent seulement à vous répondre.</p></div></sc-if><sc-if value="{{ok}}" hint-placeholder-val="{{ false }}"><div style="min-height: 420px; display: flex; flex-direction: column; justify-content: center; gap: 14px; align-items: flex-start"><h2>Merci, c'est reçu</h2><p>En attendant, essayez une partie avec vos élèves.</p><a class="cta" href="Monde.dc.html">Ouvrir les jeux</a></div></sc-if></div></div></section>
+<dc-import name="Footer" hint-size="100%,340px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1230}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { r: 0, ok: false }; }
+renderVals() {
+const s = this.state;
+const R = [['Enseignant', 'Que voulez-vous faire avec vos élèves ?'], ['Direction', 'Combien d’élèves compte votre école ?'], ['Parent', 'Comment pouvons-nous vous aider ?']];
+return { form: !s.ok, ok: s.ok, env: () => this.setState({ ok: true }), q: R[s.r][1], roles: R.map((x, i) => ({ t: x[0], on: s.r === i, bg: s.r === i ? '#141B3D' : '#EDF0FF', fg: s.r === i ? '#FFFFFF' : '#141B3D', go: () => this.setState({ r: i }) })) };
+}
+}
+</script>
+</body>
+</html>

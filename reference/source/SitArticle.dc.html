@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Article d’aide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#2340C8}a:hover{color:#16298A}
+@media(max-width:700px){nav[aria-label^=Nav]{flex-direction:row!important;overflow-x:auto;padding:12px!important;align-items:center;gap:6px!important}nav[aria-label^=Nav]>*{flex:none!important;white-space:nowrap;margin:0!important;padding-bottom:0!important}}
+.ecr{position:relative;overflow:hidden;text-align:left;border-radius:20px;--k:.5;width:calc(1280px*var(--k));height:calc(var(--h)*var(--k));box-shadow:0 24px 60px rgba(20,27,61,.22)}.ecr>div{width:1280px;height:var(--h);pointer-events:none;transform-origin:0 0;transform:scale(var(--k))}@media(max-width:1180px){.ecr{--k:.4}}@media(max-width:700px){.ecr{--k:.272}.ecr nav[aria-label^=Nav]{flex-direction:column!important;align-items:stretch!important;overflow:hidden!important;padding:24px 14px!important}}
+</style>
+</helmet>
+<div style="background: #FFFFFF; font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.45; color: #141B3D; font-size: 18px; overflow: hidden"><dc-import name="Header" hint-size="100%,74px"></dc-import><section style="background: #FFFFFF; color: #141B3D; padding: clamp(48px, 5.5vw, 80px) 20px"><div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px"><a href="SitAide.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #2340C8">Retour au centre d'aide</a><h1 style="margin: 0; font: 800 clamp(38px, 4.8vw, 62px)/1.04 Gabarito, sans-serif; text-wrap: balance">Recueillir l'accord des parents</h1><p style="margin: 0; font-size: 16px; color: #4A5275">Lecture de 2 minutes. Mis à jour en décembre 2026.</p><div style="max-width: 700px; display: flex; flex-direction: column; gap: 18px; font-size: 19px"><p style="margin: 0">Avant 14 ans, un parent ou un tuteur donne son accord avant la création du compte. Architect prépare la demande et suit les réponses.</p><h2 style="margin: 0; font: 700 26px/1.2 Gabarito, sans-serif">1. Ajoutez vos élèves</h2><p style="margin: 0">Dans votre classe, collez la liste des prénoms ou importez un fichier Excel.</p><h2 style="margin: 0; font: 700 26px/1.2 Gabarito, sans-serif">2. Envoyez la demande</h2><p style="margin: 0">Par courriel, ou sur papier avec un code à scanner. Le texte est déjà écrit.</p><h2 style="margin: 0; font: 700 26px/1.2 Gabarito, sans-serif">3. Suivez les réponses</h2><p style="margin: 0">Un élève sans accord reste en gris. Il reçoit les fiches sur papier en attendant.</p><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 14px"><a href="PrfEleves.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 18px; box-sizing: border-box; border: 0; border-radius: 14px; background: #2340C8; color: #FFFFFF; font: 700 16px/1.2 Figtree, sans-serif; text-decoration: none; text-align: center; cursor: pointer">Ouvrir l’ajout d’élèves</a></div><div style="padding: 14px 18px; border-radius: 16px; background: #DFE5FF; color: #1B33A6; font-size: 16px; display: flex; gap: 12px; align-items: flex-start"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 21A9 9 0 1 0 12 3A9 9 0 0 0 12 21ZM9.5 9.5A2.5 2.5 0 1 1 12 12.5V14M12 17V17.1"></path></svg><div style="min-width: 0">Cette réponse vous a-t-elle aidé ?</div></div><div role="group" aria-label="Avis" style="display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; border-radius: 16px; background: #E4E9FF"><button type="button" onClick="{{r0_0.go}}" aria-pressed="{{r0_0.on}}" style="flex: 1 1 auto; min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: {{r0_0.bg}}; color: {{r0_0.fg}}; font: 700 16px Figtree, sans-serif; cursor: pointer">Oui</button><button type="button" onClick="{{r0_1.go}}" aria-pressed="{{r0_1.on}}" style="flex: 1 1 auto; min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: {{r0_1.bg}}; color: {{r0_1.fg}}; font: 700 16px Figtree, sans-serif; cursor: pointer">Non</button></div></div></div></section><dc-import name="Footer" hint-size="100%,340px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":800}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { t: [], r: [[9, 2]], i: [] }; }
+renderVals() {
+const s = this.state, v = {};
+s.t.forEach((o, k) => { v['t' + k] = { on: !!o, off: !o, sw: o ? '#1B6B3C' : '#7C86B0', ju: o ? 'flex-end' : 'flex-start', ck: o ? '#2340C8' : '#FFFFFF', op: o ? 1 : 0, bd: o ? '#2340C8' : '#C9D0F5', go: () => this.setState({ t: s.t.map((x, j) => (j === k ? !x : x)) }) }; });
+s.r.forEach((g, k) => { for (let j = 0; j < g[1]; j++) { const o = g[0] === j; v['r' + k + '_' + j] = { on: o, bg: o ? '#141B3D' : 'transparent', fg: o ? '#FFFFFF' : '#141B3D', bgd: o ? '#FFC21A' : 'transparent', fgd: o ? '#141B3D' : '#FFFFFF', bd: o ? '#2340C8' : '#DDE1F3', bl: o ? '#EDF0FF' : '#FFFFFF', go: () => this.setState({ r: s.r.map((x, n) => (n === k ? [j, x[1]] : x)) }) }; } });
+s.i.forEach((x, k) => { v['i' + k] = { v: x, set: (e) => this.setState({ i: s.i.map((y, n) => (n === k ? e.target.value : y)) }) }; });
+return v;
+}
+}
+</script>
+</body>
+</html>

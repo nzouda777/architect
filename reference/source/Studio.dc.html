@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Enseignant : créer un jeu soi-même</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#2340C8}a:hover{color:#16298A}
+@media(max-width:700px){nav[aria-label^=Nav]{flex-direction:row!important;overflow-x:auto;padding:12px!important;align-items:center;gap:6px!important}nav[aria-label^=Nav]>*{flex:none!important;white-space:nowrap;margin:0!important;padding-bottom:0!important}}
+</style>
+</helmet>
+<div style="min-height: 780px; box-sizing: border-box; display: flex; flex-wrap: wrap; background: #FFFFFF; color: #141B3D; font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.45">
+<nav aria-label="Navigation enseignant" style="flex: 1 1 212px; box-sizing: border-box; background: #16298A; padding: 24px 14px; display: flex; flex-direction: column; gap: 3px"><div style="padding: 0 10px 18px"><a href="Accueil.dc.html" aria-label="Architect, accueil" style="display: flex; align-items: center; gap: 10px; color: #FFFFFF; font: 800 24px/1 Gabarito, sans-serif; text-decoration: none"><svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="15" width="28" height="16" fill="#F0764B"></rect><path d="M0 16L17 3L34 16Z" fill="#FFC21A"></path><rect x="13" y="20" width="8" height="11" fill="#0D1B55"></rect></svg>Architect</a></div><a href="PrfAccueil.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 11L12 4L20 11V20H14V14H10V20H4Z"></path></svg><span style="flex: 1">Accueil</span></a><a href="Classe.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 11A4 4 0 1 0 9 3A4 4 0 0 0 9 11ZM2 21C2 16 5 14 9 14S16 16 16 21M16 4A4 4 0 0 1 16 11M19 15C21 16 22 18 22 21"></path></svg><span style="flex: 1">Mes classes</span></a><a href="PrfDefis.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 21V4H18L15 8.5L18 13H5"></path></svg><span style="flex: 1">Défis</span></a><a href="CoursIA.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3L14 10L21 12L14 14L12 21L10 14L3 12L10 10Z"></path></svg><span style="flex: 1">Mes cours et l'IA</span></a><a href="Studio.dc.html" aria-current=page style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px; background: #FFC21A; color: #141B3D; font-weight: 700; text-decoration: none; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 8H17A5 5 0 0 1 17 18C15 18 15 16 12 16S9 18 7 18A5 5 0 0 1 7 8ZM8 11V15M6 13H10M16 12V12.1"></path></svg><span style="flex: 1">Studio de jeux</span></a><a href="Suivi.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 20V10M10 20V4M16 20V13M21 20H2"></path></svg><span style="flex: 1">Suivi des élèves</span></a><a href="PrfBiblio.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 5C7 4 10 4 12 6C14 4 17 4 20 5V19C17 18 14 18 12 20C10 18 7 18 4 19ZM12 6V20"></path></svg><span style="flex: 1">Bibliothèque</span></a><a href="PrfPlan.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 6H20V20H4ZM4 10H20M8 3V7M16 3V7"></path></svg><span style="flex: 1">Planification</span></a><a href="PrfMessages.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 6H21V19H3ZM3 7L12 14L21 7"></path></svg><span style="flex: 1">Messages</span></a><a href="PrfCompte.dc.html" style="margin-top: auto; padding: 14px 10px 0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 38px; height: 38px; border-radius: 50%; background: #FFC21A; color: #141B3D; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">MG</span><span><strong style="display: block">Mélanie Gagnon</strong>Mon compte</span></a></nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 32px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px">
+<div><h1 style="margin: 0; font: 700 34px/1.1 Gabarito, sans-serif">Créer un jeu</h1><p style="margin: 6px 0 0">Écrivez vos mots une fois, puis essayez-les dans plusieurs jeux.</p></div>
+<a href="StudioIA.dc.html" style="display: flex; align-items: center; min-height: 46px; padding: 0 18px; border: 2px solid #2340C8; border-radius: 14px; font-weight: 700; text-decoration: none">Partir d'un cours avec l'IA</a>
+</div>
+<div role="group" aria-label="Modèle de jeu" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px">
+<sc-for list="{{models}}" as="m" hint-placeholder-count="6"><button type="button" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="min-height: 58px; padding: 8px 12px; border: 0; border-radius: 14px; background: {{m.bg}}; color: {{m.fg}}; font: 700 16px Figtree, sans-serif; cursor: pointer">{{m.t}}</button></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 32px">
+<section style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700">Titre du jeu<input type="text" value="{{title}}" onChange="{{setTitle}}" style="min-height: 48px; box-sizing: border-box; padding: 0 14px; border: 2px solid #C9D0F5; border-radius: 12px; color: #141B3D; font: 600 17px Figtree, sans-serif"></label>
+<h2 style="margin: 6px 0 0; font: 700 20px Gabarito, sans-serif">Mots et indices</h2>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5"><div style="display: flex; gap: 8px"><input type="text" aria-label="Mot" value="{{r.w}}" onChange="{{r.setW}}" style="flex: 1 1 0; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 0 12px; border: 2px solid #C9D0F5; border-radius: 12px; color: #141B3D; font: 700 16px Figtree, sans-serif"><input type="text" aria-label="Indice" value="{{r.h}}" onChange="{{r.setH}}" style="flex: 1.9 1 0; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 0 12px; border: 2px solid #C9D0F5; border-radius: 12px; color: #141B3D; font: 400 16px Figtree, sans-serif"><button type="button" onClick="{{r.del}}" aria-label="Supprimer {{r.w}}" style="width: 48px; flex: none; border: 0; border-radius: 12px; background: #EDF0FF; color: #141B3D"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"></path></svg></button></div></sc-for>
+<button type="button" onClick="{{add}}" disabled="{{full}}" style="min-height: 50px; border: 2px dashed #2340C8; border-radius: 12px; background: #FFFFFF; color: #2340C8; font: 700 16px Figtree, sans-serif; cursor: pointer">{{addLab}}</button>
+</section>
+<section style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="border-radius: 22px; background: {{sky}}; color: #FFFFFF; padding: 24px 20px; min-height: 440px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 18px">
+<strong style="font: 800 26px/1.1 Gabarito, sans-serif; text-align: center">{{title}}</strong>
+<p style="margin: 0; text-align: center; font-size: 17px">{{rule}}</p>
+<sc-if value="{{big}}" hint-placeholder-val="{{ false }}"><div style="width: 100%; box-sizing: border-box; padding: 26px 18px; border-radius: 16px; background: #FFFFFF; color: #141B3D; text-align: center; font: 800 24px/1.2 Gabarito, sans-serif">{{big}}</div></sc-if>
+<div style="width: 100%; display: grid; grid-template-columns: repeat({{cols}}, minmax(0, 1fr)); gap: {{gap}}">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="6"><div style="min-height: {{th}}; box-sizing: border-box; padding: 6px; border-radius: {{rad}}; background: {{t.bg}}; color: {{t.fg}}; display: flex; align-items: center; justify-content: center; text-align: center; font: 700 {{fs}} Gabarito, sans-serif; overflow-wrap: anywhere">{{t.t}}</div></sc-for>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" onClick="{{publish}}" style="flex: 1 1 180px; min-height: 52px; border: 0; border-radius: 14px; background: #2340C8; color: #FFFFFF; font: 700 16px Figtree, sans-serif; cursor: pointer">Donner à 4e A</button><button type="button" style="flex: 1 1 180px; min-height: 52px; border: 2px solid #C9D0F5; border-radius: 14px; background: #FFFFFF; color: #141B3D; font: 700 16px Figtree, sans-serif">Imprimer la version papier</button></div>
+<p aria-live="polite" style="margin: 0; min-height: 24px; font-weight: 600">{{msg}}</p>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":780}}'>
+class Component extends DCLogic {
+constructor(p) {
+super(p);
+this.M = [['Paires', 'Associe chaque mot à son indice.', '#1B6B3C'], ['Quiz', 'Quel mot correspond à cet indice ?', '#A8551B'], ['Lettres mélangées', 'Remets les lettres dans l’ordre.', '#0F6E7C'], ['Bingo', 'Écoute l’indice et coche le bon mot.', '#16298A'], ['Mots cachés', 'Retrouve les mots dans la grille.', '#1B6B3C'], ['Cartes mémoire', 'Devine le mot, puis retourne la carte.', '#1C62BE']];
+this.state = { m: 0, title: 'Les métiers du chantier', msg: '', rows: [['maçon', 'Il monte les murs'], ['plombier', 'Il pose les tuyaux'], ['peintre', 'Il colore les murs'], ['architecte', 'Il dessine les plans'], ['menuisier', 'Il travaille le bois']] };
+}
+edit(i, k, val) { this.setState((s) => ({ msg: '', rows: s.rows.map((r, n) => { if (n !== i) return r; const c = r.slice(); c[k] = val; return c; }) })); }
+renderVals() {
+const s = this.state, R = s.rows.filter((r) => r[0].trim()), m = this.M[s.m], W = { bg: '#FFFFFF', fg: '#141B3D' }, Y = { bg: '#FFC21A', fg: '#141B3D' };
+let tiles = [], cols = 2, big = '', th = '58px', fs = '18px', gap = '10px', rad = '12px';
+const f = R[0] || ['mot', 'indice'];
+if (s.m === 0) { const hs = R.map((_, i) => R[(i + 2) % R.length]); R.forEach((r, i) => { tiles.push(Object.assign({ t: r[0] }, Y)); tiles.push(Object.assign({ t: hs[i][1] }, W)); }); th = '50px'; fs = '16px'; }
+if (s.m === 1) { big = f[1]; tiles = R.slice(0, 4).reverse().map((r) => Object.assign({ t: r[0] }, Y)); }
+if (s.m === 2) { const w = f[0].toUpperCase().split(''); big = f[1]; cols = Math.min(6, Math.max(3, w.length)); tiles = w.map((_, i) => w[(i * 2 + (w.length % 2 ? 1 : (i * 2 >= w.length ? 1 : 0))) % w.length]).map((t) => Object.assign({ t }, Y)); fs = '26px'; }
+if (s.m === 3) { cols = 3; tiles = R.map((r) => Object.assign({ t: r[0] }, W)); tiles.splice(4, 0, { t: 'Bonus', bg: '#C8401A', fg: '#FFFFFF' }); th = '72px'; fs = '16px'; }
+if (s.m === 4) { const n = Math.min(12, Math.max(8, ...R.map((r) => r[0].length))); cols = n; const z = 'EAOTIRNSLUPMDC'; R.slice(0, 6).forEach((r, j) => { const w = r[0].toUpperCase().replace(/[^A-ZÀ-Ü]/g, '').slice(0, n), o = (j * 2) % (n - w.length + 1); for (let i = 0; i < n; i++) tiles.push(Object.assign({ t: i >= o && i < o + w.length ? w[i - o] : z[(i * 5 + j * 3) % z.length] }, W)); }); th = '40px'; gap = '2px'; rad = '4px'; }
+if (s.m === 5) { big = f[1]; cols = 1; tiles = [Object.assign({ t: 'Retourner la carte' }, Y)]; }
+return {
+title: s.title, setTitle: (e) => this.setState({ title: e.target.value }), rule: m[1], sky: m[2], tiles, cols, big, th, fs, gap, rad, msg: s.msg,
+models: this.M.map((x, i) => ({ t: x[0], on: s.m === i, bg: s.m === i ? '#141B3D' : '#EDF0FF', fg: s.m === i ? '#FFFFFF' : '#141B3D', pick: () => this.setState({ m: i, msg: '' }) })),
+rows: s.rows.map((r, i) => ({ w: r[0], h: r[1], setW: (e) => this.edit(i, 0, e.target.value), setH: (e) => this.edit(i, 1, e.target.value), del: () => this.setState({ rows: s.rows.filter((_, n) => n !== i) }) })),
+add: () => this.setState({ rows: s.rows.concat([['', '']]) }), full: s.rows.length >= 6, addLab: s.rows.length >= 6 ? 'Six mots au plus dans cette maquette' : 'Ajouter un mot',
+publish: () => this.setState({ msg: R.length < 3 ? 'Il faut au moins trois mots.' : m[0] + ' « ' + s.title + ' » est disponible pour 4e A.' })
+};
+}
+}
+</script>
+</body>
+</html>
