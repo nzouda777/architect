@@ -1,0 +1,30 @@
+@layer base, ui;
+
+@layer ui {
+  .etiquette { display: block; font-weight: 700; }
+
+  .saisie {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 50px;
+    margin-top: 6px;
+    padding: 9px 14px;
+    border: 2px solid #AEB8E6;
+    border-radius: 13px;
+    background: #FFFFFF;
+    color: #141B3D;
+    font: 500 17px/1.4 var(--texte-bouton);
+  }
+
+  .saisie[aria-invalid="true"] { border-color: #C8401A; }
+  .saisie:disabled { background: #E9ECF6; color: #4A5275; cursor: not-allowed; }
+
+  .zone { resize: vertical; }
+  .h80 { min-height: 80px; }
+  .h90 { min-height: 90px; }
+  .h110 { min-height: 110px; }
+  .h130 { min-height: 130px; }
+  .h150 { min-height: 150px; }
+
+  .erreur { margin: 6px 0 0; color: #A32E0E; font-weight: 600; }
+}

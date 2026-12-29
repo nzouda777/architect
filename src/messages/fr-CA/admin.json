@@ -1,0 +1,181 @@
+{
+  "Admin": {
+    "navigation": "Navigation administration",
+    "nom": "Architect",
+    "support": "Support",
+    "annonces": "Annonces",
+    "equipe": "Équipe et droits",
+    "connexions": "Voir les tentatives de connexion",
+    "creerTournoi": "Créer un tournoi",
+    "filtrer": "Filtrer",
+    "chercherPartout": "Chercher partout",
+    "filtrerListe": "Filtrer cette liste",
+    "graphique": {
+      "titre": "Parties jouées par jour",
+      "ceMois": "Ce mois",
+      "moisPrecedent": "Mois précédent"
+    },
+    "aTraiter": "À traiter aujourd'hui",
+    "parcours": {
+      "titre": "Du premier essai à l'abonnement",
+      "texte": "La plus grosse perte se produit avant la création du premier jeu."
+    },
+    "services": "État des services",
+    "lignes": "{nombre, plural, one {# ligne affichée} other {# lignes affichées}}",
+    "lignesExemple": "{nombre, plural, one {# ligne affichée} other {# lignes affichées}}, extrait d’exemple",
+    "vues": {
+      "home": {
+        "menu": "Vue d’ensemble",
+        "titre": "Bonjour {prenom}, tout fonctionne",
+        "sousTitre": "{nombre} contenus attendent votre relecture. L’activité dépasse celle du mois dernier.",
+        "chiffres": [
+          "Élèves actifs, 7 jours",
+          "Enseignants actifs",
+          "Écoles abonnées",
+          "Revenu mensuel récurrent"
+        ]
+      },
+      "users": {
+        "menu": "Utilisateurs",
+        "titre": "Utilisateurs",
+        "sousTitre": "Créer, suspendre, changer un rôle ou rétablir un accès.",
+        "chiffres": [
+          "Élèves",
+          "Enseignants",
+          "Parents"
+        ],
+        "colonnes": [
+          "Nom",
+          "Rôle",
+          "École",
+          "Statut",
+          "Action"
+        ],
+        "faire": "Suspendre",
+        "fait": "Suspendu"
+      },
+      "schools": {
+        "menu": "Écoles",
+        "titre": "Écoles",
+        "sousTitre": "Licences, classes et dates de renouvellement par province.",
+        "chiffres": [
+          "Écoles abonnées",
+          "Classes ouvertes",
+          "Renouvellements"
+        ],
+        "colonnes": [
+          "École",
+          "Province",
+          "Élèves",
+          "Licence jusqu’au",
+          "Action"
+        ],
+        "faire": "Relancer",
+        "fait": "Relance prête"
+      },
+      "games": {
+        "menu": "Jeux et modèles",
+        "titre": "Jeux et modèles",
+        "sousTitre": "Activer un modèle, le réserver à un niveau ou le retirer partout.",
+        "chiffres": [
+          "Modèles de jeu",
+          "Jeux d’Architect",
+          "Jeux d’enseignants"
+        ],
+        "colonnes": [
+          "Modèle",
+          "Matières",
+          "Jeux créés",
+          "Parties terminées",
+          "Action"
+        ],
+        "faire": "Désactiver",
+        "fait": "Désactivé"
+      },
+      "review": {
+        "menu": "À valider",
+        "titre": "Contenus à valider",
+        "sousTitre": "Un jeu partagé avec toutes les écoles est relu avant d’être visible.",
+        "chiffres": [
+          "En attente",
+          "Délai moyen",
+          "Signalements"
+        ],
+        "colonnes": [
+          "Contenu",
+          "Auteur",
+          "Origine",
+          "À vérifier",
+          "Action"
+        ],
+        "faire": "Approuver",
+        "fait": "Approuvé"
+      },
+      "ai": {
+        "menu": "Moteur IA",
+        "titre": "Moteur IA",
+        "sousTitre": "Les enseignants déposent un cours, l’IA propose du contenu pour chaque type de jeu.",
+        "chiffres": [
+          "Jeux préparés ce mois",
+          "Publiés après relecture",
+          "Budget utilisé"
+        ]
+      },
+      "chal": {
+        "menu": "Tournois",
+        "titre": "Tournois",
+        "sousTitre": "Programmer un tournoi, vérifier les scores et valider les gagnants.",
+        "chiffres": [
+          "Tournois ouverts",
+          "Participants",
+          "Scores à vérifier"
+        ],
+        "colonnes": [
+          "Tournoi",
+          "Ligue",
+          "Fin",
+          "Contrôle",
+          "Action"
+        ],
+        "faire": "Valider",
+        "fait": "Validé"
+      },
+      "pay": {
+        "menu": "Abonnements",
+        "titre": "Abonnements et paiements",
+        "sousTitre": "Paiements, reçus avec taxes, échecs et remboursements.",
+        "chiffres": [
+          "Familles abonnées",
+          "Écoles",
+          "Paiements en échec"
+        ],
+        "colonnes": [
+          "Client",
+          "Offre",
+          "Moyen",
+          "Statut",
+          "Action"
+        ],
+        "faire": "Vérifier",
+        "fait": "Vérifié"
+      },
+      "log": {
+        "menu": "Sécurité et journal",
+        "titre": "Sécurité et journal",
+        "sousTitre": "Chaque accès aux renseignements d’un élève est enregistré et ne peut pas être effacé.",
+        "chiffres": [
+          "Incident ouvert",
+          "Administrateurs",
+          "Demandes d’accès"
+        ],
+        "colonnes": [
+          "Moment",
+          "Personne",
+          "Opération",
+          "Motif",
+          ""
+        ]
+      }
+    }
+  }
+}

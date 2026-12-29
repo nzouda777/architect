@@ -1,0 +1,113 @@
+{
+  "Monde": {
+    "avatar": "Avatar de {prenom}",
+    "niveau": "{prenom}, niveau {niveau}",
+    "briques": "{nombre} briques",
+    "principale": "Principale",
+    "maMaison": "Ma maison",
+    "mesClasses": "Mes classes",
+    "tournois": "Tournois",
+    "moi": "Moi",
+    "ouJouer": "Où pars-tu jouer ?",
+    "archipel": "Vers l'archipel du savoir",
+    "iles": {
+      "mots": {
+        "nom": "Forêt des mots",
+        "detail": "Trouver le mot"
+      },
+      "calcul": {
+        "nom": "Chantier des nombres",
+        "detail": "La tour de calcul"
+      },
+      "paires": {
+        "nom": "Ferme des paires",
+        "detail": "Retrouve les familles"
+      },
+      "tri": {
+        "nom": "Marché du tri",
+        "detail": "Range au bon étal"
+      },
+      "phrase": {
+        "nom": "Pont des phrases",
+        "detail": "Remets les mots en ordre"
+      },
+      "phare": {
+        "nom": "Phare du savoir",
+        "detail": "Quiz sur le Canada"
+      },
+      "eau": {
+        "nom": "Île de ma classe",
+        "detail": "Jeu créé pour {classe}"
+      },
+      "observatoire": {
+        "nom": "Observatoire",
+        "detail": "S'ouvre au niveau 6"
+      }
+    },
+    "mission": "Mission de {classe}",
+    "partir": "Partir en mission",
+    "retour": "Retour aux îles",
+    "points": "{score} points",
+    "briko": "Briko, ton guide",
+    "jeux": {
+      "mots": {
+        "titre": "Forêt des mots",
+        "consigne": "Touche la première puis la dernière lettre d’un mot."
+      },
+      "calcul": {
+        "titre": "La tour de calcul",
+        "consigne": "Chaque bonne réponse ajoute un étage."
+      },
+      "phare": {
+        "titre": "Phare du savoir",
+        "consigne": "Réponds juste pour élever le phare."
+      },
+      "tri": {
+        "titre": "Marché du tri",
+        "consigne": "Touche le bon étal pour chaque produit."
+      },
+      "eau": {
+        "titre": "Les états de l’eau",
+        "consigne": "Jeu de ta classe : solide, liquide ou gaz ?"
+      },
+      "paires": {
+        "titre": "Ferme des paires",
+        "consigne": "Retrouve chaque mère et son petit."
+      },
+      "phrase": {
+        "titre": "Pont des phrases",
+        "consigne": "Pose les mots dans l’ordre. Touche un mot posé pour le retirer."
+      }
+    },
+    "guide": {
+      "exact": "Exact ! La tour monte.",
+      "faux": "Pas tout à fait. {explication}",
+      "question": "Question {rang} sur {total}",
+      "pasIci": "{produit} ne va pas ici. Essaie un autre étal.",
+      "range": "Bien rangé !",
+      "fin": "Partie terminée !",
+      "cherche": "Cherche sa famille.",
+      "reunie": "{a} et {b} : la famille est réunie !",
+      "pasEnsemble": "{a} et {b} ne vont pas ensemble. Retiens leur place.",
+      "resteMots": "Il reste des mots à poser.",
+      "tremble": "Le pont tremble : vérifie l’ordre des mots.",
+      "phraseSuivante": "Bravo ! Phrase suivante.",
+      "derniereLettre": "Maintenant, touche la dernière lettre.",
+      "dejaTrouve": "{mot} est déjà trouvé.",
+      "pasDeMot": "Pas de mot ici. Essaie encore !",
+      "motTrouve": "Bravo, {mot} !",
+      "motBonus": "Mot bonus : {mot} !"
+    },
+    "continuer": "Continuer",
+    "tour": "La tour monte d'un étage à chaque bonne réponse",
+    "carteCachee": "Carte cachée {rang}",
+    "traverser": "Traverser le pont",
+    "motsForet": "Mots de la forêt",
+    "motsBonus": "Trois autres mots se cachent dans la grille. Chacun rapporte 5 points bonus.",
+    "maisonAgrandie": "Maison agrandie",
+    "gain": "Ta maison gagne {nombre} briques",
+    "bilan": "Tu as marqué {score} points sur {max}.",
+    "rejouer": "Rejouer",
+    "autreIle": "Choisir une autre île"
+  }
+}

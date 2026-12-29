@@ -1,0 +1,27 @@
+{
+  "AboGestion": {
+    "titre": "Votre abonnement est actif",
+    "sousTitre": "Offre {offre}, payée chaque mois",
+    "prochain": "Prochain paiement",
+    "date": "le {date}, taxes comprises",
+    "changerOffre": "Changer d'offre",
+    "moyen": "Moyen de paiement",
+    "carte": "Carte",
+    "finitPar": "Finit par {fin}",
+    "expire": "Expire en {date}",
+    "changerCarte": "Changer de carte",
+    "recus": "Reçus",
+    "remboursement": "Demander un remboursement",
+    "colonnes": {
+      "date": "Date",
+      "offre": "Offre",
+      "montant": "Montant",
+      "statut": "Statut"
+    },
+    "paye": "Payé",
+    "voirRecu": "Voir le reçu",
+    "arreterTitre": "Arrêter l'abonnement",
+    "arreterTexte": "Vous gardez l'accès jusqu'à la fin de la période payée. Les progrès de {prenom} sont conservés.",
+    "arreter": "Arrêter"
+  }
+}

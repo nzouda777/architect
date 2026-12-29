@@ -1,0 +1,17 @@
+@layer base, ui;
+
+@layer ui {
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #FFFFFF;
+    font: 800 24px/1 var(--titre);
+    text-decoration: none;
+  }
+
+  .surClair { color: #141B3D; }
+  .courriel { font-size: 22px; }
+  .page { font-size: 26px; }
+  .centre { font-size: 28px; }
+}

@@ -1,0 +1,6 @@
+.page { max-width: 1240px; margin: 0 auto; padding: 32px 16px; display: flex; flex-direction: column; gap: 24px; background: #F4F6FD; color: #141B3D; font: 400 16px/1.5 var(--texte); }
+.boutons { display: grid; grid-template-columns: 24px repeat(6, max-content); gap: 12px; align-items: center; overflow-x: auto; padding: 8px; }
+.etat { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.nom { font-size: 14px; color: #4A5275; }
+.nuit { padding: 12px; border-radius: 16px; background: #0D1B55; }
+.icones { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 16px; }

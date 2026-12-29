@@ -1,0 +1,335 @@
+{
+  "Accueil": {
+    "heros": {
+      "titre": "Votre cours de demain est déjà un jeu",
+      "texte": "Donnez votre leçon à Architect. Il prépare un jeu, vous le relisez, vos élèves révisent. Vous voyez aussitôt qui a besoin d'aide.",
+      "courriel": "Votre courriel",
+      "bouton": "Créer mon premier jeu",
+      "gratuit": "Gratuit pour l'enseignant. Sans carte de crédit. Aucune publicité."
+    },
+    "cartes": {
+      "pret": "Prêt à relire",
+      "elements": "8 éléments tirés de votre leçon",
+      "valider": "Valider",
+      "modifier": "Modifier",
+      "aider": "3 élèves à aider",
+      "felix": "Félix",
+      "jacob": "Jacob",
+      "naomi": "Naomi"
+    },
+    "promesses": {
+      "cours": {
+        "titre": "Votre cours, pas le nôtre",
+        "texte": "Texte, Word, PDF ou photo"
+      },
+      "validation": {
+        "titre": "Vous validez tout",
+        "texte": "Rien ne part sans votre accord"
+      },
+      "loi": {
+        "titre": "Pensé pour la Loi 25",
+        "texte": "Consentement parental intégré"
+      },
+      "appareils": {
+        "titre": "Tous les appareils",
+        "texte": "Chromebook, iPad, cellulaire"
+      }
+    },
+    "comparer": {
+      "titre": "Préparer une bonne révision ne devrait pas prendre votre soirée",
+      "etiquette": "Comparer",
+      "sans": "Sans Architect",
+      "avec": "Avec Architect",
+      "jours": {
+        "sans": [
+          {
+            "nom": "Dimanche soir",
+            "texte": "Vous cherchez des idées, puis vous recopiez votre leçon dans une fiche."
+          },
+          {
+            "nom": "Lundi",
+            "texte": "Vous imprimez, vous découpez, vous plastifiez."
+          },
+          {
+            "nom": "Mercredi",
+            "texte": "La moitié du groupe a fini en cinq minutes, l’autre attend votre aide."
+          },
+          {
+            "nom": "Vendredi",
+            "texte": "Vous corrigez pour découvrir qui n’avait pas compris."
+          }
+        ],
+        "avec": [
+          {
+            "nom": "Dimanche",
+            "texte": "Vous collez votre leçon. Un jeu est proposé, vous le relisez."
+          },
+          {
+            "nom": "Lundi",
+            "texte": "La classe joue, sur appareil ou sur papier."
+          },
+          {
+            "nom": "Mercredi",
+            "texte": "Chaque élève reçoit une difficulté qui lui convient."
+          },
+          {
+            "nom": "Mercredi, encore",
+            "texte": "Vous savez déjà qui revoir, et sur quelle notion."
+          }
+        ]
+      }
+    },
+    "gestes": {
+      "titre": "De la leçon au jeu, en quatre gestes",
+      "liste": [
+        {
+          "nom": "Donnez votre leçon",
+          "texte": "Collez, importez ou photographiez."
+        },
+        {
+          "nom": "Choisissez un jeu",
+          "texte": "Architect explique pourquoi il convient."
+        },
+        {
+          "nom": "Relisez",
+          "texte": "Vous corrigez et validez chaque ligne."
+        },
+        {
+          "nom": "Aidez au bon moment",
+          "texte": "Le suivi vous montre où agir."
+        }
+      ],
+      "lecon": {
+        "titre": "Les états de l'eau",
+        "texte": "L'eau existe sous trois états : <n>solide</n>, <n>liquide</n> et <n>gazeux</n>. Quand il fait très froid, elle gèle et devient de la <n>glace</n>.",
+        "note": "Architect repère les notions et cite la phrase d'origine."
+      },
+      "modeles": [
+        {
+          "signe": "3",
+          "nom": "Marché du tri",
+          "texte": "Votre leçon classe l’eau en trois états."
+        },
+        {
+          "signe": "?",
+          "nom": "Tour de quiz",
+          "texte": "Quatre notions se vérifient par une question."
+        },
+        {
+          "signe": "ab",
+          "nom": "Trouver le mot",
+          "texte": "Pour réviser glace, vapeur et neige."
+        }
+      ],
+      "lignes": [
+        {
+          "nom": "Glaçon",
+          "reponse": "Solide"
+        },
+        {
+          "nom": "Pluie",
+          "reponse": "Liquide"
+        },
+        {
+          "nom": "Vapeur",
+          "reponse": "Gaz"
+        },
+        {
+          "nom": "Neige",
+          "reponse": "Solide"
+        }
+      ],
+      "valide": "Validé",
+      "valider": "Valider",
+      "suivi": {
+        "titre": "4e A, après la partie",
+        "colonnes": [
+          "Élève",
+          "Solide",
+          "Liquide",
+          "Gaz"
+        ],
+        "alerte": "Félix et Jacob confondent liquide et gaz. Un jeu plus court est prêt."
+      }
+    },
+    "jouer": {
+      "titre": "Jouez à la place de vos élèves",
+      "texte": "C'est la vraie carte des jeux. Choisissez une île et faites une partie, sans compte.",
+      "bouton": "Créer un jeu pour ma classe"
+    },
+    "gains": {
+      "titre": "Ce que chacun y gagne",
+      "maison": {
+        "titre": "L'élève a envie de recommencer",
+        "texte": "Chaque exercice réussi ajoute une brique à sa maison. Il voit son travail grandir, partie après partie."
+      },
+      "erreur": {
+        "titre": "L'élève comprend son erreur tout de suite",
+        "texte": "Une explication courte, puis un nouvel essai."
+      },
+      "suivi": {
+        "titre": "Vous savez qui aider, et sur quoi",
+        "texte": "Le suivi montre d'abord les élèves en difficulté, avec l'erreur la plus fréquente.",
+        "lien": "Voir le suivi de classe"
+      },
+      "fiches": {
+        "titre": "Vos documents restent à vous",
+        "texte": "Chaque fiche se télécharge en Word ou en PowerPoint, prête à modifier et à imprimer.",
+        "lien": "Voir une fiche modifiable"
+      },
+      "parents": {
+        "titre": "Les parents suivent sans s'inquiéter",
+        "texte": "Leur accord d'abord, un temps de jeu choisi, et un bilan clair chaque semaine.",
+        "lien": "Voir l'espace parent"
+      },
+      "dessin": "Une maison construite brique par brique",
+      "bulle": "7 × 8 = 56, car 7 × 7 = 49 et 49 + 7 = 56."
+    },
+    "heures": {
+      "titre": "Combien d'heures récupérez-vous ?",
+      "texte": "Déplacez les curseurs selon votre réalité.",
+      "jeux": "Jeux ou fiches de révision par semaine : {nombre}",
+      "minutes": "Temps de préparation actuel : {minutes} minutes chacun",
+      "environ": "Vous pourriez récupérer environ",
+      "parMois": "par mois, pour vos élèves ou pour vous.",
+      "note": "Estimation sur 4 semaines, avec 10 minutes de relecture par jeu. Cette durée est une hypothèse, que le pilote vérifiera."
+    },
+    "preuves": {
+      "titre": "Pourquoi le jeu peut améliorer les résultats",
+      "texte": "Dans une synthèse de 19 études, l'élève moyen qui apprend avec le jeu dépasserait environ 69 élèves sur 100 qui apprennent sans.",
+      "source": "Sailer et Homner, effet de 0,49 sur les connaissances. <lien>Méthode et sources</lien>",
+      "dessin": "Sur cent élèves, l'élève moyen passe environ de la 50e à la 69e place",
+      "raisons": [
+        {
+          "titre": "Se tester aide à retenir",
+          "texte": "Chercher une réponse fixe mieux la leçon que la relire. Chaque jeu interroge l'élève sur le cours vu en classe."
+        },
+        {
+          "titre": "Corriger vite fait progresser",
+          "texte": "L'explication arrive pendant la partie, pas une semaine plus tard sur une copie."
+        },
+        {
+          "titre": "Nous mesurons avant de promettre",
+          "texte": "Ces études portent sur des méthodes, pas sur Architect. Le pilote comparera les élèves avant et après, et nous publierons le résultat."
+        }
+      ]
+    },
+    "comparatif": {
+      "titre": "Comparez avant de choisir",
+      "critere": "Ce qui compte",
+      "colonnes": [
+        "Architect",
+        "Quiz en ligne",
+        "Fiche faite main"
+      ],
+      "rangees": [
+        {
+          "critere": "Part de votre propre leçon",
+          "cellules": [
+            "Oui, avec l'IA",
+            "Selon l'outil",
+            "Oui, à la main"
+          ]
+        },
+        {
+          "critere": "Correction immédiate pour l'élève",
+          "cellules": [
+            "Oui, expliquée",
+            "Souvent",
+            "Non"
+          ]
+        },
+        {
+          "critere": "Suivi par élève et par notion",
+          "cellules": [
+            "Oui",
+            "Selon l'offre",
+            "À compiler"
+          ]
+        },
+        {
+          "critere": "Fiches Word et PowerPoint modifiables",
+          "cellules": [
+            "Oui",
+            "Rarement",
+            "Oui"
+          ]
+        },
+        {
+          "critere": "Accord parental avant 14 ans intégré",
+          "cellules": [
+            "Oui",
+            "Selon l'outil",
+            "Sans objet"
+          ]
+        }
+      ]
+    },
+    "offres": {
+      "titre": "Commencez gratuitement",
+      "facturation": "Facturation",
+      "mois": "Par mois",
+      "an": "Par an, 2 mois offerts",
+      "note": "Dollars canadiens, taxes en sus. Tarifs prévus pour le lancement ; le pilote est gratuit.",
+      "enseignant": {
+        "nom": "Enseignant",
+        "unite": "sans limite de durée",
+        "texte": "Une classe, tous les défis et 5 jeux créés avec l’IA par mois.",
+        "bouton": "Créer mon premier jeu"
+      },
+      "pro": {
+        "nom": "Enseignant Pro",
+        "unite": "par mois",
+        "texte": "Classes et exports illimités, 60 jeux créés avec l’IA par mois.",
+        "bouton": "Voir le détail"
+      },
+      "famille": {
+        "nom": "Famille",
+        "unite": "par mois, jusqu’à 3 enfants",
+        "texte": "Tous les jeux à la maison et un bilan chaque semaine.",
+        "bouton": "Voir le détail"
+      },
+      "ecole": {
+        "nom": "École",
+        "unite": "par élève et par an",
+        "texte": "Tous les comptes, la vue de direction et la formation.",
+        "bouton": "Nous parler"
+      }
+    },
+    "questions": {
+      "titre": "Vos questions, nos réponses",
+      "contact": "Parler à une personne",
+      "liste": [
+        {
+          "question": "Est-ce que je garde le contrôle sur le contenu ?",
+          "reponse": "Oui. Aucun jeu ne part sans votre validation, ligne par ligne. Vous pouvez aussi créer un jeu sans l’IA."
+        },
+        {
+          "question": "Et si l’IA se trompe ?",
+          "reponse": "Cela arrive. Chaque question indique la phrase de votre leçon dont elle vient, et une question sans source est signalée."
+        },
+        {
+          "question": "Est-ce conforme à la Loi 25 ?",
+          "reponse": "Architect est conçu pour la respecter : accord du parent avant 14 ans, peu de renseignements, aucune publicité. L’évaluation complète sera terminée avant l’ouverture aux écoles."
+        },
+        {
+          "question": "Faut-il un appareil par élève ?",
+          "reponse": "Non. Les élèves peuvent partager un appareil, jouer ensemble au tableau ou utiliser la version papier."
+        },
+        {
+          "question": "Mes élèves vont-ils seulement jouer ?",
+          "reponse": "Chaque partie travaille une notion de votre leçon. Les briques récompensent les exercices réussis, pas le temps passé."
+        },
+        {
+          "question": "Puis-je arrêter quand je veux ?",
+          "reponse": "Oui, en ligne et sans appel. Vos jeux et vos fiches restent téléchargeables."
+        }
+      ]
+    },
+    "final": {
+      "titre": "Votre prochaine leçon mérite un jeu",
+      "texte": "Créez-le maintenant. Vous ne payez rien et vous pouvez arrêter quand vous voulez.",
+      "bouton": "Créer mon premier jeu"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+@layer base, ui;
+
+@layer ui {
+  .entete { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 16px clamp(14px, 3vw, 36px); }
+  .profil { display: flex; align-items: center; gap: 10px; color: #FFFFFF; text-decoration: none; font-weight: 700; }
+  .menu { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .entree {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 14px;
+    background: #16298A;
+    color: #FFFFFF;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .entree[aria-current="page"] { background: #FFC21A; color: #141B3D; }
+
+  .rond {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #141B3D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .contenu { position: relative; flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 12px clamp(14px, 3vw, 36px) 60px; }
+  .sansEntete { padding-top: 34px; }
+
+  @media (max-width: 700px) {
+    .menu { order: 9; width: 100%; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+    .entree {
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      min-height: 60px;
+      padding: 6px 2px;
+      font-size: 14px;
+      line-height: 1.1;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    .profil { margin-right: auto; }
+  }
+}

@@ -1,0 +1,44 @@
+@layer base, ui;
+
+@layer ui {
+  .avatar {
+    flex: none;
+    border-radius: 50%;
+    color: #141B3D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .a38 { width: 38px; height: 38px; background: #FFC21A; font-size: 13px; }
+  .a42 { width: 42px; height: 42px; background: #CBD4FF; font-size: 15px; }
+  .a52 { width: 52px; height: 52px; background: #FFC21A; font-size: 18px; }
+
+  .portrait { flex: none; }
+
+  .rond { flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .r48 { width: 48px; height: 48px; }
+  .r56 { width: 56px; height: 56px; }
+  .r64 { width: 64px; height: 64px; }
+  .r72 { width: 72px; height: 72px; }
+  .r82 { width: 82px; height: 82px; }
+  .r84 { width: 84px; height: 84px; }
+  .r86 { width: 86px; height: 86px; }
+  .r96 { width: 96px; height: 96px; }
+  .r104 { width: 104px; height: 104px; }
+  .r110 { width: 110px; height: 110px; }
+  .r150 { width: 150px; height: 150px; }
+
+  .reussite { background: #D3F1E2; color: #1B6B3C; }
+  .info { background: #DFE5FF; color: #2340C8; }
+  .attente { background: #FFE9AF; color: #5C4200; }
+  .alerte { background: #FBDDD3; color: #8F2A0C; }
+  .lac { background: #D5F0F4; color: #0F6E7C; }
+  .neutre { background: #E9ECF6; color: #141B3D; }
+  .eteint { background: #E9ECF6; color: #8A94C4; }
+  .jaune { background: #FFC21A; color: #141B3D; }
+  .vert { background: #BFE8CB; color: #141B3D; }
+  .ciel { background: #CBD4FF; color: #141B3D; }
+  .saumon { background: #F7A98A; color: #141B3D; }
+}

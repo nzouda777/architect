@@ -1,0 +1,26 @@
+@layer base, ui;
+
+@layer ui {
+  .titre { margin: 0; }
+  .page { font: 800 clamp(30px, 3.4vw, 40px)/1.1 var(--titre); text-wrap: balance; }
+  .eleve { font: 800 clamp(32px, 3.8vw, 46px)/1.1 var(--titre); text-wrap: balance; }
+  .vitrine { font: 800 clamp(38px, 4.8vw, 62px)/1.04 var(--titre); text-wrap: balance; }
+  .bloc { font: 800 clamp(29px, 3.4vw, 44px)/1.08 var(--titre); text-wrap: balance; }
+  .courriel { font: 800 30px/1.1 var(--titre); text-wrap: balance; }
+  .section { font: 700 24px/1.2 var(--titre); }
+  .sous { font: 700 19px/1.25 var(--titre); }
+
+  .texte { margin: 0; }
+  .t14 { font-size: 14px; }
+  .t15 { font-size: 15px; }
+  .t16 { font-size: 16px; }
+  .t17 { font-size: 17px; }
+  .t18 { font-size: 18px; }
+  .t19 { font-size: 19px; }
+  .t20 { font-size: 20px; }
+  .t21 { font-size: 21px; }
+  .gris { color: #4A5275; }
+
+  .couple { min-width: 0; }
+  .coupleTitre { display: block; font-size: 17px; }
+}

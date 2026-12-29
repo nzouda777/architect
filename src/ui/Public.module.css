@@ -1,0 +1,101 @@
+@layer base, ui;
+
+@layer ui {
+  .entete {
+    position: relative;
+    z-index: 10;
+    background: #0D1B55;
+    color: #FFFFFF;
+    font-family: var(--texte);
+    font-size: 16px;
+  }
+
+  .enteteLigne { max-width: 1240px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 16px; }
+  .menu { display: flex; gap: 28px; margin: 0 auto; }
+  .menu a,
+  .connexion { color: #FFFFFF; font-weight: 600; padding: 12px 0; text-decoration: none; }
+  .menu a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .acces { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+
+  .essai {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 16px;
+    white-space: nowrap;
+    border-radius: 14px;
+    background: #FFC21A;
+    color: #141B3D;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .repli { display: none; }
+
+  .bouton {
+    list-style: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: #2B3773;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .bouton::-webkit-details-marker { display: none; }
+  .tiroir { position: absolute; z-index: 20; left: 0; right: 0; top: 74px; background: #0D1B55; padding: 8px 20px 20px; }
+  .tiroir a { display: flex; align-items: center; min-height: 52px; color: #FFFFFF; font-weight: 600; font-size: 18px; text-decoration: none; }
+
+  @media (max-width: 900px) {
+    .menu,
+    .connexion { display: none; }
+    .repli { display: block; }
+  }
+
+  .pied { background: #0A1440; color: #FFFFFF; font-family: var(--texte); font-size: 16px; line-height: 1.5; }
+
+  .colonnes {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 60px 20px 36px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 32px;
+  }
+
+  .colonnes a { color: #FFFFFF; text-decoration: none; display: flex; align-items: center; min-height: 38px; }
+  .pied a:hover { text-decoration: underline; }
+  .marque { grid-column: span 2; max-width: 330px; }
+  .marqueNom { font: 800 28px/1.1 var(--titre); }
+  .marqueTexte { margin: 12px 0 0; color: #D5DBF7; }
+  .bas { max-width: 1240px; margin: 0 auto; padding: 18px 20px 28px; border-top: 1px solid #2B3773; color: #D5DBF7; font-size: 15px; }
+  .bas a { display: inline; min-height: 38px; color: #FFFFFF; text-decoration: underline; }
+
+  .apercu {
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    width: calc(1280px * var(--k));
+    height: calc(var(--h) * var(--k));
+  }
+
+  .apercu > div { width: 1280px; height: var(--h); transform-origin: 0 0; transform: scale(var(--k)); }
+
+  .site { --k: .5; border-radius: 20px; box-shadow: 0 24px 60px rgba(20, 27, 61, .22); }
+  .heros { --k: .52; border-radius: 18px; }
+  .grand { --k: .8; border-radius: 22px; }
+
+  @media (max-width: 1180px) {
+    .site { --k: .4; }
+    .heros { --k: .42; }
+    .grand { --k: .6; }
+  }
+
+  @media (max-width: 700px) {
+    .site { --k: .272; }
+    .heros { --k: .26; }
+    .grand { --k: .252; }
+  }
+}

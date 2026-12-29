@@ -1,0 +1,12 @@
+.montant { font: 800 44px/1 var(--titre); }
+
+.carte {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #141B3D;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.numero { margin: 0; font-size: 17px; font-weight: 700; }
+.arret { flex: 1 1 320px; }

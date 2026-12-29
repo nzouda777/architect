@@ -1,0 +1,32 @@
+{
+  "ElvMaison": {
+    "titre": "Ma maison",
+    "niveau": "Niveau {niveau} : le toit est posé. Encore 60 briques pour ouvrir le quartier.",
+    "briques": "{nombre} briques",
+    "dessin": "Ma maison et mes décors",
+    "poser": "Poser ou retirer",
+    "regle": "Les briques se gagnent en jouant. On ne peut pas les acheter.",
+    "decors": {
+      "erable": {
+        "nom": "Un érable",
+        "prix": "20 briques"
+      },
+      "cloture": {
+        "nom": "Une clôture",
+        "prix": "15 briques"
+      },
+      "drapeau": {
+        "nom": "Un drapeau",
+        "prix": "10 briques"
+      },
+      "chat": {
+        "nom": "Un chat",
+        "prix": "30 briques"
+      },
+      "serre": {
+        "nom": "Une serre",
+        "prix": "60 briques"
+      }
+    }
+  }
+}

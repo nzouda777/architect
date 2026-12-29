@@ -1,0 +1,13 @@
+@layer base, ui;
+
+@layer ui {
+  .defile { overflow-x: auto; }
+  .tableau { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 16px; }
+  .min560 { min-width: 560px; }
+  .min600 { min-width: 600px; }
+  .min820 { min-width: 820px; }
+
+  .tableau thead th { padding: 10px 12px; text-align: left; font-size: 15px; font-weight: 600; color: #4A5275; }
+  .tableau tbody th { padding: 13px 12px; text-align: left; border-top: 1px solid #E4E8F7; }
+  .tableau tbody td { padding: 13px 12px; border-top: 1px solid #E4E8F7; }
+}

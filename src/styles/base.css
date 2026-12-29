@@ -1,0 +1,73 @@
+@layer base, ui;
+
+/* Couleurs relevées dans reference/source. Une couleur employée par un seul dessin reste dans ce dessin. */
+:root {
+  --encre: #141B3D;
+  --gris: #4A5275;
+  --gris-pale: #6A7194;
+  --blanc: #FFFFFF;
+  --bleu: #2340C8;
+  --bleu-nuit: #16298A;
+  --nuit: #0D1B55;
+  --nuit-pied: #0A1440;
+  --nuit-trait: #2B3773;
+  --jaune: #FFC21A;
+  --brique: #C8401A;
+  --brique-claire: #F0764B;
+  --vert: #1B6B3C;
+  --lac: #0F6E7C;
+  --ambre: #E5A200;
+  --fond: #F4F6FD;
+  --fond-bleu: #EDF0FF;
+  --fond-segment: #E4E9FF;
+  --trait: #E4E8F7;
+  --bord: #C9D0F5;
+  --bord-champ: #AEB8E6;
+  --bord-choix: #DDE1F3;
+  --bord-danger: #F0B7A5;
+  --danger: #A32E0E;
+  --inactif: #7C86B0;
+
+  --menu-enseignant: #16298A;
+  --menu-famille: #0F5561;
+  --menu-ecole: #3A2466;
+  --menu-administration: #101A45;
+
+  /* Paires fond et texte des étiquettes et des notes. */
+  --info-fond: #DFE5FF;
+  --info-texte: #1B33A6;
+  --reussite-fond: #D3F1E2;
+  --reussite-texte: #0F5A3C;
+  --attente-fond: #FFE9AF;
+  --attente-texte: #5C4200;
+  --alerte-fond: #FBDDD3;
+  --alerte-texte: #8F2A0C;
+  --neutre-fond: #E9ECF6;
+  --neutre-texte: #3A4265;
+
+  --titre: var(--gabarito), var(--gabarito-ext), sans-serif;
+  /* Texte courant, puis texte des boutons et des champs : les maquettes n'ont pas le même repli. */
+  --texte: var(--figtree), var(--figtree-ext), system-ui, sans-serif;
+  --texte-bouton: var(--figtree), var(--figtree-ext), sans-serif;
+}
+
+@layer base {
+  body {
+    margin: 0;
+  }
+
+  a {
+    color: #2340C8;
+  }
+
+  a:hover {
+    color: #16298A;
+  }
+
+  /* Double anneau, visible sur fond clair comme sur fond foncé. */
+  :focus-visible {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 0;
+    box-shadow: 0 0 0 6px #141B3D;
+  }
+}

@@ -1,0 +1,29 @@
+import type { Vue } from "@/ecrans/admin/Admin/vues";
+import { Textes } from "@/i18n/Textes";
+import type { Registre } from "../types";
+
+const vue = async (v: Vue) => {
+  const [{ Admin }, f] = await Promise.all([import("@/ecrans/admin/Admin/Admin"), import("@/fixtures/Admin")]);
+  return (
+    <Textes lots={["admin"]}>
+      <Admin vue={v} administrateur={f.ADMINISTRATRICE} pastilles={f.PASTILLES} contenu={f.CONTENUS[v]} accueil={v === "home" ? f.ACCUEIL : undefined} exemple />
+    </Textes>
+  );
+};
+/** Dans les maquettes, ces vues sont posées dans un bloc de la hauteur de l'écran. */
+function seule(v: Vue) {
+  return async function VueSeule() {
+    return <div style={{ minHeight: "100vh" }}>{await vue(v)}</div>;
+  };
+}
+
+export const admin: Registre = {
+  Admin: () => vue("home"),
+  AdminUsers: seule("users"),
+  AdminEcoles: seule("schools"),
+  AdminJeux: seule("games"),
+  AdminContenus: seule("review"),
+  AdminTournois: seule("chal"),
+  AdminPaiements: seule("pay"),
+  AdminJournal: seule("log"),
+};

@@ -1,0 +1,32 @@
+{
+  "CptConnexion": {
+    "ongletTitre": "Connexion",
+    "titre": "Bonjour ! Qui se connecte ?",
+    "profil": "Profil",
+    "profils": {
+      "eleve": {
+        "nom": "Élève",
+        "detail": "Avec un code ou une carte"
+      },
+      "enseignant": {
+        "nom": "Enseignant",
+        "detail": "Avec le courriel de l'école"
+      },
+      "parent": {
+        "nom": "Parent",
+        "detail": "Pour suivre son enfant"
+      },
+      "ecole": {
+        "nom": "École",
+        "detail": "Direction et secrétariat"
+      }
+    },
+    "codeClasse": "Entrer mon code de classe",
+    "courriel": "Votre courriel",
+    "recevoirLien": "Recevoir mon lien de connexion",
+    "google": "Google",
+    "microsoft": "Microsoft",
+    "sansMotDePasse": "Pas de mot de passe à retenir.",
+    "pasDeCompte": "Pas encore de compte ? <enseignant>Créer un compte enseignant</enseignant> ou <parent>parent</parent>"
+  }
+}

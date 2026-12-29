@@ -1,0 +1,37 @@
+@layer base, ui;
+
+@layer ui {
+  .carte {
+    box-sizing: border-box;
+    min-width: 0;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .blanc { background: #FFFFFF; }
+  .creme { background: #FFF0C2; }
+  .lac { background: #D5F0F4; }
+  .gris { background: #F4F6FD; }
+  .vert { background: #D3F1E2; }
+  .info { background: #DFE5FF; }
+  .bleu { background: #2340C8; color: #FFFFFF; }
+  .nuit { background: #0D1B55; color: #FFFFFF; }
+
+  .m18 { padding: 18px; }
+  .m24 { padding: 24px; }
+  .m28 { padding: 28px; }
+  .m32 { padding: 32px; }
+  .m34 { padding: 34px; }
+  .m44 { padding: 44px; }
+
+  .e0 { gap: 0px; }
+  .e2 { gap: 2px; }
+  .e4 { gap: 4px; }
+  .e10 { gap: 10px; }
+  .e12 { gap: 12px; }
+  .e14 { gap: 14px; }
+  .e18 { gap: 18px; }
+  .e22 { gap: 22px; }
+  .e26 { gap: 26px; }
+}

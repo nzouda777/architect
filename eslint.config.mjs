@@ -10,5 +10,5 @@ export default defineConfig([
       "@typescript-eslint/no-explicit-any": "error",
     },
   },
-  globalIgnores([".captures/**", ".fidelite-parts-*/**", ".next/**", "reference/**", ".fidelite/**", ".claude/**", "next-env.d.ts", "playwright-report/**", "test-results/**"]),
+  globalIgnores([".brouillons/**", ".captures/**", ".fidelite-parts-*/**", ".next/**", "reference/**", ".fidelite/**", ".claude/**", "next-env.d.ts", "playwright-report/**", "test-results/**"]),
 ]);

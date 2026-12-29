@@ -1,0 +1,13 @@
+@layer base, ui;
+
+@layer ui {
+  .lien {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    color: #2340C8;
+  }
+
+  .lien:hover { color: #16298A; }
+}

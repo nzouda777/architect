@@ -1,0 +1,92 @@
+{
+  "app": {
+    "nom": "Architect",
+    "description": "Les cours du primaire deviennent des jeux qui font réviser."
+  },
+  "logo": {
+    "nom": "Architect",
+    "accueil": "Architect, accueil"
+  },
+  "etats": {
+    "enCours": "Un instant…"
+  },
+  "menu": {
+    "navigation": {
+      "enseignant": "Navigation enseignant",
+      "famille": "Navigation famille",
+      "ecole": "Navigation école",
+      "administration": "Navigation administration"
+    },
+    "accueil": "Accueil",
+    "mesClasses": "Mes classes",
+    "defis": "Défis",
+    "coursIA": "Mes cours et l'IA",
+    "studio": "Studio de jeux",
+    "suivi": "Suivi des élèves",
+    "bibliotheque": "Bibliothèque",
+    "planification": "Planification",
+    "messages": "Messages",
+    "bilan": "Bilan de {prenom}",
+    "temps": "Temps de jeu",
+    "accordDonnees": "Accord et données",
+    "abonnement": "Abonnement",
+    "vueEnsemble": "Vue d'ensemble",
+    "enseignants": "Enseignants",
+    "classes": "Classes",
+    "rapport": "Rapport par niveau",
+    "licence": "Licence et factures",
+    "renseignements": "Renseignements",
+    "utilisateurs": "Utilisateurs",
+    "ecoles": "Écoles",
+    "jeuxModeles": "Jeux et modèles",
+    "aValider": "À valider",
+    "moteurIA": "Moteur IA",
+    "tournois": "Tournois",
+    "abonnements": "Abonnements",
+    "support": "Support",
+    "annonces": "Annonces",
+    "equipe": "Équipe et droits",
+    "journal": "Sécurité et journal",
+    "monCompte": "Mon compte"
+  },
+  "eleve": {
+    "navigation": "Principale",
+    "iles": "Îles",
+    "maMaison": "Ma maison",
+    "mesClasses": "Mes classes",
+    "tournois": "Tournois",
+    "moi": "Moi",
+    "chercher": "Chercher",
+    "nouvelles": "Mes nouvelles",
+    "monProfil": "Mon profil",
+    "niveau": "{prenom}, niveau {niveau}"
+  },
+  "public": {
+    "nom": "Architect",
+    "navigation": "Principale",
+    "menu": "Menu",
+    "fonctionnalites": "Fonctionnalités",
+    "essayerJeux": "Essayer les jeux",
+    "tarifs": "Tarifs",
+    "aPropos": "À propos",
+    "connexion": "Connexion",
+    "essaiGratuit": "Essai gratuit",
+    "contact": "Contact",
+    "presentation": "Les cours du primaire deviennent des jeux qui font réviser. Conçu pour les écoles du Canada.",
+    "produit": "Produit",
+    "pourVous": "Pour vous",
+    "enseignants": "Enseignants",
+    "familles": "Familles",
+    "ecoles": "Écoles",
+    "aide": "Centre d'aide",
+    "methode": "Méthode et sources",
+    "accessibilite": "Accessibilité",
+    "confiance": "Confiance",
+    "confidentialite": "Confidentialité",
+    "protectionEnfants": "Protection des enfants",
+    "usageIA": "Usage de l'IA",
+    "conditions": "Conditions et mentions",
+    "engagement": "Aucune publicité. Aucune vente de renseignements.",
+    "etatService": "État du service"
+  }
+}

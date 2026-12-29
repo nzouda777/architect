@@ -1,6 +1,13 @@
-import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
+import { Accueil } from "@/ecrans/site/Accueil/Accueil";
+import { Textes } from "@/i18n/Textes";
 
-export default async function Page() {
-  const t = await getTranslations("app");
-  return <h1>{t("nom")}</h1>;
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+export default function PageAccueil() {
+  return (
+    <Textes lots={["site", "jeux"]}>
+      <Accueil />
+    </Textes>
+  );
 }
