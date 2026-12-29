@@ -15,6 +15,8 @@
   .a42 { width: 42px; height: 42px; background: #CBD4FF; font-size: 15px; }
   .a52 { width: 52px; height: 52px; background: #FFC21A; font-size: 18px; }
 
+  .fondJaune { background: #FFC21A; }
+
   .portrait { flex: none; }
 
   .rond { flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
@@ -40,5 +42,6 @@
   .jaune { background: #FFC21A; color: #141B3D; }
   .vert { background: #BFE8CB; color: #141B3D; }
   .ciel { background: #CBD4FF; color: #141B3D; }
+  .cielBleu { background: #CBD4FF; color: #2340C8; }
   .saumon { background: #F7A98A; color: #141B3D; }
 }

@@ -89,12 +89,20 @@ function useEntrees(p: Espace): Entree[] {
 
 const COMPTES = { enseignant: "PrfCompte", famille: "FamCompte", ecole: "EcoCompte", administration: "CptDouble" } as const;
 
+type Coque = {
+  utilisateur: Utilisateur;
+  /** Six écrans (Classe, Ressource, CoursIA, Studio, StudioIA, Suivi) ont un autre fond, une autre hauteur ou une autre marge. */
+  className?: string;
+  classeContenu?: string;
+  children: ReactNode;
+};
+
 /** Menu à gauche (en haut sur téléphone) et contenu. */
-export function CoqueEspace(props: Espace & { utilisateur: Utilisateur; children: ReactNode }) {
-  const { espace, actif, utilisateur, children } = props;
+export function CoqueEspace(props: Espace & Coque) {
+  const { espace, actif, utilisateur, className, classeContenu, children } = props;
   const t = useTranslations("commun.menu");
   return (
-    <div className={s.coque}>
+    <div className={cx(s.coque, className)}>
       <nav aria-label={t(`navigation.${espace}`)} className={cx(s.menu, s[espace])}>
         <div className={s.logo}>
           <Logo />
@@ -113,7 +121,7 @@ export function CoqueEspace(props: Espace & { utilisateur: Utilisateur; children
           </span>
         </Aller>
       </nav>
-      <main className={s.contenu}>{children}</main>
+      <main className={cx(s.contenu, classeContenu)}>{children}</main>
     </div>
   );
 }

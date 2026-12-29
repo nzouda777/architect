@@ -99,6 +99,10 @@ const seul = (n, port) => { const r = enfants(n, port); return r.length === 1 ? 
 const reste = (n, ...sauf) => attributs({ ...n, a: Object.fromEntries(Object.entries(n.a).filter(([k]) => !["style", ...sauf].includes(k))) }, []);
 
 const REGLES = [
+  (n, port) => {
+    const m = n.a.class === "ecr" && st(n).match(/^--h: (\d+)px; (margin: 0 auto)$/);
+    return m ? balise(ui("Apercu"), props({ hauteur: m[1] === "800" ? undefined : +m[1], className: `{css.${classe("div", m[2])}}` }), enfants(elements(n)[0], port)) : undefined;
+  },
   (n) => {
     if (n.tag !== "svg" || n.a.viewBox !== "0 0 24 24" || n.a.role) return;
     const k = n.c.length === 1 && ICONES[n.c[0].a.d];
@@ -209,9 +213,9 @@ const REGLES = [
   (n) => {
     const m = st(n).match(/^flex: none; width: (\d+)px; height: \d+px; border-radius: 50%; background: (#\w+);/);
     if (!m) return;
-    if (typeof n.c[0] === "string") return [`<${ui("Avatar")}${props({ initiales: n.c[0], taille: m[1] === "38" ? undefined : +m[1] })} />`];
+    if (typeof n.c[0] === "string") return [`<${ui("Avatar")}${props({ initiales: n.c[0], taille: m[1] === "38" ? undefined : +m[1], jaune: m[1] === "42" && m[2] === "#FFC21A" })} />`];
     const d = ICONES[elements(n.c[0])[0]?.a.d];
-    const ton = m[2] === "#E9ECF6" && n.c[0].a.stroke === "#8A94C4" ? "eteint" : RONDS[m[2]];
+    const ton = m[2] === "#E9ECF6" && n.c[0].a.stroke === "#8A94C4" ? "eteint" : m[2] === "#CBD4FF" && n.c[0].a.stroke === "#2340C8" ? "cielBleu" : RONDS[m[2]];
     return d && [`<${ui("RondIcone")}${props({ icone: d, ton: ton === "info" ? undefined : ton, taille: m[1] === "84" ? undefined : +m[1] })} />`];
   },
   (n, port) => {
@@ -237,7 +241,12 @@ const REGLES = [
     if (!n.tag || nav?.tag !== "nav" || !/^flex: 1 1 212px;/.test(st(nav))) return;
     const espace = { "#16298A": "enseignant", "#0F5561": "famille", "#3A2466": "ecole", "#101A45": "administration" }[st(nav).match(/background: (#\w+)/)[1]];
     const actif = elements(nav).find((x) => x.a["aria-current"])?.a.href.replace(".dc.html", "");
-    return balise(ui("CoqueEspace"), `${props({ espace, actif })} utilisateur={utilisateur}`, enfants(n.c[1], port));
+    const RACINE_COQUE = "min-height: 800px; box-sizing: border-box; display: flex; flex-wrap: wrap; background: #F4F6FD; font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.45; color: #141B3D";
+    const CONTENU_COQUE = "flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 26px clamp(16px, 3vw, 38px) 36px; display: flex; flex-direction: column; gap: 20px";
+    // Seulement ce qui diffère de la coque habituelle.
+    const ecarts = (x, base) => { const b = new Set(base.split("; ")); return st(x).split("; ").filter((r) => !b.has(r)).join("; "); };
+    const [dc, dm] = [ecarts(n, RACINE_COQUE), ecarts(n.c[1], CONTENU_COQUE)];
+    return balise(ui("CoqueEspace"), `${props({ espace, actif, className: dc && `{css.${classe("div", dc)}}`, classeContenu: dm && `{css.${classe("main", dm)}}` })} utilisateur={utilisateur}`, enfants(n.c[1], port));
   },
   (n, port) => {
     if (n.tag !== "div" || !/^min-height: 800px; box-sizing: border-box; position: relative; overflow: hidden; background: (#2472C0|#7A2A8B)/.test(st(n)) || n.c[0]?.tag !== "svg") return;
@@ -252,7 +261,7 @@ const REGLES = [
     const actif = entete && elements(entete[1]).find((x) => x.a["aria-current"])?.a.href.replace(".dc.html", "");
     return balise(ui("CoqueEleve"), `${props({ actif, ciel, sommet: sommet ? undefined : "{false}", sansEntete: !entete })}${entete ? " eleve={eleve}" : ""}`, enfants(main, port));
   },
-  (n) => (n.tag === "a" && n.a["aria-label"] === "Architect, accueil" ? [`<${ui("Logo")} taille="${{ 24: n.c[0].a.width === "34" ? "entete" : "espace", 28: "centre", 22: "courriel", 26: "page" }[st(n).match(/800 (\d+)px/)[1]]}" />`] : undefined),
+  (n) => (n.tag === "a" && n.a["aria-label"] === "Architect, accueil" ? [`<${ui("Logo")} taille="${{ 24: n.c[0].a.width === "34" ? "entete" : "espace", 28: "centre", 22: "courriel", 26: "page" }[st(n).match(/800 (\d+)px/)[1]]}"${/color: #141B3D/.test(st(n)) ? " surClair" : ""} />`] : undefined),
 ];
 function choixCartes(n, port, min) {
   const g = elements(n)[0]?.a.onClick?.match(/^\{\{r(\d+)_/);

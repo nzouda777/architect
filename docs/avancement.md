@@ -4,7 +4,7 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 
 ## Phases
 - [x] 0. Mise en place : projet, intégration continue, images de référence
-- [ ] 1. Socle visuel (agent `design`) : pilotes Accueil, AboGestion, ElvMaison, CptConnexion, Admin
+- [x] 1. Socle visuel (agent `design`) : pilotes Accueil, AboGestion, ElvMaison, CptConnexion, Admin
 - [ ] 2. Données et accès (agents `donnees`, puis `acces`, puis `controle-securite`)
 - [ ] 3. Écrans (agents `ecrans`, huit lots)
 - [ ] 4. Jeux (agent `jeux`)
@@ -19,6 +19,9 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 - Fidélité sur `pnpm build && FIDELITE=1 pnpm start`, jamais en développement.
 - Machine de développement : 8 Go de mémoire, deux agents en parallèle au plus.
 - Ni Docker ni Postgres sur la machine : `embedded-postgres` sert de base locale.
+
+- Guide des composants : `docs/composants.md`. Galerie : `/ref/composants`. Brouillon d'un écran : `node scripts/convertir.mjs <Écran>`.
+- Pas encore de vraie route : AboGestion, ElvMaison, Admin et Monde attendent les sessions et les données. Accueil et CptConnexion ont la leur, sans formulaire branché.
 
 ## Clés manquantes
 Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, compte Vercel. Un double de test remplace chaque service en attendant.

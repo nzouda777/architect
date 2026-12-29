@@ -2,10 +2,10 @@ import { cx } from "./cx";
 import { Icone, type NomIcone } from "./Icone";
 import s from "./Personnes.module.css";
 
-/** Initiales d'un adulte ou d'un élève. 38 jaune dans les menus, 42 bleu dans les listes, 52 jaune. */
-export function Avatar({ initiales, taille = 38 }: { initiales: string; taille?: 38 | 42 | 52 }) {
+/** Initiales d'un adulte ou d'un élève. 38 jaune dans les menus, 42 bleu dans les listes, 52 jaune. `jaune` force le fond jaune. */
+export function Avatar({ initiales, taille = 38, jaune }: { initiales: string; taille?: 38 | 42 | 52; jaune?: boolean }) {
   return (
-    <span className={cx(s.avatar, s[`a${taille}`])} aria-hidden="true">
+    <span className={cx(s.avatar, s[`a${taille}`], jaune && s.fondJaune)} aria-hidden="true">
       {initiales}
     </span>
   );
@@ -42,7 +42,7 @@ export function Portrait({ personnage, taille = 64, etiquette }: { personnage: P
   );
 }
 
-export type TonRond = "reussite" | "info" | "attente" | "alerte" | "lac" | "neutre" | "eteint" | "jaune" | "vert" | "ciel" | "saumon";
+export type TonRond = "reussite" | "info" | "attente" | "alerte" | "lac" | "neutre" | "eteint" | "jaune" | "vert" | "ciel" | "cielBleu" | "saumon";
 
 /** Icône dans un rond. L'icône fait la moitié du rond. */
 export function RondIcone({ icone, ton = "info", taille = 84 }: { icone: NomIcone; ton?: TonRond; taille?: 48 | 56 | 64 | 72 | 82 | 84 | 86 | 96 | 104 | 110 | 150 }) {

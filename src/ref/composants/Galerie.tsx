@@ -218,6 +218,7 @@ export function Galerie() {
         <Rang>
           <Avatar initiales="AB" />
           <Avatar initiales="AB" taille={42} />
+          <Avatar initiales="AB" taille={42} jaune />
           <Avatar initiales="AB" taille={52} />
           {Object.entries(PERSONNAGES).map(([nom, p]) => (
             <Portrait key={nom} personnage={p} etiquette={nom} />
@@ -226,7 +227,7 @@ export function Galerie() {
           <Briko etiquette="Briko" />
         </Rang>
         <Rang>
-          {(["reussite", "info", "attente", "alerte", "lac", "neutre", "eteint", "jaune", "vert", "ciel", "saumon"] as const).map((t) => (
+          {(["reussite", "info", "attente", "alerte", "lac", "neutre", "eteint", "jaune", "vert", "ciel", "cielBleu", "saumon"] as const).map((t) => (
             <Etat key={t} nom={t}>
               <RondIcone icone="etoile" ton={t} />
             </Etat>
@@ -262,14 +263,14 @@ export function Galerie() {
       <Etat nom="Élève">
         <Apercu>
           <CoqueEleve actif="ElvMaison" eleve={{ prenom: "Naomi", niveau: 4 }}>
-            <Titre aspect="eleve">Un titre</Titre>
+            <Titre aspect="eleve" className={css.blanc}>Un titre</Titre>
           </CoqueEleve>
         </Apercu>
       </Etat>
       <Etat nom="Élève, ciel violet, sans en-tête">
         <Apercu>
           <CoqueEleve ciel="violet" sansEntete>
-            <Titre aspect="eleve">Un titre</Titre>
+            <Titre aspect="eleve" className={css.blanc}>Un titre</Titre>
           </CoqueEleve>
         </Apercu>
       </Etat>

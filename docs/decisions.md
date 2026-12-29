@@ -30,3 +30,11 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-29 | ESLint 9 et non 10 | `eslint-plugin-react` ne prend pas encore la version 10 | Monter quand l'outil suit |
 | 2026-12-29 | `embedded-postgres` en local | Ni Docker ni Postgres sur la machine | Changer `DATABASE_URL` |
 | 2026-12-29 | `pnpm fidelite` lance le script officiel en trois parts | 539 photos une par une prennent trop de temps ; le seuil et les masques ne changent pas | `node scripts/fidelite.mjs` |
+| 2026-12-30 | `src/ui` dans une couche CSS, écrans hors couche | Un écran ajuste un composant sans `!important` ni ordre de chargement | Retirer les `@layer` |
+| 2026-12-30 | Liens internes sans préchargement | Beaucoup mènent à des pages privées, et le réseau des écoles est lent | `prefetch` dans `src/ui/Aller.tsx` |
+| 2026-12-30 | Survol, focus, désactivé, erreur et chargement dessinés par nous | Les maquettes ne montrent que le survol des liens et des îles | `src/ui/*.module.css`, visibles sur `/ref/composants` |
+| 2026-12-30 | Le menu de `Admin` est distinct de `CoqueEspace` | La maquette a deux menus d'administration, avec des mesures différentes | Un seul menu si le propriétaire l'accepte |
+| 2026-12-30 | Dans `Admin`, le menu change de page au lieu de changer de vue | Chaque vue a sa route dans `ecrans.json` | Reprendre un état local |
+| 2026-12-30 | Accueil : « Voir le suivi », « Voir une fiche » et « Voir l'espace parent » mènent à `/enseignants` et `/familles` | La maquette ouvre des pages privées, un visiteur tomberait sur la connexion | `src/ecrans/site/Accueil/Accueil.tsx` |
+| 2026-12-30 | Accueil : le courriel tapé n'est pas transmis à l'inscription | Un courriel ne va jamais dans une adresse | Le passer par une action serveur |
+| 2026-12-30 | Textes de `/ref/composants` écrits dans le code | Page interne, jamais publique | Les déplacer dans les messages |

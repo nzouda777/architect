@@ -4,3 +4,4 @@
 .nom { font-size: 14px; color: #4A5275; }
 .nuit { padding: 12px; border-radius: 16px; background: #0D1B55; }
 .icones { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 16px; }
+.blanc { color: #FFFFFF; }
