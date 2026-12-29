@@ -15,9 +15,11 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "fidelite": "node scripts/fidelite-parallele.mjs",
+    "db:local": "tsx scripts/db-local.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/db-migrate.ts",
-    "db:seed": "tsx scripts/db-seed.ts"
+    "db:seed": "tsx scripts/db-seed.ts",
+    "db:explain": "tsx scripts/db-explain.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.32",
