@@ -27,21 +27,21 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 
 | Fait | Écran | Titre | Route | Accès |
 |---|---|---|---|---|
-| [ ] | CptConnexion | Connexion : qui êtes-vous ? | `/connexion` | public |
-| [ ] | CptLien | Lien de connexion envoyé | `/connexion/lien-envoye` | public |
-| [ ] | CptExpire | Lien expiré | `/connexion/lien-expire` | public |
-| [ ] | CptDouble | Administration : double vérification | `/admin/verification` | admin |
-| [ ] | CptEleve | Élève : entrer avec un code | `/classe` | public |
-| [ ] | CptImage | Élève : image secrète | `/classe/image` | public |
-| [ ] | CptProfils | Qui joue ? Plusieurs enfants sur un appareil | `/profils` | public |
-| [ ] | CptParent | Parent : créer un compte et ajouter son enfant | `/inscription/parent` | public |
-| [ ] | CptAccord | Accord parental | `/accord/[jeton]` | public |
-| [ ] | CptAccordOk | Accord enregistré | `/accord/[jeton]/merci` | public |
-| [ ] | CptRefus | Accord refusé | `/accord/[jeton]/refus` | public |
-| [ ] | CptInvitation | Enseignant : invitation de son école | `/invitation/[jeton]` | public |
-| [ ] | CptBloque | Trop d’essais de connexion | `/connexion/pause` | public |
-| [ ] | CptMail | Adresse temporaire refusée | `/inscription#adresse-temporaire` | public |
-| [ ] | CptAppareils | Enseignant : appareils et connexions | `/[espace]/compte/appareils` | connecte |
+| [x] | CptConnexion | Connexion : qui êtes-vous ? | `/connexion` | public |
+| [x] | CptLien | Lien de connexion envoyé | `/connexion/lien-envoye` | public |
+| [x] | CptExpire | Lien expiré | `/connexion/lien-expire` | public |
+| [x] | CptDouble | Administration : double vérification | `/admin/verification` | admin |
+| [x] | CptEleve | Élève : entrer avec un code | `/classe` | public |
+| [x] | CptImage | Élève : image secrète | `/classe/image` | public |
+| [x] | CptProfils | Qui joue ? Plusieurs enfants sur un appareil | `/profils` | public |
+| [x] | CptParent | Parent : créer un compte et ajouter son enfant | `/inscription/parent` | public |
+| [x] | CptAccord | Accord parental | `/accord/[jeton]` | public |
+| [x] | CptAccordOk | Accord enregistré | `/accord/[jeton]/merci` | public |
+| [x] | CptRefus | Accord refusé | `/accord/[jeton]/refus` | public |
+| [x] | CptInvitation | Enseignant : invitation de son école | `/invitation/[jeton]` | public |
+| [x] | CptBloque | Trop d’essais de connexion | `/connexion/pause` | public |
+| [x] | CptMail | Adresse temporaire refusée | `/inscription#adresse-temporaire` | public |
+| [x] | CptAppareils | Enseignant : appareils et connexions | `/[espace]/compte/appareils` | connecte |
 
 ## Paiement (20)
 
@@ -201,8 +201,8 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [ ] | AdmSupport | Admin : support | `/admin/support` | admin |
 | [ ] | AdmAnnonces | Admin : annonces et bandeaux | `/admin/annonces` | admin |
 | [ ] | AdmEquipe | Admin : équipe et droits | `/admin/equipe` | admin |
-| [ ] | AdmSecurite | Admin : tentatives de connexion | `/admin/journal/connexions` | admin |
-| [ ] | AdmDomaines | Admin : domaines de courriel refusés | `/admin/journal/domaines` | admin |
+| [x] | AdmSecurite | Admin : tentatives de connexion | `/admin/journal/connexions` | admin |
+| [x] | AdmDomaines | Admin : domaines de courriel refusés | `/admin/journal/domaines` | admin |
 | [ ] | AdminUsers | Admin : utilisateurs | `/admin/utilisateurs` | admin |
 | [ ] | AdminEcoles | Admin : écoles | `/admin/ecoles` | admin |
 | [ ] | AdminJeux | Admin : jeux et modèles | `/admin/jeux` | admin |
@@ -236,7 +236,7 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [ ] | EtatVide | État : aucune donnée | `/enseignant/defis#vide` | systeme |
 | [ ] | EtatErreur | État : erreur de chargement | `/enseignant/defis#erreur` | systeme |
 | [ ] | EtatEnreg | État : enregistré et annuler | `/enseignant/defis#annuler` | systeme |
-| [ ] | EtatSuppr | État : confirmer une suppression | `/compte/supprimer` | systeme |
-| [ ] | EtatSupprOk | État : compte supprimé | `/compte/supprimer/confirme` | systeme |
-| [ ] | EtatSession | État : session expirée | `/connexion/session-fermee` | systeme |
-| [ ] | EtatRefus | État : accès refusé | `/acces-refuse` | systeme |
+| [x] | EtatSuppr | État : confirmer une suppression | `/compte/supprimer` | systeme |
+| [x] | EtatSupprOk | État : compte supprimé | `/compte/supprimer/confirme` | systeme |
+| [x] | EtatSession | État : session expirée | `/connexion/session-fermee` | systeme |
+| [x] | EtatRefus | État : accès refusé | `/acces-refuse` | systeme |

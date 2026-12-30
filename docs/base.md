@@ -84,6 +84,13 @@ Avant que l'identité existe, seules ces fonctions répondent, par `architect_au
 
 Jetons, images et cartes arrivent **déjà hachés** par le serveur. La base ne reçoit jamais la valeur en clair. Appelle `compterEssai` avant chaque fonction : elles ne limitent pas les essais, sauf l'image.
 
+Ajouté par la migration `0004_acces_connexion` :
+- tables `known_devices` (appareils déjà vus) et `family_devices` (appareil ouvert aux enfants par un parent), lues par `architect_auth` seulement ; colonnes `sessions.last_active_at`, `sessions.mfa_at` et `users.spaces` ;
+- `connexion.session_adulte` : état de la session, rôles et espaces en une requête ;
+- `connexion.ouvrir_famille`, `profils_famille`, `fermer_famille`, `etat_carte`, `choisir_image` : appareil familial, carte et première image ;
+- `connexion.courriel_accord`, `signataire_accord`, `refuser_accord`, `rouvrir_accord`, `app.demander_accord` : demande d'accord ;
+- `app.compter_essai` avec un plafond, `oublier_essais`, `app.fermer_mon_compte`, `app.purger_acces`, `connexion.fermer_tout`.
+
 Une fois connecté, par `architect_app` : `app.accepter_invitation`, `app.rattacher_enfant`, `app.rejoindre_classe`, `app.rejoindre_ecole`.
 
 ## Changer le schéma

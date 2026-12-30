@@ -19,7 +19,13 @@
 | Domaine et adresse d'envoi | SPF, DKIM et DMARC à poser | Domaine de test |
 
 ## Écrans à créer sans maquette
-- Page « Entrer » après un lien ouvert ailleurs, avec les composants de `CptLien`.
+- Page « Entrer » après un lien ouvert ailleurs, avec les composants de `CptLien` : `src/ecrans/cpt/Entrer`.
+- « Vous », première étape de CptParent. Sert aussi à `/inscription`, en attendant l'écran Inscription du lot `site` : `src/ecrans/cpt/Vous`.
+- Code de secours et mise en place de la double vérification : `src/ecrans/cpt/CptDouble/CptSecours` et `CptActiver`.
+- Choisir un espace, pour une personne qui en a plusieurs ou aucun : `src/ecrans/cpt/ChoixEspace`.
+- Demande d'accord ou invitation qui n'est plus ouverte : `src/ecrans/cpt/DemandeFermee`.
+- Lecture de la carte par la caméra : `src/ecrans/cpt/CptEleve/LireCarte`.
+- Page introuvable provisoire, à remplacer par Sit404 : `src/app/not-found.tsx`.
 
 ## Journal des choix
 Ajoute ici : date, choix, raison, comment revenir en arrière.
@@ -47,3 +53,12 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | Chiffres de toute la plateforme dans `metrics_daily` | Compter à chaque visite serait lent, et la démonstration n'invente pas 6 140 élèves | Requêtes directes |
 | 2026-12-30 | Tables et colonnes ajoutées à `docs/donnees.md` : suivi d'école, code d'école, import, planification, réglages, mesures | Des boutons des maquettes n'avaient aucune écriture possible | Liste dans `docs/base.md` |
 | 2026-12-30 | Contradictions entre maquettes tranchées dans `docs/base.md` | Un même élève a deux chiffres selon l'écran | Jeu de démonstration |
+| 2026-12-30 | Jeton des courriels après `#`, puis dans un témoin `HttpOnly` | Il n'est dans aucun journal, et un antivirus qui ouvre le lien ne le consomme pas | `src/server/acces/courriels.ts` |
+| 2026-12-30 | Accord et invitation à `/accord/demande` et `/invitation/demande` | Le jeton ne va jamais dans une adresse | Lire `[jeton]` dans la page |
+| 2026-12-30 | Nonce et rendu dynamique partout, même sur le site public. Pas de SRI | SRI est encore expérimental dans Next.js, et deux politiques seraient plus faciles à casser. Coût : le site public n'est pas mis en cache | `connection()` dans `src/app/layout.tsx` |
+| 2026-12-30 | L'empreinte du style de `scripts/fidelite.mjs` est permise sur `/ref` seulement | Le script officiel ajoute une balise de style. `/ref` n'existe pas en production | `STYLE_FIDELITE` dans `src/entetes.ts` |
+| 2026-12-30 | Limite de demandes de lien séparée pour un appareil déjà connu | Un inconnu qui épuise les essais d'un courriel n'enferme pas la personne dehors | `LIMITES` dans `src/server/securite/limiter.ts` |
+| 2026-12-30 | Un compte neuf invité entre directement ; un compte existant reçoit un lien | Le jeton de l'invitation prouve l'adresse, mais ne doit pas ouvrir un compte déjà en service | `entrerParPreuve` |
+| 2026-12-30 | L'année de naissance de CptParent est demandée mais jamais gardée | `CLAUDE.md` : prénom, initiale, année scolaire, rien d'autre | Retirer le champ si le propriétaire l'accepte |
+| 2026-12-30 | Google et Microsoft cachés sans leurs clés | Un bouton qui échoue n'aide personne. `/ref` les montre toujours | Poser les clés |
+| 2026-12-30 | « Débloquer » rend ses essais à un adulte, jamais l'image d'un élève | L'image revient par la carte ou l'enseignant | `debloquer` dans `src/server/securite/equipe.ts` |

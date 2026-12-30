@@ -17,3 +17,9 @@ export async function deconnecterTous(): Promise<{ adultes: number; eleves: numb
   const r = await baseAuth().execute<{ adultes: number; eleves: number }>(sql`select * from connexion.fermer_tout()`);
   return { adultes: r.rows[0]?.adultes ?? 0, eleves: r.rows[0]?.eleves ?? 0 };
 }
+
+/** Arrête ou relance un service. */
+export async function reglerArret(service: Service, arrete: boolean): Promise<void> {
+  const set = { value: arrete, updatedAt: new Date() };
+  await avecSysteme("arret rapide", (tx) => tx.insert(t.platformSettings).values({ key: `arret.${service}`, ...set }).onConflictDoUpdate({ target: t.platformSettings.key, set }));
+}
