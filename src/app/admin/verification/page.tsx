@@ -8,6 +8,7 @@ import { definirPage } from "@/server/acces/cadre";
 
 export const metadata = titre("cpt", "CptDouble");
 
-export default definirPage({ nom: "cpt.CptDouble", acces: { genre: "verification" } }, ({ qui, recherche }) => (
-  <Textes lots={["cpt"]}>{!qui.doubleActive ? <CptActiver /> : recherche.secours === "1" ? <CptSecours /> : <CptDouble confirmer={recherche.confirmer === "1"} suite={cheminInterne(recherche.suite) ?? undefined} />}</Textes>
-));
+export default definirPage({ nom: "cpt.CptDouble", acces: { genre: "verification" } }, ({ qui, recherche }) => {
+  const suite = cheminInterne(recherche.suite) ?? undefined;
+  return <Textes lots={["cpt"]}>{!qui.doubleActive ? <CptActiver suite={suite} /> : recherche.secours === "1" ? <CptSecours suite={suite} /> : <CptDouble confirmer={recherche.confirmer === "1"} suite={suite} />}</Textes>;
+});

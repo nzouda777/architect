@@ -43,7 +43,7 @@ export function espaceDuChemin(chemin: string): Espace | "admin" | "eleve" | nul
 export function destination(qui: { espaces: readonly Espace[]; roles: readonly string[]; double: boolean }, voulu?: Espace | null, suite?: string | null): string {
   const chemin = cheminInterne(suite);
   const cible = chemin ? espaceDuChemin(chemin) : null;
-  if (qui.roles.length && !qui.double) return CHEMINS.verification;
+  if (qui.roles.length && !qui.double) return chemin && cible === "admin" && chemin !== CHEMINS.verification ? `${CHEMINS.verification}?suite=${encodeURIComponent(chemin)}` : CHEMINS.verification;
   if (chemin && cible !== "eleve" && (cible === null || (cible === "admin" ? qui.roles.length > 0 : qui.espaces.includes(cible)))) return chemin;
   if (voulu && qui.espaces.includes(voulu)) return ACCUEILS[voulu];
   if (qui.roles.length && qui.espaces.length === 0) return CHEMINS.admin;

@@ -121,6 +121,11 @@ APP_URL=http://localhost:3100 pnpm e2e
 4. Note la date et la raison dans le registre.
 
 
+## Confirmation récente et clé d'une ligne
+
+- `recente: true` et `ecrans: true` : après son code, la personne revient à la page de départ. Le chemin vient de `x-chemin`, écrit par `proxy.ts`, et passe par `cheminInterne`. Le geste n'est jamais rejoué : elle le refait.
+- `ligne: { champ, cle: "slug", droit }` : pour un objet dont la clé est un mot court (`game_templates.slug`). Sans `cle`, un UUID est exigé.
+
 ## Mode entretien
 
 - L'administration le pose et le retire avec l'action `reglerEntretien` (`src/server/actions/entretien.ts`), qui demande un code récent et s'écrit au journal. En secours : `pnpm securite entretien oui` ou `non`. Les serveurs suivent en cinq secondes.

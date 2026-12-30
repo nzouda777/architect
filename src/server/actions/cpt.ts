@@ -14,6 +14,7 @@ import { ajouterEspaces, demanderLien, lireTemoinRefus, examinerLien, ouvrirLien
 import { CHAMP_PIEGE } from "@/server/securite/robots";
 import { journaliser } from "@/server/securite/journal";
 import { limiter } from "@/server/securite/limiter";
+import type { Adulte } from "@/server/acces/identite";
 import type { Visite } from "@/server/acces/visite";
 
 // Actions du groupe « Comptes et connexion ». Chacune passe par `definirAction` : voir docs/acces.md.
@@ -249,24 +250,25 @@ export const verifier = definirAction({
   entree: z.object({ code: z.string().transform((v) => v.replace(/\s/g, "")).pipe(z.string().regex(/^\d{6}$/)), suite }),
   limite: { interne: "double.verification" },
   ecrans: true,
-  operation: async ({ entree, qui, visite, ensuite }) => suiteCode(await verifierCode(visite, qui, entree.code, "application"), ensuite, entree.suite),
+  operation: async ({ entree, qui, visite, ensuite }) => suiteCode(await verifierCode(visite, qui, entree.code, "application"), ensuite, qui, entree.suite),
 });
 
 export const verifierSecours = definirAction({
   nom: "cpt.verifierSecours",
   acces: { genre: "verification" },
-  entree: z.object({ code: z.string().trim().min(6).max(40) }),
+  entree: z.object({ code: z.string().trim().min(6).max(40), suite }),
   limite: { interne: "double.verification" },
   ecrans: true,
-  operation: async ({ entree, qui, visite, ensuite }) => suiteCode(await verifierCode(visite, qui, entree.code, "secours"), ensuite),
+  operation: async ({ entree, qui, visite, ensuite }) => suiteCode(await verifierCode(visite, qui, entree.code, "secours"), ensuite, qui, entree.suite),
 });
 
-const suiteCode = (r: Awaited<ReturnType<typeof verifierCode>>, ensuite: Ensuite, voulu: string | null = null) => {
+const suiteCode = (r: Awaited<ReturnType<typeof verifierCode>>, ensuite: Ensuite, qui: Adulte, voulu: string | null) => {
   if (r.etat === "bloque") return versPage(CHEMINS.pause);
   if (r.etat === "faux") return { etat: "faux" as const };
   ensuite(r.finir);
   const chemin = cheminInterne(voulu);
-  return versPage(chemin && espaceDuChemin(chemin) === "admin" ? chemin : CHEMINS.admin);
+  const espace = chemin ? espaceDuChemin(chemin) : null;
+  return versPage(chemin && espace && (espace === "admin" || (espace !== "eleve" && qui.espaces.includes(espace))) ? chemin : CHEMINS.admin);
 };
 
 /** Première connexion d'un membre de l'équipe : son application d'authentification et ses codes de secours. */

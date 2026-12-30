@@ -39,11 +39,16 @@ export type Refus = { etat: "session" | "refuse" | "verification" | "confirmatio
 export type Reponse<R> = { etat: "ok"; donnees: R } | Refus | { etat: "invalide"; champs: Record<string, string> } | { etat: "bloque"; attendreSecondes: number } | { etat: "entretien" } | { etat: "erreur"; numero: string };
 
 export interface Ligne<A extends Acces> {
-  /** Champ ou paramètre qui porte l'identifiant (UUID). */
+  /** Champ ou paramètre qui porte l'identifiant. */
   champ: string;
+  /** Forme de l'identifiant. `slug` : clé courte d'une table de référence, comme `mots` pour un modèle de jeu. Par défaut, un UUID. */
+  cle?: "uuid" | "slug";
   /** Lu sous l'identité de la personne. `false` : l'objet n'existe pas pour elle. */
   droit: (tx: Tx, id: string, qui: Qui<A>) => Promise<boolean>;
 }
+
+const FORMES_CLE = { uuid: z.uuid(), slug: z.string().max(64).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) } as const;
+const lireCle = (l: { cle?: "uuid" | "slug" }, v: unknown) => FORMES_CLE[l.cle ?? "uuid"].safeParse(v);
 
 export const RECENSEMENT = Symbol.for("architect.acces");
 export interface Fiche {
@@ -170,7 +175,7 @@ async function executer<A extends Acces, S extends z.ZodType, R>(d: Commun<A, S,
     const qui = session.qui as Qui<A>;
     const reponse = await sousIdentite(d.acces, session.qui, async (tx): Promise<Reponse<R>> => {
       if (d.ligne) {
-        const id = z.uuid().safeParse(brut[d.ligne.champ]);
+        const id = lireCle(d.ligne, brut[d.ligne.champ]);
         if (!tx || !id.success || !(await d.ligne.droit(tx, id.data, qui))) return { etat: "refuse" };
       }
       const lu = d.entree.safeParse(brut);
@@ -239,6 +244,16 @@ interface DefinitionAction<A extends Acces, S extends z.ZodType, R> extends Comm
   ecrans?: boolean;
 }
 const ECRANS: Partial<Record<Reponse<unknown>["etat"], string>> = { session: CHEMINS.sessionFermee, bloque: CHEMINS.pause, refuse: CHEMINS.refus, verification: CHEMINS.verification, confirmation: `${CHEMINS.verification}?confirmer=1` };
+/**
+ * L'écran d'un refus. Après son code, la personne revient à la page d'où elle vient : `x-chemin`, écrit par `proxy.ts`
+ * (une action est envoyée à l'adresse de sa page), et seulement si c'est un chemin de `src/routes.ts`. Rien n'est rejoué : elle refait son geste.
+ */
+function ecranDe(etat: Reponse<unknown>["etat"], v: Visite): string | null {
+  const ecran = ECRANS[etat] ?? null;
+  if (!ecran || (etat !== "verification" && etat !== "confirmation")) return ecran;
+  const suite = cheminInterne(v.entetes.get("x-chemin"));
+  return suite && suite !== CHEMINS.verification ? `${ecran}${ecran.includes("?") ? "&" : "?"}suite=${encodeURIComponent(suite)}` : ecran;
+}
 
 /** `D` : ce que l'opération peut rendre au composant, sans les départs vers une autre page. */
 export type ActionServeur<D> = (...args: unknown[]) => Promise<Reponse<D>>;
@@ -253,7 +268,7 @@ export function definirAction<A extends Acces, S extends z.ZodType, R>(d: Defini
     const v = await visiteCourante();
     if (!origineSure(v.entetes)) return { etat: "refuse" } as const;
     const r = await executer(d, enObjet(args.at(-1)), v);
-    const but = r.etat === "ok" ? chemin(r.donnees) : d.ecrans ? (ECRANS[r.etat] ?? null) : null;
+    const but = r.etat === "ok" ? chemin(r.donnees) : d.ecrans ? ecranDe(r.etat, v) : null;
     if (but) redirect(but);
     return r as Reponse<Exclude<R, VersPage>>;
   };
@@ -398,12 +413,12 @@ export function definirPage<A extends Acces>(d: DefinitionPage<A>, rendu: (c: Co
         const suite = cheminInterne(visite.entetes.get("x-chemin"));
         redirect(suite ? `${CHEMINS.connexion}?suite=${encodeURIComponent(suite)}` : CHEMINS.connexion);
       }
-      redirect(ECRANS[s.etat] ?? CHEMINS.connexion);
+      redirect(ecranDe(s.etat, visite) ?? CHEMINS.connexion);
     }
     const lire = <T,>(faire: (tx: TxDe<A>) => Promise<T>) => sousIdentite(d.acces, s.qui, (tx) => faire(tx as TxDe<A>));
     if (d.ligne) {
       const { champ, droit } = d.ligne;
-      const id = z.uuid().safeParse(params[champ]);
+      const id = lireCle(d.ligne, params[champ]);
       if (!id.success || !(await sousIdentite(d.acces, s.qui, async (tx) => tx !== null && droit(tx, id.data, s.qui as Qui<A>)))) {
         await noterRefus();
         notFound();
