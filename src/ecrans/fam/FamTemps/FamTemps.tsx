@@ -1,10 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent, startTransition } from "react";
+import { useState } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
 import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { duree } from "@/i18n/duree";
+import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { ajouterMinutes, reglerTemps } from "@/server/actions/fam";
 import { Bouton, BoutonLien, Carte, ChoixSegmente, Colonnes, CoqueEspace, EntetePage, Liste, Note, Rang, Texte, Titre } from "@/ui";
@@ -28,18 +29,13 @@ export function FamTemps({ utilisateur, enfant, reglages, nouveau }: DonneesTemp
   const [r, setR] = useState(reglages);
   const temps = useEnvoi(reglerTemps);
   const plus = useEnvoi(ajouterMinutes);
-  const envoyer = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const d = new FormData(e.currentTarget);
-    startTransition(() => temps.envoyer(d));
-  };
   return (
     <CoqueEspace espace="famille" actif="FamTemps" enfant={enfant} utilisateur={utilisateur}>
       <EntetePage titre={t("titre", { prenom: enfant.prenom })} sousTitre={t("texte")} />
       <Colonnes
         large={
           <Carte>
-            <form onSubmit={envoyer} className={commun.form}>
+            <form method="post" onSubmit={soumettre(temps.envoyer)} className={commun.form}>
               <input type="hidden" name="eleve" value={enfant.id} />
               <input type="hidden" name="ecole" value={r.ecole} />
               <input type="hidden" name="fin" value={r.fin} />

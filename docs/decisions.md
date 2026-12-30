@@ -72,4 +72,17 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | Soumission : bouton « Voir un exemple de facture » caché | Aucune facture publique n'existe | Propriété `facture` de EcoDevisOk |
 | 2026-12-30 | Le courriel de soumission ne reprend ni le nom ni l'école tapés | Un inconnu s'en servirait pour écrire à quelqu'un d'autre | `courriels.soumission` |
 | 2026-12-30 | Taxes de la soumission par province, chacune arrondie à part | Estimation. À confirmer par un comptable | `TAUX` dans `src/ecrans/site/licence.ts` |
+| 2026-12-30 | Enseignant avec plusieurs classes : des boutons de choix au-dessus de Classe, Suivi, Défi et Tournoi | La maquette montre une seule classe | `ChoixClasse` dans `src/ecrans/prof-a/commun.tsx` |
+| 2026-12-30 | Ajout d'élèves : un tableau de vérification avant toute écriture. Un nom complet devient une initiale | Rien n'est écrit sans relecture, un nom de famille n'est jamais gardé | `lireEleves`, `ajouterEleves` |
+| 2026-12-30 | Fichiers .xlsx et .csv lus par notre code, sans dépendance. 700 Ko, 500 lignes, macros refusées. Le fichier n'est jamais gardé | Les bibliothèques connues sont lourdes ou peu suivies, et on ne lit que du texte | `src/server/fichiers/tableur.ts`, seul lecteur ; `src/server/prof-a/liste.ts` pour les élèves d'une classe |
+| 2026-12-30 | Google Classroom : le choix reste visible et dit qu'il n'est pas encore ouvert | Drapeau éteint, aucun faux bouton | PrfEleves |
+| 2026-12-30 | Demande d'accord sur papier : une feuille par élève, avec son lien, créée à l'impression | Certains parents n'ont pas de courriel | `imprimerDemandes` |
+| 2026-12-30 | Cartes : le code naît à l'impression, et l'écran prévient avant d'annuler les anciennes | Seule l'empreinte est en base : un code ne peut pas être remontré | `imprimerCartes` |
+| 2026-12-30 | « Trois essais » éteint : essais illimités | La maquette n'a que l'interrupteur | `assignments.max_attempts` nul |
+| 2026-12-30 | Défi ouvert : le jeu et les élèves ne changent plus. Supprimer s'annule pendant 10 secondes | Des élèves ont peut-être déjà joué | PrfDefi, `Annulable` |
+| 2026-12-30 | Dates tapées en français dans un champ de texte | C'est le champ de la maquette. Une date illisible est refusée avec un exemple | `lireDate` dans `src/i18n/dates-prof.ts` |
+| 2026-12-30 | Jeu au tableau : bilan à la fin, reprise pendant 14 jours, jamais un nom d'élève | Une classe s'arrête à la cloche | PrfDirect, `src/server/prof-a/tableau.ts` |
+| 2026-12-30 | Sans l'accord de partage, l'élève reste dans la liste, ses résultats non, et l'écran dit pourquoi | Le parent décide | Classe, Suivi, PrfFiche |
+| 2026-12-30 | Tournoi de classe : pseudo jamais tiré du prénom, badge seulement, deux participants avec accord au moins | Protéger l'enfant | `src/server/prof-a/tournoi.ts` |
+| 2026-12-30 | La leçon écrite avant l'inscription est montrée à l'enseignant, et effacée du navigateur sur sa demande ou après 24 heures | L'effacer dès la lecture la perdrait au premier rechargement | `src/ecrans/prof-a/Lecon.tsx`, à envoyer au moteur en phase 5 |
 | 2026-12-30 | Sous 390 px : en-tête public resserré, aperçus réduits, menu de `Monde` et portraits de `CptEleve` sur trois colonnes | Les maquettes s'arrêtent à 390 px et certains éléments sortaient de l'écran à 320 | Règles `max-width: 389px` |

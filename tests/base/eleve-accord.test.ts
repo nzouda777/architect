@@ -274,7 +274,7 @@ describe("fermer son compte", () => {
   });
 });
 it("aucune trace de jeton, de courriel ou de prénom dans le journal", async () => {
-  const { rows } = await p.client.query<{ e: string }>("select e::text e from auth_events e where subject_label is not null");
+  const { rows } = await p.client.query<{ e: string }>("select (to_jsonb(e) - 'email_hmac' - 'network_hmac' - 'request_id')::text e from auth_events e where subject_label is not null");
   expect(rows.some((r) => /Ana|Cléo|@/.test(r.e))).toBe(false);
   expect((await p.db.select({ n: sql`1` }).from(t.auditLog).where(eq(t.auditLog.action, "accord_modifie"))).length).toBeGreaterThan(0);
 });

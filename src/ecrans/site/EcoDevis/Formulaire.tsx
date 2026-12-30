@@ -45,7 +45,7 @@ export function Formulaire({ depart, provinces, pdf }: { depart: DepartDevis; pr
     <Colonnes
       large={
         <Carte fond="gris" marge={28}>
-          <form onSubmit={soumettre} noValidate className={css.formulaire}>
+          <form method="post" onSubmit={soumettre} noValidate className={css.formulaire}>
             <Piege />
             <Rang aligner="bas" className={css.rang}>
               <Champ etiquette={t("ecole")} className={css.large} name="ecole" autoComplete="organization" maxLength={120} required value={s.ecole} onChange={ecrire("ecole")} erreur={champs.ecole ? t("erreurs.ecole") : undefined} />

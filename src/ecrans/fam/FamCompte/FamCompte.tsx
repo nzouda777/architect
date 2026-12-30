@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { startTransition, useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
 import commun from "@/ecrans/cpt/commun.module.css";
 import { FormAction } from "@/ecrans/cpt/FormAction";
 import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
+import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import type { Reponse } from "@/server/acces/cadre";
 import { quitter } from "@/server/actions/cpt";
@@ -31,11 +32,6 @@ export function FamCompte({ utilisateur, enfant, courriel, langue: l, avis, enfa
   const [nom, setNom] = useState(utilisateur.nom);
   const [langue, setLangue] = useState(l);
   const compte = useEnvoi(modifierCompte);
-  const soumettre = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const d = new FormData(e.currentTarget);
-    startTransition(() => compte.envoyer(d));
-  };
   const nomFaux = compte.reponse?.etat === "invalide";
   return (
     <CoqueEspace espace="famille" enfant={enfant} utilisateur={utilisateur}>
@@ -44,7 +40,7 @@ export function FamCompte({ utilisateur, enfant, courriel, langue: l, avis, enfa
         large={
           <Carte>
             <Titre niveau={2}>{t("vous")}</Titre>
-            <form onSubmit={soumettre} className={commun.form} noValidate>
+            <form method="post" onSubmit={soumettre(compte.envoyer)} className={commun.form} noValidate>
               <Champ etiquette={t("nom")} name="nom" autoComplete="name" maxLength={80} value={nom} onChange={(e) => setNom(e.target.value)} erreur={nomFaux ? t("nomFaux") : undefined} />
               <Champ etiquette={t("courriel")} type="email" autoComplete="email" readOnly value={courriel} />
               {courrielFixe ? (
@@ -121,11 +117,6 @@ function AutreParent({ enfants }: { enfants: DonneesCompte["enfants"] }) {
   const [courriel, setCourriel] = useState("");
   const [eleve, setEleve] = useState(enfants[0]?.id ?? "");
   const { envoyer, enCours, reponse, donnees } = useEnvoi(inviterParent);
-  const soumettre = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const d = new FormData(e.currentTarget);
-    startTransition(() => envoyer(d));
-  };
   const faux = reponse?.etat === "invalide" || donnees?.etat === "courriel" ? t("courrielFaux") : donnees?.etat === "soi" ? t("soi") : undefined;
   return (
     <Carte>
@@ -133,7 +124,7 @@ function AutreParent({ enfants }: { enfants: DonneesCompte["enfants"] }) {
       <Texte taille={16}>{t("autreTexte")}</Texte>
       {ouvert && !enfants.length ? <Note icone="groupe">{t("ajouterDabord")}</Note> : null}
       {ouvert && enfants.length && donnees?.etat !== "invite" ? (
-        <form onSubmit={soumettre} className={commun.form} noValidate>
+        <form method="post" onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
           <Champ autoFocus etiquette={t("sonCourriel")} type="email" name="courriel" autoComplete="off" value={courriel} onChange={(e) => setCourriel(e.target.value)} erreur={faux} />
           {enfants.length > 1 ? (
             <Liste etiquette={t("enfant")} name="eleve" value={eleve} onChange={(e) => setEleve(e.target.value)}>

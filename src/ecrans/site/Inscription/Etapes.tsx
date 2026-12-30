@@ -138,7 +138,7 @@ export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", g
           </div>
         ) : null}
         {etape === 2 ? (
-          <form
+          <form method="post"
             className={css.formulaire}
             onSubmit={(e) => {
               e.preventDefault();
@@ -177,7 +177,7 @@ export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", g
           </form>
         ) : null}
         {etape === 3 ? (
-          <form onSubmit={finir} noValidate className={css.formulaire}>
+          <form method="post" onSubmit={finir} noValidate className={css.formulaire}>
             <h1 ref={titre} tabIndex={-1} className={css.question}>
               {t("lecon.titre")}
             </h1>

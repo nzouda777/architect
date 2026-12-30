@@ -26,11 +26,18 @@ class Refus extends Error {
   }
 }
 
+/** Des bornes plus basses que celles du lecteur, pour une petite liste. */
+export interface Bornes {
+  octets?: number;
+  decompresse?: number;
+  lignes?: number;
+}
 /** Le type vient du contenu. Le nom du fichier ne compte pas. */
-export function lireTableur(octets: Buffer): FichierLu {
+export function lireTableur(octets: Buffer, bornes: Bornes = {}): FichierLu {
+  const b = { octets: Math.min(FICHIER_MAX, bornes.octets ?? FICHIER_MAX), decompresse: Math.min(DECOMPRESSE_MAX, bornes.decompresse ?? DECOMPRESSE_MAX), lignes: Math.min(LIGNES_MAX, bornes.lignes ?? LIGNES_MAX) };
   try {
-    if (octets.length > FICHIER_MAX) throw new Refus("trop_gros");
-    const lignes = (octets.subarray(0, 4).equals(Buffer.from("PK\x03\x04", "latin1")) ? lireXlsx(octets) : lireCsv(octets)).map((l) => ({ ...l, cellules: l.cellules.map(nettoyer) })).filter((l) => l.cellules.some(Boolean));
+    if (octets.length > b.octets) throw new Refus("trop_gros");
+    const lignes = (octets.subarray(0, 4).equals(Buffer.from("PK\x03\x04", "latin1")) ? lireXlsx(octets, b) : lireCsv(octets, b)).map((l) => ({ ...l, cellules: l.cellules.map(nettoyer) })).filter((l) => l.cellules.some(Boolean));
     if (!lignes.length) throw new Refus("vide");
     return { ok: true, lignes };
   } catch (e) {
@@ -38,14 +45,16 @@ export function lireTableur(octets: Buffer): FichierLu {
   }
 }
 const nettoyer = (s: string) => s.normalize("NFC").replace(/[\p{C}\s]+/gu, " ").trim().slice(0, CELLULE_MAX);
-const ajouterLigne = (lignes: LigneLue[], l: LigneLue) => {
-  if (lignes.length >= LIGNES_MAX + 1) throw new Refus("trop_de_lignes");
+const ajouterLigne = (lignes: LigneLue[], l: LigneLue, max: number) => {
+  if (lignes.length >= max + 1) throw new Refus("trop_de_lignes");
   lignes.push(l);
 };
 
 // ---------------------------------------------------------------- CSV
 
-function lireCsv(octets: Buffer): LigneLue[] {
+function lireCsv(octets: Buffer, bornes: Required<Bornes>): LigneLue[] {
+  // « Texte Unicode » d'Excel. Le texte relu passe ensuite par le même chemin.
+  if (octets[0] === 0xff && octets[1] === 0xfe) return lireCsv(Buffer.from(new TextDecoder("utf-16le").decode(octets), "utf8"), bornes);
   // Ancien .xls, PDF, image : un octet nul ne se trouve jamais dans un CSV.
   if (octets.includes(0) || octets.subarray(0, 5).toString("latin1") === "%PDF-") throw new Refus("format");
   let texte: string;
@@ -55,21 +64,24 @@ function lireCsv(octets: Buffer): LigneLue[] {
     texte = new TextDecoder("windows-1252").decode(octets);
   }
   texte = texte.replace(/^\uFEFF/, "");
+  // `sep=;` : une ligne qu'Excel ajoute pour lui-même. Elle compte dans les numéros de ligne.
+  const consigne = /^sep=.\r?\n/i.exec(texte)?.[0];
+  texte = texte.slice(consigne?.length ?? 0);
   const premiere = texte.slice(0, texte.search(/[\r\n]|$/));
   const separateur = [";", "\t", ","].reduce((a, b) => (premiere.split(b).length > premiere.split(a).length ? b : a));
   const lignes: LigneLue[] = [];
   let cellules: string[] = [];
   let cellule = "";
   let cite = false;
-  let numero = 1;
-  let debut = 1;
+  let numero = consigne ? 2 : 1;
+  let debut = numero;
   const finirCellule = () => {
     if (cellules.length < COLONNES_MAX) cellules.push(cellule);
     cellule = "";
   };
   const finirLigne = () => {
     finirCellule();
-    ajouterLigne(lignes, { numero: debut, cellules });
+    ajouterLigne(lignes, { numero: debut, cellules }, bornes.lignes);
     cellules = [];
   };
   for (let i = 0; i < texte.length; i++) {
@@ -81,7 +93,10 @@ function lireCsv(octets: Buffer): LigneLue[] {
         cellule += '"';
         i++;
       } else cite = false;
-    } else if (c === '"' && cellule === "") cite = true;
+    } else if (c === '"' && cellule.trim() === "") {
+      cellule = "";
+      cite = true;
+    }
     else if (c === separateur) finirCellule();
     else if (c === "\n" || (c === "\r" && texte[i + 1] !== "\n")) {
       finirLigne();
@@ -100,7 +115,7 @@ interface Entree {
   taille: number;
 }
 /** Lit la table de l'archive. Refuse le chiffrement, ZIP64 et les archives trop pleines. */
-function ouvrirArchive(z: Buffer): (nom: string) => string | null {
+function ouvrirArchive(z: Buffer, decompresse: number): (nom: string) => string | null {
   let fin = -1;
   for (let i = z.length - 22; i >= Math.max(0, z.length - 65_557); i--)
     if (z.readUInt32LE(i) === 0x06054b50) {
@@ -116,12 +131,12 @@ function ouvrirArchive(z: Buffer): (nom: string) => string | null {
     if (z.readUInt32LE(p) !== 0x02014b50) throw new Refus("illisible");
     if (z.readUInt16LE(p + 8) & 1) throw new Refus("format");
     const [n, plus, note] = [z.readUInt16LE(p + 28), z.readUInt16LE(p + 30), z.readUInt16LE(p + 32)];
-    const nom = z.toString("utf8", p + 46, p + 46 + n).replaceAll("\\", "/");
+    const nom = z.toString("utf8", p + 46, p + 46 + n).replaceAll("\\", "/").replace(/^\//, "");
     if (/vbaProject|macrosheets/i.test(nom)) throw new Refus("macros");
     entrees.set(nom, { methode: z.readUInt16LE(p + 10), taille: z.readUInt32LE(p + 20), debut: z.readUInt32LE(p + 42) });
     p += 46 + n + plus + note;
   }
-  let reste = DECOMPRESSE_MAX;
+  let reste = decompresse;
   return (nom) => {
     const e = entrees.get(nom);
     if (!e) return null;
@@ -224,8 +239,8 @@ function premiereFeuille(lire: (nom: string) => string | null): string {
   throw new Refus("illisible");
 }
 
-function lireXlsx(octets: Buffer): LigneLue[] {
-  const lire = ouvrirArchive(octets);
+function lireXlsx(octets: Buffer, bornes: Required<Bornes>): LigneLue[] {
+  const lire = ouvrirArchive(octets, bornes.decompresse);
   if (/macroEnabled/i.test(lire("[Content_Types].xml") ?? "")) throw new Refus("macros");
   const feuille = premiereFeuille(lire);
   const partages = textesPartages(lire("xl/sharedStrings.xml"));
@@ -241,7 +256,7 @@ function lireXlsx(octets: Buffer): LigneLue[] {
       ligne = { numero: Number(attribut(m.attributs, "r")) || (lignes.at(-1)?.numero ?? 0) + 1, cellules: [] };
       place = -1;
     } else if (m.nom === "row" && ligne) {
-      if (m.genre === "ferme") ajouterLigne(lignes, ligne);
+      if (m.genre === "ferme") ajouterLigne(lignes, ligne, bornes.lignes);
       ligne = null;
     } else if (m.nom === "c" && ligne) {
       if (m.genre === "ferme") {

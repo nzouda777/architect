@@ -1,0 +1,4 @@
+.long, .court, .moyen { display: block; height: 18px; border-radius: 9px; background: #DDE1F3; }
+.long { width: 44%; height: 22px; }
+.court { width: 18%; }
+.moyen { width: 24%; }

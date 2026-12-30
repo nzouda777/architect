@@ -25,6 +25,10 @@ describe("CSV", () => {
     expect(cellules(b("Prénom\tClasse\nLéa\t4e A"))).toEqual([["Prénom", "Classe"], ["Léa", "4e A"]]);
     expect(cellules(Buffer.from("Pr\xe9nom;Classe\nL\xe9a;4e A", "latin1"))).toEqual([["Prénom", "Classe"], ["Léa", "4e A"]]);
   });
+  it("lit le texte Unicode d'Excel, la ligne « sep= » et un guillemet après une espace", () => {
+    expect(cellules(Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from("Prénom\tClasse\r\nLéa\t4e A", "utf16le")]))).toEqual([["Prénom", "Classe"], ["Léa", "4e A"]]);
+    expect(lireTableur(b('sep=,\r\nPrénom,Classe\r\nLéa, "4e, A"'))).toEqual({ ok: true, lignes: [{ numero: 2, cellules: ["Prénom", "Classe"] }, { numero: 3, cellules: ["Léa", "4e, A"] }] });
+  });
   it("garde le numéro de ligne du fichier, malgré les lignes vides et les retours cités", () => {
     const r = lireTableur(b('a;b\n\n"x\ny";z\nfin;1'));
     expect(r.ok && r.lignes.map((l) => l.numero)).toEqual([1, 3, 5]);

@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { startTransition, useEffect, useRef, useState, type FormEvent } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
 import commun from "@/ecrans/cpt/commun.module.css";
 import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { ecrireALEnseignant, lireFil, signalerConversation } from "@/server/actions/fam";
+import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { Avatar, Bouton, BoutonLien, Carte, CoqueEspace, EntetePage, Note, Rang, Texte, Titre, ZoneTexte } from "@/ui";
 import { cx } from "@/ui/cx";
@@ -76,11 +77,6 @@ function Fil({ o, c }: { o: NonNullable<DonneesMessages["ouverte"]>; c: Conversa
     if (r.etat === "ok" && r.donnees.etat === "envoye") setTexte("");
     return r;
   });
-  const soumettre = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const d = new FormData(e.currentTarget);
-    startTransition(() => envoyer(d));
-  };
   // Lu quand la conversation est affichée, une seule fois.
   const lu = useRef(false);
   useEffect(() => {
@@ -102,7 +98,7 @@ function Fil({ o, c }: { o: NonNullable<DonneesMessages["ouverte"]>; c: Conversa
         </div>
       ))}
       {o.active ? (
-        <form onSubmit={soumettre} className={commun.form} noValidate>
+        <form method="post" onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
           <input type="hidden" name="eleve" value={o.eleve} />
           <input type="hidden" name="classe" value={o.classe} />
           <input type="hidden" name="enseignant" value={o.enseignant} />
