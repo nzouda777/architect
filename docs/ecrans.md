@@ -8,20 +8,20 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 
 | Fait | Écran | Titre | Route | Accès |
 |---|---|---|---|---|
-| [ ] | Accueil | Accueil : page de conversion | `/` | public |
-| [ ] | Fonctionnalites | Fonctionnalités | `/fonctionnalites` | public |
-| [ ] | Tarifs | Tarifs et estimateur | `/tarifs` | public |
+| [x] | Accueil | Accueil : page de conversion | `/` | public |
+| [x] | Fonctionnalites | Fonctionnalités | `/fonctionnalites` | public |
+| [x] | Tarifs | Tarifs et estimateur | `/tarifs` | public |
 | [ ] | Inscription | Inscription en trois étapes | `/inscription` | public |
-| [ ] | APropos | À propos | `/a-propos` | public |
-| [ ] | Contact | Contact | `/contact` | public |
-| [ ] | Legal | Confiance, politiques et mentions légales | `/confiance/[document]` | public |
-| [ ] | SitEnseignants | Pour les enseignants | `/enseignants` | public |
-| [ ] | SitFamilles | Pour les familles | `/familles` | public |
-| [ ] | SitEcoles | Pour les écoles | `/ecoles` | public |
-| [ ] | SitJeux | Catalogue des jeux | `/jeux` | public |
-| [ ] | SitAide | Centre d’aide | `/aide` | public |
-| [ ] | SitArticle | Article d’aide | `/aide/[article]` | public |
-| [ ] | SitStatut | État du service | `/statut` | public |
+| [x] | APropos | À propos | `/a-propos` | public |
+| [x] | Contact | Contact | `/contact` | public |
+| [x] | Legal | Confiance, politiques et mentions légales | `/confiance/[document]` | public |
+| [x] | SitEnseignants | Pour les enseignants | `/enseignants` | public |
+| [x] | SitFamilles | Pour les familles | `/familles` | public |
+| [x] | SitEcoles | Pour les écoles | `/ecoles` | public |
+| [x] | SitJeux | Catalogue des jeux | `/jeux` | public |
+| [x] | SitAide | Centre d’aide | `/aide` | public |
+| [x] | SitArticle | Article d’aide | `/aide/[article]` | public |
+| [x] | SitStatut | État du service | `/statut` | public |
 
 ## Compte et accès (15)
 
@@ -177,7 +177,7 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [ ] | EcoPaye | École : licence renouvelée | `/ecole/licence/merci` | ecole |
 | [ ] | EcoDonnees | École : renseignements personnels | `/ecole/renseignements` | ecole |
 | [ ] | EcoCompte | École : mon compte | `/ecole/compte` | ecole |
-| [ ] | EcoDevis | École : demander une soumission | `/ecoles/soumission` | public |
+| [x] | EcoDevis | École : demander une soumission | `/ecoles/soumission` | public |
 | [ ] | EcoDevisOk | École : soumission envoyée | `/ecoles/soumission/envoyee` | public |
 | [ ] | EcoFacture | École : facture | `/factures/[numero]` | ecole |
 
@@ -230,7 +230,7 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 
 | Fait | Écran | Titre | Route | Accès |
 |---|---|---|---|---|
-| [ ] | Sit404 | Page introuvable (404) | `/not-found` | systeme |
+| [x] | Sit404 | Page introuvable (404) | `/not-found` | systeme |
 | [ ] | SitPanne | Service en pause (erreur 500 ou entretien) | `/error` | systeme |
 | [ ] | EtatCharge | État : chargement | `/enseignant/defis#chargement` | systeme |
 | [ ] | EtatVide | État : aucune donnée | `/enseignant/defis#vide` | systeme |

@@ -65,9 +65,8 @@ test.describe("5. lien par courriel", () => {
   test("adresse temporaire : on explique et on corrige", async ({ page }) => {
     await oublierLesEssais();
     await page.goto("/inscription");
-    await page.getByLabel("Votre prénom et votre nom").fill("Aline Essai");
     await page.getByLabel("Votre courriel").fill("aline@boite.yopmail.com");
-    await bouton(page, "Recevoir mon lien").click();
+    await bouton(page, "Recevoir mon lien de connexion").click();
     await titre(page, "Utilisez une adresse durable");
     await expect(page.getByText(/est une adresse temporaire/)).toBeVisible();
     const courriel = adresseNeuve("aline");
@@ -274,9 +273,8 @@ test("11. fermer un compte : le mot exact, puis plus rien ne s'ouvre", async ({ 
   const courriel = adresseNeuve("depart");
   const debut = Date.now() - 1000;
   await page.goto("/inscription");
-  await page.getByLabel("Votre prénom et votre nom").fill("Denis Part");
   await page.getByLabel("Votre courriel").fill(courriel);
-  await bouton(page, "Recevoir mon lien").click();
+  await bouton(page, "Recevoir mon lien de connexion").click();
   await page.goto(await lienRecu(courriel, debut));
   await page.waitForURL("**/enseignant");
   await page.goto("/compte/supprimer");

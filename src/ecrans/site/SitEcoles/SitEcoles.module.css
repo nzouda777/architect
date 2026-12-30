@@ -1,0 +1,3 @@
+.semaines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 28px; }
+.semaine { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.numero { font: 800 24px var(--titre); color: #2340C8; }

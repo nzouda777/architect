@@ -21,12 +21,12 @@
 
 ## Écrans à créer sans maquette
 - Page « Entrer » après un lien ouvert ailleurs, avec les composants de `CptLien` : `src/ecrans/cpt/Entrer`.
-- « Vous », première étape de CptParent. Sert aussi à `/inscription`, en attendant l'écran Inscription du lot `site` : `src/ecrans/cpt/Vous`.
+- « Vous », première étape de CptParent : `src/ecrans/cpt/Vous`.
 - Code de secours et mise en place de la double vérification : `src/ecrans/cpt/CptDouble/CptSecours` et `CptActiver`.
 - Choisir un espace, pour une personne qui en a plusieurs ou aucun : `src/ecrans/cpt/ChoixEspace`.
 - Demande d'accord ou invitation qui n'est plus ouverte : `src/ecrans/cpt/DemandeFermee`.
 - Lecture de la carte par la caméra : `src/ecrans/cpt/CptEleve/LireCarte`.
-- Page introuvable provisoire, à remplacer par Sit404 : `src/app/not-found.tsx`.
+- Essai public d'un jeu, `/jeux/[jeu]` : `src/ecrans/site/EssaiJeu`. Sept jeux sur treize y disent que leur essai n'est pas encore ouvert.
 
 ## Journal des choix
 Ajoute ici : date, choix, raison, comment revenir en arrière.
@@ -43,7 +43,6 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | Le menu de `Admin` est distinct de `CoqueEspace` | La maquette a deux menus d'administration, avec des mesures différentes | Un seul menu si le propriétaire l'accepte |
 | 2026-12-30 | Dans `Admin`, le menu change de page au lieu de changer de vue | Chaque vue a sa route dans `ecrans.json` | Reprendre un état local |
 | 2026-12-30 | Accueil : « Voir le suivi », « Voir une fiche » et « Voir l'espace parent » mènent à `/enseignants` et `/familles` | La maquette ouvre des pages privées, un visiteur tomberait sur la connexion | `src/ecrans/site/Accueil/Accueil.tsx` |
-| 2026-12-30 | Accueil : le courriel tapé n'est pas transmis à l'inscription | Un courriel ne va jamais dans une adresse | Le passer par une action serveur |
 | 2026-12-30 | Textes de `/ref/composants` écrits dans le code | Page interne, jamais publique | Les déplacer dans les messages |
 | 2026-12-30 | Trois rôles de connexion : `architect_migration`, `architect_app`, `architect_auth` | Les secrets de connexion restent invisibles pour le code des écrans | Donner les droits d'`architect_auth` à `architect_app` dans une migration |
 | 2026-12-30 | RLS forcée sur toutes les tables, pas seulement celles des personnes | Une table oubliée reste fermée | Une règle `USING (true)` par table |
@@ -63,3 +62,13 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | L'année de naissance de CptParent est demandée mais jamais gardée | `CLAUDE.md` : prénom, initiale, année scolaire, rien d'autre | Retirer le champ si le propriétaire l'accepte |
 | 2026-12-30 | Google et Microsoft cachés sans leurs clés | Un bouton qui échoue n'aide personne. `/ref` les montre toujours | Poser les clés |
 | 2026-12-30 | « Débloquer » rend ses essais à un adulte, jamais l'image d'un élève | L'image revient par la carte ou l'enseignant | `debloquer` dans `src/server/securite/equipe.ts` |
+| 2026-12-30 | Le courriel de l'accueil et celui de la soumission suivent dans un témoin `HttpOnly` court | Un courriel ne va jamais dans une adresse | `src/server/site/saisie.ts` |
+| 2026-12-30 | Inscription : le lien part à la première étape, puis la personne prépare son jeu | Elle n'attend pas son courriel sans rien faire | `site.demanderInscription` |
+| 2026-12-30 | Niveau, province et leçon de l'inscription restent dans le navigateur, 24 heures | Le serveur ne garde pas le texte d'une personne qu'il ne connaît pas encore. À dire dans « Cookies et mémoire du navigateur » | `src/ecrans/site/preparation.ts`, à lire puis à oublier par l'espace enseignant |
+| 2026-12-30 | Liens publics vers des écrans privés : ils mènent à l'inscription, aux tarifs, à la soumission ou à un texte public | Un visiteur tomberait sur la connexion | Constantes `OUTILS`, `BLOCS` et `QUESTIONS` des pages du site |
+| 2026-12-30 | Dix écrans d'autres lots montrés en réduction sont redessinés, inertes, avec des données inventées | Ces écrans n'existaient pas encore | Une ligne par écran dans `src/ecrans/site/apercus/index.tsx` |
+| 2026-12-30 | État du service : « En service » seulement si mesuré à l'instant, ou relevé depuis moins de 15 minutes. Sinon « Non mesuré » | Aucun faux état | `src/server/site/statut.ts` |
+| 2026-12-30 | Soumission : courriel en texte, sans PDF, et l'écran ne promet pas de PDF | L'envoi de pièces jointes n'existe pas | Propriété `pdf` de EcoDevis et EcoDevisOk |
+| 2026-12-30 | Soumission : bouton « Voir un exemple de facture » caché | Aucune facture publique n'existe | Propriété `facture` de EcoDevisOk |
+| 2026-12-30 | Le courriel de soumission ne reprend ni le nom ni l'école tapés | Un inconnu s'en servirait pour écrire à quelqu'un d'autre | `courriels.soumission` |
+| 2026-12-30 | Taxes de la soumission par province, chacune arrondie à part | Estimation. À confirmer par un comptable | `TAUX` dans `src/ecrans/site/licence.ts` |

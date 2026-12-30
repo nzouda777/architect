@@ -1,0 +1,107 @@
+@layer base, ui;
+
+/* Deux familles de pages publiques dans les maquettes : `recit` (Tarifs, Contact, À propos…) et `fiche` (Enseignants, Aide, Soumission…). */
+@layer base {
+  .recit main :is(h1, h2, h3) { font-family: var(--titre); margin: 0; text-wrap: balance; }
+  .recit main p { margin: 0; }
+  .recit main h1 { font-size: clamp(38px, 4.6vw, 60px); line-height: 1.04; font-weight: 800; }
+  .recit main h2 { font-size: clamp(29px, 3.4vw, 44px); line-height: 1.08; font-weight: 800; }
+  .recit main h3 { font-size: 22px; line-height: 1.25; font-weight: 700; }
+}
+
+.page {
+  background: #FFFFFF;
+  color: #141B3D;
+  font-family: var(--texte);
+  font-size: 18px;
+  overflow: hidden;
+}
+
+.recit { line-height: 1.55; --marge: clamp(52px, 6vw, 88px); --marge-apercu: var(--marge); --ecart-apercu: 56px; --ecart-texte: 16px; }
+.fiche { line-height: 1.45; --marge: clamp(48px, 5.5vw, 80px); --marge-apercu: clamp(46px, 5vw, 76px); --ecart-apercu: 54px; --ecart-texte: 14px; }
+
+.section { padding: var(--marge) 20px; }
+.largeur { max-width: 1240px; margin: 0 auto; }
+
+.blanc { background: #FFFFFF; }
+.creme { background: #FFF8E8; }
+.lavande { background: #EDF0FF; }
+.nuit { background: #0D1B55; color: #FFFFFF; }
+.bleu { background: #2340C8; color: #FFFFFF; }
+.jaune { background: #FFC21A; }
+.lac { background: #0F5561; color: #FFFFFF; }
+.violet { background: #3A2466; color: #FFFFFF; }
+
+.pile { display: flex; flex-direction: column; gap: 30px; }
+.serre { gap: 20px; }
+
+.chapeau { margin: 0; font-size: 21px; max-width: 34em; }
+
+/* Texte d'un côté, écran de l'application de l'autre. */
+.sectionApercu { padding: var(--marge-apercu) 20px; }
+.apercuLigne { display: flex; flex-wrap: wrap; gap: var(--ecart-apercu); align-items: center; }
+.inverse { flex-direction: row-reverse; }
+.recit .inverse { flex-wrap: wrap-reverse; }
+
+.apercuTexte {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ecart-texte);
+  align-items: flex-start;
+}
+
+.apercu { margin: 0 auto; }
+.recit .apercu { box-shadow: 0 24px 60px rgba(20, 27, 61, .2); }
+
+/* Sur téléphone, le menu d'un écran réduit reste une colonne, un peu plus aérée dans les pages `recit`. */
+@media (max-width: 700px) {
+  .recit .apercu nav[aria-label^="Nav"] { padding: 28px 16px; gap: 8px; }
+  .recit .apercu nav[aria-label^="Nav"] > * { margin: 0 0 4px; white-space: normal; }
+}
+
+/* Sous 390 px, le plus petit format des maquettes, l'aperçu rétrécit encore pour tenir dans la page. */
+@media (max-width: 389px) {
+  .apercu { --k: .218; }
+}
+
+.fin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.finTitre { max-width: 15em; }
+
+.appel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 16px;
+  background: #FFC21A;
+  color: #141B3D;
+  font: 700 18px/1.2 var(--texte-bouton);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.appel:hover { color: #141B3D; }
+.appel:disabled { opacity: .6; cursor: progress; }
+
+/* Champs des pages `recit` : un peu plus hauts que ceux de l'application. */
+.champ { display: grid; gap: 6px; font-weight: 700; }
+
+.saisie {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 54px;
+  padding: 10px 16px;
+  border: 2px solid #AEB8E6;
+  border-radius: 14px;
+  background: #FFFFFF;
+  color: #141B3D;
+  font: 500 17px var(--texte-bouton);
+}
+
+.saisie[aria-invalid="true"] { border-color: #C8401A; }
+.erreur { color: #A32E0E; font-weight: 600; font-size: 16px; }

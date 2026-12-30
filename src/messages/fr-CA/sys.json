@@ -35,10 +35,5 @@
     "titre": "Le compte est fermé",
     "texte": "Les données seront effacées au plus tard le {date}. Une confirmation part par courriel.",
     "accueil": "Retour à l'accueil"
-  },
-  "Introuvable": {
-    "titre": "Cette page n'existe pas",
-    "texte": "Le lien est peut-être ancien, ou l'adresse a une faute.",
-    "accueil": "Retour à l'accueil"
   }
 }

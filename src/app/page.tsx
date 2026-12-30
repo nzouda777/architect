@@ -1,13 +1,25 @@
-import type { Metadata } from "next";
 import { Accueil } from "@/ecrans/site/Accueil/Accueil";
-import { Textes } from "@/i18n/Textes";
+import { TextesSite } from "@/ecrans/site/TextesSite";
+import { adressePublique, DonneesStructurees, metaPublique } from "@/i18n/referencement";
+import { messages } from "@/messages";
+import { route } from "@/routes";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+const { nom, description } = messages.commun.app;
+export const generateMetadata = () => metaPublique({ description, chemin: route("Accueil") });
 
 export default function PageAccueil() {
+  const url = adressePublique("/");
   return (
-    <Textes lots={["site", "jeux"]}>
+    <TextesSite ecrans={["Accueil"]} jeux>
+      <DonneesStructurees
+        donnees={{
+          "@graph": [
+            { "@type": "Organization", "@id": `${url}#organisation`, name: nom, url, description },
+            { "@type": "WebSite", name: nom, url, inLanguage: "fr-CA", publisher: { "@id": `${url}#organisation` } },
+          ],
+        }}
+      />
       <Accueil />
-    </Textes>
+    </TextesSite>
   );
 }

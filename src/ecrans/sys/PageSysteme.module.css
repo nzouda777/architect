@@ -1,0 +1,32 @@
+.page {
+  min-height: 800px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  background: #2472C0;
+  font-family: var(--texte);
+  font-size: 16px;
+  line-height: 1.45;
+  color: #141B3D;
+  padding: 34px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo { position: relative; }
+
+.contenu {
+  position: relative;
+  margin: auto;
+  padding-bottom: 60px;
+  max-width: 640px;
+  color: #FFFFFF;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.code { font: 800 110px/1 var(--titre); color: #FFC21A; }

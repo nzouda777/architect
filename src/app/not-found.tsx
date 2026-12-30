@@ -1,17 +1,10 @@
-import { useTranslations } from "next-intl";
-import { route } from "@/routes";
-import { BoutonLien, CarteCentree, Texte, Titre } from "@/ui";
+import type { Metadata } from "next";
+import { Sit404 } from "@/ecrans/sys/Sit404/Sit404";
+import { messages } from "@/messages";
 
-/** Provisoire, jusqu'à l'écran Sit404. La page 404 de Next.js ajoute un style en ligne que notre politique de sécurité refuse. */
+export const metadata: Metadata = { title: messages.site.Sit404.ongletTitre };
+
+/** La page 404 de Next.js ajoute un style en ligne que notre politique de sécurité refuse : celle-ci la remplace partout. */
 export default function Introuvable() {
-  const t = useTranslations("sys.Introuvable");
-  return (
-    <CarteCentree>
-      <Titre>{t("titre")}</Titre>
-      <Texte taille={18}>{t("texte")}</Texte>
-      <BoutonLien variante="y" grand bloc href={route("Accueil")}>
-        {t("accueil")}
-      </BoutonLien>
-    </CarteCentree>
-  );
+  return <Sit404 />;
 }

@@ -88,5 +88,11 @@
     "conditions": "Conditions et mentions",
     "engagement": "Aucune publicité. Aucune vente de renseignements.",
     "etatService": "État du service"
+  },
+  "panne": {
+    "titre": "Architect fait une courte pause",
+    "texte": "Vos classes et vos jeux sont en sécurité. Les parties déjà téléchargées marchent encore.",
+    "reessayer": "Réessayer",
+    "statut": "Voir l'état du service"
   }
 }

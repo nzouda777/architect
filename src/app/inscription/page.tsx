@@ -1,20 +1,37 @@
 import { CptMail } from "@/ecrans/cpt/CptMail/CptMail";
-import { Vous } from "@/ecrans/cpt/Vous/Vous";
-import { nettoyerCourriel, verifierCourriel } from "@/server/securite/courriel";
+import { Inscription } from "@/ecrans/site/Inscription/Inscription";
+import { TextesSite } from "@/ecrans/site/TextesSite";
+import { metaSite } from "@/i18n/referencement";
 import { Textes } from "@/i18n/Textes";
-import { titre } from "@/i18n/titre";
+import { route } from "@/routes";
+import { fournisseursOuverts } from "@/server/acces/auth";
 import { definirPage } from "@/server/acces/cadre";
-import { lireTemoinRefus } from "@/server/acces/liens";
+import { lireTemoinLien, lireTemoinRefus } from "@/server/acces/liens";
+import { verifierCourriel } from "@/server/securite/courriel";
+import { lireCourrielGarde } from "@/server/site/saisie";
 
-export const metadata = titre("cpt", "Vous");
+export const generateMetadata = () => metaSite("Inscription", route("Inscription"));
 
-export default definirPage({ nom: "cpt.Inscription", acces: { genre: "public", raison: "Création de compte" } }, async ({ visite }) => {
-  // Une adresse refusée est corrigée ici, dans CptMail.
+export default definirPage({ nom: "site.Inscription", acces: { genre: "public", raison: "Création de compte" } }, async ({ visite }) => {
+  const garde = await lireCourrielGarde();
+  // Une adresse refusée est corrigée ici, dans CptMail, sauf si une autre vient d'être tapée sur l'accueil.
   const refusee = lireTemoinRefus(visite)?.courriel ?? "";
-  const verdict = nettoyerCourriel(refusee) ? await verifierCourriel(refusee) : null;
+  if (refusee && (!garde || garde === refusee)) {
+    const verdict = await verifierCourriel(refusee);
+    if (!verdict.accepte && verdict.raison !== "invalide") {
+      return (
+        <Textes lots={["cpt"]}>
+          <CptMail courriel={refusee} domaine={verdict.domaine ?? ""} raison={verdict.raison === "sans_serveur" ? "sansServeur" : "temporaire"} />
+        </Textes>
+      );
+    }
+  }
+  // Le lien est déjà parti : après un rechargement, on reprend à la deuxième étape.
+  const lien = lireTemoinLien(visite);
+  const parti = lien?.inscription?.espace === "enseignant" && (!garde || garde === lien.courriel) ? lien.courriel : null;
   return (
-    <Textes lots={["cpt"]}>
-      {verdict && !verdict.accepte ? <CptMail courriel={refusee} domaine={verdict.domaine ?? ""} raison={verdict.raison === "sans_serveur" ? "sansServeur" : "temporaire"} /> : <Vous espace="enseignant" />}
-    </Textes>
+    <TextesSite ecrans={["Inscription"]} jeux formulaire>
+      <Inscription {...fournisseursOuverts()} etape={parti ? 2 : 1} courriel={parti ?? garde} />
+    </TextesSite>
   );
 });
