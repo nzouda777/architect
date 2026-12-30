@@ -67,7 +67,8 @@ export const offrirTypeJeu = definirAction({
   ligne: { champ: "type", cle: "slug", droit: existe.modele },
   entree: z.object({ type: z.enum(TYPES), offert: z.boolean() }),
   operation: ({ tx, entree }) => offrirType(tx, entree.type, entree.offert),
-  journal: ({ entree }) => ({ action: "ia_type", cible: { genre: "modele", id: entree.type }, apres: { offert: entree.offert } }),
+  // La cible du journal est un UUID : la clé du type est écrite après.
+  journal: ({ entree }) => ({ action: "ia_type", apres: { modele: entree.type, offert: entree.offert } }),
 });
 export const reglerMoteur = definirAction({
   nom: "admin.iaRegler",

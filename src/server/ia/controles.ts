@@ -76,7 +76,9 @@ export function controlerLigne(type: TypeJeu, l: Essai, commun: Commun, ctx: Con
   if (!a || !b) return non("vide");
   const tout = [a, b, explication, ...(l.choix ?? [])].join(" ");
   if (motInterdit(tout, cours)) return non("interdit");
-  if (chercherNoms([tout], { prenoms: ctx.prenoms }).length) return non("nom");
+  // Le trou est rempli avant de chercher un nom : « Jacques ______ » est Jacques Cartier, pas un élève. La réponse vidée de son nom reste contrôlée seule.
+  const pleins = [a.replace(TROU, () => b), b.replace(TROU, () => a), explication, ...(l.choix ?? [])];
+  if (chercherNoms(pleins, { prenoms: ctx.prenoms }).length) return non("nom");
   const [maxA, maxB] = LONGUEURS[type];
   if (a.length > maxA || b.length > maxB || (l.choix ?? []).some((c) => c.length > maxB) || explication.length > 400) return non("long");
   // Le vocabulaire court des jeux de mots n'est pas concerné : seule une phrase à lire l'est.

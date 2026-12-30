@@ -1,6 +1,7 @@
 import { NoObjectGeneratedError } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, test } from "vitest";
+import { vientDe } from "@/ecrans/ia/lecon";
 import { BORNES_IA, TYPES, type TypeJeu } from "@/ecrans/ia/contrats";
 import { archiver } from "@/server/fichiers/tableur";
 import { calculDemande, calculer, egaliteFausse, nombreDe } from "@/server/ia/calculs";
@@ -105,6 +106,11 @@ describe("contrôles d'une ligne", () => {
     expect(q("54", ["54", "56", "63"])).toEqual({ refus: "calcul" });
     expect(q("1/2", ["1/2", "2/4", "3/4"], "Quelle fraction est un demi ?")).toEqual({ refus: "choix" });
     expect(q("12", ["12", "13", "14"], "Combien y a-t-il de pommes ?")).toEqual({ doute: "calcul" });
+  });
+  test("un personnage coupé par un trou n'est pas un élève ; un élève le reste", () => {
+    const x = { ...ctx("En 1534, Jacques Cartier plante une croix à Gaspé."), prenoms: ["Jacques"] };
+    expect(juger("mots", { a: "Cartier", b: "En 1534, Jacques ______ plante une croix.", phrase: 1 }, x)).toEqual({ doute: null });
+    expect(juger("mots", { a: "Gaspé", b: "Jacques est allé à ______.", phrase: 1 }, x)).toEqual({ refus: "nom" });
   });
   test("un indice ne donne pas sa réponse", () => {
     expect(juger("lettres", { a: "glace", b: "Une glace froide", phrase: 2 }, c)).toEqual({ refus: "devoile" });
@@ -322,5 +328,15 @@ describe("fichiers déposés", () => {
     expect(await raison(Buffer.from("%PDF-1.4 abîmé"))).toBe("illisible");
     expect(await raison(Buffer.alloc(20 * 1024 * 1024 + 1))).toBe("trop_gros");
     expect(await raison(mot(p(" ")))).toBe("vide");
+  });
+});
+
+describe("la leçon écrite avant l'inscription", () => {
+  const lecon = "L'eau gèle. La glace fond. La vapeur monte. La pluie tombe.";
+  test("un texte corrigé reste cette leçon, un autre texte ne l'efface pas", () => {
+    expect(vientDe(lecon, lecon)).toBe(true);
+    expect(vientDe("L'eau gèle.\nLa glace fond.\nLa vapeur monte.\nIl neige.", lecon)).toBe(true);
+    expect(vientDe("La forêt est grande. L'eau gèle.", lecon)).toBe(false);
+    expect(vientDe("", "")).toBe(false);
   });
 });

@@ -10,6 +10,7 @@ import { Texte } from "@/ui";
 import { COURS_MAX, TITRE_COURS_MAX, type EtatIA, type NomTrouve } from "../contrats";
 import { ChampFichier, NomsTrouves, useFichier } from "../Fichiers";
 import { useLancer, type GestesIA } from "../gestes";
+import { vientDe } from "../lecon";
 import { Etapes } from "./Etapes";
 import css from "./MoteurIA.module.css";
 
@@ -21,13 +22,6 @@ export interface Depart {
   annee?: number;
 }
 
-const phrasesDe = (x: string) => x.split(/[.!?\n]+/).map((p) => p.trim()).filter(Boolean);
-/** Le cours déposé est-il encore la leçon préparée ? Une leçon remplacée par un autre texte reste sur l'appareil. */
-export function vientDe(depose: string, lecon: string): boolean {
-  const l = phrasesDe(lecon);
-  const d = new Set(phrasesDe(depose));
-  return l.length > 0 && l.filter((p) => d.has(p)).length * 2 >= l.length;
-}
 /** La leçon écrite avant l'inscription remplit le formulaire. Elle n'est oubliée qu'une fois enregistrée par le serveur. */
 export function DepotAvecLecon(props: { ia: EtatIA; gestes: GestesIA; vers: (cours: string) => string }) {
   const p = usePreparation();
