@@ -14,7 +14,7 @@ export const adressePage = (chemin: string, jeton?: string): string => `${reglag
 export async function ecrire(gabarit: Gabarit, a: string, valeurs: Record<string, string | number>, cle?: string): Promise<boolean> {
   try {
     const t = traduire as unknown as (cle: string, valeurs?: Record<string, string | number>) => string;
-    await envoyer({ a, sujet: t(`${gabarit}.sujet`), texte: `${t(`${gabarit}.corps`, valeurs)}\n\n${t("signature")}`, cle });
+    await envoyer({ a, sujet: t(`${gabarit}.sujet`, valeurs).replace(/\s+/g, " ").slice(0, 150), texte: `${t(`${gabarit}.corps`, valeurs)}\n\n${t("signature")}`, cle });
     return true;
   } catch {
     console.error(`Courriel « ${gabarit} » non envoyé`);

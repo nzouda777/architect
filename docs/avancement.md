@@ -80,8 +80,10 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `paiement` : partir de la facture créée par `demanderFacture` ; EcoCarte, virement, activation de la licence.
 - Import d'école : pas de blocage au-delà des places de la licence ; un élève qui change de classe est recréé.
 
+- `design` : sur PrfFiche et d'autres, un clic fait avant que la page soit prête se perd sans message. À régler une fois pour toutes.
+
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.
 
 ## Suite
-Élève, administration, puis phases 4 à 8.
+Élève (en cours, ports 3150 et 54335), administration, puis phases 4 à 8.
