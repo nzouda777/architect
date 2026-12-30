@@ -23,6 +23,8 @@
 .rangee { display: contents; }
 .lettre:focus-visible { position: relative; z-index: 1; }
 
+/* À côté d'une longue liste d'indices, la grille garde sa hauteur. */
+.grille { align-self: flex-start; }
 .indices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .indice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .montrer {

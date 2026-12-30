@@ -24,7 +24,8 @@ export default function PlateauQuiz({ vue, retour, geste, envoyer, tenu, continu
     <div className={base.quiz}>
       <div className={base.questions}>
         <div ref={texte} tabIndex={-1} className={cx(base.question, css.question)} data-long={q.texte.length > 60 || undefined} data-lire="">
-          {q.texte}
+          {/* Le « ? » ne part jamais seul à la ligne. */}
+          {q.texte.replace(/ (?=[?!:;»])/g, "\u00a0")}
         </div>
         {q.choix.map((c) => {
           const etat = tenu && geste?.choix === c ? "juste" : q.eteints.includes(c) ? "faux" : undefined;

@@ -166,7 +166,7 @@
     "terminer": "Terminer",
     "souci": {
       "reseau": "Pas de réseau. Ton geste n'est pas perdu.",
-      "attends": "Tu as beaucoup joué ! Fais une pause de {minutes, plural, =1 {1 minute} other {# minutes}}.",
+      "attends": "Tu vas très vite ! Attends {minutes, plural, =1 {1 minute} other {# minutes}}. Ta partie ne bouge pas.",
       "fermee": "Cette partie est fermée. Tu peux en ouvrir une autre.",
       "session": "Ta connexion est terminée. Entre de nouveau avec ton image.",
       "panne": "Le jeu s'est arrêté un instant. Tes points sont gardés.",
