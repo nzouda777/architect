@@ -1,0 +1,25 @@
+/* Une feuille de papier. En points et en centimètres : ces règles ne servent qu'à l'imprimante. */
+@page { margin: 1.6cm; }
+.feuille { font-size: 13pt; line-height: 1.5; break-after: page; }
+.feuille:last-child { break-after: auto; }
+.gros { font-size: 18pt; }
+.haut { display: flex; justify-content: space-between; gap: 1cm; }
+.titre { margin: .4cm 0 .1cm; font: 700 1.6em/1.2 var(--titre); }
+.niveau { margin: 0; color: #4A5275; }
+.consigne { margin: .1cm 0 .5cm; font-weight: 700; }
+.lignes { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: .35cm; }
+.lignes li { break-inside: avoid; }
+.trait { border-bottom: 1px solid #141B3D; height: .9cm; }
+.choix { margin: .1cm 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .1cm .8cm; }
+.choix li::before { content: ""; display: inline-block; width: .32cm; height: .32cm; margin-right: .2cm; border: 1.5px solid #141B3D; border-radius: 2px; vertical-align: -1px; }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: .45cm 3cm; margin: 0; padding: 0; list-style: none; }
+.deux li { padding: .2cm .3cm; border: 1px solid #141B3D; border-radius: 6px; break-inside: avoid; }
+.grille { display: grid; width: fit-content; margin: .6cm auto 0; border: 1.5px solid #141B3D; break-inside: avoid; }
+.lettre { width: 1cm; height: 1cm; display: grid; place-items: center; border: .5px solid #C9D0F5; font-weight: 700; }
+.trouvee { background: #FFE9AF; print-color-adjust: exact; border-color: #141B3D; }
+.bingo { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: .5cm; border: 1.5px solid #141B3D; break-inside: avoid; }
+.case { min-height: 2.6cm; padding: .15cm; display: grid; place-items: center; text-align: center; border: 1px solid #141B3D; font-weight: 700; overflow-wrap: anywhere; }
+.banque { margin-top: .6cm; padding: .3cm .4cm; border: 1px solid #141B3D; border-radius: 6px; break-inside: avoid; }
+.cartes { display: grid; grid-template-columns: 1fr 1fr; break-after: page; }
+.cartes:last-child { break-after: auto; }
+.carte { height: 5.6cm; padding: .4cm; display: grid; place-items: center; text-align: center; border: 1px dashed #4A5275; font: 700 1.35em/1.25 var(--titre); overflow-wrap: anywhere; break-inside: avoid; }

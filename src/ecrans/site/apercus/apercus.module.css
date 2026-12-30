@@ -1,7 +1,5 @@
 /* Aperçus des pages publiques, dessinés en 1280 px de large. */
 .fondBlanc { background: #FFFFFF; }
-.haut750 { min-height: 750px; font-size: 15px; }
-.haut780 { min-height: 780px; }
 .haut880 { min-height: 880px; }
 .haut900 { min-height: 900px; }
 .large { padding: 28px clamp(16px, 3vw, 40px) 32px; gap: 22px; }
@@ -12,7 +10,6 @@
 .titre28 { margin: 0; font: 700 28px/1.1 var(--titre); }
 .titre27 { margin: 0; font: 700 27px/1.15 var(--titre); }
 .titre24 { margin: 0; font: 700 24px var(--titre); }
-.titre20 { margin: 6px 0 0; font: 700 20px var(--titre); }
 .titre20bas { margin: 0 0 6px; font: 700 20px var(--titre); }
 .sous4 { margin: 4px 0 0; }
 .sous6 { margin: 6px 0 0; }
@@ -20,15 +17,13 @@
 .gras { font-weight: 700; }
 .bleu { color: #2340C8; }
 .fixe { flex: none; }
-.place24 { margin: 0; min-height: 24px; }
 .place44 { margin: 0; min-height: 44px; }
 .choisi { background: #141B3D; color: #FFFFFF; }
 
-.blocs18, .blocs22, .blocs28, .blocs32 { display: flex; flex-wrap: wrap; }
+.blocs18, .blocs22, .blocs28 { display: flex; flex-wrap: wrap; }
 .blocs18 { gap: 18px; }
 .blocs22 { gap: 22px; }
 .blocs28 { gap: 28px; }
-.blocs32 { gap: 32px; }
 
 .lienDroite { margin-left: auto; font-weight: 700; }
 .lienCadre { display: flex; align-items: center; min-height: 46px; padding: 0 18px; border: 2px solid #2340C8; border-radius: 14px; font-weight: 700; text-decoration: none; }
@@ -54,31 +49,6 @@
 .bas { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 .precedente { min-height: 52px; padding: 0 22px; border: 2px solid #C9D0F5; border-radius: 14px; background: #FFFFFF; color: #141B3D; font: 700 16px var(--texte-bouton); }
 .publier { min-height: 52px; padding: 0 28px; border: 0; border-radius: 14px; background: #DDE1F3; color: #4A5275; font: 700 16px var(--texte-bouton); }
-
-/* Studio */
-.modeles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-.modele { min-height: 58px; padding: 8px 12px; border: 0; border-radius: 14px; font: 700 16px var(--texte-bouton); }
-.modele:not(.choisi) { background: #EDF0FF; color: #141B3D; }
-.edition { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.titreJeu { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
-.saisieTitre, .saisieMot, .saisieIndice { min-height: 48px; box-sizing: border-box; border: 2px solid #C9D0F5; border-radius: 12px; background: #FFFFFF; color: #141B3D; }
-.saisieTitre { padding: 0 14px; font: 600 17px var(--texte-bouton); }
-.paire { display: flex; gap: 8px; }
-.saisieMot { flex: 1 1 0; min-width: 0; padding: 0 12px; font: 700 16px var(--texte-bouton); }
-.saisieIndice { flex: 1.9 1 0; min-width: 0; padding: 0 12px; font: 400 16px var(--texte-bouton); }
-.supprimer { width: 48px; flex: none; border: 0; border-radius: 12px; background: #EDF0FF; color: #141B3D; }
-.ajouterMot { min-height: 50px; border: 2px dashed #2340C8; border-radius: 12px; background: #FFFFFF; color: #2340C8; font: 700 16px var(--texte-bouton); }
-.rendu { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.planche { border-radius: 22px; background: #1B6B3C; color: #FFFFFF; padding: 24px 20px; min-height: 440px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.plancheTitre { font: 800 26px/1.1 var(--titre); text-align: center; }
-.plancheConsigne { margin: 0; text-align: center; font-size: 17px; }
-.tuiles { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.tuile { min-height: 50px; box-sizing: border-box; padding: 6px; border-radius: 12px; background: #FFFFFF; color: #141B3D; display: flex; align-items: center; justify-content: center; text-align: center; font: 700 16px var(--titre); overflow-wrap: anywhere; }
-.tuileMot { background: #FFC21A; }
-.deuxBoutons { display: flex; flex-wrap: wrap; gap: 10px; }
-.donner, .imprimer { flex: 1 1 180px; min-height: 52px; border-radius: 14px; font: 700 16px var(--texte-bouton); }
-.donner { border: 0; background: #2340C8; color: #FFFFFF; }
-.imprimer { border: 2px solid #C9D0F5; background: #FFFFFF; color: #141B3D; }
 
 /* Suivi */
 .ordre { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #EDF0FF; }
@@ -111,26 +81,6 @@
 .adapte { border: 0; background: #2340C8; color: #FFFFFF; }
 .ecrire { border: 2px solid #2340C8; background: #FFFFFF; color: #2340C8; }
 .complete { display: flex; align-items: center; justify-content: center; min-height: 46px; font-weight: 700; }
-
-/* Fiche à imprimer */
-.cote { padding: 0; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 0; }
-.papier { flex: 600 1 480px; min-width: 0; box-sizing: border-box; padding: 28px 32px; background: #CBD4FF; display: flex; flex-direction: column; gap: 16px; }
-.papierHaut { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; }
-.feuille { background: #FFFFFF; padding: 36px 40px; display: flex; flex-direction: column; gap: 20px; max-width: 600px; width: 100%; box-sizing: border-box; align-self: center; }
-.nomDate { display: flex; justify-content: space-between; gap: 16px; color: #4A5275; }
-.titreFeuille { margin: 0; font: 700 30px/1.1 var(--titre); outline: 2px solid #2340C8; outline-offset: 6px; }
-.arbre { width: 100%; display: block; }
-.motsFeuille { margin: 0; font-size: 19px; font-weight: 600; word-spacing: 18px; }
-.emporter { flex: 330 1 320px; min-width: 0; box-sizing: border-box; padding: 28px 28px 32px; display: flex; flex-direction: column; gap: 20px; }
-.titreFiche { margin: 0; font: 700 28px/1.12 var(--titre); }
-.detailFiche { margin: 8px 0 0; color: #4A5275; }
-.donnerFiche { min-height: 54px; border: 0; border-radius: 14px; background: #2340C8; color: #FFFFFF; font: 700 16px var(--texte-bouton); }
-.formats { display: flex; flex-direction: column; gap: 10px; }
-.titreFormats { margin: 0; font-family: var(--titre); font-weight: 700; font-size: 20px; }
-.format { min-height: 56px; border: 2px solid #C9D0F5; border-radius: 14px; background: #FFFFFF; color: #141B3D; font: 600 15px var(--texte-bouton); text-align: left; padding: 8px 16px; }
-.format span { color: #4A5275; font-weight: 400; }
-.sequence { padding: 14px 16px; border-radius: 14px; background: #FFC21A; }
-.titreSequence { margin: 0; font-family: var(--titre); font-weight: 700; font-size: 19px; }
 
 /* Cours transformés par l'IA */
 .iaHaut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }

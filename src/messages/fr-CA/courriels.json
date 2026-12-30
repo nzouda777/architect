@@ -47,6 +47,14 @@
     "sujet": "Votre soumission Architect",
     "corps": "Bonjour,\n\nVoici la soumission demandée pour une licence d'école, numéro {numero}.\n\nÉlèves : {nombre}\nProvince : {province}\nSous-total, à 5 $ par élève et par an : {sousTotal}\nTaxes : {taxes}\nTotal par an : {total}\n\nTous les enseignants, la vue de direction et la formation sont inclus. Elle est valable jusqu'au {date} et n'engage à rien.\n\nVous n'avez rien demandé ? Ignorez ce message."
   },
+  "changerCourriel": {
+    "sujet": "Confirmez votre nouvelle adresse",
+    "corps": "Bonjour,\n\nVous avez demandé d'utiliser cette adresse pour votre compte Architect. Pour confirmer, ouvrez ce lien dans le navigateur où vous êtes connecté :\n{adresse}\n\nIl marche une seule fois, pendant {minutes} minutes. Vous n'avez rien demandé ? Ignorez ce message : rien ne change."
+  },
+  "courrielChange": {
+    "sujet": "L'adresse de votre compte a changé",
+    "corps": "Bonjour,\n\nL'adresse de votre compte Architect vient de changer. Vos liens de connexion arrivent maintenant à la nouvelle adresse.\n\nCe n'est pas vous ? Écrivez-nous tout de suite :\n{adresse}"
+  },
   "messageRecu": {
     "sujet": "Un message vous attend dans Architect",
     "corps": "Bonjour,\n\nUn nouveau message vous attend. Pour protéger l'enfant, il se lit seulement dans votre espace :\n{adresse}\n\nVous pouvez arrêter ces avis dans « Mon compte »."

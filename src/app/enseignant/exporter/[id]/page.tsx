@@ -1,0 +1,37 @@
+import { PrfExport } from "@/ecrans/prof-b/PrfExport/PrfExport";
+import { PageProfB } from "@/ecrans/prof-b/Page";
+import { titre } from "@/i18n/titre";
+import { definirPage } from "@/server/acces/cadre";
+import { notFound } from "next/navigation";
+import { mesClasses, monDefi, prof, suitEleve } from "@/server/prof-a/commun";
+import { maintenant } from "@/server/horloge";
+import { tableauBilan, tableauResultats } from "@/server/prof-b/exports";
+import { jeuLisible, lireFicheJeu } from "@/server/prof-b/fiches";
+import { lireOffre, quotaExports } from "@/server/prof-b/offre";
+import { estFichier, FABRIQUES } from "@/server/exports/fabrique";
+
+export const metadata = titre("prof-b", "PrfExport");
+
+export default definirPage({ nom: "prof.PrfExport", acces: { genre: "adulte", espace: "enseignant" }, ligne: { champ: "id", droit: async (tx, id, qui) => (await jeuLisible(tx, id)) || (await monDefi(tx, id, qui)) || suitEleve(tx, id, qui) } }, ({ qui, params, recherche, lire }) => (
+  <PageProfB
+    qui={qui}
+    ecran="PrfExport"
+    actif="PrfBiblio"
+    quoi="page"
+    contenu={() =>
+      lire(async (tx) => {
+        const classes = await mesClasses(tx, qui);
+        const vue = prof(qui, classes);
+        const { id = "" } = params;
+        if (recherche.type === "resultats" || recherche.type === "bilan") {
+          const tableau = recherche.type === "bilan" ? await tableauBilan(tx, qui, id, classes) : await tableauResultats(tx, qui, id);
+          if (!tableau) notFound();
+          return <PrfExport prof={vue} vue={{ id, genre: "tableau", tableau }} />;
+        }
+        const fiche = await lireFicheJeu(tx, id);
+        if (!fiche) notFound();
+        return <PrfExport prof={vue} vue={{ id, genre: "jeu", fiche, offerts: Object.keys(FABRIQUES).filter(estFichier), quota: quotaExports(await lireOffre(tx, qui, maintenant())) }} />;
+      })
+    }
+  />
+));

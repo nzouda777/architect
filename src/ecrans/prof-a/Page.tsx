@@ -4,26 +4,31 @@ import { EtatCharge } from "@/ecrans/sys/EtatCharge/EtatCharge";
 import { EtatErreur } from "@/ecrans/sys/EtatErreur/EtatErreur";
 import { Textes } from "@/i18n/Textes";
 import { initiales } from "@/i18n/initiales";
-import { messages } from "@/messages";
+import { messages, type Lot } from "@/messages";
 import type { EntreeEnseignant } from "@/ui";
 
 const textes = messages["prof-a"];
 
+type Cadre = { qui: { nom: string }; classe?: string; /** `null` : une page qui n'est pas dans le menu. */ actif: EntreeEnseignant | null; contenu: () => Promise<ReactNode> };
+
 /**
  * Une page de l'espace enseignant : l'écran d'attente d'abord, puis le contenu, ou « n'a pas pu être chargé » avec « Réessayer ».
- * Le droit est déjà contrôlé par `definirPage` quand `contenu` commence.
+ * Le droit est déjà contrôlé par `definirPage` quand `contenu` commence. Sans `quoi`, les états gardent les textes des maquettes des défis.
  */
-export function PageProf({ qui, classe, ecran, actif, quoi, contenu }: { qui: { nom: string }; classe?: string; ecran: keyof typeof textes; actif: EntreeEnseignant; quoi?: keyof (typeof textes)["erreurs"]; contenu: () => Promise<ReactNode> }) {
-  const lu = textes[ecran];
-  // Les défis ont leurs propres états dans les maquettes.
-  const etat = { utilisateur: { nom: qui.nom, initiales: initiales(qui.nom) }, classe, actif, ...(quoi ? { titre: "ongletTitre" in lu ? lu.ongletTitre : undefined } : {}) };
+export function CadrePage({ qui, classe, actif, contenu, lots, ecran, titre, quoi }: Cadre & { lots: readonly Lot[]; ecran: string; titre?: string; quoi?: string }) {
+  const etat = { utilisateur: { nom: qui.nom, initiales: initiales(qui.nom) }, classe, actif, ...(quoi ? { titre } : {}) };
   return (
-    <Textes lots={["prof-a", "cpt", "sys"]}>
+    <Textes lots={lots}>
       <Suspense fallback={<EtatCharge {...etat} />}>
-        <Contenu lire={contenu} ecran={ecran} erreur={<EtatErreur {...etat} quoi={quoi ? textes.erreurs[quoi] : undefined} />} />
+        <Contenu lire={contenu} ecran={ecran} erreur={<EtatErreur {...etat} quoi={quoi} />} />
       </Suspense>
     </Textes>
   );
+}
+
+export function PageProf({ ecran, quoi, ...cadre }: Cadre & { ecran: keyof typeof textes; quoi?: keyof (typeof textes)["erreurs"] }) {
+  const lu = textes[ecran];
+  return <CadrePage {...cadre} lots={["prof-a", "cpt", "sys"]} ecran={ecran} titre={"ongletTitre" in lu ? lu.ongletTitre : undefined} quoi={quoi ? textes.erreurs[quoi] : undefined} />;
 }
 
 async function Contenu({ lire, ecran, erreur }: { lire: () => Promise<ReactNode>; ecran: string; erreur: ReactNode }) {

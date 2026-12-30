@@ -5,6 +5,7 @@ import { startTransition, useEffect, useRef, useState } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
 import commun from "@/ecrans/cpt/commun.module.css";
 import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
+import type { ActionServeur } from "@/server/acces/cadre";
 import { ecrireALEnseignant, lireFil, signalerConversation } from "@/server/actions/fam";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
@@ -92,10 +93,9 @@ function Fil({ o, c }: { o: NonNullable<DonneesMessages["ouverte"]>; c: Conversa
       </Rang>
       {o.messages.length ? null : <Texte taille={16}>{t("vide")}</Texte>}
       {o.messages.map((m) => (
-        <div key={m.id} role="group" aria-label={m.deMoi ? t("vous") : c.nom} className={cx(css.bulle, m.deMoi ? css.moi : css.autre)}>
+        <Bulle key={m.id} deMoi={m.deMoi} de={m.deMoi ? t("vous") : c.nom} quand={m.quand}>
           {m.texte}
-          <div className={css.quand}>{m.quand}</div>
-        </div>
+        </Bulle>
       ))}
       {o.active ? (
         <form method="post" onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
@@ -114,17 +114,26 @@ function Fil({ o, c }: { o: NonNullable<DonneesMessages["ouverte"]>; c: Conversa
       <Texte taille={15} gris>
         {t("disponible")}
       </Texte>
-      {o.fil ? <Signaler fil={o.fil} /> : null}
+      {o.fil ? <Signaler fil={o.fil} action={signalerConversation} /> : null}
     </Carte>
   );
 }
 
-function Signaler({ fil }: { fil: string }) {
+/** Un message. Sert aussi à PrfMessages. */
+export const Bulle = ({ deMoi, de, quand, children }: { deMoi: boolean; de: string; quand: string; children: string }) => (
+  <div role="group" aria-label={de} className={cx(css.bulle, deMoi ? css.moi : css.autre)}>
+    {children}
+    <div className={css.quand}>{quand}</div>
+  </div>
+);
+
+/** « Signaler cette conversation ». Sert aussi à PrfMessages, avec l'action de l'enseignant. */
+export function Signaler({ fil, action }: { fil: string; action: ActionServeur<{ etat: "signale" | "deja" }> }) {
   const t = useTranslations("fam.FamMessages");
   const message = useMessage();
   const [ouvert, setOuvert] = useState(false);
   const [raison, setRaison] = useState("");
-  const { envoyer, enCours, reponse, donnees } = useEnvoi(signalerConversation);
+  const { envoyer, enCours, reponse, donnees } = useEnvoi(action);
   if (donnees)
     return (
       <Note ton="reussite" icone="coche" annonce>

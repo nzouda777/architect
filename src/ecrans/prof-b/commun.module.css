@@ -1,0 +1,7 @@
+/* Grilles dont la largeur minimale n'existe pas dans le socle. */
+.g270 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; }
+.g250 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+.etroit { max-width: 680px; }
+/* Titre d'une carte de la grille. */
+.titre21 { margin: 0; font: 700 21px/1.25 var(--titre); }
+.focus:focus { outline: none; }

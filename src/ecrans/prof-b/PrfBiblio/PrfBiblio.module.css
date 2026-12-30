@@ -1,0 +1,14 @@
+.chercher { flex: 2 1 240px; min-width: 0; }
+.filtre { flex: 1 1 140px; min-width: 0; }
+.bandeau { margin: -24px -24px 0; height: 96px; border-radius: 22px 22px 0 0; display: flex; align-items: center; justify-content: center; color: #FFFFFF; }
+.vert { background: #1B6B3C; }
+.lac { background: #0F6E7C; }
+.rouge { background: #A33E45; }
+.brique { background: #9C2C10; }
+.marine { background: #16298A; }
+.nuit { background: #20275E; }
+.ambre { background: #A8551B; }
+.ciel { background: #1C62BE; }
+/* Lu par le lecteur d'écran seulement. */
+.annonce { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.attend { opacity: .6; }

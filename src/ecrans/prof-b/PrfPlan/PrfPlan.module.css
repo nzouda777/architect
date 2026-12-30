@@ -1,0 +1,22 @@
+.defile { overflow-x: auto; }
+.semaine { min-width: 780px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.jour { min-width: 150px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #FFFFFF; display: flex; flex-direction: column; gap: 10px; }
+.nom { font: 700 19px var(--titre); }
+.case { display: block; width: 100%; box-sizing: border-box; padding: 12px; border: 0; border-radius: 13px; color: #141B3D; font: 400 16px/1.45 var(--texte-bouton); text-align: left; text-decoration: none; overflow-wrap: anywhere; }
+button.case { cursor: pointer; }
+.lecon { background: #DFE5FF; }
+.defi, .rendre { background: #FFE9AF; }
+.tableau { background: #D3F1E2; }
+.hors { background: #E9ECF6; }
+.groupe { background: #FBDDD3; }
+.ajouter { min-height: 44px; border: 2px dashed #8A94C4; border-radius: 13px; background: transparent; color: #2340C8; font: 700 15px var(--texte-bouton); cursor: pointer; }
+.programme { flex: 1 1 320px; }
+.champs { display: flex; flex-wrap: wrap; gap: 14px; }
+.large { flex: 2 1 240px; min-width: 0; }
+.court { flex: 1 1 160px; min-width: 0; }
+
+/* Sur le papier : une colonne par jour, toute la largeur. */
+.papier { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3cm; margin-top: .4cm; }
+.papierJour { border: 1px solid #141B3D; border-radius: 6px; padding: .3cm; min-height: 9cm; font-size: 11pt; break-inside: avoid; }
+.papierJour p { margin: .3cm 0 0; }
+.papierTitre { margin: 0; font: 700 1.5em/1.2 var(--titre); }
