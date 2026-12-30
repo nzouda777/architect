@@ -44,9 +44,12 @@ export function nomTaxes(p: Province): NomTaxes {
   return TAUX[p][0] === 5000 ? "TPS" : "TVH";
 }
 
+/** Taxes d'un montant en cents. */
+export const calculerTaxes = (cents: number, province: Province): number => TAUX[province].reduce((somme, taux) => somme + Math.round((cents * taux) / 100_000), 0);
+
 export function calculerLicence(eleves: number, province: Province) {
   const sousTotal = eleves * PRIX_ELEVE_CENTS;
-  const taxes = TAUX[province].reduce((somme, taux) => somme + Math.round((sousTotal * taux) / 100_000), 0);
+  const taxes = calculerTaxes(sousTotal, province);
   return { sousTotal, taxes, total: sousTotal + taxes };
 }
 

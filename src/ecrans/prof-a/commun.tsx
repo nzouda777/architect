@@ -8,7 +8,7 @@ export type Prof = { utilisateur: Utilisateur; classe?: string };
 export type Notion = { slug: string; nom: string };
 export type ClasseCourte = { id: string; nom: string };
 
-export function CoqueProf({ prof, ...reste }: { prof: Prof; actif: EntreeEnseignant; className?: string; classeContenu?: string; children: ReactNode }) {
+export function CoqueProf({ prof, ...reste }: { prof: Prof; actif?: EntreeEnseignant; className?: string; classeContenu?: string; children: ReactNode }) {
   return <CoqueEspace espace="enseignant" utilisateur={prof.utilisateur} classe={prof.classe} {...reste} />;
 }
 

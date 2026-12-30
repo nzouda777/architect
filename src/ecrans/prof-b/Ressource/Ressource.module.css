@@ -1,0 +1,30 @@
+.fond { background: #FFFFFF; min-height: 750px; font-size: 15px; }
+.contenu { padding: 0; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 0; }
+.papier { flex: 600 1 480px; min-width: 0; box-sizing: border-box; padding: 28px 32px; background: #CBD4FF; display: flex; flex-direction: column; gap: 16px; }
+.haut { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; }
+.feuille { background: #FFFFFF; padding: 36px 40px; display: flex; flex-direction: column; gap: 20px; max-width: 600px; width: 100%; box-sizing: border-box; align-self: center; }
+.nomDate { display: flex; justify-content: space-between; gap: 16px; color: #4A5275; }
+.titreFeuille { margin: 0; font: 700 30px/1.1 var(--titre); overflow-wrap: anywhere; }
+.choisi, .modifiable:focus { outline: 2px solid #2340C8; outline-offset: 6px; }
+.modifiable { cursor: text; }
+.modifiable:hover:not(:focus):not(.choisi) { outline: 2px dashed #8A94C4; outline-offset: 6px; }
+.phrase { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.arbre { width: 100%; display: block; }
+.mots { margin: 0; font-size: 19px; font-weight: 600; word-spacing: 18px; }
+.pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+.actions { flex: 330 1 320px; min-width: 0; box-sizing: border-box; padding: 28px 28px 32px; display: flex; flex-direction: column; gap: 20px; }
+.titre { margin: 0; font: 700 28px/1.12 var(--titre); overflow-wrap: anywhere; }
+.detail { margin: 8px 0 0; color: #4A5275; }
+.donner { min-height: 54px; border: 0; border-radius: 14px; background: #2340C8; color: #FFFFFF; font: 700 16px var(--texte-bouton); cursor: pointer; }
+.donner:hover { background: #16298A; }
+.formats { display: flex; flex-direction: column; gap: 10px; }
+.titreFormats { margin: 0; font: 700 20px/1.45 var(--titre); }
+.format { min-height: 56px; border: 2px solid #C9D0F5; border-radius: 14px; background: #FFFFFF; color: #141B3D; font: 600 15px var(--texte-bouton); text-align: left; padding: 8px 16px; cursor: pointer; }
+.format span { color: #4A5275; font-weight: 400; }
+.sequence { padding: 14px 16px; border-radius: 14px; background: #FFC21A; }
+.titreSequence { margin: 0; font: 700 19px/1.45 var(--titre); }
+.sequence p { margin: 6px 0 0; }
+
+.imprimee { font-size: 14pt; line-height: 1.6; break-after: page; }
+.imprimee:last-child { break-after: auto; }

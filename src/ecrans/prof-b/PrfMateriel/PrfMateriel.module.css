@@ -1,0 +1,19 @@
+.cartons { display: grid; grid-template-columns: 1fr 1fr; gap: .6cm; }
+.carton { height: 11.4cm; border: 1px dashed #4A5275; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4cm; font: 700 20pt var(--titre); print-color-adjust: exact; }
+.carton svg { width: 6cm; height: 6cm; }
+.forme0 { background: #F0764B; }
+.forme1 { background: #FFC21A; }
+.forme2 { background: #8CCB9C; }
+.forme3 { background: #CBD4FF; }
+
+.diplome { height: 12cm; box-sizing: border-box; margin-bottom: .6cm; padding: 1cm; border: 6px double #2340C8; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; font-size: 15pt; break-inside: avoid; print-color-adjust: exact; }
+.diplome h2 { margin: 0; font: 800 34pt/1 var(--titre); }
+.ligne { display: inline-block; width: 11cm; border-bottom: 1.5px solid #141B3D; height: .8cm; }
+.bas { width: 100%; display: flex; justify-content: space-between; font-size: 12pt; }
+
+.reussites { width: 100%; border-collapse: collapse; font-size: 12pt; }
+.reussites th { text-align: left; white-space: nowrap; padding: 0 .3cm; }
+.reussites td, .reussites th { height: .95cm; border: 1px solid #141B3D; }
+.reussites td { width: 1.15cm; }
+.reussites tr { break-inside: avoid; }
+.titre { margin: 0 0 .1cm; font: 700 20pt var(--titre); }

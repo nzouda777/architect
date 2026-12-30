@@ -9,7 +9,7 @@ import { route } from "@/routes";
 import type { Reponse } from "@/server/acces/cadre";
 import { compterAuTableau } from "@/server/actions/prof-a";
 import { Bouton, BoutonLien, Carte, ChoixSegmente, cx, Ligne, Logo, Rang, Texte, Titre } from "@/ui";
-import { ESTIMATIONS } from "../contrats";
+import { ESTIMATIONS, FORMES } from "../contrats";
 import css from "./PrfDirect.module.css";
 
 export type Estimation = (typeof ESTIMATIONS)[number];
@@ -24,8 +24,6 @@ export type Tableau = {
   position: number;
   estimations: Readonly<Record<string, Estimation>>;
 };
-
-const FORMES = ["M20 3L38 36H2Z", "M20 2L38 20L20 38L2 20Z", "M20 2A18 18 0 1 1 19.9 2Z", "M4 4H36V36H4Z"] as const;
 
 export function PrfDirect({ partie: p, revelee = false, estimation = "" }: { partie: Tableau; revelee?: boolean; estimation?: Estimation | "" }) {
   const t = useTranslations("prof-a.PrfDirect");
