@@ -81,7 +81,7 @@ export function AdmAnnonces({ utilisateur, visibles, depart, annonces }: PropsCa
                     {t("faite")}
                   </Note>
                 ) : null}
-                <Bouton type="submit" variante="y" grand className={css.envoi} enCours={enCours}>
+                <Bouton type="submit" variante="y" grand enCours={enCours}>
                   {t("programmer")}
                 </Bouton>
               </Formulaire>

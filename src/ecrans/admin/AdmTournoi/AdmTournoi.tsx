@@ -89,7 +89,7 @@ export function AdmTournoi({ utilisateur, visibles, depart, jeux, nom: exemple }
               ) : null}
               <Souci>{connus ? null : message(reponse)}</Souci>
               {recompense === "badge" ? (
-                <Bouton type="submit" variante="y" grand className={css.envoi} enCours={enCours} disabled={montrerJeux && !jeu}>
+                <Bouton type="submit" variante="y" grand enCours={enCours} disabled={montrerJeux && !jeu}>
                   {t("programmer")}
                 </Bouton>
               ) : null}
