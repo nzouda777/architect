@@ -30,7 +30,8 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 - Pas encore de vraie route : AboGestion, ElvMaison, Admin et Monde. Après une connexion, `/enseignant`, `/famille`, `/ecole`, `/eleve` et `/admin` répondent donc « page introuvable » jusqu'à la phase 3.
 
 - Base de données faite (phase 2, première partie) : guide, rôles et table écran par écran dans `docs/base.md`. Reste dans la phase 2 : `controle-securite`.
-- Tâches de nuit à écrire : `metrics_daily`, `student_insights`, `weekly_reports`, purge et effacement (les fonctions `app.purger_journaux`, `app.effacer_eleve` et `app.effacer_compte` existent).
+- Tâches planifiées faites : neuf routes `/api/taches/…`, cadre commun `src/server/taches/cadre.ts`, tableau dans `docs/base.md`. Chacune est jouée deux fois dans `tests/base/taches.test.ts`.
+- Chaque fichier de `tests/base/` reçoit sa propre base, copiée d'un modèle migré : un test peut compter toute la plateforme.
 
 - Accès fait (phase 2, deuxième partie) : cadre obligatoire, exemple et parcours Playwright dans `docs/acces.md`. Chaque lot ajoute ses cas dans `tests/acces/<lot>.ts`.
 - À brancher par `paiement` : fermer un compte (`app.fermer_mon_compte`) n'arrête pas encore l'abonnement, alors qu'EtatSuppr le promet. BotID est remplacé par un champ piège.
@@ -40,8 +41,16 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 
 ## Reste à faire, à ne pas oublier
 - `paiement` : la fermeture d'un compte doit arrêter l'abonnement (EtatSuppr le promet, rien ne le fait encore).
-- `jeux` : le niveau de l'élève ne doit pas baisser après un achat de décor.
-- Tâches de nuit à écrire : `metrics_daily`, `student_insights`, `weekly_reports`, purge et effacement.
+- `jeux` : le niveau de l'élève est calculé par `niveauDe` et `lireBriques` (`src/server/eleve/niveau.ts`), sur les briques gagnées. Ne pas le recalculer ailleurs. Tout achat doit porter son `house_item` dans `brick_ledger`.
+- `paiement` : une personne encore abonnée chez Stripe n'est jamais effacée. La tâche `effacement` la compte dans `abonnes` : arrêter l'abonnement à la fermeture, sinon les 30 jours promis ne sont pas tenus.
+- `ia` : brancher le vrai stockage dans `src/server/fichiers/stockage.ts`. Sans lui, en ligne, un compte ou un élève qui a des fichiers attend.
+- `ia` et `paiement` : ajouter leur sonde dans `src/server/taches/service.ts`. En attendant, IA, paiements et exports restent « Non mesuré ».
+- `ia` : `ia_budget_pourcent` et `ia_lignes_gardees_pourcent` n'ont pas de source : aucun budget en base, les lignes refusées ne sont pas gardées.
+- Courriels en série : deux par seconde en ligne (`cadenceCourrier`), soit environ 800 bilans un dimanche soir. À relever avec la vraie limite de Resend, ou par un envoi groupé.
+- `paiement` : le gabarit HTML du bilan (MelBilan). Le texte simple part déjà.
+- Contenus de démonstration qui ne suivent pas les schémas de jeu (bingo sans carte, quiz sans choix) : à corriger dans `src/server/db/demo/contenu.ts` quand `src/jeux/contenu/` sera dans `main`.
+- Rentrée : EcoImport demande un choix pour chaque élève déjà connu. Pour des centaines d'élèves, il faudrait une confirmation par classe, relue par une personne.
+- Effacement après douze mois sans activité : aucun courriel ne prévient le parent avant. À décider.
 - AdmEquipe : bouton de remise à zéro de la double vérification.
 - Jamais essayés : Google, Microsoft, BotID, Resend, Neon, Vercel, CI sur GitHub.
 
@@ -49,14 +58,13 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `controle-securite` (phase 7) : mesurer l'écart de durée entre compte connu et inconnu, jamais mesuré. Attaquer Google, Microsoft, fichiers, IA, paiement, injections dans les noms de classe et messages.
 
 - `ia` : la leçon préparée avant l'inscription est montrée sur PrfVide et PrfAccueil. L'envoyer au moteur, puis `oublierPreparation()` seulement après l'enregistrement.
-- `vercel.json` : `/api/taches/defis` toutes les heures. Une offre Vercel gratuite limite les tâches à une par jour : à vérifier avant la phase 8.
+- `vercel.json` : dix entrées, dont `service` toutes les quinze minutes. Une offre Vercel gratuite limite les tâches à une par jour : à vérifier avant la phase 8.
 - Lecteur .xlsx maison : l'essayer avec un vrai fichier sorti d'Excel.
 - Clavier : seuls PrfDefi, PrfDirect et l'inscription ont un vrai essai.
 - `jeux` : essai public direct dans un jeu, sans menu privé, et 7 essais sur 13 manquants dans `/jeux`.
-- Tâche planifiée : écrire `service_checks` toutes les 15 minutes, sinon `/statut` dit « Non mesuré ».
 - `paiement` : soumission d'école en PDF jointe au courriel, exemple de facture public (lien caché dans EcoDevisOk).
 - Sept aperçus redessinés dans `src/ecrans/site/apercus/index.tsx`, à remplacer par les vrais écrans. FamBilan, FamTemps et EcoRapport le sont déjà.
-- FamBilan et les moyennes de l'école lisent `weekly_reports` et `skill_progress` : sans les tâches de nuit et le moteur de jeux, un vrai parent voit « Le premier bilan se prépare ».
+- FamBilan et les moyennes de l'école lisent `weekly_reports` et `skill_progress` : sans le moteur de jeux, un vrai parent voit « Le premier bilan se prépare ».
 - `eleve` : appeler `peutJouer` (`src/server/temps-de-jeu.ts`) avant chaque partie, et construire ElvPause, ouvert aussi au parent depuis « Voir l'écran ».
 - PrfMessages : `src/server/messages.ts` sert les deux côtés (lire, écrire, signaler).
 - `paiement` : la facture d'école existe déjà en base (`demanderFacture`), sans Stripe. EcoCarte, coordonnées de virement et activation de la licence restent à relier. `[RAISON SOCIALE]` et numéros de taxes à fournir par le propriétaire.

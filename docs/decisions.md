@@ -67,7 +67,7 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | Niveau, province et leçon de l'inscription restent dans le navigateur, 24 heures | Le serveur ne garde pas le texte d'une personne qu'il ne connaît pas encore. À dire dans « Cookies et mémoire du navigateur » | `src/ecrans/site/preparation.ts`, à lire puis à oublier par l'espace enseignant |
 | 2026-12-30 | Liens publics vers des écrans privés : ils mènent à l'inscription, aux tarifs, à la soumission ou à un texte public | Un visiteur tomberait sur la connexion | Constantes `OUTILS`, `BLOCS` et `QUESTIONS` des pages du site |
 | 2026-12-30 | Dix écrans d'autres lots montrés en réduction sont redessinés, inertes, avec des données inventées | Ces écrans n'existaient pas encore | Une ligne par écran dans `src/ecrans/site/apercus/index.tsx` |
-| 2026-12-30 | État du service : « En service » seulement si mesuré à l'instant, ou relevé depuis moins de 15 minutes. Sinon « Non mesuré » | Aucun faux état | `src/server/site/statut.ts` |
+| 2026-12-30 | État du service : « En service » seulement si mesuré à l'instant, ou relevé depuis moins de 20 minutes. Sinon « Non mesuré » | Aucun faux état | `src/server/site/statut.ts` |
 | 2026-12-30 | Soumission : courriel en texte, sans PDF, et l'écran ne promet pas de PDF | L'envoi de pièces jointes n'existe pas | Propriété `pdf` de EcoDevis et EcoDevisOk |
 | 2026-12-30 | Soumission : bouton « Voir un exemple de facture » caché | Aucune facture publique n'existe | Propriété `facture` de EcoDevisOk |
 | 2026-12-30 | Le courriel de soumission ne reprend ni le nom ni l'école tapés | Un inconnu s'en servirait pour écrire à quelqu'un d'autre | `courriels.soumission` |
@@ -101,3 +101,11 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | Facture : « Par virement : demandez les coordonnées », au lieu des coordonnées fournies par Stripe | Stripe n'est pas relié. /ref garde le texte de la maquette | Propriété `maquette` de EcoFacture |
 | 2026-12-30 | Contrat de service : « Projet, à faire valider par un juriste », au lieu d'une date de version | Aucun contrat n'est signé par un juriste | Propriété `maquette` de EcoDonnees |
 | 2026-12-30 | Aperçus publics FamBilan, FamTemps et EcoRapport : les vrais écrans, inertes, avec les données des maquettes | Un seul dessin à tenir | `src/ecrans/site/apercus/` |
+| 2026-12-30 | Partage refusé ou sans réponse : l'élève ne compte dans aucune moyenne d'école. Le seuil de 10 se calcule après | L'accord dit « avec son enseignante », l'école n'a pas plus de droits | `0005_partage_import.sql` |
+| 2026-12-30 | Import : un élève déjà connu n'est jamais rapproché tout seul. La direction choisit « déplacer » ou « nouvel élève » | Prénom, initiale et année peuvent être ceux de deux enfants | `src/server/ecole/import.ts` |
+| 2026-12-30 | Niveau : 100 briques gagnées. Les achats ne comptent pas | Un achat ne doit pas punir | `src/server/eleve/niveau.ts` |
+| 2026-12-30 | Bilan : au moins cinq questions sur une notion, acquise à 75 %. Le courriel ne donne ni prénom ni résultat | Aucun chiffre sans preuve, rien de personnel dans un courriel | `src/server/taches/bilans.ts` |
+| 2026-12-30 | Accords : deux rappels automatiques au plus, à une semaine d'écart, rien après trois semaines | Ne pas répondre reste un droit | `src/server/ecole/accords.ts` |
+| 2026-12-30 | Ligue : aucun titre avant qu'une personne ait vu tous les finalistes. Un accord retiré sort l'élève | Ne pas annoncer un enfant par erreur | `src/server/taches/ligues.ts` |
+| 2026-12-30 | Compte effacé : jeux déjà joués retirés et anonymes, factures gardées sans nom, classe sans enseignant fermée | Les parties des élèves et la comptabilité en dépendent | `app.effacer_compte` |
+| 2026-12-30 | Personne encore abonnée : l'effacement attend | On n'efface pas quelqu'un qui paie encore | `src/server/taches/effacement.ts` |

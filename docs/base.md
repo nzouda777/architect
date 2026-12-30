@@ -93,6 +93,30 @@ Ajouté par la migration `0004_acces_connexion` :
 
 Une fois connecté, par `architect_app` : `app.accepter_invitation`, `app.rattacher_enfant`, `app.rejoindre_classe`, `app.rejoindre_ecole`.
 
+Ajouté par `0005_partage_import`, `0006_taches` et `0007_exports_objets` :
+- `app.ecole_rapport` et `app.ecole_synthese` ne comptent que les élèves dont le parent accepte le partage. Le seuil de 10 vient après ;
+- `app.titres_joues` : le titre d'un jeu joué, rien d'autre ; `app.ouvrir_code_classe` et `app.changer_de_classe` : import d'école, direction seulement ;
+- `app.eleves_a_effacer`, `app.effacer_eleve`, `app.effacer_compte` : tâches seulement. Le compte part, les factures restent sans nom, un jeu déjà joué est retiré sans auteur ni phrase du cours ;
+- `exports` vise un jeu, un défi, un élève ou une leçon. On n'exporte que ce qu'on peut lire. Un bilan disparaît pour l'enseignant si le partage est retiré.
+
+## Tâches planifiées
+
+Une route par tâche, un module dans `src/server/taches/`. `routeTache` vérifie `CRON_SECRET`. `jouer(tâche, période, faire)` empêche deux passages en même temps et laisse reprendre après un échec (`job_runs`). Heures en UTC.
+
+| Tâche | Quand | Ce qu'elle fait |
+|---|---|---|
+| `defis` | chaque heure | Rappels et ouverture des défis |
+| `ligues` | chaque heure | Ouvre, nomme dix finalistes le matin de la finale, ferme. Un titre attend la validation d'une personne |
+| `service` | 15 minutes | Mesure `jeux` et `connexion`. N'écrit rien pour un service sans sonde |
+| `nuit` | 8 h | Sessions, journaux, adresses temporaires |
+| `effacement` | 8 h 15 | Comptes et élèves à effacer, douze mois sans activité, exports périmés. Les fichiers partent avant les lignes |
+| `mesures` | 8 h 30 | Chiffres de la veille. Pas de donnée, pas de ligne |
+| `analyses` | 8 h 45 | « Ce qui bloque », sur 28 jours de classe, sans IA, et la courbe de la semaine |
+| `accords` | 14 h à 20 h | Relance après sept jours de silence, deux au plus |
+| `bilans` | dimanche soir | Écrit les bilans dès 18 h à Toronto, puis vide la file de courriels |
+
+Un courriel de tâche passe par `mettreEnFile` et `viderFile` (`src/server/courrier/file.ts`). `pnpm db:explain` chronomètre aussi les tâches sur 10 000 élèves.
+
 ## Changer le schéma
 
 1. Modifie `src/server/db/schema/`, puis `pnpm db:generate`.
@@ -110,9 +134,9 @@ Valeurs affichées que la base ne peut pas donner :
 | Ressource | « 25 minutes » et texte exact des exercices de la fiche | Contenu de démonstration dans les messages. Le texte modifié va dans `exports.options` |
 | PrfAbonnement | Le code d'école se saisit, mais aucun écran ne l'affiche à la direction | `schools.join_code` existe. L'envoyer avec la licence, ou l'ajouter à EcoCompte |
 | AboPaiement, ProPaiement | Code promo | Codes promotionnels de Stripe, rien dans la base |
-| ElvProfil | « Niveau 4, encore 60 briques » | Calcul : 100 briques par niveau, sur le solde. Un achat ferait baisser le niveau : à trancher par l'agent `jeux` |
-| Admin et listes | Chiffres de la plateforme (6 140 élèves, 9 490 $) | `metrics_daily`, rempli par la démonstration. **La tâche de nuit qui les calcule reste à écrire** |
-| Suivi, FamBilan | Phrases « Ce qui bloque », bilan de la semaine | `student_insights` et `weekly_reports`, remplis par la démonstration. Les tâches qui les écrivent restent à faire |
+| ElvProfil | « Niveau 4, encore 60 briques » | Réglé : 100 briques par niveau, sur les briques gagnées. Un achat ne compte pas (`src/server/eleve/niveau.ts`) |
+| Admin et listes | Chiffres de la plateforme (6 140 élèves, 9 490 $) | `metrics_daily`, écrit chaque nuit par `mesures`. Sans source : `ia_budget_pourcent`, `ia_lignes_gardees_pourcent` |
+| Suivi, FamBilan | Phrases « Ce qui bloque », bilan de la semaine | `student_insights` écrit par `analyses`, `weekly_reports` par `bilans` |
 
 Contradictions entre maquettes. La démonstration suit la première colonne citée :
 
