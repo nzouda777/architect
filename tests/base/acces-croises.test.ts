@@ -299,12 +299,14 @@ describe("messages", () => {
     expect(await avecAdulte(prof(m.bruno), lire)).toEqual([]);
     expect(await avecAdulte(parent(m.parentBen), lire)).toEqual([]);
     expect(await avecAdulte(ecole(m.direction), lire)).toEqual([]);
-    expect(await avecEquipe({ userId: m.support }, lire)).toEqual([]);
+    // Un autre fichier de tests peut signaler son propre fil dans la même base : on ne regarde que celui-ci.
+    const lireCeFil = (tx: Parameters<typeof lire>[0]) => tx.select({ corps: t.messages.body }).from(t.messages).where(eq(t.messages.threadId, fil));
+    expect(await avecEquipe({ userId: m.support }, lireCeFil)).toEqual([]);
     expect(await code(avecAdulte(parent(m.parentBen), (tx) => tx.insert(t.messages).values({ threadId: fil, senderId: m.parentBen, body: "Intrus" })))).toBe(REFUS);
     // On ne réécrit pas un message reçu.
     expect(await code(avecAdulte(prof(m.anne), (tx) => tx.update(t.messages).set({ body: "Changé" }).where(eq(t.messages.threadId, fil))))).toBe(REFUS);
     await avecAdulte(parent(m.parentAna), (tx) => tx.insert(t.reports).values({ targetKind: "fil", targetId: fil, reason: "Ton déplacé", reportedBy: m.parentAna }));
-    expect(await avecEquipe({ userId: m.support }, lire)).toEqual([{ corps: "Bonjour" }]);
+    expect(await avecEquipe({ userId: m.support }, lireCeFil)).toEqual([{ corps: "Bonjour" }]);
   });
 
   it("n'ouvrent pas de fil avec le parent d'un autre élève", async () => {

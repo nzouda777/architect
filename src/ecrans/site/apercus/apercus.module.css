@@ -173,13 +173,9 @@
 .bilanIA { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px; border-radius: 16px; background: #141B3D; color: #FFFFFF; }
 .bilanTexte { flex: 1 1 260px; font-size: 17px; }
 
-/* Défi, bilan, temps, rapport */
+/* Défi */
 .date { flex: 1 1 170px; min-width: 0; }
-.heure { flex: 1 1 150px; min-width: 0; }
 .trier { margin: 0; font-size: 20px; font-weight: 700; }
-.jours { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; height: 190px; align-items: end; text-align: center; }
-.jour { margin: 4px 0 6px; border-radius: 10px 10px 0 0; background: #0F6E7C; }
-.notion { display: flex; justify-content: space-between; }
 
 /* Mode tableau */
 .direct { min-height: 800px; box-sizing: border-box; background: #0D1B55; font-family: var(--texte); font-size: 16px; line-height: 1.45; color: #FFFFFF; padding: 28px clamp(16px, 4vw, 54px); display: flex; flex-direction: column; gap: 24px; }

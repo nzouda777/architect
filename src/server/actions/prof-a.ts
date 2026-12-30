@@ -16,7 +16,7 @@ import { donner, donnerAdapte as adapter, modifier, relancerDefi as rappelerDefi
 import { ajouter, demander, ELEVES_MAX, feuilles, neuves, relancer, verifier } from "@/server/prof-a/eleves";
 import { noter } from "@/server/prof-a/suivi";
 import { compter, partieOuverte } from "@/server/prof-a/tableau";
-import { FichierRefuse, lireFichier, lireListe, lireTableau, TAILLE_MAX } from "@/server/prof-a/tableur";
+import { FichierRefuse, lireFichier, lireListe, lireTableau, TAILLE_MAX } from "@/server/prof-a/liste";
 import { creerTournoi } from "@/server/prof-a/tournoi";
 import { estArrete } from "@/server/securite/drapeaux";
 

@@ -43,9 +43,11 @@ export async function equipeConnectee(courriel: string, v = new Visiteur()) {
   const r = await v.action(preparerDouble);
   if (r.reponse?.etat !== "ok" || !("codes" in r.reponse.donnees)) throw new Error(`Double vérification : ${JSON.stringify(r)}`);
   const { secret, codes } = r.reponse.donnees;
-  const f = await v.action(verifier, { code: await codeActuel(secret) });
+  const code = await codeActuel(secret);
+  const f = await v.action(verifier, { code });
   if (f.vers !== "/admin") throw new Error(`Code refusé : ${JSON.stringify(f)}`);
-  return { v, secret, codes };
+  // `code` : celui qui vient de servir. Le recalculer en donnerait parfois un neuf, toutes les 30 secondes.
+  return { v, secret, codes, code };
 }
 
 /** Une carte neuve pour l'élève, puis son image. */

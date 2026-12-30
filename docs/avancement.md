@@ -10,7 +10,8 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - [x] Site public et pages 404 et panne : 54 contrôles sur 54
   - [x] Compte et accès (fait en phase 2)
   - [x] Enseignant A : 21 écrans. PrfEleves attend Google Classroom (drapeau), PrfDefi attend sa tâche planifiée en ligne
-  - [ ] Famille et école (en cours), enseignant B (en cours), élève, administration
+  - [x] Famille et école : 18 écrans. EcoCarte et EcoPaye restent à `paiement`
+  - [ ] Enseignant B (en cours), élève, administration
   - Écrans confiés à d'autres phases : moteur IA côté enseignant et AdminIA à `ia` ; abonnements, EcoCarte et EcoPaye à `paiement`
 - [ ] 4. Jeux (agent `jeux`)
 - [ ] 5. IA et exports (agent `ia`)
@@ -54,7 +55,12 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `jeux` : essai public direct dans un jeu, sans menu privé, et 7 essais sur 13 manquants dans `/jeux`.
 - Tâche planifiée : écrire `service_checks` toutes les 15 minutes, sinon `/statut` dit « Non mesuré ».
 - `paiement` : soumission d'école en PDF jointe au courriel, exemple de facture public (lien caché dans EcoDevisOk).
-- Dix aperçus redessinés dans `src/ecrans/site/apercus/index.tsx`, à remplacer par les vrais écrans.
+- Sept aperçus redessinés dans `src/ecrans/site/apercus/index.tsx`, à remplacer par les vrais écrans. FamBilan, FamTemps et EcoRapport le sont déjà.
+- FamBilan et les moyennes de l'école lisent `weekly_reports` et `skill_progress` : sans les tâches de nuit et le moteur de jeux, un vrai parent voit « Le premier bilan se prépare ».
+- `eleve` : appeler `peutJouer` (`src/server/temps-de-jeu.ts`) avant chaque partie, et construire ElvPause, ouvert aussi au parent depuis « Voir l'écran ».
+- PrfMessages : `src/server/messages.ts` sert les deux côtés (lire, écrire, signaler).
+- `paiement` : la facture d'école existe déjà en base (`demanderFacture`), sans Stripe. EcoCarte, coordonnées de virement et activation de la licence restent à relier. `[RAISON SOCIALE]` et numéros de taxes à fournir par le propriétaire.
+- Juriste : l'évaluation de la vie privée et le contrat de service téléchargés dans EcoDonnees sont des projets, et le disent.
 - SitPanne jamais déclenchée par une vraie erreur de page : à prouver par un test.
 - Propriétaire : le document « Cookies » cite Google Fonts et un mot de passe, ce qui est faux. Taux de taxes à confirmer.
 
@@ -62,8 +68,7 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.
 
 ## Pause du 30 décembre 2026 (limite d'utilisation atteinte)
-Deux lots sont interrompus, chacun dans sa copie isolée et sur sa branche. Les reprendre avant d'en lancer d'autres, selon `docs/lots.md` :
-- Famille et école : `.claude/worktrees/agent-a04ca23684f717987`, branche `worktree-agent-a04ca23684f717987` (ports 3130 et 54333).
-- Enseignant B : `.claude/worktrees/agent-a1dc970e7ea89e9cf`, branche `worktree-agent-a1dc970e7ea89e9cf` (ports 3140 et 54334). PrfMessages attend la messagerie du lot famille.
+Un lot est interrompu, dans sa copie isolée et sur sa branche. Le reprendre avant d'en lancer d'autres, selon `docs/lots.md` :
+- Enseignant B : `.claude/worktrees/agent-a1dc970e7ea89e9cf`, branche `worktree-agent-a1dc970e7ea89e9cf` (ports 3140 et 54334). La messagerie attendue par PrfMessages est dans `src/server/messages.ts`.
 
 Ensuite : élève, administration, puis phases 4 à 8.

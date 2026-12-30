@@ -2,7 +2,7 @@ import { deflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { aToronto, derniereSemaine, echeance, jourIso, lireDate, ouverture, periode } from "@/i18n/dates-prof";
 import { apresDeuxPoints } from "@/i18n/deux-points";
-import { FichierRefuse, lireCsv, lireFichier, lireListe, lireTableau, reduire, TAILLE_MAX } from "@/server/prof-a/tableur";
+import { FichierRefuse, lireFichier, lireListe, lireTableau, reduire, TAILLE_MAX } from "@/server/prof-a/liste";
 
 const ICI = new Date("2026-12-30T04:00:00Z"); // 29 décembre, 23 h à Toronto
 
@@ -95,7 +95,7 @@ describe("fichier d'élèves", () => {
     expect(lireListe("1. aïcha Bergeron\n\n- Marie-Ève T.\nNoé").map((e) => [e.prenom, e.initiale])).toEqual([["Aïcha", "B."], ["Marie-Ève", "T."], ["Noé", ""]]);
   });
   it("lit un .csv, avec point-virgule, guillemets et accents de Windows", () => {
-    expect(lireCsv('Prénom;Nom\r\n"Zoé ""Z""";Roy')).toEqual([["Prénom", "Nom"], ['Zoé "Z"', "Roy"]]);
+    expect(lireFichier(Buffer.from('Prénom;Nom\r\n"Zoé ""Z""";Roy')).map((l) => l.cellules)).toEqual([["Prénom", "Nom"], ['Zoé "Z"', "Roy"]]);
     const l = lireTableau(lireFichier(Buffer.from("Pr\xe9nom,Nom,Ann\xe9e\nZo\xe9,Roy,4e", "latin1")));
     expect(l).toEqual([{ ligne: 2, prenom: "Zoé", initiale: "R.", annee: 4 }]);
   });
@@ -110,7 +110,8 @@ describe("fichier d'élèves", () => {
     expect(raison(() => lireFichier(Buffer.from([0x50, 0x4b, 3, 4, 0, 0, 0])))).toBe("illisible");
     expect(raison(() => lireFichier(Buffer.from([0xd0, 0xcf, 0, 0, 1])))).toBe("illisible");
     expect(raison(() => lireFichier(Buffer.alloc(TAILLE_MAX + 1, 65)))).toBe("taille");
-    expect(raison(() => lireTableau(lireCsv("a;b\nc;d")))).toBe("colonne");
-    expect(raison(() => lireTableau(lireCsv("Prénom;Nom")))).toBe("vide");
+    expect(raison(() => lireFichier(Buffer.from(`Prénom\n${"Zoé\n".repeat(501)}`)))).toBe("taille");
+    expect(raison(() => lireTableau(lireFichier(Buffer.from("a;b\nc;d"))))).toBe("colonne");
+    expect(raison(() => lireTableau(lireFichier(Buffer.from("Prénom;Nom"))))).toBe("vide");
   });
 });

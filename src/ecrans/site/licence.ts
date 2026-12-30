@@ -50,6 +50,22 @@ export function calculerLicence(eleves: number, province: Province) {
   return { sousTotal, taxes, total: sousTotal + taxes };
 }
 
+export interface Taxe {
+  nom: "TPS" | "TVQ" | "TVH" | "TVP";
+  /** En cent-millièmes. */
+  taux: number;
+  cents: number;
+}
+/** Une ligne par taxe, comme sur une facture. */
+export function detaillerTaxes(sousTotal: number, province: Province): Taxe[] {
+  const taux = TAUX[province];
+  const nom = (i: number): Taxe["nom"] => (i ? (province === "QC" ? "TVQ" : "TVP") : taux[0] === 5000 ? "TPS" : "TVH");
+  return taux.map((x, i) => ({ nom: nom(i), taux: x, cents: Math.round((sousTotal * x) / 100_000) }));
+}
+const pourcent = new Intl.NumberFormat("fr-CA", { maximumFractionDigits: 3 });
+/** « TVQ (9,975 %) ». */
+export const ecrireTaxe = (x: Taxe) => `${x.nom} (${pourcent.format(x.taux / 1000)} %)`;
+
 const nombre = new Intl.NumberFormat("fr-CA");
 const montant = new Intl.NumberFormat("fr-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** « 1 500 ». */

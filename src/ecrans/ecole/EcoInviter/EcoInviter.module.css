@@ -1,0 +1,4 @@
+.largeur { max-width: 660px; }
+.liste { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }
+.classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); gap: 4px 14px; }
+.retirer { margin-top: 18px; }

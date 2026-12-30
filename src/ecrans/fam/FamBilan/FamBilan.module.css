@@ -1,0 +1,16 @@
+.jours {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 14px;
+  height: 190px;
+  align-items: end;
+  text-align: center;
+}
+.barre {
+  margin: 4px 0 6px;
+  border-radius: 10px 10px 0 0;
+  background: #0F6E7C;
+}
+@media (max-width: 389px) {
+  .jours { gap: min(14px, 3vw); }
+}
