@@ -239,9 +239,9 @@ async function entrainement(tx: Tx, qui: Qui, notions: readonly { slug: string; 
   }
   return null;
 }
-const anneeDe = async (tx: Tx, { eleveId }: Qui): Promise<number> => (await tx.select({ annee: t.students.grade }).from(t.students).where(eq(t.students.id, eleveId)))[0]?.annee ?? 0;
+export const anneeDe = async (tx: Tx, { eleveId }: Qui): Promise<number> => (await tx.select({ annee: t.students.grade }).from(t.students).where(eq(t.students.id, eleveId)))[0]?.annee ?? 0;
 /** Jeux d'Architect et jeux relus de la bibliothèque, de son année ou de l'année voisine. Un jeu donné par la classe passe par son défi. */
-const jeuxOuverts = (tx: Tx, annee: number) =>
+export const jeuxOuverts = (tx: Tx, annee: number) =>
   and(
     eq(t.games.status, "pret"),
     isNull(t.games.deletedAt),

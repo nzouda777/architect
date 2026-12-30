@@ -1,0 +1,63 @@
+/* Ajouts aux plateaux de Monde.module.css : longs textes des enseignants, petits écrans, envoi en cours. Rien ne change dans les maquettes.
+   Seuls `transform` et `opacity` bougent. */
+.question:focus { outline: none; }
+.question[data-long] { font-size: clamp(20px, 2.4vw, 28px); padding: 22px 20px; overflow-wrap: anywhere; }
+.choix { padding-inline: 14px; overflow-wrap: anywhere; }
+.choix[data-long] { font-size: 18px; padding-block: 10px; }
+.choix[aria-disabled] { cursor: default; }
+
+.etage { transition: opacity .2s; }
+
+.produit { overflow-wrap: anywhere; max-width: 100%; }
+.produit[data-long] { font-size: 24px; }
+
+.carte { overflow-wrap: anywhere; padding-inline: 8px; }
+.carte[data-long] { font-size: 16px; line-height: 1.2; }
+.carte[data-etat] { animation: arrive .16s ease-out; }
+.carte[aria-disabled] { cursor: default; }
+
+.nomEtal { overflow-wrap: anywhere; }
+.mot { overflow-wrap: anywhere; }
+.arrive { animation: arrive .2s ease-out; overflow-wrap: anywhere; }
+
+.rangee { display: contents; }
+.lettre:focus-visible { position: relative; z-index: 1; }
+
+/* À côté d'une longue liste d'indices, la grille garde sa hauteur. */
+.grille { align-self: flex-start; }
+.indices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.indice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.montrer {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #141B3D;
+  font: 600 15px var(--texte-bouton);
+  cursor: pointer;
+}
+
+:is(.choix, .etal, .carte)[data-envoi] { opacity: .75; }
+:is(.choix, .etal, .carte, .mot):active { transform: scale(.985); }
+
+@keyframes arrive {
+  from { transform: scale(.94); opacity: .4; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carte[data-etat], .arrive { animation: none; }
+  .etage { transition: none; }
+}
+
+@media (max-width: 480px) {
+  .nomEtal[data-long] { font-size: 16px; }
+  /* Une grille de douze colonnes garde des cases carrées : le mot se touche par ses bouts, et le clavier marche aussi. */
+  .grille[data-large] .lettre { min-height: 0; font-size: 18px; }
+}
+@media (max-width: 389px) {
+  .etals { gap: 8px; }
+  .nomEtal { font-size: 15px; padding-inline: 4px; }
+  .panier { padding: 8px 4px; gap: 6px; font-size: 14px; }
+  .panier > span { padding: 5px 6px; }
+}

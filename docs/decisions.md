@@ -142,3 +142,10 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | AdmTournoi a une liste « Jeu », AdmAnnonces a la case « annonce commerciale » et la liste avec « Retirer », en plus des maquettes | La base exige un jeu, et une vente ne peut pas viser les élèves | Les deux écrans |
 | 2026-12-30 | Désactiver un modèle n'efface rien. Un défi déjà donné montre une pause à l'élève. Une partie au tableau commencée peut finir | Réactiver doit suffire | `src/server/modeles.ts` |
 | 2026-12-30 | Le support répond à l'adresse actuelle du compte, sinon à celle laissée sur le site | La personne a pu changer d'adresse | `src/server/admin/support.ts` |
+| 2026-12-30 | Quiz et calcul : après une erreur, l'explication s'affiche, puis l'élève réessaie (5 points) ou continue (0). La maquette passait à la suite | Une erreur doit servir à apprendre. L'explication peut contenir la réponse | `src/jeux/quiz` |
+| 2026-12-30 | Paires : 10 points par paire. Une erreur ne compte que si la carte sœur avait déjà été vue | Avant, c'est du hasard, pas une erreur | `src/jeux/paires` |
+| 2026-12-30 | Mots à indices : le mot reste caché. « Montrer le mot » le fait valoir 5 points | L'élève bloqué peut toujours avancer | `src/jeux/mots` |
+| 2026-12-30 | Devoir : pas de « Recommencer », une partie abandonnée compte pour un essai. Une partie commencée peut finir après la limite de temps ou la fermeture | Le nombre d'essais reste juste, et l'élève ne perd pas son travail | `src/server/jeux/parties.ts` |
+| 2026-12-30 | Partie presque parfaite et trop rapide : `a_verifier`, briques gardées. Temps de jeu : pauses coupées à deux minutes, parties abandonnées comptées | On n'accuse pas un enfant sans qu'une personne ait regardé | `src/server/jeux/parties.ts` |
+| 2026-12-30 | « En équipe » et « Au tableau » annoncent qu'ils ne sont pas prêts, et « Commencer » est désactivé | Aucun bouton sans effet | JeuIntro |
+| 2026-12-30 | `game_items.answer` se lit par `reponseLue`, un geste par `gesteEnTexte` | Drizzle faisait un nombre de « 10 » : le Studio vidait la case. Un numéro de carte ne dit rien à l'enseignant | `src/server/reponses.ts` |

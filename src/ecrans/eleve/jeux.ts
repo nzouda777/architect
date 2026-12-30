@@ -22,3 +22,7 @@ export function cheminJeu(modele: string, precis?: { defi: string } | { jeu: str
   const ecran = modele in ECRANS ? ECRANS[modele as keyof typeof ECRANS] : null;
   return `${ecran ? route(ecran) : route("Arcade")}${precis ? `?${new URLSearchParams(precis)}` : ""}`;
 }
+
+/** Le jeu d'une adresse : « tour-de-calcul » donne `calcul`. */
+const PAR_ADRESSE = new Map(Object.entries(ECRANS).map(([modele, ecran]) => [route(ecran).split("/").at(-1)!, modele]));
+export const modeleDe = (adresse: string): string | null => PAR_ADRESSE.get(adresse) ?? null;

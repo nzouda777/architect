@@ -47,3 +47,25 @@ export function trouverMot({ grille, colonnes }: Grille, mot: string): number[] 
     }
   return null;
 }
+
+/** Les cases d'une ligne droite, d'un bout à l'autre, dans les huit sens. `null` : les deux cases ne sont pas alignées. */
+export function ligneDroite({ grille, colonnes }: Grille, de: number, a: number): number[] | null {
+  const [x1, y1, x2, y2] = [de % colonnes, Math.floor(de / colonnes), a % colonnes, Math.floor(a / colonnes)];
+  const [dx, dy] = [x2 - x1, y2 - y1];
+  if (de === a || Math.max(de, a) >= grille.length || (dx !== 0 && dy !== 0 && Math.abs(dx) !== Math.abs(dy))) return null;
+  return Array.from({ length: Math.max(Math.abs(dx), Math.abs(dy)) + 1 }, (_, k) => de + k * (Math.sign(dy) * colonnes + Math.sign(dx)));
+}
+
+/** Comme `trouverMot`, en diagonale et à l'envers aussi. */
+export function trouverPartout(g: Grille, mot: string): number[] | null {
+  for (let de = 0; de < g.grille.length; de++) {
+    if (g.grille[de] !== mot[0]) continue;
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1], [-1, 0], [0, -1], [-1, -1], [1, -1]] as const) {
+      const [x, y] = [(de % g.colonnes) + dx * (mot.length - 1), Math.floor(de / g.colonnes) + dy * (mot.length - 1)];
+      if (x < 0 || y < 0 || x >= g.colonnes || y >= g.grille.length / g.colonnes) continue;
+      const cases = ligneDroite(g, de, y * g.colonnes + x);
+      if (cases && cases.map((n) => g.grille[n]).join("") === mot) return cases;
+    }
+  }
+  return null;
+}

@@ -3,6 +3,7 @@ import { and, asc, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { FicheVue, Modele } from "@/ecrans/prof-b/contrats";
 import { t, type Tx } from "@/server/db";
 import { modeleActif } from "@/server/modeles";
+import { reponseLue } from "@/server/reponses";
 
 /** Jeu que je peux ouvrir : le mien, un jeu d'Architect, ou un jeu publié. La base décide ; ici on écarte ce qui n'est pas prêt, et les modèles retirés. */
 export const jeuLisible = async (tx: Tx, id: string): Promise<boolean> => (await tx.select({ id: t.games.id }).from(t.games).where(and(eq(t.games.id, id), eq(t.games.status, "pret"), isNull(t.games.deletedAt), modeleActif(tx)))).length > 0;
@@ -17,7 +18,7 @@ export async function lireFicheJeu(tx: Tx, jeu: string): Promise<FicheVue | null
   const v = t.gameVersions;
   const [version] = await tx.select({ id: v.id, contenu: v.content }).from(v).where(and(eq(v.gameId, jeu), isNotNull(v.validatedAt))).orderBy(desc(v.version)).limit(1);
   if (!version) return null;
-  const l = await tx.select({ question: t.gameItems.prompt, reponse: t.gameItems.answer, choix: t.gameItems.choices, explication: t.gameItems.explanation }).from(t.gameItems).where(eq(t.gameItems.gameVersionId, version.id)).orderBy(asc(t.gameItems.position));
+  const l = await tx.select({ question: t.gameItems.prompt, reponse: reponseLue, choix: t.gameItems.choices, explication: t.gameItems.explanation }).from(t.gameItems).where(eq(t.gameItems.gameVersionId, version.id)).orderBy(asc(t.gameItems.position));
   const { grille, colonnes, carte, etals } = version.contenu;
   return {
     titre: g.titre,

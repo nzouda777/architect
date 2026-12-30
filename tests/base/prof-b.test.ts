@@ -5,9 +5,11 @@ import type { QuiAdulte } from "@/server/acces/cadre";
 import { avecAdulte, t, uuidV7 } from "@/server/db";
 import type { Fabriques } from "@/server/exports/fabrique";
 import { mesClasses } from "@/server/prof-a/commun";
+import { chargerTableau } from "@/server/prof-a/tableau";
 import { bibliotheque, formulairePartage, signature } from "@/server/prof-b/biblio";
 import { lireCompte } from "@/server/prof-b/compte";
 import { exporter, exportPret, tableauBilan, telecharger } from "@/server/prof-b/exports";
+import { lireFicheJeu } from "@/server/prof-b/fiches";
 import { lireOffre, periodeAbonnement } from "@/server/prof-b/offre";
 import { lirePlan } from "@/server/prof-b/plan";
 import { lireMessagerie } from "@/server/prof-b/messagerie";
@@ -50,6 +52,13 @@ describe("studio", () => {
     const vue = await comme("anne", (tx) => ouvrirStudio(tx, q("anne"), undefined, jeu));
     expect(vue).toMatchObject({ jeu, modele: "paires", lignes: LIGNES });
     expect(await comme("bruno", (tx) => ouvrirStudio(tx, q("bruno"), undefined, jeu))).toBeNull();
+  });
+  it("garde telles quelles les réponses qui ressemblent à des nombres ou à du code", async () => {
+    const lignes = ["10", "007", "1.50", "true", "null"].map((indice, i) => ({ mot: `Calcul ${i}`, indice }));
+    const jeu = await creer({ lignes: JSON.stringify(lignes) });
+    expect((await comme("anne", (tx) => ouvrirStudio(tx, q("anne"), undefined, jeu)))!.lignes).toEqual(lignes);
+    expect((await comme("anne", (tx) => lireFicheJeu(tx, jeu)))!.lignes.map((l) => l.reponse)).toEqual(lignes.map((l) => l.indice));
+    expect((await comme("anne", (tx) => chargerTableau(tx, q("anne"), jeu)))!.questions.map((x) => x.reponse)).toEqual(lignes.map((l) => l.indice));
   });
   it("mène au défi si une classe est choisie ; la classe d'un autre est ignorée", async () => {
     expect((await anne.action(garderJeu, voulu({ classe: m.classeA }))).vers).toMatch(new RegExp(`defis/nouveau\\?jeu=.+&classe=${m.classeA}`));
