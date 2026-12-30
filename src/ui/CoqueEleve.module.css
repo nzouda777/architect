@@ -51,4 +51,9 @@
 
     .profil { margin-right: auto; }
   }
+
+  @media (max-width: 389px) {
+    .menu { gap: 4px; }
+    .entree { padding: 6px 0; font-size: 13px; }
+  }
 }

@@ -6,6 +6,7 @@ import {
   EntetePage, EntetePublic, Etapes, Etiquette, Grille, Icone, Interrupteur, Lien, Ligne, Liste, Logo, Note, PERSONNAGES, PiedPublic, Portrait, Rang, RondIcone,
   Statistique, Tableau, Texte, Titre, TitreDetail, TRACES, ZoneTexte, type FondCarte, type NomIcone, type VarianteBouton,
 } from "@/ui";
+import { COQUES } from "./coques";
 import css from "./Galerie.module.css";
 
 // Page interne, jamais montrée au public : ses textes ne passent pas par les fichiers de messages.
@@ -53,12 +54,7 @@ const SEGMENTS = [
   { valeur: "mois", texte: "Mois", disabled: true },
 ] as const;
 const UTILISATEUR = { nom: "Prénom Nom", initiales: "PN" };
-const COQUES = [
-  ["Enseignant", { espace: "enseignant", actif: "PrfDefis", classe: "exemple" }],
-  ["Famille", { espace: "famille", actif: "FamBilan", enfant: { id: "exemple", prenom: "Naomi" } }],
-  ["École", { espace: "ecole", actif: "EcoClasses" }],
-  ["Administration", { espace: "administration", actif: "AdmSupport" }],
-] as const;
+const NOMS = { enseignant: "Enseignant", famille: "Famille", ecole: "École", administration: "Administration" } as const;
 
 export function Galerie() {
   useEtatsForces();
@@ -189,6 +185,7 @@ export function Galerie() {
         <Barre valeur={40} etiquette="Bleu" />
         <Barre valeur={70} couleur="vert" etiquette="Vert" />
         <Barre valeur={100} couleur="ambre" etiquette="Ambre" />
+        <Barre valeur={60} epaisse etiquette="Épaisse" />
         <Etapes etiquette="Étapes" etapes={["Faite", "En cours", "À venir"]} actuelle={1} />
         <Attente texte="Chargement" />
       </Partie>
@@ -249,11 +246,12 @@ export function Galerie() {
         </Rang>
       </Partie>
       <Titre niveau={2}>Coques et décors</Titre>
-      {COQUES.map(([nom, espace]) => (
-        <Etat key={nom} nom={nom}>
+      {(Object.keys(NOMS) as (keyof typeof NOMS)[]).map((nom) => (
+        <Etat key={nom} nom={NOMS[nom]}>
+          <Lien href={`/ref/composants/${nom}`}>Grandeur nature</Lien>
           <Apercu>
-            <CoqueEspace {...espace} utilisateur={UTILISATEUR}>
-              <EntetePage titre={`Espace ${nom}`} sousTitre="Une phrase sous le titre">
+            <CoqueEspace {...COQUES[nom]} utilisateur={UTILISATEUR}>
+              <EntetePage titre={NOMS[nom]} sousTitre="Une phrase sous le titre">
                 <Bouton>Une action</Bouton>
               </EntetePage>
             </CoqueEspace>
@@ -261,6 +259,7 @@ export function Galerie() {
         </Etat>
       ))}
       <Etat nom="Élève">
+        <Lien href="/ref/composants/eleve">Grandeur nature</Lien>
         <Apercu>
           <CoqueEleve actif="ElvMaison" eleve={{ prenom: "Naomi", niveau: 4 }}>
             <Titre aspect="eleve" className={css.blanc}>Un titre</Titre>

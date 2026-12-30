@@ -638,3 +638,8 @@
 }
 
 .portrait { flex: none; }
+
+/* Sous 390 px, six entrées de front couperaient « Tournois ». */
+@media (max-width: 389px) {
+  .menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

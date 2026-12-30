@@ -72,3 +72,4 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | Soumission : bouton « Voir un exemple de facture » caché | Aucune facture publique n'existe | Propriété `facture` de EcoDevisOk |
 | 2026-12-30 | Le courriel de soumission ne reprend ni le nom ni l'école tapés | Un inconnu s'en servirait pour écrire à quelqu'un d'autre | `courriels.soumission` |
 | 2026-12-30 | Taxes de la soumission par province, chacune arrondie à part | Estimation. À confirmer par un comptable | `TAUX` dans `src/ecrans/site/licence.ts` |
+| 2026-12-30 | Sous 390 px : en-tête public resserré, aperçus réduits, menu de `Monde` et portraits de `CptEleve` sur trois colonnes | Les maquettes s'arrêtent à 390 px et certains éléments sortaient de l'écran à 320 | Règles `max-width: 389px` |

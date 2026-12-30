@@ -38,6 +38,8 @@ describe("pages /ref", () => {
     await expect(page("AboGestion")).rejects.toBe(introuvable);
     const composants = (await import("@/app/ref/composants/page")).default;
     expect(() => composants()).toThrow(introuvable);
+    const coque = (await import("@/app/ref/composants/[coque]/page")).default;
+    await expect(coque({ params: Promise.resolve({ coque: "famille" }) })).rejects.toBe(introuvable);
   });
   it("répond 404 pour un écran inconnu ou un nom d'objet JavaScript", async () => {
     vi.stubEnv("FIDELITE", "1");

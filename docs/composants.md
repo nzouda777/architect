@@ -1,6 +1,6 @@
 # Composants et façon de construire un écran
 
-Tout s'importe de `@/ui`. Les propriétés exactes sont typées et commentées dans `src/ui/`. Pour voir chaque composant dans ses états : `/ref/composants` (serveur lancé avec `FIDELITE=1`).
+Tout s'importe de `@/ui`. Les propriétés exactes sont typées et commentées dans `src/ui/`. Pour voir chaque composant dans ses états : `/ref/composants`, et chaque coque grandeur nature : `/ref/composants/enseignant`, `famille`, `ecole`, `administration`, `eleve` (serveur lancé avec `FIDELITE=1`).
 
 ## Ajouter un écran
 1. Fais un brouillon : `node scripts/convertir.mjs PrfDefis`. Il écrit dans `.brouillons/PrfDefis/` (hors Git) le composant, le CSS et les textes, avec les composants de `src/ui` déjà reconnus.
@@ -49,13 +49,13 @@ Lots : `site`, `cpt`, `sys`, `eleve`, `prof-a`, `prof-b`, `fam`, `ecole`, `admin
 | `Interrupteur`, `Case` | `actif`, `onChange`, `nom` pour un formulaire. Une case d'accord est vide au départ |
 | `ChoixSegmente`, `ChoixCartes` | `options`, `valeur`, `onChange`. `ton` clair, nuit ou vitrine |
 | `Tableau` | `entetes`, `legende`, `min` ; les enfants sont des `<tr>` |
-| `Statistique`, `Barre`, `Etapes`, `Attente` | `Barre` sans `etiquette` est décorative |
+| `Statistique`, `Barre`, `Etapes`, `Attente` | `Barre` sans `etiquette` est décorative ; `epaisse` : 16 px au lieu de 12 |
 | `Avatar`, `Portrait`, `RondIcone`, `Briko` | `PERSONNAGES` pour les couleurs des portraits |
 | `Icone`, `Logo`, `MaisonLogo` | Nouveau tracé : l'ajouter à `TRACES` |
 | `CoqueEspace`, `EntetePage` | `espace`, `actif`, `utilisateur`, plus `classe` ou `enfant`. `className` et `classeContenu` pour les six écrans aux mesures différentes |
 | `CoqueEleve` | `eleve`, `actif`, `ciel`, `sommet`, `sansEntete` |
 | `CarteCentree`, `Scene`, `CielMontagnes` | Connexion, accord, états du compte |
-| `EntetePublic`, `PiedPublic`, `Apercu` | `Apercu` montre un écran en réduction |
+| `EntetePublic`, `PiedPublic`, `Apercu` | `Apercu` montre un écran en réduction et tient dans la page à 320 px |
 
 Un écran demande une variante : cherche-la d'abord dans `reference/source/`. Si elle existe sur un seul écran, garde-la dans son CSS. Un changement dans `src/ui` se contrôle sur **tous** les écrans déjà validés.
 
