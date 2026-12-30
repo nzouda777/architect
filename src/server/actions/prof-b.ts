@@ -9,13 +9,16 @@ import { fautes } from "@/jeux/contenu/studio";
 import { route } from "@/routes";
 import { definirAction, versPage, type QuiAdulte } from "@/server/acces/cadre";
 import { deconnecter, fermerAutres } from "@/server/acces/appareils";
-import { t } from "@/server/db";
+import { t, uuidV7, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
-import { enseigne, mesClasses } from "@/server/prof-a/commun";
+import { ecrireMessage, estMembre, marquerLus, prevenir, signalerFil, TEXTE_MAX } from "@/server/messages";
+import { ecrireAClasse as ecrireMotClasse } from "@/server/messages/classe";
+import { enseigne, mesClasses, suitEleve } from "@/server/prof-a/commun";
 import { chercherJeux, monJeu, partager } from "@/server/prof-b/biblio";
 import { confirmerChangement, demanderChangement, garderAvis, prevenirAncienne } from "@/server/prof-b/compte";
 import { exporter } from "@/server/prof-b/exports";
 import { jeuLisible, lireFicheJeu } from "@/server/prof-b/fiches";
+import { parentsDe } from "@/server/prof-b/messagerie";
 import { garderUneCase, retirerCase } from "@/server/prof-b/plan";
 import { chercher } from "@/server/prof-b/recherche";
 import { donner, leconLisible, maLecon, modifier } from "@/server/prof-b/ressource";
@@ -171,6 +174,66 @@ export const donnerLecon = definirAction({
     const [c] = await tx.select({ nom: t.classes.name }).from(t.classes).where(eq(t.classes.id, entree.classe));
     return { classe: c?.nom ?? "" };
   },
+});
+
+// ---------------------------------------------------------------- Messages
+
+const texteLong = (max: number, min = 1) => z.string().transform((v) => v.replace(/\r\n?/g, "\n").replace(/[^\P{C}\n]/gu, "").trim()).pipe(z.string().min(min).max(max));
+const surFil = { champ: "fil", droit: (tx: Tx, id: string, qui: QuiAdulte) => estMembre(tx, id, "enseignant", qui.userId) };
+
+export const ecrireAuParent = definirAction({
+  nom: "prof.ecrireAuParent",
+  acces,
+  ligne: { champ: "eleve", droit: suitEleve },
+  limite: { action: "ecriture", cles: ({ qui }) => ({ session: `message:${qui.sessionId}` }) },
+  entree: z.object({ eleve: uuid, classe: uuid, parent: uuid, texte: texteLong(TEXTE_MAX) }),
+  operation: async ({ tx, qui, entree: e, ensuite }) => {
+    const r = await ecrireMessage(tx, { classe: e.classe, enseignant: qui.userId, parent: e.parent, eleve: e.eleve }, "enseignant", qui.userId, e.texte);
+    if (r.etat === "impossible") return r;
+    if (r.prevenir) ensuite(() => prevenir(e.parent, "enseignant", uuidV7()));
+    return { etat: "envoye" as const };
+  },
+});
+
+/** Un mot à tous les parents d'une classe. Chacun le lit dans sa propre conversation. */
+export const ecrireAClasse = definirAction({
+  nom: "prof.ecrireAClasse",
+  acces,
+  ligne: surClasse,
+  limite: sensible,
+  entree: z.object({ classe: uuid, texte: texteLong(TEXTE_MAX) }),
+  operation: async ({ tx, qui, entree, ensuite }) => {
+    const parents = await parentsDe(tx, qui, entree.classe);
+    if (!parents.length) return { etat: "impossible" as const };
+    const { prevenir: avertir } = await ecrireMotClasse(tx, entree.classe, qui.userId, entree.texte);
+    if (avertir)
+      ensuite(async () => {
+        for (const p of parents) await prevenir(p, "enseignant", uuidV7());
+      });
+    return { etat: "envoye" as const };
+  },
+  journal: ({ entree }, r) => (r.etat === "envoye" ? { action: "classe.mot_aux_parents", cible: { genre: "classe", id: entree.classe } } : null),
+});
+
+export const lireFilParent = definirAction({
+  nom: "prof.lireFilParent",
+  acces,
+  ligne: surFil,
+  entree: z.object({ fil: uuid }),
+  operation: async ({ tx, qui, entree }) => {
+    await marquerLus(tx, entree.fil, qui.userId);
+    return { etat: "lu" as const };
+  },
+});
+
+export const signalerParent = definirAction({
+  nom: "prof.signalerParent",
+  acces,
+  ligne: surFil,
+  limite: sensible,
+  entree: z.object({ fil: uuid, raison: texteLong(1000, 3) }),
+  operation: async ({ tx, qui, entree }) => ({ etat: await signalerFil(tx, entree.fil, qui.userId, entree.raison) }),
+  journal: ({ entree }, r) => (r.etat === "signale" ? { action: "fil_signale", cible: { genre: "fil", id: entree.fil } } : null),
 });
 
 // ---------------------------------------------------------------- Compte

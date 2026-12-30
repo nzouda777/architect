@@ -1,0 +1,7 @@
+.colonnes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px; }
+.liste { flex: 1 1 290px; min-width: 0; }
+.fil { flex: 1.6 1 420px; min-width: 0; }
+.gauche { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; }
+.gauche > :last-child { overflow-wrap: anywhere; }
+.gauche:hover strong { text-decoration: underline; }
+.gauche[aria-current] strong { color: #2340C8; }

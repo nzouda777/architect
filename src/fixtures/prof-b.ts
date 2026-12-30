@@ -5,6 +5,7 @@ import type { ExportVue } from "@/ecrans/prof-b/PrfExport/PrfExport";
 import type { ExportOkVue } from "@/ecrans/prof-b/PrfExportOk/PrfExportOk";
 import type { LimiteVue } from "@/ecrans/prof-b/PrfLimite/PrfLimite";
 import type { MaterielVue } from "@/ecrans/prof-b/PrfMateriel/PrfMateriel";
+import type { MessagesVue } from "@/ecrans/prof-b/PrfMessages/PrfMessages";
 import type { PartageVue } from "@/ecrans/prof-b/PrfPartage/PrfPartage";
 import type { PlanVue } from "@/ecrans/prof-b/PrfPlan/PrfPlan";
 import type { Resultats } from "@/ecrans/prof-b/PrfRecherche/PrfRecherche";
@@ -70,6 +71,21 @@ export const PrfPlan: PlanVue = {
 };
 
 export const PrfMateriel: MaterielVue = { classe, classes: [classe], eleves: ["Félix R.", "Jacob M.", "Naomi K."], jeux: [{ id: "foret", titre: "Les mots de la forêt" }], plan: { date: PrfPlan.date, jours: PrfPlan.jours } };
+
+const nadia = { cle: "1", nom: "Nadia Keïta", sigle: "NK", detail: "Mère de Naomi K.", nouveau: true };
+const parents = [nadia, { cle: "2", nom: "Paul Bouchard", sigle: "PB", detail: "Père de Liam R.", nouveau: false }, { cle: "c1", nom: "Tous les parents de 4e A", sigle: "4A", detail: "28 familles", nouveau: false }];
+export const PrfMessages: MessagesVue = {
+  conversations: parents,
+  contacts: parents,
+  ouverte: {
+    ...nadia,
+    active: true,
+    messages: [
+      { id: "1", deMoi: false, texte: "Bonjour, Naomi a du mal avec les fractions à la maison. Avez-vous une idée ?", quand: "Hier, 18 h 40" },
+      { id: "2", deMoi: true, texte: "Bonjour ! Coupez une pizza en huit et demandez-lui trois huitièmes. Je lui ai aussi donné un jeu.", quand: "Ce matin, 8 h 05" },
+    ],
+  },
+};
 
 export const PrfRecherche: Resultats = {
   mots: "fractions",

@@ -1,3 +1,4 @@
+import { and, eq } from "drizzle-orm";
 import { FABRIQUES } from "@/server/exports/fabrique";
 import { t, uuidV7 } from "@/server/db";
 import { jourIso } from "@/i18n/dates-prof";
@@ -45,6 +46,12 @@ const prevu = (m: Monde, classId: string) =>
     await db.insert(t.planItems).values({ id, classId, day: jour(1), position: Math.floor(Math.random() * 30_000), title: "Dictée", detail: "Hors plateforme" });
     return id;
   });
+const fil = (m: Monde, qui: "anne" | "bruno") =>
+  ecrire(async ({ db }) => {
+    const l = qui === "anne" ? { classId: m.classeA, teacherId: m.anne, parentId: m.parentAna, studentId: m.ana } : { classId: m.classeB, teacherId: m.bruno, parentId: m.parentBen, studentId: m.ben };
+    await db.insert(t.threads).values({ id: uuidV7(), kind: "prive", ...l }).onConflictDoNothing();
+    return (await db.select({ id: t.threads.id }).from(t.threads).where(and(eq(t.threads.teacherId, l.teacherId), eq(t.threads.studentId, l.studentId))))[0]!.id;
+  });
 const paires = JSON.stringify(["maçon", "peintre", "plombier", "menuisier"].map((mot, i) => ({ mot, indice: `Indice ${i}` })));
 const surJeu = (plus: Record<string, unknown> = {}) => ({ valide: async (m: Monde) => ({ jeu: await jeu(m, "anne"), ...plus }), autre: async (m: Monde) => ({ jeu: await jeu(m, "bruno"), ...plus }) });
 
@@ -59,6 +66,11 @@ export const cas: CasDuLot = {
   "prof.garderJeu": { valide: () => ({ modele: "paires", titre: "Métiers", matiere: "francais", classe: "", jeu: "", lignes: paires }), sansObjet: "Un identifiant étranger est ignoré : un nouveau jeu est créé pour la session" },
   "prof.modifierLecon": { valide: async (m) => ({ lecon: await lecon(m, "anne"), quoi: "titre", texte: "Le tronc" }), autre: async (m) => ({ lecon: await lecon(m, "bruno"), quoi: "titre", texte: "Le tronc" }) },
   "prof.donnerLecon": { valide: async (m) => ({ classe: m.classeA, lecon: await lecon(m, "anne") }), autre: async (m) => ({ classe: m.classeB, lecon: await lecon(m, "anne") }) },
+  "prof.ecrireAuParent": { valide: (m) => ({ eleve: m.ana, classe: m.classeA, parent: m.parentAna, texte: "Bonjour" }), autre: (m) => ({ eleve: m.ben, classe: m.classeB, parent: m.parentBen, texte: "Bonjour" }) },
+  "prof.ecrireAClasse": { valide: (m) => ({ classe: m.classeA, texte: "Bonjour" }), autre: (m) => ({ classe: m.classeB, texte: "Bonjour" }) },
+  "prof.lireFilParent": { valide: async (m) => ({ fil: await fil(m, "anne") }), autre: async (m) => ({ fil: await fil(m, "bruno") }) },
+  "prof.signalerParent": { valide: async (m) => ({ fil: await fil(m, "anne"), raison: "Ce ton m'inquiète" }), autre: async (m) => ({ fil: await fil(m, "bruno"), raison: "Ce ton m'inquiète" }) },
+  "prof.PrfMessages": { valide: () => ({}), sansObjet: "Le rang de l'adresse choisit parmi ses conversations" },
   "prof.modifierProfil": { valide: (m) => ({ nom: "Mme Anne", courriel: m.courriel("anne"), langue: "fr-CA" }), sansObjet: soi },
   "prof.confirmerCourriel": { valide: () => ({ jeton: "x".repeat(43) }), sansObjet: "Le jeton ne marche que dans le compte qui l'a demandé" },
   "prof.modifierAvis": { valide: () => ({ avis: "message", actif: true }), sansObjet: soi },

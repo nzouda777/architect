@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Textes } from "@/i18n/Textes";
 import type { Registre } from "../types";
 
-const cadre = (ecran: ReactNode) => <Textes lots={["prof-b", "prof-a", "cpt"]}>{ecran}</Textes>;
+const cadre = (ecran: ReactNode) => <Textes lots={["prof-b", "prof-a", "cpt", "fam"]}>{ecran}</Textes>;
 const donnees = () => import("@/fixtures/prof-b");
 
 export const profB: Registre = {
@@ -29,6 +29,10 @@ export const profB: Registre = {
   PrfMateriel: async () => {
     const [{ PrfMateriel }, f] = await Promise.all([import("@/ecrans/prof-b/PrfMateriel/PrfMateriel"), donnees()]);
     return cadre(<PrfMateriel prof={f.prof} vue={f.PrfMateriel} />);
+  },
+  PrfMessages: async () => {
+    const [{ PrfMessages }, f] = await Promise.all([import("@/ecrans/prof-b/PrfMessages/PrfMessages"), donnees()]);
+    return cadre(<PrfMessages prof={f.prof} vue={f.PrfMessages} />);
   },
   PrfRecherche: async () => {
     const [{ PrfRecherche }, f] = await Promise.all([import("@/ecrans/prof-b/PrfRecherche/PrfRecherche"), donnees()]);

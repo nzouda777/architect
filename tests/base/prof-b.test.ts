@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { chercherBiblio, chercherPartout, confirmerCourriel, donnerLecon, exporterJeu, garderCase, garderJeu, lireFiche, modifierAvis, modifierLecon, modifierProfil, partagerJeu, quitterPartout, supprimerCase } from "@/server/actions/prof-b";
+import { chercherBiblio, chercherPartout, confirmerCourriel, donnerLecon, ecrireAClasse, ecrireAuParent, exporterJeu, garderCase, garderJeu, lireFiche, lireFilParent, modifierAvis, modifierLecon, modifierProfil, partagerJeu, quitterPartout, supprimerCase } from "@/server/actions/prof-b";
 import type { QuiAdulte } from "@/server/acces/cadre";
 import { avecAdulte, t, uuidV7 } from "@/server/db";
 import type { Fabriques } from "@/server/exports/fabrique";
@@ -10,6 +10,7 @@ import { lireCompte } from "@/server/prof-b/compte";
 import { exporter, exportPret, tableauBilan, telecharger } from "@/server/prof-b/exports";
 import { lireOffre, periodeAbonnement } from "@/server/prof-b/offre";
 import { lirePlan } from "@/server/prof-b/plan";
+import { lireMessagerie } from "@/server/prof-b/messagerie";
 import { lireRessource } from "@/server/prof-b/ressource";
 import { ouvrirStudio } from "@/server/prof-b/studio";
 import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from "./monde";
@@ -213,6 +214,40 @@ describe("fiches de leçon", () => {
     await anne.action(donnerLecon, { lecon, classe: m.classeB });
     expect(await p.db.select().from(t.lessons).where(and(eq(t.lessons.classId, m.classeB), eq(t.lessons.title, "L'arbre")))).toHaveLength(1);
     await p.db.delete(t.classTeachers).where(and(eq(t.classTeachers.classId, m.classeB), eq(t.classTeachers.userId, m.anne)));
+  });
+});
+
+describe("messages", () => {
+  const vue = (qui: "anne" | "bruno", voulu: { avec?: string; eleve?: string } = {}) => comme(qui, async (tx) => lireMessagerie(tx, q(qui), await mesClasses(tx, q(qui)), voulu, new Date()));
+  const auParent = (plus: object = {}) => ({ eleve: m.ana, classe: m.classeA, parent: m.parentAna, texte: "Bonjour,\nAna progresse.", ...plus });
+  it("de la fiche à la conversation, sans mêler les familles ni les enseignants", async () => {
+    const v = await vue("anne", { eleve: m.ana });
+    expect(v.ouverte).toMatchObject({ detail: "Parent d'Ana K.", active: true, messages: [], prive: { parent: m.parentAna } });
+    expect(donnees(await anne.action(ecrireAuParent, auParent()))).toEqual({ etat: "envoye" });
+    // Le courriel ne dit ni qui, ni quoi.
+    const avis = courrielsDe(m.courriel("parentana"));
+    expect(avis).toHaveLength(1);
+    expect(JSON.stringify(avis)).not.toMatch(/progresse|\bAna\b|Tremblay/);
+    expect(donnees(await anne.action(ecrireAuParent, auParent({ parent: m.parentBen })))).toEqual({ etat: "impossible" });
+    expect((await anne.action(ecrireAuParent, auParent({ texte: " \u0000 " }))).reponse).toMatchObject({ etat: "invalide" });
+    expect(JSON.stringify(await vue("bruno"))).not.toContain("progresse");
+    expect(await vue("anne", { eleve: m.cleo })).toMatchObject({ ouverte: null, reel: { sansParent: true } });
+  });
+  it("un nouveau message se marque lu une fois ouvert", async () => {
+    const fil = (await vue("anne", { eleve: m.ana })).ouverte!.prive!.fil!;
+    await p.db.insert(t.messages).values({ threadId: fil, senderId: m.parentAna, body: "Merci !" });
+    expect((await vue("anne")).ouverte).toMatchObject({ nouveau: true });
+    await anne.action(lireFilParent, { fil });
+    expect((await vue("anne")).ouverte).toMatchObject({ nouveau: false });
+  });
+  it("un mot à la classe n'arrive qu'aux parents de cette classe, avec un seul courriel par jour", async () => {
+    const avant = courrielsDe(m.courriel("parentana")).length;
+    for (const texte of ["Sortie jeudi.", "Apportez un manteau."]) expect(donnees(await anne.action(ecrireAClasse, { classe: m.classeA, texte }))).toEqual({ etat: "envoye" });
+    expect(courrielsDe(m.courriel("parentana"))).toHaveLength(avant + 1);
+    const lus = (id: string) => avecAdulte({ userId: id, espace: "famille" }, (tx) => tx.select({ x: t.messages.body }).from(t.messages).innerJoin(t.threads, and(eq(t.threads.id, t.messages.threadId), eq(t.threads.kind, "classe"))));
+    expect(await lus(m.parentAna)).toHaveLength(2);
+    expect(await lus(m.parentBen)).toHaveLength(0);
+    expect((await vue("anne", { avec: "c1" })).ouverte).toMatchObject({ nom: "Tous les parents de 4e A", classe: m.classeA, messages: [{ texte: "Sortie jeudi." }, { texte: "Apportez un manteau." }] });
   });
 });
 
