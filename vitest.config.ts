@@ -18,7 +18,7 @@ export default defineConfig({
           name: "base",
           include: ["tests/base/**/*.test.ts"],
           globalSetup: ["tests/base/demarrage.ts"],
-          setupFiles: ["tests/base/adresses.ts"],
+          setupFiles: ["tests/base/adresses.ts", "tests/base/next.ts"],
           testTimeout: 20_000,
           hookTimeout: 60_000,
         },

@@ -35,6 +35,8 @@ export const LIMITES = {
   ),
   "lien.ouverture": regles({ par: ["jeton", "reseau"], max: 5, fenetre: 15 * MIN, plafond: HEURE }),
   "classe.code": regles({ par: ["appareil"], max: 10, fenetre: 5 * MIN, plafond: HEURE }, { par: ["reseau"], max: 200, fenetre: 5 * MIN, plafond: 15 * MIN }),
+  /** En plus des trois essais par élève : un appareil ne ferme pas les images de toute une classe. */
+  "image.essai": regles({ par: ["appareil"], max: 40, fenetre: 5 * MIN, plafond: HEURE }),
   "double.verification": regles({ par: ["compte"], max: 5, fenetre: 15 * MIN, blocage: 15 * MIN, plafond: 4 * HEURE }),
   /** Un code à six chiffres ne sert qu'une fois. */
   "double.code": regles({ par: ["compte", "code"], max: 1, fenetre: 2 * MIN, blocage: 2 * MIN, plafond: 2 * MIN }),

@@ -183,6 +183,10 @@ CREATE FUNCTION connexion.courriel_accord(p_empreinte text) RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT q.parent_email FROM consent_requests q WHERE q.token_hash = p_empreinte AND q.expires_at > now() AND q.status <> 'annulee'
 $$;--> statement-breakpoint
+CREATE FUNCTION connexion.signataire_accord(p_empreinte text) RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT c.signer_name FROM consent_requests q JOIN consents c ON c.request_id = q.id AND c.scope = 'compte' WHERE q.token_hash = p_empreinte AND q.status = 'acceptee' AND q.expires_at > now() ORDER BY c.signed_at DESC LIMIT 1
+$$;--> statement-breakpoint
 -- Refus : la trace reste (sans nom ni courriel), ce qui a été saisi ou créé pour l'enfant disparaît, l'enseignant est prévenu sans explication.
 -- Un élève ajouté par l'enseignant garde son prénom dans la liste de classe : il reçoit les fiches sur papier. Un enfant ajouté par son parent est effacé.
 CREATE FUNCTION connexion.refuser_accord(p_empreinte text, p_utilisateur uuid DEFAULT NULL) RETURNS boolean
@@ -193,7 +197,7 @@ BEGIN
   SELECT * INTO q FROM consent_requests x WHERE x.token_hash = p_empreinte;
   DELETE FROM student_credentials x WHERE x.student_id = q.student_id;
   UPDATE student_sessions x SET revoked_at = now() WHERE x.student_id = q.student_id AND x.revoked_at IS NULL;
-  UPDATE students x SET pseudo = NULL, avatar = '{}'::jsonb, updated_at = now() WHERE x.id = q.student_id;
+  UPDATE students x SET pseudo = NULL, avatar = NULL, updated_at = now() WHERE x.id = q.student_id;
   INSERT INTO notifications (user_id, kind, title, screen, target_id)
   SELECT DISTINCT ct.user_id, 'compte', 'Un élève travaille sur papier', 'PrfEleves', q.class_id FROM class_teachers ct WHERE ct.class_id = q.class_id;
   DELETE FROM students s WHERE s.id = q.student_id AND s.origin = 'famille' AND NOT EXISTS (SELECT 1 FROM consents c WHERE c.student_id = s.id AND c.granted);
@@ -217,6 +221,12 @@ BEGIN
   SELECT p_eleve, (SELECT e.class_id FROM enrollments e WHERE e.student_id = p_eleve AND e.left_at IS NULL ORDER BY e.created_at DESC LIMIT 1), app.version_accord(), u.id, u.email, p_empreinte, now() + interval '30 days' FROM users u WHERE u.id = moi;
   RETURN true;
 END $$;--> statement-breakpoint
+
+-- Un code de classe est-il bon ? Sert à répondre « code inconnu » sans rien créer.
+CREATE FUNCTION app.code_existe(p_code text) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT app.adulte_actif() IS NOT NULL AND EXISTS (SELECT 1 FROM class_codes c JOIN classes k ON k.id = c.class_id AND k.archived_at IS NULL WHERE c.code = upper(btrim(p_code)) AND c.revoked_at IS NULL AND c.expires_at > now())
+$$;--> statement-breakpoint
 
 -- ============================================================ Fermer son compte. Effacement par la tâche planifiée, 30 jours au plus.
 CREATE FUNCTION app.fermer_mon_compte() RETURNS timestamptz

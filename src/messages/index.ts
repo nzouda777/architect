@@ -1,4 +1,5 @@
 import commun from "./fr-CA/commun.json";
+import courriels from "./fr-CA/courriels.json";
 import site from "./fr-CA/site.json";
 import cpt from "./fr-CA/cpt.json";
 import sys from "./fr-CA/sys.json";
@@ -29,6 +30,8 @@ export const messages = {
   pay,
   mel,
   jeux,
+  /** Lu par le serveur seulement. */
+  courriels,
 };
 
 export type Messages = typeof messages;

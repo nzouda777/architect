@@ -1,0 +1,43 @@
+{
+  "signature": "Architect",
+  "lien": {
+    "sujet": "Votre lien de connexion Architect",
+    "corps": "Bonjour,\n\nVoici votre lien pour entrer dans Architect :\n{adresse}\n\nIl marche une seule fois, pendant 15 minutes.\n\nVous n'avez rien demandé ? Ignorez ce message : personne n'entre sans ce lien."
+  },
+  "bienvenue": {
+    "sujet": "Confirmez votre adresse pour ouvrir votre compte Architect",
+    "corps": "Bonjour,\n\nOuvrez ce lien pour confirmer votre adresse et créer votre compte :\n{adresse}\n\nIl marche une seule fois, pendant 15 minutes.\n\nVous n'avez rien demandé ? Ignorez ce message : aucun compte ne sera créé."
+  },
+  "sansCompte": {
+    "sujet": "Aucun compte Architect à cette adresse",
+    "corps": "Bonjour,\n\nQuelqu'un a demandé un lien de connexion pour cette adresse, mais elle n'a pas de compte.\n\nSi c'était vous, essayez une autre adresse, ou créez un compte :\n{adresse}\n\nSinon, ignorez ce message."
+  },
+  "autreAdresse": {
+    "sujet": "Vous avez déjà un compte Architect",
+    "corps": "Bonjour,\n\nVous avez déjà un compte, avec une forme un peu différente de cette adresse, par exemple avec ou sans le signe +.\n\nUtilisez votre première adresse pour entrer :\n{adresse}"
+  },
+  "compteFerme": {
+    "sujet": "Ce compte Architect est fermé",
+    "corps": "Bonjour,\n\nQuelqu'un a demandé un lien de connexion, mais ce compte est fermé ou suspendu.\n\nPour en parler avec nous :\n{adresse}"
+  },
+  "nouvelAppareil": {
+    "sujet": "Nouvel appareil connecté à votre compte Architect",
+    "corps": "Bonjour,\n\nVotre compte vient d'être ouvert depuis un nouvel appareil : {appareil}{lieu}.\n\nC'était vous ? Vous n'avez rien à faire.\n\nCe n'était pas vous ? Ouvrez « Appareils et connexions » et déconnectez-le :\n{adresse}"
+  },
+  "codeSecours": {
+    "sujet": "Un code de secours a servi sur votre compte Architect",
+    "corps": "Bonjour,\n\nUn code de secours vient d'ouvrir l'administration avec votre compte. Il en reste {reste}.\n\nCe n'était pas vous ? Prévenez tout de suite l'équipe."
+  },
+  "accord": {
+    "sujet": "Copie de votre accord pour Architect",
+    "corps": "Bonjour,\n\nVoici la copie de votre réponse du {date} (texte, version {version}).\n\n{points}\n\nSignature : {signataire}\n\nVous pouvez changer d'avis à tout moment dans « Accord et données » :\n{adresse}"
+  },
+  "accordDemande": {
+    "sujet": "Votre accord pour qu'un enfant utilise Architect",
+    "corps": "Bonjour,\n\nAvant 14 ans, un parent ou un tuteur doit donner son accord. Lisez la demande et répondez point par point :\n{adresse}\n\nCe lien marche pendant 30 jours. Sans réponse, aucun compte n'est ouvert."
+  },
+  "compteSupprime": {
+    "sujet": "Votre compte Architect est fermé",
+    "corps": "Bonjour,\n\nVotre compte est fermé. Les données seront effacées au plus tard le {date}.\n\nVous n'avez pas fait cette demande ? Écrivez-nous avant cette date :\n{adresse}"
+  }
+}

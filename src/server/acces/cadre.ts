@@ -1,0 +1,377 @@
+import "server-only";
+import { timingSafeEqual } from "node:crypto";
+import { after, connection } from "next/server";
+import { notFound, redirect, unstable_rethrow } from "next/navigation";
+import type { ReactNode } from "react";
+import { z } from "zod";
+import { avecAdulte, avecEleve, avecEquipe, t, type EspaceAdulte, type Tx } from "@/server/db";
+import { noterRefus } from "@/server/securite/alertes";
+import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
+import { modeLocal, reglages } from "@/server/securite/env";
+import { limiter, type ActionLimitee, type Cles } from "@/server/securite/limiter";
+import { CHEMINS, cheminInterne } from "./chemins";
+import { adulteCourant, confirmationRecente, eleveCourant, type Adulte, type Eleve, type RoleEquipe } from "./identite";
+import { visiteCourante, type Visite } from "./visite";
+
+// Le seul moyen d'écrire une action, une route ou une page. Ordre fixe :
+// 1. session, 2. droit sur la ligne, 3. validation, 4. limite, 5. opération, 6. journal.
+// `tests/base/recensement.test.ts` refuse toute action ou route écrite autrement, ou sans ses trois cas d'attaque.
+
+export type Acces =
+  /** Ouvert à tous : dire pourquoi. */
+  | { genre: "public"; raison: string }
+  | { genre: "eleve" }
+  /** `choisi` : l'espace vient du champ ou du paramètre `espace`, puis il est contrôlé. */
+  | { genre: "adulte"; espace: EspaceAdulte | "choisi" }
+  /** Toute personne adulte connectée, dans n'importe quel espace : son propre compte seulement. */
+  | { genre: "connecte" }
+  /** `recente` : code à six chiffres entré depuis moins de dix minutes (remboursement, droit, suppression). */
+  | { genre: "equipe"; roles: readonly RoleEquipe[]; recente?: boolean }
+  /** Membre de l'équipe avant sa double vérification : CptDouble seulement. */
+  | { genre: "verification" };
+
+export type QuiAdulte = Adulte & { espace: EspaceAdulte };
+export type Qui<A extends Acces> = A extends { genre: "eleve" } ? Eleve : A extends { genre: "adulte" } ? QuiAdulte : A extends { genre: "equipe" | "verification" | "connecte" } ? Adulte : null;
+type TxDe<A extends Acces> = A extends { genre: "eleve" | "adulte" | "equipe" | "connecte" } ? Tx : null;
+
+export type Refus = { etat: "session" | "refuse" | "verification" | "confirmation" };
+export type Reponse<R> = { etat: "ok"; donnees: R } | Refus | { etat: "invalide"; champs: Record<string, string> } | { etat: "bloque"; attendreSecondes: number } | { etat: "erreur"; numero: string };
+
+export interface Ligne<A extends Acces> {
+  /** Champ ou paramètre qui porte l'identifiant (UUID). */
+  champ: string;
+  /** Lu sous l'identité de la personne. `false` : l'objet n'existe pas pour elle. */
+  droit: (tx: Tx, id: string, qui: Qui<A>) => Promise<boolean>;
+}
+
+export const RECENSEMENT = Symbol.for("architect.acces");
+export interface Fiche {
+  sorte: "action" | "route" | "page";
+  nom: string;
+  acces: Acces;
+  ligne: boolean;
+  limite: string | null;
+}
+const recenser = <F extends object>(f: F, fiche: Fiche): F => Object.defineProperty(f, RECENSEMENT, { value: fiche });
+
+// ---------------------------------------------------------------- 1. Session et rôle
+
+const FORME_ESPACE = z.enum(["enseignant", "famille", "ecole"]);
+
+async function reconnaitre(acces: Acces, brut: Record<string, unknown>): Promise<{ ok: true; qui: Eleve | Adulte | QuiAdulte | null } | (Refus & { ok: false; fermee?: boolean })> {
+  if (acces.genre === "public") return { ok: true, qui: null };
+  if (acces.genre === "eleve") {
+    const qui = await eleveCourant();
+    return qui ? { ok: true, qui } : { ok: false, etat: (await adulteCourant()).etat === "ouverte" ? "refuse" : "session" };
+  }
+  const s = await adulteCourant();
+  if (s.etat !== "ouverte") return { ok: false, etat: (await eleveCourant()) ? "refuse" : "session", fermee: s.etat === "fermee" };
+  const a = s.adulte;
+  if (acces.genre === "verification") return a.roles.length ? { ok: true, qui: a } : { ok: false, etat: "refuse" };
+  // L'équipe n'ouvre rien, pas même son espace enseignant, avant sa double vérification.
+  if (a.roles.length && !a.mfaLe) return { ok: false, etat: "verification" };
+  if (acces.genre === "connecte") return { ok: true, qui: a };
+  if (acces.genre === "equipe") {
+    if (!a.roles.some((r) => acces.roles.includes(r))) return { ok: false, etat: "refuse" };
+    if (acces.recente && !confirmationRecente(a)) return { ok: false, etat: "confirmation" };
+    return { ok: true, qui: a };
+  }
+  const voulu = acces.espace === "choisi" ? FORME_ESPACE.safeParse(brut.espace).data : acces.espace;
+  return voulu && a.espaces.includes(voulu) ? { ok: true, qui: { ...a, espace: voulu } } : { ok: false, etat: "refuse" };
+}
+
+/** Une transaction sous l'identité de la personne : la base refait le contrôle ligne par ligne. */
+function sousIdentite<T>(acces: Acces, qui: Eleve | Adulte | QuiAdulte | null, faire: (tx: Tx | null) => Promise<T>): Promise<T> {
+  if (acces.genre === "eleve") return avecEleve((qui as Eleve).eleveId, faire);
+  if (acces.genre === "adulte") return avecAdulte({ userId: (qui as QuiAdulte).userId, espace: (qui as QuiAdulte).espace }, faire);
+  if (acces.genre === "connecte") return avecAdulte({ userId: (qui as Adulte).userId, espace: (qui as Adulte).espaces[0] ?? "famille" }, faire);
+  if (acces.genre === "equipe") return avecEquipe({ userId: (qui as Adulte).userId }, faire);
+  return faire(null);
+}
+
+// ---------------------------------------------------------------- 2 à 6, communs aux actions et aux routes
+
+export type LimiteAction<E, Q> =
+  | { [A in ActionLimitee]: { action: A; cles: (c: { entree: E; qui: Q; visite: Visite }) => Cles<A> } }[ActionLimitee]
+  /** L'opération appelle elle-même `limiter`, parce que ses clés dépendent de ce qu'elle lit. Dire laquelle. */
+  | { interne: ActionLimitee };
+
+interface Trace {
+  action: string;
+  motif?: string;
+  cible?: { genre: string; id: string };
+  avant?: Record<string, unknown>;
+  apres?: Record<string, unknown>;
+}
+
+export interface Contexte<A extends Acces, E> {
+  tx: TxDe<A>;
+  qui: Qui<A>;
+  entree: E;
+  visite: Visite;
+  /** Après la réponse et après l'écriture en base : courriels, journal des connexions. */
+  ensuite: (faire: () => Promise<void>) => void;
+}
+
+interface Commun<A extends Acces, S extends z.ZodType, R> {
+  /** `lot.verbe`, unique : c'est aussi la clé de ses tests. */
+  nom: string;
+  acces: A;
+  entree: S;
+  ligne?: Ligne<A>;
+  /** Sans précision : 120 écritures par minute et par session. Obligatoire pour une action publique. */
+  limite?: LimiteAction<z.output<S>, Qui<A>>;
+  operation: (c: Contexte<A, z.output<S>>) => Promise<R>;
+  /** Actions sensibles : qui, quoi, motif, avant et après. */
+  journal?: (c: { entree: z.output<S>; qui: Qui<A> }, resultat: R) => Trace | null;
+}
+
+const champsFaux = (e: z.ZodError): Record<string, string> => Object.fromEntries(e.issues.map((i) => [i.path.join(".") || "_", i.message]));
+
+/** Clé de compteur d'une personne : sa session, sinon son réseau. */
+const cleSession = (qui: Eleve | Adulte | null, v: Visite) => (qui && "sessionId" in qui ? qui.sessionId : qui && "eleveId" in qui ? qui.eleveId : v.reseau.cle);
+
+async function executer<A extends Acces, S extends z.ZodType, R>(d: Commun<A, S, R>, brut: Record<string, unknown>, v: Visite): Promise<Reponse<R>> {
+  const suites: (() => Promise<void>)[] = [];
+  try {
+    const session = await reconnaitre(d.acces, brut);
+    if (!session.ok) {
+      if (session.etat === "refuse") await noterRefus();
+      return { etat: session.etat };
+    }
+    const qui = session.qui as Qui<A>;
+    const reponse = await sousIdentite(d.acces, session.qui, async (tx): Promise<Reponse<R>> => {
+      if (d.ligne) {
+        const id = z.uuid().safeParse(brut[d.ligne.champ]);
+        if (!tx || !id.success || !(await d.ligne.droit(tx, id.data, qui))) return { etat: "refuse" };
+      }
+      const lu = d.entree.safeParse(brut);
+      if (!lu.success) return { etat: "invalide", champs: champsFaux(lu.error) };
+      const entree = lu.data;
+      if (!d.limite || "action" in d.limite) {
+        const l = d.limite ? await limiter(d.limite.action, d.limite.cles({ entree, qui, visite: v }) as Cles<ActionLimitee>) : await limiter("ecriture", { session: cleSession(session.qui, v) });
+        if (!l.autorise) {
+          v.poser("pause", String(Date.now() + l.attendreSecondes * 1000));
+          return { etat: "bloque", attendreSecondes: l.attendreSecondes };
+        }
+      }
+      const donnees = await d.operation({ tx: tx as TxDe<A>, qui, entree, visite: v, ensuite: (f) => void suites.push(f) });
+      const trace = d.journal?.({ entree, qui }, donnees);
+      if (trace && tx && session.qui && "userId" in session.qui) {
+        await tx.insert(t.auditLog).values({ actorKind: d.acces.genre === "equipe" ? "equipe" : "adulte", actorId: session.qui.userId, action: trace.action, reason: trace.motif, targetKind: trace.cible?.genre, targetId: trace.cible?.id, before: trace.avant, after: trace.apres, requestId: v.requete.slice(0, 80) });
+      }
+      return { etat: "ok", donnees };
+    });
+    if (reponse.etat === "refuse") await noterRefus();
+    if (reponse.etat === "ok") for (const f of suites) plusTard(f);
+    return reponse;
+  } catch (e) {
+    unstable_rethrow(e);
+    // Droit refusé par la base : la seconde barrière a servi.
+    if (codePostgres(e) === "42501") {
+      await noterRefus();
+      return { etat: "refuse" };
+    }
+    const numero = empreinteJeton(nouveauJeton()).slice(0, 8);
+    // Ni message ni valeurs : une erreur de Postgres contient les données.
+    console.error(`${d.nom} : erreur ${numero}`, e instanceof Error ? e.name : "", codePostgres(e) ?? "");
+    return { etat: "erreur", numero };
+  }
+}
+
+function codePostgres(e: unknown): string | undefined {
+  for (let x = e; x && typeof x === "object"; x = "cause" in x ? x.cause : undefined) if ("code" in x && typeof x.code === "string" && /^[0-9A-Z]{5}$/.test(x.code)) return x.code;
+  return undefined;
+}
+
+/** `after` n'existe que pendant une requête de Next.js. */
+function plusTard(f: () => Promise<void>) {
+  const protege = () => f().catch((e: unknown) => console.error("Suite d'une action : échec", e instanceof Error ? e.name : ""));
+  after(protege);
+}
+
+/** Next.js laisse passer une demande sans en-tête `Origin`. Ici, elle est obligatoire et doit être ce site. */
+export function origineSure(h: Headers): boolean {
+  const origine = h.get("origin");
+  if (!origine || !URL.canParse(origine)) return false;
+  if (new URL(origine).origin === reglages().APP_URL) return true;
+  return modeLocal() && new URL(origine).hostname === "localhost" && new URL(origine).host === h.get("host");
+}
+
+// ---------------------------------------------------------------- Actions
+
+const PAGE = Symbol("page");
+/** À rendre par une opération pour envoyer la personne ailleurs. */
+export const versPage = (chemin: string) => ({ [PAGE]: chemin }) as { readonly [PAGE]: string };
+type VersPage = ReturnType<typeof versPage>;
+const chemin = (v: unknown): string | null => (v && typeof v === "object" && PAGE in v ? String((v as VersPage)[PAGE]) : null);
+
+interface DefinitionAction<A extends Acces, S extends z.ZodType, R> extends Commun<A, S, R> {
+  /** Les refus ouvrent leur écran (EtatSession, CptBloque, EtatRefus) au lieu de revenir au composant. */
+  ecrans?: boolean;
+}
+const ECRANS: Partial<Record<Reponse<unknown>["etat"], string>> = { session: CHEMINS.sessionFermee, bloque: CHEMINS.pause, refuse: CHEMINS.refus, verification: CHEMINS.verification, confirmation: `${CHEMINS.verification}?confirmer=1` };
+
+/** `D` : ce que l'opération peut rendre au composant, sans les départs vers une autre page. */
+export type ActionServeur<D> = (...args: unknown[]) => Promise<Reponse<D>>;
+
+/**
+ * Une action serveur. S'appelle avec un objet, ou comme `action` d'un formulaire (`useActionState` compris).
+ * Les champs `$ACTION…` de React sont écartés.
+ */
+export function definirAction<A extends Acces, S extends z.ZodType, R>(d: DefinitionAction<A, S, R>): ActionServeur<Exclude<R, VersPage>> {
+  if (d.acces.genre === "public" && !d.limite) throw new Error(`${d.nom} : une action publique dit sa limite`);
+  const action = async (...args: unknown[]) => {
+    const v = await visiteCourante();
+    if (!origineSure(v.entetes)) return { etat: "refuse" } as const;
+    const r = await executer(d, enObjet(args.at(-1)), v);
+    const but = r.etat === "ok" ? chemin(r.donnees) : d.ecrans ? (ECRANS[r.etat] ?? null) : null;
+    if (but) redirect(but);
+    return r as Reponse<Exclude<R, VersPage>>;
+  };
+  return recenser(action, fiche("action", d));
+}
+
+function enObjet(v: unknown): Record<string, unknown> {
+  if (v instanceof FormData) {
+    const o: Record<string, unknown> = {};
+    for (const cle of new Set(v.keys())) if (!cle.startsWith("$ACTION")) o[cle] = v.getAll(cle).length > 1 ? v.getAll(cle) : v.get(cle);
+    return o;
+  }
+  return v && typeof v === "object" && !Array.isArray(v) ? { ...v } : {};
+}
+
+const fiche = (sorte: Fiche["sorte"], d: { nom: string; acces: Acces; ligne?: unknown; limite?: { action: string } | { interne: string } }): Fiche => ({
+  sorte,
+  nom: d.nom,
+  acces: d.acces,
+  ligne: Boolean(d.ligne),
+  limite: d.limite ? ("action" in d.limite ? d.limite.action : d.limite.interne) : "ecriture",
+});
+
+// ---------------------------------------------------------------- Routes
+
+interface DefinitionRoute<A extends Acces, S extends z.ZodType, R> extends Commun<A, S, R> {
+  /** Taille du corps en octets. 1 Mo par défaut. */
+  tailleMax?: number;
+  /** Tâche planifiée de Vercel : `Authorization: Bearer CRON_SECRET`. À utiliser avec un accès public. */
+  tache?: boolean;
+  /** Message signé d'un service (Stripe) : pas d'en-tête Origin. Contrôler la signature sur `texte` avant tout. */
+  signature?: (demande: Request, texte: string) => Promise<boolean>;
+}
+const CODES: Record<Reponse<unknown>["etat"], number> = { ok: 200, session: 401, verification: 401, confirmation: 401, refuse: 404, invalide: 400, bloque: 429, erreur: 500 };
+const json = (corps: unknown, status: number, plus: Record<string, string> = {}) => Response.json(corps, { status, headers: { "cache-control": "no-store", ...plus } });
+
+/** Une route. L'opération rend des données (JSON) ou une `Response` complète. Objet interdit et objet absent : même 404. */
+export function definirRoute<A extends Acces, S extends z.ZodType, R>(d: DefinitionRoute<A, S, R>) {
+  if (d.acces.genre === "public" && !d.limite && !d.tache && !d.signature) throw new Error(`${d.nom} : une route publique dit sa limite`);
+  const route = async (demande: Request, ctx: { params: Promise<Record<string, string | string[] | undefined>> }): Promise<Response> => {
+    const v = await visiteCourante();
+    if (d.tache && !porteCleTache(demande.headers)) return json({ etat: "refuse" }, 401);
+    const lit = demande.method === "GET" || demande.method === "HEAD";
+    let corps: Record<string, unknown> = {};
+    if (!lit) {
+      if (!d.tache && !d.signature && !origineSure(v.entetes)) return json({ etat: "refuse" }, 403);
+      const lu = await lireCorps(demande, d.tailleMax ?? 1_000_000);
+      if (lu === null) return json({ etat: "invalide" }, 413);
+      if (d.signature) {
+        if (!(await d.signature(demande, lu))) return json({ etat: "refuse" }, 400);
+        corps = { texte: lu };
+      } else {
+        const objet = enJson(lu);
+        if (!objet) return json({ etat: "invalide" }, 400);
+        corps = objet;
+      }
+    }
+    const brut = { ...Object.fromEntries(new URL(demande.url).searchParams), ...corps, ...(await ctx.params) };
+    const r = await executer(d, brut, v);
+    if (r.etat === "ok") return r.donnees instanceof Response ? r.donnees : json(r.donnees ?? null, 200);
+    return json(r.etat === "invalide" ? { etat: r.etat, champs: r.champs } : r, CODES[r.etat], r.etat === "bloque" ? { "retry-after": String(r.attendreSecondes) } : {});
+  };
+  return recenser(route, fiche("route", d));
+}
+
+function porteCleTache(h: Headers): boolean {
+  const cle = reglages().CRON_SECRET;
+  if (!cle) return false;
+  const [a, b] = [Buffer.from(empreinteJeton(h.get("authorization") ?? "")), Buffer.from(empreinteJeton(`Bearer ${cle}`))];
+  return timingSafeEqual(a, b);
+}
+
+/** Lit au plus `max` octets, sans croire `Content-Length`. */
+async function lireCorps(demande: Request, max: number): Promise<string | null> {
+  if (!demande.body) return "";
+  const morceaux: Uint8Array[] = [];
+  let total = 0;
+  const lecteur = demande.body.getReader();
+  for (;;) {
+    const { done, value } = await lecteur.read();
+    if (done) return Buffer.concat(morceaux).toString("utf8");
+    total += value.byteLength;
+    if (total > max) {
+      await lecteur.cancel();
+      return null;
+    }
+    morceaux.push(value);
+  }
+}
+function enJson(texte: string): Record<string, unknown> | null {
+  if (!texte) return {};
+  try {
+    const v: unknown = JSON.parse(texte);
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- Pages
+
+export interface PropsPage {
+  params: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+interface DefinitionPage<A extends Acces> {
+  nom: string;
+  acces: A;
+  /** Objet de l'adresse. Interdit ou absent : page introuvable. */
+  ligne?: Ligne<A>;
+}
+export interface ContextePage<A extends Acces> {
+  qui: Qui<A>;
+  params: Record<string, string>;
+  recherche: Record<string, string>;
+  visite: Visite;
+  /** Lit la base sous l'identité de la personne. */
+  lire: <T>(faire: (tx: TxDe<A>) => Promise<T>) => Promise<T>;
+}
+const simples = (o: Record<string, string | string[] | undefined>) => Object.fromEntries(Object.entries(o).flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : [])));
+
+/** Une page. Le contrôle se fait ici, pas dans `proxy.ts`. */
+export function definirPage<A extends Acces>(d: DefinitionPage<A>, rendu: (c: ContextePage<A>) => Promise<ReactNode> | ReactNode) {
+  const page = async (props: PropsPage): Promise<ReactNode> => {
+    await connection();
+    const [visite, params, recherche] = [await visiteCourante(), simples(await props.params), simples(await props.searchParams)];
+    const s = await reconnaitre(d.acces, params);
+    if (!s.ok) {
+      if (s.etat === "refuse") await noterRefus();
+      if (s.etat === "session" && !s.fermee) {
+        if (d.acces.genre === "eleve") redirect(CHEMINS.classe);
+        const suite = cheminInterne(visite.entetes.get("x-chemin"));
+        redirect(suite ? `${CHEMINS.connexion}?suite=${encodeURIComponent(suite)}` : CHEMINS.connexion);
+      }
+      redirect(ECRANS[s.etat] ?? CHEMINS.connexion);
+    }
+    const lire = <T,>(faire: (tx: TxDe<A>) => Promise<T>) => sousIdentite(d.acces, s.qui, (tx) => faire(tx as TxDe<A>));
+    if (d.ligne) {
+      const { champ, droit } = d.ligne;
+      const id = z.uuid().safeParse(params[champ]);
+      if (!id.success || !(await sousIdentite(d.acces, s.qui, async (tx) => tx !== null && droit(tx, id.data, s.qui as Qui<A>)))) {
+        await noterRefus();
+        notFound();
+      }
+    }
+    return rendu({ qui: s.qui as Qui<A>, params, recherche, visite, lire });
+  };
+  return recenser(page, { ...fiche("page", { ...d, limite: undefined }), limite: null });
+}
