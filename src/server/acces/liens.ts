@@ -1,9 +1,9 @@
 import "server-only";
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { baseAuth, t } from "@/server/db";
+import { avecAdulte, baseAuth, t } from "@/server/db";
 import { masquerCourriel, nettoyerCourriel, verifierCourriel, type RefusCourriel } from "@/server/securite/courriel";
-import { estArrete } from "@/server/securite/drapeaux";
+import { enEntretien, estArrete } from "@/server/securite/drapeaux";
 import { empreinteJeton, estJeton } from "@/server/securite/empreintes";
 import { journaliser, type EspaceJournal, type Raison } from "@/server/securite/journal";
 import { limiter, type Limite } from "@/server/securite/limiter";
@@ -137,13 +137,24 @@ export async function examinerLien(v: Visite, jeton: string): Promise<LienLu> {
   return { etat: "valide", memeNavigateur: lireTemoinLien(v)?.empreinte === empreinte, courriel: masquerCourriel(courriel) };
 }
 
-export type LienOuvert = { etat: "entre"; chemin: string; finir: () => Promise<void> } | { etat: "mort"; raison: "jeton_expire" | "jeton_utilise" | "compte_ferme" | "deja_un_compte" } | Bloque;
+export type LienOuvert = { etat: "entre"; chemin: string; finir: () => Promise<void> } | { etat: "mort"; raison: "jeton_expire" | "jeton_utilise" | "compte_ferme" | "deja_un_compte" } | { etat: "entretien" } | Bloque;
+
+/** Ce lien ouvre-t-il le compte d'un membre de l'équipe ? Pendant l'entretien, lui seul entre. */
+async function lienDeLEquipe(empreinte: string): Promise<boolean> {
+  const courriel = z.object({ email: z.string() }).safeParse(JSON.parse((await lireNote(`magic-link:${empreinte}`)) ?? "null")).data?.email;
+  if (!courriel) return false;
+  const [u] = await baseAuth().select({ id: t.users.id }).from(t.users).where(eq(t.users.email, courriel)).limit(1);
+  if (!u) return false;
+  return avecAdulte({ userId: u.id, espace: "famille" }, async (tx) => (await tx.select({ id: t.staffRoles.id }).from(t.staffRoles).where(and(eq(t.staffRoles.userId, u.id), isNull(t.staffRoles.revokedAt))).limit(1)).length > 0);
+}
 
 /** Consomme le lien et ouvre la session. Deux demandes en même temps : la base n'en laisse passer qu'une. */
 export async function ouvrirLien(v: Visite, jeton: string): Promise<LienOuvert> {
   const lu = await examinerLien(v, jeton);
   if (lu.etat !== "valide") return lu;
   const empreinte = empreinteJeton(jeton);
+  // Le lien reste bon : la personne le rouvre après l'entretien, s'il n'a pas expiré.
+  if ((await enEntretien()) && !(await lienDeLEquipe(empreinte))) return { etat: "entretien" };
   const suite = suiteLien.safeParse(JSON.parse((await lireNote(`lien-suite:${empreinte}`)) ?? "{}")).data;
   // La trace part avant la consommation : le perdant d'une course lit « déjà utilisé », pas « expiré ».
   await noter(`lien-utilise:${empreinte}`, "1", 24 * 3600);

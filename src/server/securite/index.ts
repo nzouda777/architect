@@ -3,7 +3,7 @@ import "server-only";
 export { alerter, noterRefus } from "./alertes";
 export { resumerAppareil } from "./appareil";
 export { formeCanonique, masquerCourriel, nettoyerCourriel, verifierCourriel, type RefusCourriel, type VerdictCourriel } from "./courriel";
-export { deconnecterTous, estArrete, reglerArret, servicesArretes, type Service } from "./drapeaux";
+export { deconnecterTous, enEntretien, estArrete, reglerArret, servicesArretes, type Service } from "./drapeaux";
 export { empreinte, empreinteJeton, estJeton, nouveauJeton } from "./empreintes";
 export { modeLocal, reglages } from "./env";
 export { journaliser, type EspaceJournal, type EssaiConnexion, type Raison } from "./journal";

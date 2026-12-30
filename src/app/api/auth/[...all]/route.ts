@@ -9,6 +9,7 @@ import { empreinteJeton } from "@/server/securite/empreintes";
  */
 export const GET = definirRoute({
   nom: "cpt.retourFournisseur",
+  entretien: "Fin de l'entrée de l'équipe avec Google ou Microsoft",
   acces: { genre: "public", raison: "Retour OAuth, protégé par state et PKCE" },
   entree: z.object({ all: z.tuple([z.literal("callback"), z.enum(["google", "microsoft"])]), state: z.string().max(500).default("") }),
   limite: { action: "lien.ouverture", cles: ({ entree, visite }) => ({ jeton: empreinteJeton(entree.state), reseau: visite.reseau.cle }) },

@@ -52,6 +52,7 @@ const suiteDemande = (r: ResultatDemande | { etat: "oublie" }, ensuite: Ensuite)
 
 export const demanderConnexion = definirAction({
   nom: "cpt.demanderConnexion",
+  entretien: "L'équipe demande son lien ici",
   acces: publique("Porte d'entrée des adultes"),
   entree: z.object({ courriel: z.string().max(320), espace, suite, [CHAMP_PIEGE]: z.string().optional() }),
   limite: { interne: "lien.demande" },
@@ -77,6 +78,7 @@ export const inscrire = definirAction({
 /** CptMail : la même demande, avec une autre adresse. */
 export const corrigerCourriel = definirAction({
   nom: "cpt.corrigerCourriel",
+  entretien: "Suite de la demande de lien",
   acces: publique("Remplacer une adresse temporaire"),
   entree: z.object({ courriel: z.string().max(320) }),
   limite: { interne: "lien.demande" },
@@ -89,6 +91,7 @@ export const corrigerCourriel = definirAction({
 
 export const renvoyer = definirAction({
   nom: "cpt.renvoyer",
+  entretien: "Suite de la demande de lien",
   acces: publique("Renvoyer le lien demandé depuis ce navigateur"),
   entree: vide,
   limite: { interne: "lien.demande" },
@@ -106,12 +109,14 @@ const suiteLien = (r: LienOuvert, ensuite: Ensuite) => {
     return versPage(r.chemin);
   }
   if (r.etat === "bloque") return versPage(CHEMINS.pause);
+  if (r.etat === "entretien") return r;
   return r.raison === "jeton_expire" || r.raison === "jeton_utilise" ? versPage("/connexion/lien-expire") : { etat: r.raison };
 };
 
 /** Page « Entrer » : regarde le lien, et ne l'ouvre que dans le navigateur qui l'a demandé. Ailleurs, elle rend le nom du bouton. */
 export const presenterLien = definirAction({
   nom: "cpt.presenterLien",
+  entretien: "L'équipe ouvre son lien ; les autres apprennent la pause, et leur lien n'est pas consommé",
   acces: publique("Lien reçu par courriel"),
   entree: z.object({ jeton }),
   limite: { interne: "lien.ouverture" },
@@ -124,6 +129,7 @@ export const presenterLien = definirAction({
 
 export const entrerParLien = definirAction({
   nom: "cpt.entrerParLien",
+  entretien: "L'équipe ouvre son lien ; les autres apprennent la pause, et leur lien n'est pas consommé",
   acces: publique("Bouton « Entrer » d'un lien ouvert ailleurs"),
   entree: z.object({ jeton }),
   limite: { interne: "lien.ouverture" },
@@ -132,6 +138,7 @@ export const entrerParLien = definirAction({
 
 export const entrerParFournisseur = definirAction({
   nom: "cpt.entrerParFournisseur",
+  entretien: "L'équipe peut entrer avec Google ou Microsoft",
   acces: publique("Google et Microsoft"),
   entree: z.object({ fournisseur: z.enum(["google", "microsoft"]), espace, suite }),
   limite: { interne: "compte.inscription" },
@@ -144,6 +151,7 @@ export const entrerParFournisseur = definirAction({
 
 export const quitter = definirAction({
   nom: "cpt.quitter",
+  entretien: "On peut toujours se déconnecter",
   acces: publique("Se déconnecter, même avec une session déjà fermée"),
   entree: vide,
   limite: { action: "ecriture", cles: ({ visite }) => ({ session: visite.lire("adulte") ?? visite.reseau.cle }) },
@@ -214,6 +222,7 @@ export const toucher = definirAction({
 
 export const quitterEleve = definirAction({
   nom: "cpt.quitterEleve",
+  entretien: "On peut toujours se déconnecter",
   acces: publique("L'élève ferme sa session sur un appareil partagé"),
   entree: vide,
   limite: { action: "ecriture", cles: ({ visite }) => ({ session: visite.lire("eleve") ?? visite.reseau.cle }) },

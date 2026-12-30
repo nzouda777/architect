@@ -120,6 +120,15 @@ APP_URL=http://localhost:3100 pnpm e2e
 3. Révoque l'ancienne valeur chez le fournisseur.
 4. Note la date et la raison dans le registre.
 
+
+## Mode entretien
+
+- L'administration le pose et le retire avec l'action `reglerEntretien` (`src/server/actions/entretien.ts`), qui demande un code récent et s'écrit au journal. En secours : `pnpm securite entretien oui` ou `non`. Les serveurs suivent en cinq secondes.
+- Pendant l'entretien, `cadre.ts` répond à la place de chaque page (SitPanne, ou ElvPanne pour l'élève), de chaque action (`{ etat: "entretien" }`) et de chaque route (503 et `Retry-After`).
+- Restent ouvertes : les portes de l'équipe, les tâches et les messages signés, et celles qui disent pourquoi avec `entretien: "…"` : connexion, déconnexion, `/statut`. Un membre de l'équipe entré avec sa double vérification va partout.
+- Un lien de connexion ordinaire n'est pas consommé : il marche après, s'il n'a pas expiré. Aucun compte ne se crée.
+- Les pages vitrine (accueil, tarifs, aide…) ne passent pas par le cadre et restent lisibles. Leurs formulaires répondent « pause ». Une page de pause a le code 200 : Next.js ne permet pas de le changer.
+
 ## En cas d'incident
 1. **Arrêter.** `pnpm securite arreter inscription` (ou `ia`, `paiement`, `tournois`). `pnpm securite deconnecter-tous` ferme toutes les sessions.
 2. **Garder les preuves.** Exporte les tentatives dans AdmSecurite : elles s'effacent après 90 jours. Ne supprime rien.
