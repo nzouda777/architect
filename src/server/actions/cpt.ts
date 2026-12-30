@@ -88,7 +88,12 @@ export const renvoyer = definirAction({
   acces: publique("Renvoyer le lien demandé depuis ce navigateur"),
   entree: vide,
   limite: { interne: "lien.demande" },
-  operation: async ({ visite, ensuite }) => suiteDemande(await renvoyerLien(visite), ensuite),
+  operation: async ({ visite, ensuite }) => {
+    const r = await renvoyerLien(visite);
+    if (r.etat !== "envoye") return suiteDemande(r, ensuite);
+    ensuite(r.finir);
+    return versPage(`${CHEMINS.lienEnvoye}?renvoye=1`);
+  },
 });
 
 const suiteLien = (r: LienOuvert, ensuite: Ensuite) => {

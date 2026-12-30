@@ -109,6 +109,8 @@ export interface Contexte<A extends Acces, E> {
   qui: Qui<A>;
   entree: E;
   visite: Visite;
+  /** La demande complète, pour une route seulement. Son corps est déjà lu : `entree` le contient. */
+  demande?: Request;
   /** Après la réponse et après l'écriture en base : courriels, journal des connexions. */
   ensuite: (faire: () => Promise<void>) => void;
 }
@@ -131,7 +133,7 @@ const champsFaux = (e: z.ZodError): Record<string, string> => Object.fromEntries
 /** Clé de compteur d'une personne : sa session, sinon son réseau. */
 const cleSession = (qui: Eleve | Adulte | null, v: Visite) => (qui && "sessionId" in qui ? qui.sessionId : qui && "eleveId" in qui ? qui.eleveId : v.reseau.cle);
 
-async function executer<A extends Acces, S extends z.ZodType, R>(d: Commun<A, S, R>, brut: Record<string, unknown>, v: Visite): Promise<Reponse<R>> {
+async function executer<A extends Acces, S extends z.ZodType, R>(d: Commun<A, S, R>, brut: Record<string, unknown>, v: Visite, demande?: Request): Promise<Reponse<R>> {
   const suites: (() => Promise<void>)[] = [];
   try {
     const session = await reconnaitre(d.acces, brut);
@@ -155,7 +157,7 @@ async function executer<A extends Acces, S extends z.ZodType, R>(d: Commun<A, S,
           return { etat: "bloque", attendreSecondes: l.attendreSecondes };
         }
       }
-      const donnees = await d.operation({ tx: tx as TxDe<A>, qui, entree, visite: v, ensuite: (f) => void suites.push(f) });
+      const donnees = await d.operation({ tx: tx as TxDe<A>, qui, entree, visite: v, demande, ensuite: (f) => void suites.push(f) });
       const trace = d.journal?.({ entree, qui }, donnees);
       if (trace && tx && session.qui && "userId" in session.qui) {
         await tx.insert(t.auditLog).values({ actorKind: d.acces.genre === "equipe" ? "equipe" : "adulte", actorId: session.qui.userId, action: trace.action, reason: trace.motif, targetKind: trace.cible?.genre, targetId: trace.cible?.id, before: trace.avant, after: trace.apres, requestId: v.requete.slice(0, 80) });
@@ -284,7 +286,7 @@ export function definirRoute<A extends Acces, S extends z.ZodType, R>(d: Definit
       }
     }
     const brut = { ...Object.fromEntries(new URL(demande.url).searchParams), ...corps, ...(await ctx.params) };
-    const r = await executer(d, brut, v);
+    const r = await executer(d, brut, v, demande);
     if (r.etat === "ok") return r.donnees instanceof Response ? r.donnees : json(r.donnees ?? null, 200);
     return json(r.etat === "invalide" ? { etat: r.etat, champs: r.champs } : r, CODES[r.etat], r.etat === "bloque" ? { "retry-after": String(r.attendreSecondes) } : {});
   };

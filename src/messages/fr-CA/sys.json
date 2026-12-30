@@ -1,1 +1,39 @@
-{}
+{
+  "EtatSession": {
+    "ongletTitre": "Session fermée",
+    "titre": "Vous êtes resté inactif un moment",
+    "texte": "Pour protéger la classe, nous avons fermé la session. Votre travail est enregistré.",
+    "reconnecter": "Me reconnecter"
+  },
+  "EtatRefus": {
+    "ongletTitre": "Accès refusé",
+    "titre": "Cette page est réservée à la direction",
+    "texte": "Demandez l'accès à la personne qui gère Architect dans votre école.",
+    "revenirClasses": "Revenir à mes classes",
+    "titreAutre": "Cette page n'est pas ouverte à votre compte",
+    "texteAutre": "Vérifiez que vous êtes dans le bon espace, ou connectez-vous avec un autre compte.",
+    "titreEleve": "Cette page est pour les grandes personnes",
+    "texteEleve": "Retourne jouer, ou demande à un adulte.",
+    "revenir": "Revenir à mon espace",
+    "connexion": "Me connecter"
+  },
+  "EtatSuppr": {
+    "ongletTitre": "Supprimer mon compte",
+    "titre": "Supprimer ce compte ?",
+    "texte": "Le profil, les réponses et les progrès sont effacés dans les 30 jours. Cette action ne s'annule pas.",
+    "abonnement": "Un abonnement est actif : il s'arrête aussi, sans autre paiement.",
+    "champ": "Écrivez SUPPRIMER pour confirmer",
+    "mot": "SUPPRIMER",
+    "supprimer": "Supprimer définitivement",
+    "garder": "Garder le compte",
+    "faux": "Écrivez SUPPRIMER en majuscules pour confirmer.",
+    "equipe": "Un compte de l'équipe d'Architect ne se ferme pas ici. Demandez d'abord à l'administration de retirer vos droits.",
+    "erreur": "Rien n'est supprimé. Réessayez dans un moment."
+  },
+  "EtatSupprOk": {
+    "ongletTitre": "Compte fermé",
+    "titre": "Le compte est fermé",
+    "texte": "Les données seront effacées au plus tard le {date}. Une confirmation part par courriel.",
+    "accueil": "Retour à l'accueil"
+  }
+}

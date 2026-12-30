@@ -1,0 +1,13 @@
+.duree {
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #EDF0FF;
+}
+
+.question {
+  min-height: 28px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reponse { margin: 10px 0 0; }

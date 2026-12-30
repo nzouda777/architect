@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { Textes } from "@/i18n/Textes";
 import { classesPolices } from "@/styles/polices";
@@ -10,7 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { default: t("nom"), template: `%s | ${t("nom")}` }, description: t("description") };
 }
 
-export default function Racine({ children }: { children: ReactNode }) {
+export default async function Racine({ children }: { children: ReactNode }) {
+  // Le nonce change à chaque réponse : aucune page n'est écrite d'avance pendant la build.
+  await connection();
   return (
     <html lang="fr-CA" className={classesPolices}>
       <body>

@@ -26,4 +26,20 @@ export const admin: Registre = {
   AdminTournois: seule("chal"),
   AdminPaiements: seule("pay"),
   AdminJournal: seule("log"),
+  AdmSecurite: async () => {
+    const [{ AdmSecurite }, f] = await Promise.all([import("@/ecrans/admin/AdmSecurite/AdmSecurite"), import("@/fixtures/AdmSecurite")]);
+    return (
+      <Textes lots={["admin", "cpt"]}>
+        <AdmSecurite {...f.AdmSecurite} />
+      </Textes>
+    );
+  },
+  AdmDomaines: async () => {
+    const [{ AdmDomaines }, f] = await Promise.all([import("@/ecrans/admin/AdmDomaines/AdmDomaines"), import("@/fixtures/AdmDomaines")]);
+    return (
+      <Textes lots={["admin", "cpt"]}>
+        <AdmDomaines {...f.AdmDomaines} />
+      </Textes>
+    );
+  },
 };

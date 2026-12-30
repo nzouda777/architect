@@ -1,0 +1,25 @@
+.images {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.image {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.image:hover { outline: 3px solid #AEB8E6; }
+.image:disabled { opacity: .6; cursor: wait; }
+
+.sapin { background: #D3F1E2; }
+.maison { background: #FBDDD3; }
+.bateau { background: #DFE5FF; }
+.etoile { background: #FFF0C2; }
+.poisson { background: #D5F0F4; }
+.fleur { background: #F3DDEB; }

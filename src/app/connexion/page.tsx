@@ -1,17 +1,21 @@
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { CptConnexion } from "@/ecrans/cpt/CptConnexion/CptConnexion";
+import { CptConnexion, type Profil, type RefusFournisseur } from "@/ecrans/cpt/CptConnexion/CptConnexion";
+import { cheminInterne, espaceDuChemin } from "@/server/acces/chemins";
+import { fournisseursOuverts } from "@/server/acces/auth";
 import { Textes } from "@/i18n/Textes";
+import { titre } from "@/i18n/titre";
+import { definirPage } from "@/server/acces/cadre";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("cpt.CptConnexion");
-  return { title: t("ongletTitre") };
-}
+export const metadata = titre("cpt", "CptConnexion");
+const REFUS: readonly RefusFournisseur[] = ["refus", "deja_un_compte", "non_verifie", "adresse", "ferme", "panne"];
+const PROFILS: Record<"enseignant" | "famille" | "ecole" | "eleve", Profil> = { enseignant: "enseignant", famille: "parent", ecole: "ecole", eleve: "eleve" };
 
-export default function PageConnexion() {
+export default definirPage({ nom: "cpt.CptConnexion", acces: { genre: "public", raison: "Porte d'entrée" } }, ({ recherche }) => {
+  const suite = cheminInterne(recherche.suite) ?? undefined;
+  const espace = suite ? espaceDuChemin(suite) : null;
+  const refus = REFUS.find((r) => r === recherche.refus);
   return (
     <Textes lots={["cpt"]}>
-      <CptConnexion />
+      <CptConnexion {...fournisseursOuverts()} suite={suite} refus={refus} profil={espace && espace !== "admin" ? PROFILS[espace] : undefined} />
     </Textes>
   );
-}
+});

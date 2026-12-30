@@ -1,0 +1,28 @@
+/* Un formulaire autour des éléments d'une carte ne change pas leur mise en page. */
+.form { display: contents; }
+
+/* Champ piège : hors écran, jamais atteint au clavier ni lu. */
+.piege {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Une action qui ressemble à un lien de 44 px. */
+.lien {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: #2340C8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.lien:hover { color: #16298A; }

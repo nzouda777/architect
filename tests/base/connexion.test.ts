@@ -77,7 +77,7 @@ describe("lien par courriel", () => {
     const { jeton } = await demander(v, anne());
     await p.db.update(t.verifications).set({ expiresAt: sql`now() - interval '1 second'` }).where(eq(t.verifications.identifier, `magic-link:${empreinteJeton(jeton)}`));
     expect((await v.action(presenterLien, { jeton })).vers).toBe("/connexion/lien-expire");
-    expect((await v.action(renvoyer)).vers).toBe("/connexion/lien-envoye");
+    expect((await v.action(renvoyer)).vers).toBe("/connexion/lien-envoye?renvoye=1");
   });
   it("réponse identique que le compte existe ou non", async () => {
     const [a, b] = [new Visiteur(), new Visiteur()];

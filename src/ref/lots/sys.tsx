@@ -1,3 +1,24 @@
+import type { ReactNode } from "react";
+import { Textes } from "@/i18n/Textes";
 import type { Registre } from "../types";
 
-export const sys: Registre = {};
+const cadre = (ecran: ReactNode) => <Textes lots={["sys", "cpt"]}>{ecran}</Textes>;
+
+export const sys: Registre = {
+  EtatSession: async () => {
+    const { EtatSession } = await import("@/ecrans/sys/EtatSession/EtatSession");
+    return cadre(<EtatSession />);
+  },
+  EtatRefus: async () => {
+    const { EtatRefus } = await import("@/ecrans/sys/EtatRefus/EtatRefus");
+    return cadre(<EtatRefus public="enseignant" retour="/enseignant" />);
+  },
+  EtatSuppr: async () => {
+    const { EtatSuppr } = await import("@/ecrans/sys/EtatSuppr/EtatSuppr");
+    return cadre(<EtatSuppr abonnement retour="/famille" />);
+  },
+  EtatSupprOk: async () => {
+    const { EtatSupprOk } = await import("@/ecrans/sys/EtatSupprOk/EtatSupprOk");
+    return cadre(<EtatSupprOk date="28 janvier 2027" />);
+  },
+};

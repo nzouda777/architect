@@ -1,0 +1,47 @@
+.cases {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.case {
+  flex: 1;
+  max-width: 62px;
+  height: 72px;
+  border: 3px solid #2340C8;
+  box-sizing: border-box;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 32px var(--titre);
+}
+.pleine { border-color: #AEB8E6; }
+
+/* Un seul vrai champ, posé sur les six cases : le clavier, le collage et le remplissage automatique marchent. */
+.champ {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  font-size: 16px;
+  cursor: text;
+}
+.cases:focus-within .case { outline: 3px solid #FFC21A; outline-offset: 2px; }
+
+.codes {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #EDF0FF;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px 18px;
+  font: 600 18px ui-monospace, Menlo, monospace;
+}
+.dessin { display: flex; justify-content: center; }
+.cle { font: 600 16px ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
