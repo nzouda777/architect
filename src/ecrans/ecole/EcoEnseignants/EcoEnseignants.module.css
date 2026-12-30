@@ -1,0 +1,3 @@
+/* La maquette donne 640 px à ce tableau. */
+.large table { min-width: 640px; }
+.relance { display: inline; }
