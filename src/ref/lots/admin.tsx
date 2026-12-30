@@ -42,4 +42,36 @@ export const admin: Registre = {
       </Textes>
     );
   },
+  AdmEquipe: async () => {
+    const [{ AdmEquipe }, f] = await Promise.all([import("@/ecrans/admin/AdmEquipe/AdmEquipe"), import("@/fixtures/AdmEquipe")]);
+    return (
+      <Textes lots={["admin", "cpt"]}>
+        <AdmEquipe {...f.AdmEquipe} />
+      </Textes>
+    );
+  },
+  AdmFiche: async () => {
+    const [{ AdmFiche }, f] = await Promise.all([import("@/ecrans/admin/AdmFiche/AdmFiche"), import("@/fixtures/AdmFiche")]);
+    return (
+      <Textes lots={["admin", "cpt"]}>
+        <AdmFiche {...f.AdmFiche} />
+      </Textes>
+    );
+  },
+  AdmPaiement: async () => {
+    const [{ AdmPaiement }, f] = await Promise.all([import("@/ecrans/admin/AdmPaiement/AdmPaiement"), import("@/fixtures/AdmPaiement")]);
+    return (
+      <Textes lots={["admin", "cpt"]}>
+        <AdmPaiement {...f.AdmPaiement} />
+      </Textes>
+    );
+  },
+  AdmEcole: async () => {
+    const [{ AdmEcole }, f] = await Promise.all([import("@/ecrans/admin/AdmEcole/AdmEcole"), import("@/fixtures/AdmEcole")]);
+    return (
+      <Textes lots={["admin", "cpt"]}>
+        <AdmEcole {...f.AdmEcole} />
+      </Textes>
+    );
+  },
 };
