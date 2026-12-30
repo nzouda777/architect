@@ -4,7 +4,8 @@ import { GET as bilanPdf } from "@/app/famille/enfants/[id]/bilan/pdf/route";
 import { GET as copieFichier } from "@/app/famille/enfants/[id]/donnees/copie/fichier/route";
 import type { QuiAdulte } from "@/server/acces/cadre";
 import { ajouterMinutes, ajouterUnEnfant, corrigerEnfant, demanderCopie, ecrireALEnseignant, inviterParent, lireFil, modifierAvis, reglerTemps, signalerConversation, supprimerEnfant } from "@/server/actions/fam";
-import { avecAdulte, avecEleve, t } from "@/server/db";
+import { avecAdulte, avecEleve, t, uuidV7 } from "@/server/db";
+import { titresJoues } from "@/server/eleve/titres";
 import { effacerEcheances, etatCopie } from "@/server/fam/donnees";
 import { lireAccueil, lireBilan, lireMessagerie, lireReglages, mesEnfants } from "@/server/fam/lectures";
 import { lireTableur } from "@/server/fichiers/tableur";
@@ -106,6 +107,30 @@ describe("bilan", () => {
     expect(r.status).toBe(200);
     expect(r.headers.get("cache-control")).toContain("no-store");
     expect(Buffer.from(await r.arrayBuffer()).subarray(0, 5).toString()).toBe("%PDF-");
+  });
+});
+
+describe("titre d'un jeu joué", () => {
+  it("se lit même si le jeu est privé, et rien d'autre du jeu", async () => {
+    const prive = uuidV7();
+    const version = uuidV7();
+    const jamais = uuidV7();
+    await p.db.insert(t.games).values([prive, jamais].map((id, i) => ({ id, ownerId: m.anne, templateSlug: m.modele, title: i ? "Jamais joué" : "Le secret d'Anne", subject: "sciences" as const, status: "pret" as const })));
+    await p.db.insert(t.gameVersions).values({ id: version, gameId: prive, version: 1, validatedBy: m.anne, validatedAt: new Date() });
+    await p.db.insert(t.attempts).values({ gameId: prive, gameVersionId: version, studentId: m.ana, context: "classe", classId: m.classeA, maxPoints: 100, itemCount: 10, status: "terminee", startedAt: dans(-0.1), finishedAt: new Date(), points: 50 });
+    const vus = [
+      await avecAdulte(parent(m.parentAna), async (tx) => ({ titres: await titresJoues(tx, m.ana), jeux: await tx.select().from(t.games).where(eq(t.games.id, prive)) })),
+      await avecEleve(m.ana, async (tx) => ({ titres: await titresJoues(tx, m.ana), jeux: await tx.select().from(t.games).where(eq(t.games.id, prive)) })),
+    ];
+    for (const x of vus) {
+      expect(x.titres.get(prive)).toBe("Le secret d'Anne");
+      expect(x.titres.has(jamais)).toBe(false);
+      expect(x.jeux).toEqual([]);
+    }
+    // Un autre parent, un autre élève et une enseignante n'apprennent rien par ce chemin.
+    expect((await avecAdulte(parent(m.parentBen), (tx) => titresJoues(tx, m.ana))).size).toBe(0);
+    expect((await avecEleve(m.ben, (tx) => titresJoues(tx, m.ana))).size).toBe(0);
+    expect((await avecAdulte({ userId: m.anne, espace: "enseignant" }, (tx) => titresJoues(tx, m.ana))).size).toBe(0);
   });
 });
 

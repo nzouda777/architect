@@ -40,12 +40,16 @@ async function plusieursClasses(tx: Tx, qui: Qui, ecole: string | null): Promise
 
 const MOTS = ["ORIGNAL", "CASTOR", "SAPIN", "ERABLE", "RIVIERE", "HIBOU", "RENARD", "BOULEAU", "HURON", "PHARE", "CARIBOU", "LOUTRE", "GLACIER", "CANOT", "HERON", "MELEZE"] as const;
 
+export const codeAuHasard = (): string => `${MOTS[randomInt(MOTS.length)]}-${String(randomInt(10_000)).padStart(4, "0")}`;
+/** Un code vaut jusqu'à la fin de l'année scolaire. */
+export const finDesCodes = (): Date => new Date(`${anneeScolaire(new Date()).slice(5)}-07-31T23:00:00Z`);
+
 /** Un code neuf ferme l'ancien. Il vaut jusqu'à la fin de l'année scolaire. */
 export async function nouveauCode(tx: Tx, classe: string): Promise<string> {
   await tx.update(t.classCodes).set({ revokedAt: new Date() }).where(and(eq(t.classCodes.classId, classe), isNull(t.classCodes.revokedAt)));
-  const fin = new Date(`${anneeScolaire(new Date()).slice(5)}-07-31T23:00:00Z`);
+  const fin = finDesCodes();
   for (let essai = 0; essai < 8; essai++) {
-    const code = `${MOTS[randomInt(MOTS.length)]}-${String(randomInt(10_000)).padStart(4, "0")}`;
+    const code = codeAuHasard();
     const l = await tx.insert(t.classCodes).values({ classId: classe, code, expiresAt: fin }).onConflictDoNothing({ target: t.classCodes.code }).returning({ id: t.classCodes.id });
     if (l.length) return code;
   }

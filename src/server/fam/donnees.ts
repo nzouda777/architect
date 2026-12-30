@@ -6,6 +6,7 @@ import { messages } from "@/messages";
 import { changerAccord } from "@/server/acces/accords";
 import { adressePage, ecrire } from "@/server/acces/courriels";
 import type { Adulte } from "@/server/acces/identite";
+import { titresJoues } from "@/server/eleve/titres";
 import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import type { Feuille } from "@/server/fichiers/tableur";
 
@@ -72,8 +73,9 @@ export async function rassemblerDonnees(tx: Tx, eleveId: string): Promise<Feuill
   const [profil] = await tx.select().from(t.students).where(eq(t.students.id, eleveId));
   if (!profil) return [];
   const classes = await tx.select({ nom: t.classes.name, annee: t.classes.schoolYear, depuis: t.enrollments.createdAt }).from(t.enrollments).innerJoin(t.classes, eq(t.classes.id, t.enrollments.classId)).where(eq(t.enrollments.studentId, eleveId));
-  const parties = await tx.select({ id: t.attempts.id, jeu: t.games.title, contexte: t.attempts.context, debut: t.attempts.startedAt, fin: t.attempts.finishedAt, points: t.attempts.points, max: t.attempts.maxPoints, bonnes: t.attempts.firstTryCorrect, total: t.attempts.itemCount }).from(t.attempts).leftJoin(t.games, eq(t.games.id, t.attempts.gameId)).where(eq(t.attempts.studentId, eleveId)).orderBy(asc(t.attempts.startedAt));
-  const gestes = await tx.select({ partie: t.attempts.startedAt, jeu: t.games.title, seq: t.attemptEvents.seq, question: t.gameItems.prompt, genre: t.attemptEvents.kind, juste: t.attemptEvents.correct, points: t.attemptEvents.points }).from(t.attemptEvents).innerJoin(t.attempts, eq(t.attempts.id, t.attemptEvents.attemptId)).leftJoin(t.games, eq(t.games.id, t.attempts.gameId)).leftJoin(t.gameItems, eq(t.gameItems.id, t.attemptEvents.gameItemId)).where(eq(t.attempts.studentId, eleveId)).orderBy(asc(t.attempts.startedAt), asc(t.attemptEvents.seq)).limit(100_000);
+  const titres = await titresJoues(tx, eleveId);
+  const parties = await tx.select({ id: t.attempts.id, jeu: t.attempts.gameId, contexte: t.attempts.context, debut: t.attempts.startedAt, fin: t.attempts.finishedAt, points: t.attempts.points, max: t.attempts.maxPoints, bonnes: t.attempts.firstTryCorrect, total: t.attempts.itemCount }).from(t.attempts).where(eq(t.attempts.studentId, eleveId)).orderBy(asc(t.attempts.startedAt));
+  const gestes = await tx.select({ partie: t.attempts.startedAt, jeu: t.attempts.gameId, seq: t.attemptEvents.seq, question: t.gameItems.prompt, genre: t.attemptEvents.kind, juste: t.attemptEvents.correct, points: t.attemptEvents.points }).from(t.attemptEvents).innerJoin(t.attempts, eq(t.attempts.id, t.attemptEvents.attemptId)).leftJoin(t.gameItems, eq(t.gameItems.id, t.attemptEvents.gameItemId)).where(eq(t.attempts.studentId, eleveId)).orderBy(asc(t.attempts.startedAt), asc(t.attemptEvents.seq)).limit(100_000);
   const notions = await tx.select({ nom: t.skills.name, taux: t.skillProgress.percent, classe: t.skillProgress.classId, erreur: t.skillProgress.frequentError, exemple: t.skillProgress.errorExample, le: t.skillProgress.updatedAt }).from(t.skillProgress).innerJoin(t.skills, eq(t.skills.slug, t.skillProgress.skillSlug)).where(eq(t.skillProgress.studentId, eleveId)).orderBy(asc(t.skills.position));
   const temps = await tx.select().from(t.playTime).where(eq(t.playTime.studentId, eleveId)).orderBy(asc(t.playTime.day));
   const textes = await tx.select({ titre: t.assignments.title, version: t.submissions.version, texte: t.submissions.body, le: t.submissions.submittedAt, reponse: t.feedback.message }).from(t.submissions).leftJoin(t.assignments, eq(t.assignments.id, t.submissions.assignmentId)).leftJoin(t.feedback, eq(t.feedback.submissionId, t.submissions.id)).where(eq(t.submissions.studentId, eleveId)).orderBy(asc(t.submissions.submittedAt));
@@ -99,8 +101,8 @@ export async function rassemblerDonnees(tx: Tx, eleveId: string): Promise<Feuill
         ...(l ? [["Temps par jour d'école, en minutes", l.schoolDayMinutes], ["Temps par fin de semaine, en minutes", l.weekendMinutes], ["Pas avant", l.notBefore], ["Pas après", l.notAfter]] : []),
       ],
     },
-    { nom: nomFeuille("parties"), lignes: [["Début", "Fin", "Jeu", "Où", "Points", "Points possibles", "Réussies du premier coup", "Questions"], ...parties.map((p) => [instant(p.debut), instant(p.fin), p.jeu, p.contexte, p.points, p.max, p.bonnes, p.total])] },
-    { nom: nomFeuille("reponses"), lignes: [["Partie du", "Jeu", "Ordre", "Question", "Geste", "Juste", "Points"], ...gestes.map((g) => [instant(g.partie), g.jeu, g.seq, g.question, g.genre, g.juste === null ? "" : g.juste ? "oui" : "non", g.points])] },
+    { nom: nomFeuille("parties"), lignes: [["Début", "Fin", "Jeu", "Où", "Points", "Points possibles", "Réussies du premier coup", "Questions"], ...parties.map((p) => [instant(p.debut), instant(p.fin), titres.get(p.jeu) ?? "", p.contexte, p.points, p.max, p.bonnes, p.total])] },
+    { nom: nomFeuille("reponses"), lignes: [["Partie du", "Jeu", "Ordre", "Question", "Geste", "Juste", "Points"], ...gestes.map((g) => [instant(g.partie), titres.get(g.jeu) ?? "", g.seq, g.question, g.genre, g.juste === null ? "" : g.juste ? "oui" : "non", g.points])] },
     { nom: nomFeuille("notions"), lignes: [["Notion", "Réussite en %", "Où", "Erreur fréquente", "Exemple", "Mis à jour"], ...notions.map((n) => [n.nom, n.taux, n.classe ? "classe" : "maison", n.erreur, n.exemple, instant(n.le)])] },
     { nom: nomFeuille("temps"), lignes: [["Jour", "Où", "Activité", "Minutes"], ...temps.map((x) => [x.day, x.classId ? "classe" : "maison", x.activity === "jeu" ? "jeu" : "leçon", x.minutes])] },
     { nom: nomFeuille("textes"), lignes: [["Rendu le", "Titre", "Version", "Texte", "Réponse de l'enseignant"], ...textes.map((x) => [instant(x.le), x.titre, x.version, x.texte, x.reponse])] },

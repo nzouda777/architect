@@ -3,13 +3,15 @@ import type { LigneLue } from "@/server/fichiers/tableur";
 // Lire et vérifier une liste d'école. Fonctions pures : ni base, ni réseau. On garde le prénom, une initiale, la classe et l'enseignant,
 // jamais le reste du fichier (nom complet, code permanent, courriel).
 
-export type Probleme = "prenom_manquant" | "classe_inconnue" | "enseignant_inconnu" | "doublon";
+export type Probleme = "prenom_manquant" | "classe_inconnue" | "enseignant_inconnu" | "doublon" | "eleve_connu";
 export interface LigneImport {
   numero: number;
   prenom: string;
   initiale: string;
   classe: string;
   enseignant: string | null;
+  /** Réponse de la direction : `NOUVEAU`, ou la place actuelle de l'élève reconnu. Vide : pas encore choisi. */
+  connu?: string;
 }
 const cle = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 
@@ -81,4 +83,66 @@ export function verifierLignes(lignes: readonly LigneImport[], contexte: Context
     else vues.add(identite(l));
   }
   return problemes;
+}
+
+// ---------------------------------------------------------------- Élèves déjà connus de l'école
+
+/** « Un autre élève » : un compte neuf. */
+export const NOUVEAU = "nouveau";
+/** Un élève de l'école sans classe en ce moment. */
+export const SANS_CLASSE = "aucune";
+export interface Connu {
+  id: string;
+  prenom: string;
+  initiale: string;
+  annee: number;
+  /** Sa classe actuelle, ou `null`. */
+  classe: { id: string; nom: string } | null;
+  /** Inscrit dans sa classe depuis la rentrée en cours. Sinon, sa classe date de l'an dernier. */
+  cetteAnnee: boolean;
+}
+export interface Rapprochement {
+  /** Lignes où la direction doit choisir. */
+  aChoisir: Set<number>;
+  /** Places proposées pour chaque ligne qui ressemble à un élève connu. Une place tenue par deux élèves pareils n'est pas proposée : rien ne les distingue. */
+  choix: Map<number, { valeur: string; classe: string | null }[]>;
+  /** Élève désigné par la direction. */
+  reconnus: Map<number, Connu>;
+  /** Élève déjà à sa place : rien à faire. */
+  deja: Set<number>;
+}
+const place = (c: Connu) => c.classe?.id ?? SANS_CLASSE;
+const semblable = (l: { prenom: string; initiale: string }, c: Connu) => cle(l.prenom) === cle(c.prenom) && cle(l.initiale) === cle(c.initiale);
+
+/**
+ * Compare les lignes sans problème aux élèves de l'école. Prénom, initiale et année ne suffisent pas à reconnaître un enfant :
+ * on ne rapproche donc jamais seul. Seule exception, une ligne identique à une inscription de cette année, dans la même classe : c'est le même fichier relancé.
+ */
+export function rapprocher(lignes: readonly LigneImport[], contexte: Contexte, connus: readonly Connu[]): Rapprochement {
+  const r: Rapprochement = { aChoisir: new Set(), choix: new Map(), reconnus: new Map(), deja: new Set() };
+  const ordre = [...lignes].sort((a, b) => a.numero - b.numero);
+  const pris = new Set<string>();
+  for (const l of ordre) {
+    const c = connus.find((x) => x.cetteAnnee && x.classe && cle(x.classe.nom) === cle(l.classe) && semblable(l, x) && !pris.has(x.id));
+    if (!c) continue;
+    pris.add(c.id);
+    r.deja.add(l.numero);
+  }
+  for (const l of ordre) {
+    if (r.deja.has(l.numero)) continue;
+    const annee = anneeEleve(l.classe, contexte);
+    const candidats = connus.filter((c) => !pris.has(c.id) && semblable(l, c) && annee !== null && (c.annee === annee || c.annee === annee - 1));
+    if (!candidats.length) continue;
+    const places = new Map<string, Connu[]>();
+    for (const c of candidats) places.set(place(c), [...(places.get(place(c)) ?? []), c]);
+    const seuls = [...places.values()].flatMap((x) => (x.length === 1 ? x : []));
+    r.choix.set(l.numero, seuls.map((c) => ({ valeur: place(c), classe: c.classe?.nom ?? null })));
+    if (l.connu === NOUVEAU) continue;
+    const choisi = l.connu ? seuls.find((c) => place(c) === l.connu) : undefined;
+    if (choisi) {
+      r.reconnus.set(l.numero, choisi);
+      pris.add(choisi.id);
+    } else r.aChoisir.add(l.numero);
+  }
+  return r;
 }

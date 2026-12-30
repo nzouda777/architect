@@ -178,7 +178,7 @@ export async function semerTravail(db: BaseDemo, eleves: EleveDemo[]) {
   ]);
   await ajouter(db, t.studentInsights, SUIVI.map((s) => ({ id: demoId(`bloque:${s[0]}`), studentId: connu(s[0]), classId: classeA, body: s[4] })));
 
-  // --- Temps, semaine du 21 décembre. L'école : 41 minutes par élève en classe.
+  // --- Temps, semaine du 21 décembre. L'école : 41 minutes par élève en classe, parmi ceux dont le parent accepte le partage.
   const temps: (typeof t.playTime.$inferInsert)[] = [];
   const ajoute = (studentId: string, day: string, classId: string | null, activity: "jeu" | "lecon", minutes: number) => minutes > 0 && temps.push({ id: demoId(`temps:${studentId}:${day}:${classId}:${activity}`), studentId, day, classId, activity, minutes });
   // Naomi : 110 minutes de jeu dont 40 en classe, et 90 minutes de leçon. Sa fiche montre donc 2 h 10, son bilan 1 h 50.
@@ -192,7 +192,7 @@ export async function semerTravail(db: BaseDemo, eleves: EleveDemo[]) {
   for (const s of SUIVI) if (s[0] !== "Naomi") ajoute(connu(s[0]), "2026-12-22", classeA, "jeu", s[5]);
   const reste = jouent.filter((x) => !SUIVI.some((s) => connu(s[0]) === x.id));
   const dejaCompte = SUIVI.reduce((a, s) => a + s[5], 0) + 90;
-  repartir(reste.length, 41 * eleves.length - dejaCompte, 10, 90, hasard(41)).forEach((m, i) => ajoute(reste[i]!.id, "2026-12-22", c(reste[i]!.classe), "jeu", m));
+  repartir(reste.length, 41 * jouent.length - dejaCompte, 10, 90, hasard(41)).forEach((m, i) => ajoute(reste[i]!.id, "2026-12-22", c(reste[i]!.classe), "jeu", m));
   await ajouter(db, t.playTime, temps);
 
   // --- Textes : 12 à lire. Naomi a déjà eu une réponse, puis a rendu son texte amélioré.
@@ -222,11 +222,10 @@ export async function semerTravail(db: BaseDemo, eleves: EleveDemo[]) {
     familyActivity: "Coupez une pizza ou une pomme en huit. Demandez à Naomi de vous donner trois huitièmes, puis la moitié.", challengesDone: 6, challengesTotal: 7, sentAt: le("2026-12-27", "18:00"),
   }]);
 
-  // --- Maison de Naomi : trois décors posés, 340 briques.
+  // --- Maison de Naomi : trois décors offerts à son arrivée, 340 briques gagnées et 340 à dépenser, niveau 4. Un achat baisserait le solde, pas le niveau.
   await ajouter(db, t.houseCatalog, ([["erable", "Un érable", 20], ["cloture", "Une clôture", 15], ["drapeau", "Un drapeau", 10], ["chat", "Un chat", 30], ["serre", "Une serre", 60]] as const).map(([slug, name, bricks], position) => ({ slug, name, bricks, position })));
-  const poses = [["erable", 20], ["cloture", 15], ["chat", 30]] as const;
-  await ajouter(db, t.houseItems, poses.map(([itemSlug]) => ({ id: demoId(`decor:${itemSlug}`), studentId: e("naomi"), itemSlug, createdAt: le("2026-12-20") })));
-  await ajouter(db, t.brickLedger, poses.map(([slug, prix]) => ({ id: demoId(`paye:${slug}`), studentId: e("naomi"), delta: -prix, reason: "decor" as const, houseItemId: demoId(`decor:${slug}`), createdAt: le("2026-12-20") })));
+  const poses = ["erable", "cloture", "chat"] as const;
+  await ajouter(db, t.houseItems, poses.map((itemSlug) => ({ id: demoId(`decor:${itemSlug}`), studentId: e("naomi"), itemSlug, createdAt: le("2026-12-20") })));
   // Les parties ont déjà écrit leurs briques. Cette ligne, une seule fois, complète ce que Naomi avait avant.
   await db.execute(sql`insert into brick_ledger (id, student_id, delta, reason, created_at)
     select ${demoId("briques:depart")}::uuid, ${e("naomi")}::uuid, 340 - coalesce(sum(delta), 0), 'depart', ${le("2026-09-01")} from brick_ledger where student_id = ${e("naomi")}::uuid on conflict (id) do nothing`);
