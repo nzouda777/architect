@@ -51,6 +51,8 @@ export interface Fiche {
   acces: Acces;
   ligne: boolean;
   limite: string | null;
+  /** Route appelée par une machine : tâche planifiée ou message signé. */
+  machine?: "tache" | "signature";
 }
 const recenser = <F extends object>(f: F, fiche: Fiche): F => Object.defineProperty(f, RECENSEMENT, { value: fiche });
 
@@ -290,7 +292,7 @@ export function definirRoute<A extends Acces, S extends z.ZodType, R>(d: Definit
     if (r.etat === "ok") return r.donnees instanceof Response ? r.donnees : json(r.donnees ?? null, 200);
     return json(r.etat === "invalide" ? { etat: r.etat, champs: r.champs } : r, CODES[r.etat], r.etat === "bloque" ? { "retry-after": String(r.attendreSecondes) } : {});
   };
-  return recenser(route, fiche("route", d));
+  return recenser(route, { ...fiche("route", d), machine: d.tache ? "tache" : d.signature ? "signature" : undefined });
 }
 
 function porteCleTache(h: Headers): boolean {
