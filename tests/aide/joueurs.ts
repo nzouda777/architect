@@ -1,3 +1,5 @@
+import { bingo } from "@/jeux/bingo/regles";
+import { BONUS } from "@/jeux/contenu/modeles";
 import { mots } from "@/jeux/mots/regles";
 import { trouverPartout } from "@/jeux/contenu/grille";
 import { atelier } from "@/jeux/lettres/regles";
@@ -56,6 +58,15 @@ export const JOUEURS: Record<string, Joueur> = {
     atelier,
     (j, e) => ({ mot: j.mots[e.rang]!.mot }),
     (j, e) => (e.erreur ? null : { mot: j.mots[e.rang]!.tuiles.join("") }),
+  ),
+  bingo: joueur(
+    bingo,
+    (j, e) => (j.carte.includes(j.boules[e.rang]!.reponse) ? { coche: j.boules[e.rang]!.reponse } : { absente: true }),
+    (j, e) => {
+      const sorties = j.boules.slice(0, e.rang + 1).map((b) => b.reponse);
+      const autre = j.carte.find((c) => c !== BONUS && !sorties.includes(c));
+      return e.erreur || !autre ? null : { coche: autre };
+    },
   ),
   phrase: joueur(phrase, (j, e) => ({ mots: j.phrases[e.rang]!.reponse.split(" ") }), (j, e) => (e.erreur ? null : { mots: j.phrases[e.rang]!.mots })),
   mots: joueur(

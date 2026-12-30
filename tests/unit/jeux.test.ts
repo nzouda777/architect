@@ -56,7 +56,7 @@ describe("chaque jeu, joué en entier", () => {
     const r = reglesDe(x.modele)!;
     const j = r.lire(sourceDe(x), cle)!;
     const bon = JOUEURS[x.modele]!.juste(j as never, r.debut(j) as never);
-    for (const g of [{ ...bon, points: 1000 }, { ...bon, juste: true }, {}, null, "56", { choix: "inventé" }, { etal: "inventé" }, { carte: 99 }, { carte: -1 }, { carte: 0.5 }, { mots: ["inventé"] }, { de: -1, a: 3 }, { de: 0, a: 9999 }, { passer: true }, { finir: true }, { mots: Array(500).fill("a") }]) expect(avancer(r, j, depart(r, j), g), JSON.stringify(g)).toBeNull();
+    for (const g of [{ ...bon, points: 1000 }, { ...bon, juste: true }, {}, null, "56", { choix: "inventé" }, { etal: "inventé" }, { carte: 99 }, { carte: -1 }, { carte: 0.5 }, { mots: ["inventé"] }, { de: -1, a: 3 }, { de: 0, a: 9999 }, { passer: true }, { finir: true }, { mot: "INVENTÉ" }, { coche: "inventé" }, { note: "inventé" }, { trou: 0, mot: "inventé" }, { train: ["a", "b", "c", "d"] }, { lieu: "inventé" }, { accuser: "inventé" }, { suite: "wagon 1" }, { mots: Array(500).fill("a") }]) expect(avancer(r, j, depart(r, j), g), JSON.stringify(g)).toBeNull();
   });
 });
 
@@ -152,6 +152,18 @@ describe("ce qui part au navigateur ne dit pas les réponses", () => {
     if (modele === "tri") expect(vue).not.toContain(lignes[1]!.prompt);
     if (modele === "paires") for (const l of lignes) expect(vue).not.toContain(l.prompt);
     if (modele === "phrase") expect(vue).not.toContain(lignes[0]!.answer);
+    if (modele === "lettres") for (const l of lignes) expect(vue).not.toContain(l.answer);
+    if (modele === "bingo") for (const l of lignes.slice(1)) expect(vue).not.toContain(l.prompt);
+    if (modele === "cartes") for (const l of lignes) expect(vue).not.toContain(l.answer);
+    // La banque montre les mots, mais ni où ils vont, ni lesquels sont en trop.
+    if (modele === "trous") expect(JSON.parse(vue)).toMatchObject({ phrases: lignes.map(() => ({ mot: null })), banque: Array(6).fill({ place: false }) });
+    if (modele === "frise") {
+      for (const l of lignes) expect(vue).not.toContain(l.answer);
+      expect(JSON.parse(vue).evenements).not.toEqual(lignes.map((l) => l.prompt));
+    }
+    if (modele === "carte") for (const l of lignes) expect(vue).not.toContain(`"${l.answer}"`);
+    // Aucun indice avant de l'ouvrir : les suspects, eux, sont tous là.
+    if (modele === "enquete") for (const l of lignes) expect(vue).not.toContain(l.prompt);
     if (modele === "mots") expect(vue).not.toContain("LUNE\"");
   });
 });

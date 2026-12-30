@@ -21,5 +21,6 @@ const PLATEAUX: Record<string, Entree> = {
   phrase: { Plateau: dynamic(() => import("./phrase/Plateau")) },
   mots: { Plateau: dynamic(() => import("./mots/Plateau")) },
   lettres: { Plateau: dynamic(() => import("./lettres/Plateau")), arcade: true, tenir: true },
+  bingo: { Plateau: dynamic(() => import("./bingo/Plateau")), arcade: true },
 };
 export const plateauDe = (modele: string): Entree | null => (Object.hasOwn(PLATEAUX, modele) ? PLATEAUX[modele]! : null);

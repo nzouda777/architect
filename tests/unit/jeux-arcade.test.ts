@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SCHEMAS } from "@/jeux/contenu/schemas";
 import { avancer, depart, type Rejeu, type Source } from "@/jeux/moteur";
 import { atelier, melangerLettres } from "@/jeux/lettres/regles";
 import { reglesDe } from "@/jeux/regles";
@@ -44,5 +45,21 @@ describe("Atelier des lettres", () => {
       expect([...l].sort()).toEqual([...m].sort());
     }
     expect(atelier.lire({ contenu: {}, lignes: [{ id: "1", prompt: "a", answer: "deux mots" }] }, "g")).toBeNull();
+  });
+});
+
+describe("Fête du bingo", () => {
+  it("une erreur laisse chercher, puis 5 points ; « Je ne l'ai pas » n'est juste que si la case manque", () => {
+    expect(jouer("bingo", [{ coche: "18" }, { coche: "42" }])).toMatchObject({ points: 5, justes: 0, vue: { fait: 1, sorties: ["42"], reste: 3 } });
+    expect(jouer("bingo", [{ absente: true }])).toMatchObject({ points: 0, retour: { message: { cle: "bouleLa" } } });
+    const trois = jouer("bingo", [{ coche: "42" }, { coche: "24" }, { absente: true }]);
+    expect(trois).toMatchObject({ points: 30, justes: 3, retour: { ton: "juste", message: { cle: "bouleAbsente" } } });
+    expect(trois.essayer({ coche: "42" })).toBeNull();
+  });
+  it("la rangée de la maquette se remplit, et une carte sans solution ne s'ouvre pas", () => {
+    expect(jouer("bingo", [{ coche: "42" }, { coche: "24" }, { absente: true }, { coche: "18" }, { absente: true }, { coche: "56" }])).toMatchObject({ points: 60, finie: true, vue: { reste: 0, boule: null } });
+    const s = archi("bingo");
+    const carte = (s.contenu as { carte: number[] }).carte;
+    expect(SCHEMAS.bingo.safeParse({ contenu: { carte: carte.map((x) => (x === 18 ? 19 : x)) }, lignes: s.lignes.map(({ prompt, answer }) => ({ prompt, answer })) }).success).toBe(false);
   });
 });

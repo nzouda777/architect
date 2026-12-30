@@ -113,10 +113,10 @@ describe("chaque jeu contre la vraie base", () => {
   it.each(MODELES_JOUABLES)("%s : quittée puis reprise au même endroit, puis abandonnée", async (modele) => {
     const un = await commencer(ben, { modele });
     const s = await solution(un.partie);
-    const suite = await geste(ben, un.partie, 0, s.juste(s.j as never, s.regles.debut(s.j) as never));
+    const suite = await geste(ben, un.partie, 0, (modele === "frise" ? s.faux : s.juste)(s.j as never, s.regles.debut(s.j) as never)!);
     // Un autre appareil : même partie, même mélange, mêmes points.
     const repris = await commencer((await eleveConnecte(m.ben)).v, { modele });
-    expect(repris).toMatchObject({ partie: un.partie, seq: 1, points: suite.points, vue: suite.vue });
+    expect(repris).toMatchObject({ partie: un.partie, seq: suite.seq, points: suite.points, vue: suite.vue });
     expect(donnees(await ben.action(abandonner, { partie: un.partie })).etat).toBe("abandonnee");
     expect(donnees(await ben.action(abandonner, { partie: un.partie })).etat).toBe("deja_finie");
     expect(await partieDe(un.partie)).toMatchObject({ status: "abandonnee", points: 0 });
@@ -133,6 +133,7 @@ describe("chaque jeu contre la vraie base", () => {
 
 const TRICHES: Record<string, Geste[]> = {
   lettres: [{ mot: "MAÇO" }, { mot: "MAÇONS" }, { mot: "ZZZZZ" }, { mot: "" }, { aide: "MAÇON" }, { aide: "XYZ" }, { mot: "MAÇON", points: 40 }, { mot: "PLOMBIER" }],
+  bingo: [{ coche: "Bonus" }, { coche: "81" }, { coche: "1000" }, { coche: 42 }, { absente: false }, { coche: "42", absente: true }, { coche: "42", points: 60 }],
 };
 
 describe("triche", () => {
@@ -325,6 +326,6 @@ it("ouvrir depuis le serveur sans élève connu ne donne rien", async () => {
 });
 
 it("dit à l'enseignant ce que l'élève a répondu, jamais un numéro de carte ou de case", () => {
-  expect([{ choix: "10" }, { etal: "Fruits" }, { mots: ["Le", "chat", "dort"] }, { mot: "MAÇNO" }, { suite: "wagon 3" }, "le sapin", 7].map(gesteEnTexte)).toEqual(["10", "Fruits", "Le chat dort", "MAÇNO", "wagon 3", "le sapin", "7"]);
-  for (const g of [{ carte: 5 }, { de: 3, a: 9 }, { passer: true }, { aide: "MA" }, null, true]) expect(gesteEnTexte(g)).toBe("");
+  expect([{ choix: "10" }, { etal: "Fruits" }, { mots: ["Le", "chat", "dort"] }, { mot: "MAÇNO" }, { suite: "wagon 3" }, { coche: "42" }, { absente: true }, { trou: 1, mot: "blanc" }, { lieu: "MB" }, { note: "hesite" }, { accuser: "Rose" }, "le sapin", 7].map(gesteEnTexte)).toEqual(["10", "Fruits", "Le chat dort", "MAÇNO", "wagon 3", "42", "Je ne l'ai pas sur ma carte", "blanc", "le Manitoba", "Hésité", "Rose", "le sapin", "7"]);
+  for (const g of [{ carte: 5 }, { de: 3, a: 9 }, { passer: true }, { aide: "MA" }, { retourner: true }, { indice: 2 }, { train: ["a", "b"] }, { lieu: "toString" }, null, true]) expect(gesteEnTexte(g)).toBe("");
 });
