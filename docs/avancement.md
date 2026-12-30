@@ -5,7 +5,7 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 ## Phases
 - [x] 0. Mise en place : projet, intégration continue, images de référence
 - [x] 1. Socle visuel (agent `design`) : pilotes Accueil, AboGestion, ElvMaison, CptConnexion, Admin
-- [x] 2. Données et accès : 241 tests, 27 parcours, 75 contrôles de fidélité. Attaque indépendante (`controle-securite`) en cours
+- [x] 2. Données et accès : 241 tests, 27 parcours, 75 contrôles de fidélité. Attaque indépendante : aucune faille bloquante, 9 protections retirées sur 9 font échouer un test
 - [ ] 3. Écrans (agents `ecrans`, huit lots)
 - [ ] 4. Jeux (agent `jeux`)
 - [ ] 5. IA et exports (agent `ia`)
@@ -38,6 +38,9 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - Tâches de nuit à écrire : `metrics_daily`, `student_insights`, `weekly_reports`, purge et effacement.
 - AdmEquipe : bouton de remise à zéro de la double vérification.
 - Jamais essayés : Google, Microsoft, BotID, Resend, Neon, Vercel, CI sur GitHub.
+
+- `jeux` : `max_points` et `points` sont écrits ensemble dans `attempts`. Les calculer tous les deux au serveur depuis la définition du jeu et les gestes validés, jamais depuis le navigateur.
+- `controle-securite` (phase 7) : mesurer l'écart de durée entre compte connu et inconnu, jamais mesuré. Attaquer Google, Microsoft, fichiers, IA, paiement, injections dans les noms de classe et messages.
 
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.

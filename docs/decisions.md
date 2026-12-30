@@ -16,6 +16,7 @@
 | Prix et taxes | Hypothèses | Réglables dans Stripe, sans changer le code |
 | Fournisseur d'IA | Coût, lieu de traitement, contrat | Variable d'environnement |
 | Canva et Google Classroom | Approbation des éditeurs nécessaire | Drapeau éteint |
+| Limite de 20 liens par réseau en 15 min | Une école de plus de 20 enseignants derrière une seule adresse peut être freinée un matin de rentrée | Seuil de `docs/securite.md` gardé. Proposition : seuil plus haut sur le réseau connu d'une école sous licence |
 | Domaine et adresse d'envoi | SPF, DKIM et DMARC à poser | Domaine de test |
 
 ## Écrans à créer sans maquette
