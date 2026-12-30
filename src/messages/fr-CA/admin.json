@@ -461,5 +461,68 @@
     "oui": "Oui",
     "non": "Non",
     "efface": "Effacement prévu"
+  },
+  "AdmPaiement": {
+    "ongletTitre": "Détail d'un paiement",
+    "retour": "Retour : les abonnements",
+    "titre": "Paiement de {nom}",
+    "detail": "Détail",
+    "offre": "Offre",
+    "avant": "Avant taxes",
+    "et": "et",
+    "sansTaxe": "Taxes",
+    "carte": "Carte",
+    "finit": "Finit par {fin}",
+    "moyen": "Moyen",
+    "moyens": {
+      "carte": "Carte de crédit",
+      "debit": "Débit",
+      "virement": "Virement"
+    },
+    "aucun": "Pas encore payé",
+    "statut": "Statut",
+    "efface": "Compte effacé",
+    "offres": {
+      "famille": {
+        "mois": "Famille, par mois",
+        "an": "Famille, par an"
+      },
+      "pro": {
+        "mois": "Enseignant Pro, par mois",
+        "an": "Enseignant Pro, par an"
+      }
+    },
+    "statuts": {
+      "ouverte": "À payer",
+      "en_attente": "En attente",
+      "payee": "Payé",
+      "echec": "Échec",
+      "remboursee": "Remboursé",
+      "annulee": "Annulé"
+    },
+    "remboursements": {
+      "demande": "Remboursement demandé",
+      "transmis": "Remboursement transmis à la banque",
+      "rembourse": "Remboursement fait",
+      "refuse": "Remboursement refusé"
+    },
+    "messages": "Ce que Stripe a envoyé",
+    "heure": "Heure",
+    "message": "Message",
+    "effet": "Effet",
+    "sansEffet": "Aucun",
+    "sansMessage": "Aucun message reçu pour ce paiement.",
+    "rembourser": "Rembourser",
+    "montant": "Montant",
+    "tout": "Tout",
+    "partie": "Une partie",
+    "saisir": "Montant à saisir",
+    "raison": "Raison",
+    "raisons": {
+      "change_avis": "Demande dans les 14 jours",
+      "double_paiement": "Double paiement",
+      "panne": "Panne du service"
+    },
+    "prevenu": "L'accès s'arrête aussitôt pour un remboursement total. Le parent est prévenu."
   }
 }

@@ -58,4 +58,12 @@ export const admin: Registre = {
       </Textes>
     );
   },
+  AdmPaiement: async () => {
+    const [{ AdmPaiement }, f] = await Promise.all([import("@/ecrans/admin/AdmPaiement/AdmPaiement"), import("@/fixtures/AdmPaiement")]);
+    return (
+      <Textes lots={["admin", "cpt"]}>
+        <AdmPaiement {...f.AdmPaiement} />
+      </Textes>
+    );
+  },
 };

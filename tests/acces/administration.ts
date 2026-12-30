@@ -16,6 +16,21 @@ async function collegue(m: Monde): Promise<string> {
     await p.fermer();
   }
 }
+/** Une école avec sa licence et sa facture à payer. */
+async function ecole(): Promise<{ ecole: string; facture: string }> {
+  const p = await proprietaire();
+  try {
+    const [id, client, licence, facture] = [uuidV7(), uuidV7(), uuidV7(), uuidV7()];
+    const courriel = `ecole-${id}@exemple.ca`;
+    await p.db.insert(t.schools).values({ id, name: "École du cas", province: "QC", status: "active", billingEmail: courriel });
+    await p.db.insert(t.billingCustomers).values({ id: client, schoolId: id, billingEmail: courriel, province: "QC" });
+    await p.db.insert(t.licences).values({ id: licence, schoolId: id, seats: 100, pricePerSeatCents: 500, startsOn: "2026-01-01", endsOn: "2027-01-31", status: "active" });
+    await p.db.insert(t.invoices).values({ id: facture, number: `CAS-${id}`, customerId: client, licenceId: licence, description: "Licence", subtotalCents: 100, totalCents: 100, province: "QC" });
+    return { ecole: id, facture };
+  } finally {
+    await p.fermer();
+  }
+}
 async function invitation(m: Monde, kind: "equipe" | "enseignant"): Promise<string> {
   const p = await proprietaire();
   try {
@@ -38,4 +53,5 @@ export const cas: CasDuLot = {
   "admin.AdmFiche": { valide: (m) => ({ id: m.parentAna }), autre: () => ({ id: uuidV7() }) },
   "admin.envoyerLienConnexion": { valide: (m) => ({ compte: m.parentAna, motif }), autre: () => ({ compte: uuidV7(), motif }) },
   "admin.ouvrirDossier": { valide: (m) => ({ compte: m.parentAna, enfant: m.ana, motif }), autre: (m) => ({ compte: m.parentAna, enfant: uuidV7(), motif }) },
+  "admin.AdmPaiement": { valide: async () => ({ id: (await ecole()).facture }), autre: () => ({ id: uuidV7() }) },
 };
