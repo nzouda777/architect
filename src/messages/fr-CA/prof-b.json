@@ -318,6 +318,7 @@
     "exempleMot": "mot",
     "exempleIndice": "indice",
     "enregistre": "« {titre} » est enregistré. Vous pouvez le donner dès que vous avez une classe.",
+    "retire": "Ce modèle est retiré pour le moment. Choisissez-en un autre : vos mots sont gardés ici.",
     "titreFaux": "Donnez un titre à votre jeu.",
     "ligne": "Ligne {n} : ",
     "faute": "{code, select, peu {Il faut au moins {n} mots pour ce jeu.} trop {{n} mots au plus pour ce jeu.} motVide {écrivez le mot.} indiceVide {écrivez un indice.} motLong {{n} lettres au plus pour ce jeu.} motCourt {{n} lettres au moins pour ce jeu.} unMot {un seul mot, sans espace ni chiffre.} double {ce mot est déjà dans la liste.} indiceDouble {cet indice est déjà utilisé.} other {{n} caractères au plus.}}"

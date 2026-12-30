@@ -279,7 +279,51 @@
       "bonjour": "Bonjour {prenom}",
       "aRelire": "{n, plural, =0 {Aucun contenu n''attend votre relecture.} one {# contenu attend votre relecture.} other {# contenus attendent votre relecture.}}",
       "activiteMonte": "L''activité dépasse celle du mois dernier.",
-      "activiteBaisse": "L''activité est sous celle du mois dernier."
+      "activiteBaisse": "L''activité est sous celle du mois dernier.",
+      "modeleArrete": "{nom} (désactivé)",
+      "pourcent": "{n} %",
+      "desactiver": "Désactiver",
+      "reactiver": "Réactiver",
+      "relire": "Relire",
+      "signale": "Signalé",
+      "origines": {
+        "ia": "IA, relu",
+        "manuel": "Manuel",
+        "import": "Import"
+      },
+      "aVerifier": {
+        "exactitude": "Exactitude",
+        "orthographe": "Orthographe",
+        "droit_images": "Droit des images",
+        "niveau": "Niveau",
+        "tout": "Tout le contenu"
+      },
+      "annee": "{n, plural, one {#re année} other {#e année}}",
+      "controle": {
+        "score_inhabituel": "{n, plural, one {# score inhabituel} other {# scores inhabituels}}",
+        "double_compte": "{n, plural, one {# double compte possible} other {# doubles comptes possibles}}",
+        "a_verifier": "{n, plural, one {# score à vérifier} other {# scores à vérifier}}",
+        "finalistes": "{n, plural, one {# finaliste à valider} other {# finalistes à valider}}",
+        "programme": "Pas encore commencé",
+        "brouillon": "Brouillon",
+        "rien": "Aucune anomalie"
+      },
+      "arretes": "{n, plural, one {# désactivé} other {# désactivés}}",
+      "tousEnService": "tous en service",
+      "ajoutesMois": "{n} ajoutés ce mois",
+      "faitsIA": "{n} % faits avec l’IA",
+      "plusAncien": "{n, plural, =0 {arrivés depuis moins d''un jour} one {le plus ancien : # jour} other {le plus ancien : # jours}}",
+      "rienEnAttente": "rien à relire",
+      "objectif": "objectif : 2 jours",
+      "jours": "{n, plural, one {# jour} other {# jours}}",
+      "aLirePremier": "à lire en premier",
+      "aucunSignalement": "rien de signalé",
+      "finaleLe": "finale le {date}",
+      "aucunTournoi": "aucun en cours",
+      "avecAccord": "avec accord parental",
+      "avantFinale": "par une personne",
+      "rienAVerifier": "rien à vérifier",
+      "sousTitreJeux": "Régler un modèle, ou le retirer partout."
     }
   },
   "AdmSecurite": {
@@ -502,7 +546,22 @@
     "licence_prolongee": "Licence prolongée",
     "facture_envoyee": "Facture envoyée",
     "compte_suspendu": "Compte suspendu",
-    "compte_retabli": "Compte rétabli"
+    "compte_retabli": "Compte rétabli",
+    "jeu_a_corriger": "Correction demandée",
+    "jeu_refuse": "Jeu refusé",
+    "modele_brouillon": "Brouillon de modèle enregistré",
+    "modele_en_service": "Modèle mis en service",
+    "modele_revenu": "Version de modèle remise",
+    "modele_desactive": "Modèle désactivé",
+    "modele_reactive": "Modèle réactivé",
+    "tournoi_cree": "Tournoi créé",
+    "score_valide": "Score validé",
+    "score_refuse": "Score refusé",
+    "demande_repondue": "Réponse du support envoyée",
+    "demande_close": "Demande close",
+    "demande_rouverte": "Demande rouverte",
+    "annonce_programmee": "Annonce programmée",
+    "annonce_retiree": "Annonce retirée"
   },
   "AdmFiche": {
     "ongletTitre": "Fiche d'un utilisateur",
@@ -700,5 +759,281 @@
   },
   "AdminJournal": {
     "ongletTitre": "Sécurité et journal"
+  },
+  "AdminJeux": {
+    "ongletTitre": "Jeux et modèles"
+  },
+  "AdminContenus": {
+    "ongletTitre": "Contenus à valider"
+  },
+  "AdminTournois": {
+    "ongletTitre": "Tournois"
+  },
+  "AdmRelecture": {
+    "ongletTitre": "Relire un contenu",
+    "retour": "Retour : les contenus à valider",
+    "titre": "Relire « {titre} »",
+    "partage": "Partagé par {auteur}",
+    "annee": "{n, plural, one {#re année} other {#e année}}",
+    "matieres": {
+      "francais": "français",
+      "mathematique": "mathématique",
+      "sciences": "sciences",
+      "univers_social": "univers social",
+      "anglais": "anglais",
+      "logique": "logique"
+    },
+    "signale": "Signalé :",
+    "but": "Ce que l''auteur en dit : {but}",
+    "mots": "{n, plural, one {# mot et son indice} other {# mots et leurs indices}}",
+    "questions": "{n, plural, one {# question et sa réponse} other {# questions et leurs réponses}}",
+    "mot": "Mot",
+    "indice": "Indice",
+    "question": "Question",
+    "reponse": "Réponse",
+    "avis": "Avis",
+    "avisSur": "Avis sur « {ligne} »",
+    "aLire": "À lire",
+    "avisDe": {
+      "exact": "Exact",
+      "vague": "Trop vague",
+      "difficile": "Trop difficile",
+      "faux": "Faux"
+    },
+    "choix": "Choix : {choix}",
+    "commun": "Aussi dans le jeu : {liste}",
+    "ligneNotee": "« {ligne} » : {avis}",
+    "jouer": "Jouer le jeu",
+    "votreDecision": "Votre décision",
+    "decision": "Décision",
+    "controles": {
+      "faits": "Les faits sont exacts",
+      "niveau": "Le niveau convient à la {n, plural, one {#re} other {#e}} année",
+      "niveauLibre": "Le niveau convient au primaire",
+      "droits": "Aucun texte ou image protégé",
+      "eleves": "Aucun nom d'élève"
+    },
+    "commentaire": "Commentaire pour l'auteur",
+    "commentaireFaux": "Écrivez à l'auteur ce qui est à revoir, en trois lettres ou plus.",
+    "commentaireDe": "Commentaire : {texte}",
+    "publier": "Publier dans la bibliothèque",
+    "garder": "Garder dans la bibliothèque",
+    "corriger": "Demander une correction",
+    "refuser": "Refuser",
+    "retirer": "Retirer de la bibliothèque",
+    "fait": {
+      "publie": "C'est publié dans la bibliothèque.",
+      "correction": "La demande de correction est enregistrée.",
+      "refuse": "Le refus est enregistré."
+    },
+    "decide": {
+      "publie": "Publié par {par}, le {le}.",
+      "correction": "Correction demandée par {par}, le {le}.",
+      "refuse": "Refusé par {par}, le {le}."
+    },
+    "rienADecider": "Ce contenu n'attend plus de décision.",
+    "collegue": "une autre personne",
+    "deja": "C''est déjà décidé par {par}. Votre décision n''est pas enregistrée.",
+    "change": "L'auteur a renvoyé ce contenu depuis que vous l'avez ouvert. Relisez-le avant de décider.",
+    "sienne": "Vous avez partagé ce contenu : une autre personne doit le relire.",
+    "incomplet": "Cochez les quatre points avant de publier. Une ligne fausse empêche aussi de publier.",
+    "vide": "Ce jeu n'a pas de version relue à montrer.",
+    "suivant": "Voir les autres contenus"
+  },
+  "AdmModele": {
+    "ongletTitre": "Régler un modèle",
+    "retour": "Retour : les jeux",
+    "version": "Modèle de jeu, version {n}",
+    "sansVersion": "Modèle de jeu, aucune version en service",
+    "desactive": "Ce modèle est désactivé : ses jeux ne sont plus proposés aux enseignants ni aux élèves.",
+    "brouillonOuvert": "Vous modifiez le brouillon de la version {n}. Personne d''autre ne le voit.",
+    "lettres": "Longueur des mots, 4e année",
+    "nLettres": "{n} lettres",
+    "mots": "Nombre de mots",
+    "diagonales": "Mots en diagonale",
+    "diagonalesDetail": "À partir de la 5e année",
+    "indice": "Indice après 20 secondes",
+    "voix": "Lecture à voix haute",
+    "enregistrer": "Enregistrer un brouillon",
+    "mettreEnService": "Mettre en service",
+    "pareil": "Rien n'a changé : ces réglages sont déjà en service.",
+    "sansReglage": "Ce modèle n'a pas encore de réglage. Il se joue avec son contenu.",
+    "faits": {
+      "brouillon": "Le brouillon de la version {n} est enregistré.",
+      "enService": "La version {n} est en service.",
+      "actif": "Le modèle est de nouveau proposé.",
+      "desactive": "Le modèle est retiré partout."
+    },
+    "moteur": "Chaque nouveau jeu garde le numéro de sa version. Le moteur de jeux n'applique pas encore ces réglages.",
+    "apercu": "Aperçu",
+    "testezMots": "Testez avec les 12 mots de la forêt.",
+    "testez": "Essayez-le comme un élève.",
+    "sansEssai": "Ce jeu se prépare : il ne se joue pas encore.",
+    "jouer": "Jouer",
+    "versions": "Versions",
+    "nVersion": "Version {n}",
+    "etats": {
+      "en_service": "En service",
+      "brouillon": "Brouillon"
+    },
+    "revenir": "Revenir",
+    "revenirA": "Revenir à la version {n}",
+    "change": "Les versions ont changé depuis. Rechargez la page.",
+    "retirer": "Retirer partout",
+    "retirerTexte": "Les jeux « {nom} » ne seront plus proposés. Rien n''est effacé.",
+    "remettre": "Remettre en place",
+    "remettreTexte": "Les jeux « {nom} » seront de nouveau proposés, comme avant.",
+    "desactiver": "Désactiver le modèle",
+    "reactiver": "Réactiver le modèle",
+    "deja": "C'est déjà fait par quelqu'un d'autre."
+  },
+  "AdmTournoi": {
+    "ongletTitre": "Créer un tournoi",
+    "retour": "Retour : les tournois",
+    "titre": "Créer un tournoi",
+    "nom": "Nom",
+    "nomPropose": "Tournoi {voyelle, select, oui {d''} other {de }}{mois} : {jeu}",
+    "jeu": "Jeu",
+    "sansJeu": "Aucun jeu d'Architect n'est prêt pour cette année.",
+    "pourQui": "Pour qui ?",
+    "annee": "Année",
+    "nieme": "{n}e",
+    "debut": "Début",
+    "finale": "Finale",
+    "recompense": "Récompense",
+    "badge": "Badge et titre",
+    "badgeDetail": "Ouvert à tous",
+    "bourse": "Bourse",
+    "bourseDetail": "Bloquée : avis juridique manquant",
+    "impossible": "Impossible de lancer.",
+    "avis": "Une bourse demande l'avis écrit du juriste, le règlement du concours et l'accord des parents.",
+    "programmer": "Programmer le tournoi",
+    "controles": "Contrôles automatiques",
+    "controle": {
+      "pseudos": "Pseudos seulement",
+      "ligues": "Ligues par année",
+      "parties": "5 meilleures parties comptées",
+      "grille": "Même grille pour les finalistes",
+      "personne": "Résultats vérifiés par une personne"
+    },
+    "toujours": "Ces contrôles protègent les élèves : ils sont toujours en service.",
+    "erreurs": {
+      "nom": "Donnez un nom au tournoi.",
+      "jeu": "Choisissez un autre jeu : celui-ci n'est pas prêt pour cette année.",
+      "date": "Écrivez une date comme « 4 janvier 2027 ».",
+      "passe": "Cette date est passée.",
+      "ordre": "La finale doit venir après le début.",
+      "loin": "Un tournoi dure un an au plus."
+    }
+  },
+  "AdmScores": {
+    "ongletTitre": "Scores d'un tournoi",
+    "retour": "Retour : les tournois",
+    "etats": {
+      "brouillon": "Brouillon, du {debut} au {fin}",
+      "programme": "Commence le {debut}, finit le {fin}",
+      "ouvert": "En cours, jusqu''au {fin}",
+      "termine": "Terminé le {fin}"
+    },
+    "regle": "Un score accepté reste au classement. Un score refusé en sort. Vous pouvez lever un refus jusqu'à la fin.",
+    "regleFin": "Un titre est donné quand chaque finaliste a été vu. Votre décision est définitive.",
+    "rien": "Aucun score à vérifier pour le moment.",
+    "ligue": "Ligue de {n, plural, one {#re} other {#e}} année",
+    "controle": {
+      "ok": "À valider",
+      "a_verifier": "À vérifier",
+      "valide": "Validé",
+      "refuse": "Refusé"
+    },
+    "raisons": {
+      "score_inhabituel": "score inhabituel",
+      "double_compte": "double compte possible"
+    },
+    "place": "{rang, plural, one {#er} other {#e}}, {points, plural, one {# point} other {# points}}",
+    "sansPlace": "hors des 50 premiers",
+    "finaliste": "finaliste",
+    "gestes": {
+      "valide": "Valider {pseudo}",
+      "refuse": "Refuser {pseudo}"
+    },
+    "lever": "Lever le refus de {pseudo}",
+    "fait": {
+      "valide": "Le score est accepté.",
+      "refuse": "Le score est refusé."
+    },
+    "deja": "Quelqu'un d'autre a déjà décidé. Rechargez la page."
+  },
+  "AdmSupport": {
+    "ongletTitre": "Support",
+    "titre": "Support",
+    "ouvertes": "{n, plural, =0 {Aucune demande ouverte} one {# demande ouverte} other {# demandes ouvertes}}",
+    "etats": {
+      "urgent": "Urgent",
+      "nouveau": "Nouveau",
+      "en_cours": "En cours",
+      "clos": "Close"
+    },
+    "roles": {
+      "enseignant": "{nom}, enseignant",
+      "direction": "{nom}, direction",
+      "parent": "{nom}, parent"
+    },
+    "fiche": "Fiche : {note}",
+    "reponse": "Réponse",
+    "reponseVide": "Écrivez votre réponse.",
+    "envoyer": "Envoyer",
+    "voirFiche": "Voir la fiche",
+    "clore": "Clore",
+    "rouvrir": "Rouvrir la demande",
+    "envoye": "Votre réponse est gardée ici et part par courriel.",
+    "fait": {
+      "clos": "La demande est close.",
+      "en_cours": "La demande est rouverte."
+    },
+    "entreTemps": "Quelqu'un d'autre vient de clore cette demande. Votre réponse n'est pas partie.",
+    "deja": "C'est déjà fait par quelqu'un d'autre.",
+    "echec": "Le dernier courriel de réponse n'est pas parti : répondez de nouveau.",
+    "equipe": "Équipe Architect",
+    "closes": "Demandes closes",
+    "aucune": "Tout est répondu.",
+    "aucuneClose": "Aucune demande close.",
+    "voirCloses": "Voir les demandes closes",
+    "voirOuvertes": "Voir les demandes ouvertes"
+  },
+  "AdmAnnonces": {
+    "ongletTitre": "Annonces",
+    "titre": "Annonces",
+    "message": "Message",
+    "qui": "Qui le voit ?",
+    "publics": {
+      "enseignants": "Enseignants",
+      "parents": "Parents",
+      "ecoles": "Écoles",
+      "eleves": "Élèves"
+    },
+    "commerciale": "C'est une annonce commerciale",
+    "du": "Du",
+    "au": "Au",
+    "programmer": "Programmer",
+    "apercu": "Aperçu",
+    "apercuVide": "Votre message s'affiche ici.",
+    "regle": "Aucune annonce commerciale ne peut viser les élèves.",
+    "affichage": "L'affichage dans les espaces n'est pas encore relié : une annonce programmée est gardée, mais personne ne la voit.",
+    "interdite": "Cette annonce parle de vente ou de prix : elle ne peut pas viser les élèves. Décochez « Élèves » ou changez le message.",
+    "erreurs": {
+      "message": "Écrivez un message de trois lettres ou plus.",
+      "publics": "Choisissez au moins un public.",
+      "date": "Écrivez une date comme « 2 janvier 2027 ».",
+      "ordre": "La fin doit venir après le début, et après aujourd'hui."
+    },
+    "faite": "L'annonce est programmée.",
+    "programmees": "Annonces programmées",
+    "aucune": "Aucune annonce programmée.",
+    "periode": "Du {du} au {au}",
+    "estCommerciale": "Commerciale",
+    "retirer": "Retirer",
+    "confirmerRetrait": "Oui, retirer",
+    "retiree": "L'annonce est retirée.",
+    "deja": "Elle est déjà retirée."
   }
 }

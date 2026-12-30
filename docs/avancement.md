@@ -14,7 +14,7 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - [x] Enseignant B : 12 écrans, fidèles à toutes les largeurs. PrfExport et PrfExportOk attendent la fabrique de fichiers de `ia`
   - [x] Élève : 10 écrans et la vraie route de Monde. Les jeux, la maison, l'équipe et les tournois restent à `jeux`
   - [x] Administration A : vue d'ensemble, utilisateurs, écoles, paiements, journal, fiches et équipe. AdmPaiement attend le remboursement de `paiement`
-  - [ ] Administration B : AdminContenus, AdmRelecture, AdminJeux, AdmModele, AdminTournois, AdmTournoi, AdmSupport, AdmAnnonces. Leurs entrées de menu répondent « page introuvable » d'ici là. `lireRangees` et `Admin` (`vue`) attendent leurs trois listes
+  - [x] Administration B : contenus, relecture, modèles, tournois, scores, support et annonces
   - Écrans confiés à d'autres phases : moteur IA côté enseignant et AdminIA à `ia` ; abonnements, EcoCarte et EcoPaye à `paiement`
 - [ ] 4. Jeux (agent `jeux`)
 - [ ] 5. IA et exports (agent `ia`)
@@ -89,8 +89,14 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `donnees` : l'élève ne peut écrire ni `play_time` (minutes de leçon) ni `student_badges`. À régler avec `jeux`.
 - `jeux` : `PageEleve`, `useReglages()`, `?defi=` et `?jeu=`, `peutJouer` avant chaque partie.
 
+- `design` : une bande d'annonce dans `CoqueEspace`, avec une lecture par public. Sans elle, une annonce programmée ne s'affiche nulle part, et AdmAnnonces le dit.
+- `jeux` : appliquer les réglages de `game_template_versions` (aujourd'hui, seul « mots » en a). Prévenir l'élève et le parent d'un score refusé, et ouvrir une contestation (`appeals`, aucun écran ne l'écrit).
+- `donnees` : réserver un modèle à un niveau (colonne manquante) ; droit de l'équipe d'écrire une notification.
+- Aucun écran n'enregistre un avis juridique : une bourse est toujours refusée.
+- « Écrire » dans AdmFiche ouvre le support sans viser la personne. Un document déjà fabriqué reste téléchargeable après la désactivation de son modèle.
+
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.
 
 ## Suite
-Administration B, puis phases 4 à 8.
+Phases 4 (`jeux`) et 5 (`ia`) en cours, deux agents au plus, puis 6 à 8.

@@ -118,6 +118,6 @@ describe("listes", () => {
 
 it("par la vraie action, une liste fermée au rôle ne répond pas", async () => {
   const { v } = await equipeConnectee(m.courriel("relecture"));
-  for (const vue of ["users", "schools", "pay", "log"]) expect((await v.action(chercher, { vue, q: "essai" })).reponse).toEqual({ etat: "ok", donnees: { etat: "ferme" } });
-  expect((await v.action(chercher, { vue: "chal", q: "essai" })).reponse).toMatchObject({ etat: "invalide" });
+  for (const vue of ["users", "schools", "games", "chal", "pay", "log"]) expect((await v.action(chercher, { vue, q: "essai" })).reponse).toEqual({ etat: "ok", donnees: { etat: "ferme" } });
+  expect((await v.action(chercher, { vue: "ai", q: "essai" })).reponse).toMatchObject({ etat: "invalide" });
 });

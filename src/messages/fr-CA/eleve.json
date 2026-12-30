@@ -111,6 +111,7 @@
     "resultat": "C'est fait. Ton meilleur résultat : {points} points sur {sur}.",
     "ferme": "Ce défi est fini.",
     "epuise": "Tu as fait tous tes essais.",
+    "enPause": "Ce jeu est en pause. Tu pourras le faire plus tard.",
     "ecrire": "{de} te dira en classe où écrire ton texte.",
     "ecrireSansNom": "Demande en classe où écrire ton texte.",
     "relire": "Relire la leçon",

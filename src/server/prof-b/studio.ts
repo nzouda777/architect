@@ -6,6 +6,7 @@ import { MODELES_STUDIO, type LigneStudio, type ModeleStudio } from "@/jeux/cont
 import { SCHEMAS } from "@/jeux/contenu/schemas";
 import { construire, relire } from "@/jeux/contenu/studio";
 import { t, uuidV7, type Tx } from "@/server/db";
+import { estActif, modelesActifs } from "@/server/modeles";
 import { courte, type MaClasse, type Qui } from "@/server/prof-a/commun";
 import { estPartage } from "./biblio";
 
@@ -15,8 +16,10 @@ const LIGNES_VIDES = 4;
 const minutes = (lignes: number) => Math.max(2, Math.round((lignes * 40) / 60));
 
 export async function ouvrirStudio(tx: Tx, qui: Qui, classe: MaClasse | undefined, jeu: string | undefined): Promise<StudioVue | null> {
-  const base = { classe: classe ? courte(classe) : null };
-  if (!jeu) return { ...base, jeu: null, modele: "paires", titre: "", matiere: "francais", lignes: Array.from({ length: LIGNES_VIDES }, () => ({ mot: "", indice: "" })) };
+  const actifs = await modelesActifs(tx);
+  const modeles = MODELES_STUDIO.filter((m) => actifs.includes(m));
+  const base = { classe: classe ? courte(classe) : null, modeles };
+  if (!jeu) return { ...base, jeu: null, modele: modeles[0] ?? "paires", titre: "", matiere: "francais", lignes: Array.from({ length: LIGNES_VIDES }, () => ({ mot: "", indice: "" })) };
   const [g] = await tx.select({ titre: t.games.title, modele: t.games.templateSlug, matiere: t.games.subject }).from(t.games).where(and(eq(t.games.id, jeu), eq(t.games.ownerId, qui.userId), isNull(t.games.deletedAt)));
   if (!g || !estStudio(g.modele)) return null;
   const [v] = await tx.select({ id: t.gameVersions.id }).from(t.gameVersions).where(eq(t.gameVersions.gameId, jeu)).orderBy(desc(t.gameVersions.version)).limit(1);
@@ -36,9 +39,10 @@ export interface JeuVoulu {
 /**
  * Enregistre un jeu fait à la main. L'enseignant l'a écrit lui-même : sa version est validée par lui.
  * Un jeu rouvert reçoit une nouvelle version ; les parties déjà jouées gardent la leur. S'il est dans la bibliothèque,
- * c'est un nouveau jeu : rien de ce que les autres voient ne change sans relecture.
+ * c'est un nouveau jeu : rien de ce que les autres voient ne change sans relecture. `null` : ce modèle est retiré.
  */
-export async function garder(tx: Tx, qui: Qui, d: JeuVoulu): Promise<string> {
+export async function garder(tx: Tx, qui: Qui, d: JeuVoulu): Promise<string | null> {
+  if (!(await estActif(tx, d.modele))) return null;
   const [modele] = await tx.select({ id: t.gameTemplateVersions.id }).from(t.gameTemplateVersions).where(and(eq(t.gameTemplateVersions.templateSlug, d.modele), eq(t.gameTemplateVersions.status, "en_service")));
   const [ancien] = d.jeu ? await tx.select({ id: t.games.id }).from(t.games).where(and(eq(t.games.id, d.jeu), eq(t.games.ownerId, qui.userId), eq(t.games.templateSlug, d.modele), isNull(t.games.deletedAt))).for("update") : [];
   const garde = ancien && !(await estPartage(tx, ancien.id)) ? ancien.id : null;

@@ -4,7 +4,7 @@ import type { MaterielVue } from "@/ecrans/prof-b/PrfMateriel/PrfMateriel";
 import { jourMoisIso } from "@/i18n/dates-prof";
 import { t, type Tx } from "@/server/db";
 import { courte, elevesDe, type MaClasse, type Qui } from "@/server/prof-a/commun";
-import { versionRelue } from "./biblio";
+import { montrable } from "./biblio";
 import { lundiPropose, semaine } from "./plan";
 
 export async function lireMateriel(tx: Tx, qui: Qui, classes: readonly MaClasse[], classe: MaClasse | undefined, maintenant: Date): Promise<MaterielVue> {
@@ -12,7 +12,7 @@ export async function lireMateriel(tx: Tx, qui: Qui, classes: readonly MaClasse[
   const jeux = await tx
     .select({ id: t.games.id, titre: t.games.title })
     .from(t.games)
-    .where(and(inArray(t.games.templateSlug, ["cartes", "paires"]), eq(t.games.status, "pret"), isNull(t.games.deletedAt), versionRelue(tx), or(eq(t.games.ownerId, qui.userId), isNull(t.games.ownerId))))
+    .where(and(inArray(t.games.templateSlug, ["cartes", "paires"]), eq(t.games.status, "pret"), isNull(t.games.deletedAt), montrable(tx), or(eq(t.games.ownerId, qui.userId), isNull(t.games.ownerId))))
     .orderBy(sql`${t.games.ownerId} is null`, desc(t.games.updatedAt), asc(t.games.title))
     .limit(100);
   return {

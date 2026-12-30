@@ -12,16 +12,20 @@ export const ROLES_PAR_ECRAN = {
   AdminEcoles: ["administration", "support", "finance"],
   AdmEcole: ["administration", "support", "finance"],
   AdminJeux: ["administration"],
+  AdmModele: ["administration"],
   AdminContenus: ["administration", "relecture"],
+  AdmRelecture: ["administration", "relecture"],
   AdminIA: ["administration", "relecture"],
   AdminTournois: ["administration"],
+  AdmTournoi: ["administration"],
+  AdmScores: ["administration"],
   AdminPaiements: ["administration", "support", "finance"],
   AdmPaiement: ["administration", "support", "finance"],
   AdmSupport: ["administration", "support"],
   AdmAnnonces: ["administration"],
   AdmEquipe: ["administration"],
   AdminJournal: ["administration"],
-} as const satisfies Record<EntreeAdministration | "AdmFiche" | "AdmEcole" | "AdmPaiement", readonly Role[]>;
+} as const satisfies Record<EntreeAdministration | "AdmFiche" | "AdmEcole" | "AdmPaiement" | "AdmRelecture" | "AdmModele" | "AdmTournoi" | "AdmScores", readonly Role[]>;
 export type EcranAdmin = keyof typeof ROLES_PAR_ECRAN;
 
 /** Gestes réservés à certains rôles, à l'intérieur d'un écran que d'autres peuvent lire. */
@@ -35,6 +39,12 @@ export const ROLES_PAR_GESTE = {
   prolonger: ["administration"],
   envoyerFacture: ["administration", "finance"],
   rembourser: ["administration", "finance"],
+  relireContenu: ["administration", "relecture"],
+  reglerModele: ["administration"],
+  creerTournoi: ["administration"],
+  verifierScore: ["administration"],
+  repondreSupport: ["administration", "support"],
+  programmerAnnonce: ["administration"],
 } as const satisfies Record<string, readonly Role[]>;
 export type GesteAdmin = keyof typeof ROLES_PAR_GESTE;
 

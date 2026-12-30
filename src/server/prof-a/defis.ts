@@ -9,6 +9,7 @@ import { ajouterJours, aToronto, echeance, ecrireJour, ecrireMoment, heureCourte
 import { initiales } from "@/i18n/initiales";
 import { messages } from "@/messages";
 import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
+import { modeleActif } from "@/server/modeles";
 import { elevesSousMoitie } from "./classes";
 import { avancements, choisir, complet, courte, elevesDe, etatReel, travauxEnAttente, type EtatDefi, type MaClasse, type Qui } from "./commun";
 
@@ -18,7 +19,8 @@ const avis = createTranslator({ locale: "fr-CA", messages, namespace: "prof-a.av
 
 /** Une partie d'élève demande une version relue par une personne. */
 const versionValidee = (tx: Tx) => exists(tx.select({ n: sql`1` }).from(t.gameVersions).where(and(eq(t.gameVersions.gameId, t.games.id), isNotNull(t.gameVersions.validatedAt))));
-const pret = (tx: Tx) => and(eq(t.games.status, "pret"), isNull(t.games.deletedAt), versionValidee(tx));
+const relu = (tx: Tx) => and(eq(t.games.status, "pret"), isNull(t.games.deletedAt), versionValidee(tx));
+const pret = (tx: Tx) => and(relu(tx), modeleActif(tx));
 
 export interface Jeu {
   id: string;
@@ -27,8 +29,11 @@ export interface Jeu {
   minutes: number;
   notion: string | null;
 }
-/** Mes jeux d'abord, les plus récents en tête, puis ceux d'Architect. `titre` : celui du dernier défi donné avec ce jeu. */
-export async function jeuxPrets(tx: Tx, qui: Qui, annee: number | null, aussi?: string): Promise<Jeu[]> {
+/**
+ * Mes jeux d'abord, les plus récents en tête, puis ceux d'Architect. `titre` : celui du dernier défi donné avec ce jeu.
+ * `garde` : le jeu d'un défi déjà donné. Il reste dans la liste même si son modèle est retiré : les dates du défi se changent encore.
+ */
+export async function jeuxPrets(tx: Tx, qui: Qui, annee: number | null, aussi?: string, garde?: string | null): Promise<Jeu[]> {
   const l = await tx
     .select({
       id: t.games.id,
@@ -38,7 +43,7 @@ export async function jeuxPrets(tx: Tx, qui: Qui, annee: number | null, aussi?: 
       titre: sql<string | null>`(select a.title from ${t.assignments} a where a.game_id = ${complet(t.games.id)} and a.created_by = ${qui.userId} and a.deleted_at is null and a.kind = 'defi' order by a.created_at desc, a.id desc limit 1)`,
     })
     .from(t.games)
-    .where(and(pret(tx), or(eq(t.games.ownerId, qui.userId), aussi ? eq(t.games.id, aussi) : undefined, and(isNull(t.games.ownerId), annee ? or(isNull(t.games.grade), eq(t.games.grade, annee)) : undefined))))
+    .where(and(garde ? or(pret(tx), and(relu(tx), eq(t.games.id, garde))) : pret(tx), or(eq(t.games.ownerId, qui.userId), aussi ? eq(t.games.id, aussi) : undefined, and(isNull(t.games.ownerId), annee ? or(isNull(t.games.grade), eq(t.games.grade, annee)) : undefined))))
     .orderBy(sql`${t.games.ownerId} is null`, desc(t.games.updatedAt), asc(t.games.title))
     .limit(150);
   return l.map((j) => ({ ...j, titre: j.titre ?? j.nom, minutes: j.minutes ?? 0 }));
@@ -133,7 +138,7 @@ export async function formulaireDefi(tx: Tx, qui: Qui, classes: readonly MaClass
   const classe = choisir(classes, defi?.classId ?? r.classe);
   if (!classe) return null;
   const eleves = await elevesDe(tx, classe.id);
-  const jeux = await jeuxPrets(tx, qui, classe.annee, defi?.gameId ?? r.jeu);
+  const jeux = await jeuxPrets(tx, qui, classe.annee, defi?.gameId ?? r.jeu, defi?.gameId);
   const membres = await tx
     .select({ id: t.classGroups.id, nom: t.classGroups.name, eleve: t.classGroupMembers.studentId })
     .from(t.classGroups)

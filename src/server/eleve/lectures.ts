@@ -18,8 +18,9 @@ import { jourPasse, jourPasseTitre } from "@/i18n/jours-passes";
 import { route } from "@/routes";
 import { t, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
+import { estActif } from "@/server/modeles";
 import { etatReel } from "@/server/prof-a/commun";
-import { jeuContient, versionRelue } from "@/server/prof-b/biblio";
+import { jeuContient, montrable } from "@/server/prof-b/biblio";
 import { contient, decouper, motsCherches } from "@/server/prof-b/mots";
 import { lireClasses, lireEleve, mesDefis, texteEleve as texte, type Qui } from "./commun";
 import { lireBriques } from "./niveau";
@@ -137,6 +138,7 @@ export async function lireDefi(tx: Tx, qui: Qui, id: string): Promise<DonneesDef
   const [faits] = await tx.select({ n: sql<number>`count(*)::int` }).from(t.attempts).where(and(eq(t.attempts.assignmentId, id), eq(t.attempts.studentId, qui.eleveId)));
   const [travail] = await tx.select({ id: t.submissions.id }).from(t.submissions).where(and(eq(t.submissions.assignmentId, id), eq(t.submissions.studentId, qui.eleveId))).orderBy(desc(t.submissions.version)).limit(1);
   const ecrit = d.genre === "texte";
+  const enPause = d.modele !== null && !(await estActif(tx, d.modele));
   return {
     eleve: await lireEleve(tx, qui),
     titre: d.titre,
@@ -151,7 +153,8 @@ export async function lireDefi(tx: Tx, qui: Qui, id: string): Promise<DonneesDef
     ferme: etatReel(d, ici) !== "ouvert",
     ecrit: ecrit ? { travail: travail?.id ?? null } : null,
     lecon: d.lecon,
-    jeu: d.modele ? cheminJeu(d.modele, { defi: id }) : null,
+    jeu: d.modele && !enPause ? cheminJeu(d.modele, { defi: id }) : null,
+    enPause,
   };
 }
 
@@ -242,7 +245,7 @@ export const jeuxOuverts = (tx: Tx, annee: number) =>
   and(
     eq(t.games.status, "pret"),
     isNull(t.games.deletedAt),
-    versionRelue(tx),
+    montrable(tx),
     or(isNull(t.games.grade), between(t.games.grade, annee - 1, annee + 1)),
     or(isNull(t.games.ownerId), inArray(t.games.id, tx.select({ id: t.libraryItems.gameId }).from(t.libraryItems).where(eq(t.libraryItems.status, "publie")))),
   );
