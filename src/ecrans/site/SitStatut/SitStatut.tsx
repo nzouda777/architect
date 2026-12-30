@@ -14,7 +14,8 @@ export interface Incident {
 export interface Statut {
   verifieLe: Date;
   services: { nom: NomService; etat: EtatService }[];
-  incidents: Incident[];
+  /** `null` : la liste n'a pas pu être lue. */
+  incidents: Incident[] | null;
 }
 
 const TONS: Record<EtatService, Ton> = { en_service: "reussite", ralenti: "attente", en_panne: "alerte", inconnu: "neutre" };
@@ -63,8 +64,8 @@ export function SitStatut({ statut, exemple }: { statut: Statut; exemple?: boole
         </Carte>
         <h2 className={css.incidents}>{t("incidents")}</h2>
         <div>
-          {statut.incidents.length === 0 ? <Texte>{t("aucun")}</Texte> : null}
-          {statut.incidents.map((i, n) => (
+          {statut.incidents?.length ? null : <Texte>{t(statut.incidents ? "aucun" : "illisibles")}</Texte>}
+          {statut.incidents?.map((i, n) => (
             <Ligne key={i.debut.getTime()} premiere={n === 0} droite={<Etiquette ton={i.fin ? "neutre" : "attente"}>{t(i.fin ? "resolu" : "enCours")}</Etiquette>}>
               <TitreDetail titre={t("incident", { date: dateLongue(i.debut, false), titre: i.titre.charAt(0).toLowerCase() + i.titre.slice(1) })} detail={duree(i)} />
             </Ligne>

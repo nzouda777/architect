@@ -680,7 +680,8 @@
     "resolu": "Résolu",
     "enCours": "En cours",
     "duree": "Résolu en {minutes, plural, one {# minute} other {# minutes}}",
-    "dureeHeures": "Résolu en {heures, plural, one {# heure} other {# heures}}"
+    "dureeHeures": "Résolu en {heures, plural, one {# heure} other {# heures}}",
+    "illisibles": "La liste des incidents ne répond pas en ce moment."
   },
   "EcoDevis": {
     "ongletTitre": "Demander une soumission",

@@ -1,6 +1,6 @@
 import "server-only";
 import { desc, eq } from "drizzle-orm";
-import type { EtatService, Incident, NomService } from "@/ecrans/site/SitStatut/SitStatut";
+import type { EtatService, NomService, Statut } from "@/ecrans/site/SitStatut/SitStatut";
 import { sansIdentite, t } from "@/server/db";
 import { reseauBloque } from "@/server/securite/limiter";
 
@@ -11,13 +11,6 @@ export const SERVICES: readonly NomService[] = ["jeux", "ia", "connexion", "paie
 export const FRAICHEUR_MS = 15 * 60_000;
 const LENT_MS = 1500;
 const ATTENTE_MS = 4000;
-
-export interface StatutMesure {
-  verifieLe: Date;
-  services: { nom: NomService; etat: EtatService }[];
-  /** `null` : la liste n'a pas pu être lue. */
-  incidents: Incident[] | null;
-}
 
 async function limiterAttente<T>(f: () => Promise<T>): Promise<T> {
   let minuterie: NodeJS.Timeout | undefined;
@@ -50,7 +43,7 @@ export function etatDuReleve(r: Releve | undefined, instant: number): EtatServic
   return age >= -60_000 && age <= FRAICHEUR_MS ? r.status : "inconnu";
 }
 
-async function relever(): Promise<StatutMesure> {
+async function relever(): Promise<Statut> {
   const [jeux, connexion, lus] = await Promise.all([
     mesurer(() => sansIdentite((tx) => tx.select({ jeu: t.gameTemplates.slug }).from(t.gameTemplates).limit(1))),
     // La même lecture que fait chaque demande de lien : la base des connexions répond-elle ?
@@ -70,9 +63,9 @@ async function relever(): Promise<StatutMesure> {
 }
 
 const DUREE_MEMOIRE_MS = 30_000;
-let memoire: { jusqua: number; statut: Promise<StatutMesure> } | undefined;
+let memoire: { jusqua: number; statut: Promise<Statut> } | undefined;
 /** Au plus une mesure toutes les 30 secondes : une foule sur cette page pendant une panne n'aggrave pas la panne. */
-export function lireStatut(): Promise<StatutMesure> {
+export function lireStatut(): Promise<Statut> {
   if (!memoire || memoire.jusqua < Date.now()) memoire = { jusqua: Date.now() + DUREE_MEMOIRE_MS, statut: relever() };
   return memoire.statut;
 }

@@ -56,6 +56,8 @@ export const demanderInscription = definirAction({
   limite: { interne: "compte.inscription" },
   operation: async ({ entree, visite, ensuite }) => {
     if (await pieger(visite, entree[CHAMP_PIEGE])) return { etat: "envoye" as const };
+    // La page relit cette adresse : après un refus ou un rechargement, elle sait de quel essai il s'agit.
+    await garderCourriel(entree.courriel);
     // Le nom n'est pas demandé ici : la personne l'écrit dans son compte.
     const r = await demanderLien(visite, { courriel: entree.courriel, voulu: "enseignant", inscription: { nom: "", espace: "enseignant" } });
     if (r.etat === "bloque") return versPage(CHEMINS.pause);
