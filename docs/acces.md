@@ -130,6 +130,17 @@ APP_URL=http://localhost:3100 pnpm e2e
 
 `suspendreCompte` (`src/server/actions/suspension.ts`) : administration, motif, code récent. Les sessions et l'appareil familial se ferment dans la même transaction. Pour un membre de l'équipe, la réponse est `equipe` : son rôle se retire d'abord. La base refuse toute autre voie (`docs/base.md`).
 
+## Premier administrateur, en production
+
+À faire une seule fois, par le propriétaire, depuis son ordinateur, après `pnpm db:migrate` :
+1. Mets `DATABASE_URL_DIRECT` (l'adresse de migration) dans la session du terminal, sans la coller dans un fichier du projet.
+2. Lance `pnpm admin:premier`. La commande dit « EN LIGNE » ou « cet ordinateur », demande le courriel, le nom, puis « OUI ».
+3. Ouvre `/connexion`, demande un lien, puis pose l'application d'authentification. Garde les dix codes de secours.
+
+Elle refuse s'il existe déjà un administrateur, ne montre aucun secret et écrit `premier_administrateur` au journal, sans courriel. Un compte existant perd ses sessions et son ancienne application. Aucune route ne fait cela. Les autres membres s'invitent dans AdmEquipe.
+
+Si le seul administrateur perd son application et ses codes : personne ne peut le remplacer par l'application. Retirer son rôle en base (`staff_roles.revoked_at`), puis relancer la commande.
+
 ## Mode entretien
 
 - L'administration le pose et le retire avec l'action `reglerEntretien` (`src/server/actions/entretien.ts`), qui demande un code récent et s'écrit au journal. En secours : `pnpm securite entretien oui` ou `non`. Les serveurs suivent en cinq secondes.
