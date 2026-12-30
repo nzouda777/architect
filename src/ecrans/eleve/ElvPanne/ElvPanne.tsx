@@ -5,9 +5,10 @@ import { route } from "@/routes";
 import { Bouton, BoutonLien, Carte, CoqueEleve, Rang, RondIcone, Texte } from "@/ui";
 import { Entete } from "../Entete";
 
-/** Une page absente, en panne ou pas encore construite, dite à un enfant. `reessayer` : refait la page en panne. */
-export function ElvPanne({ reessayer, bientot }: { reessayer?: () => void; bientot?: boolean }) {
-  const t = useTranslations(reessayer ? "eleve.ElvPanne" : bientot ? "eleve.ElvBientot" : "eleve.ElvAbsente");
+/** Une page absente, en panne ou pas encore construite, dite à un enfant. `reessayer` : refait la page en panne. `pause` : tout le service est en entretien. */
+export function ElvPanne({ reessayer: refaire, bientot, pause }: { reessayer?: () => void; bientot?: boolean; pause?: boolean }) {
+  const reessayer = pause ? () => window.location.reload() : refaire;
+  const t = useTranslations(pause ? "eleve.ElvEntretien" : reessayer ? "eleve.ElvPanne" : bientot ? "eleve.ElvBientot" : "eleve.ElvAbsente");
   return (
     <CoqueEleve sansEntete>
       <Entete titre={t("titre")} />
@@ -20,9 +21,11 @@ export function ElvPanne({ reessayer, bientot }: { reessayer?: () => void; bient
               {t("reessayer")}
             </Bouton>
           ) : null}
-          <BoutonLien variante={reessayer ? "s" : "y"} grand href={route("Monde")}>
-            {t("iles")}
-          </BoutonLien>
+          {pause ? null : (
+            <BoutonLien variante={reessayer ? "s" : "y"} grand href={route("Monde")}>
+              {t("iles")}
+            </BoutonLien>
+          )}
         </Rang>
       </Carte>
     </CoqueEleve>

@@ -5,7 +5,7 @@ import { definirPage } from "@/server/acces/cadre";
 
 export const metadata = titre("cpt", "Entrer");
 
-export default definirPage({ nom: "cpt.Entrer", acces: { genre: "public", raison: "Le jeton reste dans le navigateur : ouvrir cette page ne consomme rien" } }, () => (
+export default definirPage({ nom: "cpt.Entrer", acces: { genre: "public", raison: "Le jeton reste dans le navigateur : ouvrir cette page ne consomme rien" }, entretien: "L'équipe ouvre son lien ici" }, () => (
   <Textes lots={["cpt"]}>
     <Entrer />
   </Textes>

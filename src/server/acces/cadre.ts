@@ -2,11 +2,12 @@ import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { after, connection } from "next/server";
 import { notFound, redirect, unstable_rethrow } from "next/navigation";
-import type { ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 import { z } from "zod";
 import { avecAdulte, avecEleve, avecEquipe, t, type EspaceAdulte, type Tx } from "@/server/db";
 import { noterRefus } from "@/server/securite/alertes";
 import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
+import { enEntretien } from "@/server/securite/drapeaux";
 import { modeLocal, reglages } from "@/server/securite/env";
 import { limiter, type ActionLimitee, type Cles } from "@/server/securite/limiter";
 import { CHEMINS, cheminInterne } from "./chemins";
@@ -35,14 +36,19 @@ export type Qui<A extends Acces> = A extends { genre: "eleve" } ? Eleve : A exte
 type TxDe<A extends Acces> = A extends { genre: "eleve" | "adulte" | "equipe" | "connecte" } ? Tx : null;
 
 export type Refus = { etat: "session" | "refuse" | "verification" | "confirmation" };
-export type Reponse<R> = { etat: "ok"; donnees: R } | Refus | { etat: "invalide"; champs: Record<string, string> } | { etat: "bloque"; attendreSecondes: number } | { etat: "erreur"; numero: string };
+export type Reponse<R> = { etat: "ok"; donnees: R } | Refus | { etat: "invalide"; champs: Record<string, string> } | { etat: "bloque"; attendreSecondes: number } | { etat: "entretien" } | { etat: "erreur"; numero: string };
 
 export interface Ligne<A extends Acces> {
-  /** Champ ou paramètre qui porte l'identifiant (UUID). */
+  /** Champ ou paramètre qui porte l'identifiant. */
   champ: string;
+  /** Forme de l'identifiant. `slug` : clé courte d'une table de référence, comme `mots` pour un modèle de jeu. Par défaut, un UUID. */
+  cle?: "uuid" | "slug";
   /** Lu sous l'identité de la personne. `false` : l'objet n'existe pas pour elle. */
   droit: (tx: Tx, id: string, qui: Qui<A>) => Promise<boolean>;
 }
+
+const FORMES_CLE = { uuid: z.uuid(), slug: z.string().max(64).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) } as const;
+const lireCle = (l: { cle?: "uuid" | "slug" }, v: unknown) => FORMES_CLE[l.cle ?? "uuid"].safeParse(v);
 
 export const RECENSEMENT = Symbol.for("architect.acces");
 export interface Fiche {
@@ -53,8 +59,28 @@ export interface Fiche {
   limite: string | null;
   /** Route appelée par une machine : tâche planifiée ou message signé. */
   machine?: "tache" | "signature";
+  /** Reste ouverte pendant l'entretien : pourquoi. */
+  entretien?: string;
 }
 const recenser = <F extends object>(f: F, fiche: Fiche): F => Object.defineProperty(f, RECENSEMENT, { value: fiche });
+
+// ---------------------------------------------------------------- Mode entretien
+
+/**
+ * Le service est-il en pause pour cette demande ? Jamais pour :
+ * - une porte de l'équipe (`equipe`, `verification`) : c'est par là que le drapeau se retire. Son propre contrôle d'accès reste entier ;
+ * - une porte qui dit pourquoi elle reste ouverte (`entretien`) : connexion, déconnexion, état du service ;
+ * - un membre de l'équipe déjà entré, double vérification faite, où qu'il aille.
+ * Les portes de l'équipe ne lisent même pas le drapeau : une valeur abîmée ne peut pas l'enfermer dehors.
+ */
+async function enPause(d: { acces: Acces; entretien?: string }): Promise<boolean> {
+  if (d.acces.genre === "equipe" || d.acces.genre === "verification" || d.entretien) return false;
+  if (!(await enEntretien())) return false;
+  const s = await adulteCourant();
+  return !(s.etat === "ouverte" && s.adulte.roles.length > 0 && s.adulte.mfaLe !== null);
+}
+/** Durée conseillée avant de réessayer. */
+const PAUSE_SECONDES = 300;
 
 // ---------------------------------------------------------------- 1. Session et rôle
 
@@ -125,6 +151,8 @@ interface Commun<A extends Acces, S extends z.ZodType, R> {
   ligne?: Ligne<A>;
   /** Sans précision : 120 écritures par minute et par session. Obligatoire pour une action publique. */
   limite?: LimiteAction<z.output<S>, Qui<A>>;
+  /** La porte reste ouverte pendant l'entretien : dire pourquoi. Les portes de l'équipe et des machines le sont toujours. */
+  entretien?: string;
   operation: (c: Contexte<A, z.output<S>>) => Promise<R>;
   /** Actions sensibles : qui, quoi, motif, avant et après. */
   journal?: (c: { entree: z.output<S>; qui: Qui<A> }, resultat: R) => Trace | null;
@@ -135,9 +163,10 @@ const champsFaux = (e: z.ZodError): Record<string, string> => Object.fromEntries
 /** Clé de compteur d'une personne : sa session, sinon son réseau. */
 const cleSession = (qui: Eleve | Adulte | null, v: Visite) => (qui && "sessionId" in qui ? qui.sessionId : qui && "eleveId" in qui ? qui.eleveId : v.reseau.cle);
 
-async function executer<A extends Acces, S extends z.ZodType, R>(d: Commun<A, S, R>, brut: Record<string, unknown>, v: Visite, demande?: Request): Promise<Reponse<R>> {
+async function executer<A extends Acces, S extends z.ZodType, R>(d: Commun<A, S, R>, brut: Record<string, unknown>, v: Visite, demande?: Request, machine = false): Promise<Reponse<R>> {
   const suites: (() => Promise<void>)[] = [];
   try {
+    if (!machine && (await enPause(d))) return { etat: "entretien" };
     const session = await reconnaitre(d.acces, brut);
     if (!session.ok) {
       if (session.etat === "refuse") await noterRefus();
@@ -146,7 +175,7 @@ async function executer<A extends Acces, S extends z.ZodType, R>(d: Commun<A, S,
     const qui = session.qui as Qui<A>;
     const reponse = await sousIdentite(d.acces, session.qui, async (tx): Promise<Reponse<R>> => {
       if (d.ligne) {
-        const id = z.uuid().safeParse(brut[d.ligne.champ]);
+        const id = lireCle(d.ligne, brut[d.ligne.champ]);
         if (!tx || !id.success || !(await d.ligne.droit(tx, id.data, qui))) return { etat: "refuse" };
       }
       const lu = d.entree.safeParse(brut);
@@ -215,6 +244,16 @@ interface DefinitionAction<A extends Acces, S extends z.ZodType, R> extends Comm
   ecrans?: boolean;
 }
 const ECRANS: Partial<Record<Reponse<unknown>["etat"], string>> = { session: CHEMINS.sessionFermee, bloque: CHEMINS.pause, refuse: CHEMINS.refus, verification: CHEMINS.verification, confirmation: `${CHEMINS.verification}?confirmer=1` };
+/**
+ * L'écran d'un refus. Après son code, la personne revient à la page d'où elle vient : `x-chemin`, écrit par `proxy.ts`
+ * (une action est envoyée à l'adresse de sa page), et seulement si c'est un chemin de `src/routes.ts`. Rien n'est rejoué : elle refait son geste.
+ */
+function ecranDe(etat: Reponse<unknown>["etat"], v: Visite): string | null {
+  const ecran = ECRANS[etat] ?? null;
+  if (!ecran || (etat !== "verification" && etat !== "confirmation")) return ecran;
+  const suite = cheminInterne(v.entetes.get("x-chemin"));
+  return suite && suite !== CHEMINS.verification ? `${ecran}${ecran.includes("?") ? "&" : "?"}suite=${encodeURIComponent(suite)}` : ecran;
+}
 
 /** `D` : ce que l'opération peut rendre au composant, sans les départs vers une autre page. */
 export type ActionServeur<D> = (...args: unknown[]) => Promise<Reponse<D>>;
@@ -229,7 +268,7 @@ export function definirAction<A extends Acces, S extends z.ZodType, R>(d: Defini
     const v = await visiteCourante();
     if (!origineSure(v.entetes)) return { etat: "refuse" } as const;
     const r = await executer(d, enObjet(args.at(-1)), v);
-    const but = r.etat === "ok" ? chemin(r.donnees) : d.ecrans ? (ECRANS[r.etat] ?? null) : null;
+    const but = r.etat === "ok" ? chemin(r.donnees) : d.ecrans ? ecranDe(r.etat, v) : null;
     if (but) redirect(but);
     return r as Reponse<Exclude<R, VersPage>>;
   };
@@ -245,11 +284,12 @@ function enObjet(v: unknown): Record<string, unknown> {
   return v && typeof v === "object" && !Array.isArray(v) ? { ...v } : {};
 }
 
-const fiche = (sorte: Fiche["sorte"], d: { nom: string; acces: Acces; ligne?: unknown; limite?: { action: string } | { interne: string } }): Fiche => ({
+const fiche = (sorte: Fiche["sorte"], d: { nom: string; acces: Acces; ligne?: unknown; entretien?: string; limite?: { action: string } | { interne: string } }): Fiche => ({
   sorte,
   nom: d.nom,
   acces: d.acces,
   ligne: Boolean(d.ligne),
+  entretien: d.entretien,
   limite: d.limite ? ("action" in d.limite ? d.limite.action : d.limite.interne) : "ecriture",
 });
 
@@ -263,7 +303,7 @@ interface DefinitionRoute<A extends Acces, S extends z.ZodType, R> extends Commu
   /** Message signé d'un service (Stripe) : pas d'en-tête Origin. Contrôler la signature sur `texte` avant tout. */
   signature?: (demande: Request, texte: string) => Promise<boolean>;
 }
-const CODES: Record<Reponse<unknown>["etat"], number> = { ok: 200, session: 401, verification: 401, confirmation: 401, refuse: 404, invalide: 400, bloque: 429, erreur: 500 };
+const CODES: Record<Reponse<unknown>["etat"], number> = { ok: 200, session: 401, verification: 401, confirmation: 401, refuse: 404, invalide: 400, bloque: 429, entretien: 503, erreur: 500 };
 const json = (corps: unknown, status: number, plus: Record<string, string> = {}) => Response.json(corps, { status, headers: { "cache-control": "no-store", ...plus } });
 
 /** Une route. L'opération rend des données (JSON) ou une `Response` complète. Objet interdit et objet absent : même 404. */
@@ -288,9 +328,9 @@ export function definirRoute<A extends Acces, S extends z.ZodType, R>(d: Definit
       }
     }
     const brut = { ...Object.fromEntries(new URL(demande.url).searchParams), ...corps, ...(await ctx.params) };
-    const r = await executer(d, brut, v, demande);
+    const r = await executer(d, brut, v, demande, Boolean(d.tache || d.signature));
     if (r.etat === "ok") return r.donnees instanceof Response ? r.donnees : json(r.donnees ?? null, 200);
-    return json(r.etat === "invalide" ? { etat: r.etat, champs: r.champs } : r, CODES[r.etat], r.etat === "bloque" ? { "retry-after": String(r.attendreSecondes) } : {});
+    return json(r.etat === "invalide" ? { etat: r.etat, champs: r.champs } : r, CODES[r.etat], r.etat === "bloque" ? { "retry-after": String(r.attendreSecondes) } : r.etat === "entretien" ? { "retry-after": String(PAUSE_SECONDES) } : {});
   };
   return recenser(route, { ...fiche("route", d), machine: d.tache ? "tache" : d.signature ? "signature" : undefined });
 }
@@ -338,6 +378,8 @@ export interface PropsPage {
 interface DefinitionPage<A extends Acces> {
   nom: string;
   acces: A;
+  /** La page reste ouverte pendant l'entretien : dire pourquoi. */
+  entretien?: string;
   /** Objet de l'adresse. Interdit ou absent : page introuvable. */
   ligne?: Ligne<A>;
 }
@@ -351,11 +393,18 @@ export interface ContextePage<A extends Acces> {
 }
 const simples = (o: Record<string, string | string[] | undefined>) => Object.fromEntries(Object.entries(o).flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : [])));
 
+/** Chargés seulement ici : ces écrans n'ont rien à faire dans une action. */
+async function ecranPause(eleve: boolean): Promise<ReactNode> {
+  if (eleve) return createElement((await import("@/ecrans/eleve/ElvPanne/ElvPanne")).ElvPanne, { pause: true });
+  return createElement((await import("@/ecrans/sys/SitPanne/SitPanne")).SitPanne);
+}
+
 /** Une page. Le contrôle se fait ici, pas dans `proxy.ts`. */
 export function definirPage<A extends Acces>(d: DefinitionPage<A>, rendu: (c: ContextePage<A>) => Promise<ReactNode> | ReactNode) {
   const page = async (props: PropsPage): Promise<ReactNode> => {
     await connection();
     const [visite, params, recherche] = [await visiteCourante(), simples(await props.params), simples(await props.searchParams)];
+    if (await enPause(d)) return ecranPause(d.acces.genre === "eleve");
     const s = await reconnaitre(d.acces, params);
     if (!s.ok) {
       if (s.etat === "refuse") await noterRefus();
@@ -364,12 +413,12 @@ export function definirPage<A extends Acces>(d: DefinitionPage<A>, rendu: (c: Co
         const suite = cheminInterne(visite.entetes.get("x-chemin"));
         redirect(suite ? `${CHEMINS.connexion}?suite=${encodeURIComponent(suite)}` : CHEMINS.connexion);
       }
-      redirect(ECRANS[s.etat] ?? CHEMINS.connexion);
+      redirect(ecranDe(s.etat, visite) ?? CHEMINS.connexion);
     }
     const lire = <T,>(faire: (tx: TxDe<A>) => Promise<T>) => sousIdentite(d.acces, s.qui, (tx) => faire(tx as TxDe<A>));
     if (d.ligne) {
       const { champ, droit } = d.ligne;
-      const id = z.uuid().safeParse(params[champ]);
+      const id = lireCle(d.ligne, params[champ]);
       if (!id.success || !(await sousIdentite(d.acces, s.qui, async (tx) => tx !== null && droit(tx, id.data, s.qui as Qui<A>)))) {
         await noterRefus();
         notFound();

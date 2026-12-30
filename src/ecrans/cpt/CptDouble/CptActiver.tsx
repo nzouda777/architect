@@ -12,13 +12,13 @@ import { CptDouble } from "./CptDouble";
 import css from "./CptDouble.module.css";
 
 /** Écran sans maquette : première connexion d'un membre de l'équipe. Le secret et les codes ne s'affichent qu'une fois. */
-export function CptActiver() {
+export function CptActiver({ suite: retour }: { suite?: string }) {
   const t = useTranslations("cpt.CptActiver");
   const message = useMessage();
   const { envoyer, enCours, reponse, donnees } = useEnvoi(preparerDouble);
   const [gardes, setGardes] = useState(false);
   const [suite, setSuite] = useState(false);
-  if (suite || (donnees && !("codes" in donnees))) return <CptDouble />;
+  if (suite || (donnees && !("codes" in donnees))) return <CptDouble suite={retour} />;
   return (
     <CarteCentree largeur={640}>
       <Rang>

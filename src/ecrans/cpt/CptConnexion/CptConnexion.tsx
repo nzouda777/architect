@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { route } from "@/routes";
 import { demanderConnexion, entrerParFournisseur } from "@/server/actions/cpt";
-import { Aller, Bouton, BoutonLien, CarteCentree, Champ, ChoixCartes, Rang, Texte, Titre } from "@/ui";
+import { Aller, Bouton, BoutonLien, CarteCentree, Champ, ChoixCartes, Note, Rang, Texte, Titre } from "@/ui";
 import css from "../commun.module.css";
 import { Piege, Souci } from "../Commun";
 import { useEnvoi, useMessage } from "../useEnvoi";
@@ -22,6 +22,7 @@ export function CptConnexion({
   refus,
   google = true,
   microsoft = true,
+  entretien,
 }: {
   profil?: Profil;
   courriels?: Courriels;
@@ -31,6 +32,8 @@ export function CptConnexion({
   /** Cachés tant que leurs clés manquent. */
   google?: boolean;
   microsoft?: boolean;
+  /** Le service est en pause : seule l'équipe entre. */
+  entretien?: boolean;
 }) {
   const t = useTranslations("cpt.CptConnexion");
   const message = useMessage();
@@ -43,6 +46,7 @@ export function CptConnexion({
   return (
     <CarteCentree largeur={640}>
       <Titre>{t("titre")}</Titre>
+      {entretien ? <Note icone="engrenage">{t("entretien")}</Note> : null}
       <ChoixCartes etiquette={t("profil")} options={options} valeur={profil} onChange={setProfil} />
       {refus ? <Souci>{t(`suiteGoogle.${refus}`)}</Souci> : null}
       {profil === "eleve" ? (

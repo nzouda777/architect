@@ -275,5 +275,10 @@
     "texte": "On le construit, brique par brique.",
     "reessayer": "Réessayer",
     "iles": "Retourner aux îles"
+  },
+  "ElvEntretien": {
+    "titre": "Architect fait une courte pause",
+    "texte": "Rien n'est perdu. Reviens dans quelques minutes.",
+    "reessayer": "Réessayer"
   }
 }

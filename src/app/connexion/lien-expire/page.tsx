@@ -5,7 +5,7 @@ import { definirPage } from "@/server/acces/cadre";
 
 export const metadata = titre("cpt", "CptExpire");
 
-export default definirPage({ nom: "cpt.CptExpire", acces: { genre: "public", raison: "Aucune donnée" } }, () => (
+export default definirPage({ nom: "cpt.CptExpire", acces: { genre: "public", raison: "Aucune donnée" }, entretien: "Un lien mort doit pouvoir être redemandé" }, () => (
   <Textes lots={["cpt"]}>
     <CptExpire />
   </Textes>

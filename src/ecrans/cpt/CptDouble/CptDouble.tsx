@@ -39,7 +39,7 @@ export function CptDouble({ code: depart = "", suite, confirmer }: { code?: stri
         </Bouton>
       </form>
       <Souci>{donnees?.etat === "faux" || reponse?.etat === "invalide" ? t("faux") : message(reponse)}</Souci>
-      <Lien href={`${route("CptDouble")}?secours=1`}>{t("sansTelephone")}</Lien>
+      <Lien href={`${route("CptDouble")}?secours=1${suite ? `&suite=${encodeURIComponent(suite)}` : ""}`}>{t("sansTelephone")}</Lien>
     </CarteCentree>
   );
 }

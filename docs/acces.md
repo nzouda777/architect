@@ -120,6 +120,35 @@ APP_URL=http://localhost:3100 pnpm e2e
 3. Révoque l'ancienne valeur chez le fournisseur.
 4. Note la date et la raison dans le registre.
 
+
+## Confirmation récente et clé d'une ligne
+
+- `recente: true` et `ecrans: true` : après son code, la personne revient à la page de départ. Le chemin vient de `x-chemin`, écrit par `proxy.ts`, et passe par `cheminInterne`. Le geste n'est jamais rejoué : elle le refait.
+- `ligne: { champ, cle: "slug", droit }` : pour un objet dont la clé est un mot court (`game_templates.slug`). Sans `cle`, un UUID est exigé.
+
+## Suspendre un compte
+
+`suspendreCompte` (`src/server/actions/suspension.ts`) : administration, motif, code récent. Les sessions et l'appareil familial se ferment dans la même transaction. Pour un membre de l'équipe, la réponse est `equipe` : son rôle se retire d'abord. La base refuse toute autre voie (`docs/base.md`).
+
+## Premier administrateur, en production
+
+À faire une seule fois, par le propriétaire, depuis son ordinateur, après `pnpm db:migrate` :
+1. Mets `DATABASE_URL_DIRECT` (l'adresse de migration) dans la session du terminal, sans la coller dans un fichier du projet.
+2. Lance `pnpm admin:premier`. La commande dit « EN LIGNE » ou « cet ordinateur », demande le courriel, le nom, puis « OUI ».
+3. Ouvre `/connexion`, demande un lien, puis pose l'application d'authentification. Garde les dix codes de secours.
+
+Elle refuse s'il existe déjà un administrateur, ne montre aucun secret et écrit `premier_administrateur` au journal, sans courriel. Un compte existant perd ses sessions et son ancienne application. Aucune route ne fait cela. Les autres membres s'invitent dans AdmEquipe.
+
+Si le seul administrateur perd son application et ses codes : personne ne peut le remplacer par l'application. Retirer son rôle en base (`staff_roles.revoked_at`), puis relancer la commande.
+
+## Mode entretien
+
+- L'administration le pose et le retire avec l'action `reglerEntretien` (`src/server/actions/entretien.ts`), qui demande un code récent et s'écrit au journal. En secours : `pnpm securite entretien oui` ou `non`. Les serveurs suivent en cinq secondes.
+- Pendant l'entretien, `cadre.ts` répond à la place de chaque page (SitPanne, ou ElvPanne pour l'élève), de chaque action (`{ etat: "entretien" }`) et de chaque route (503 et `Retry-After`).
+- Restent ouvertes : les portes de l'équipe, les tâches et les messages signés, et celles qui disent pourquoi avec `entretien: "…"` : connexion, déconnexion, `/statut`. Un membre de l'équipe entré avec sa double vérification va partout.
+- Un lien de connexion ordinaire n'est pas consommé : il marche après, s'il n'a pas expiré. Aucun compte ne se crée.
+- Les pages vitrine (accueil, tarifs, aide…) ne passent pas par le cadre et restent lisibles. Leurs formulaires répondent « pause ». Une page de pause a le code 200 : Next.js ne permet pas de le changer.
+
 ## En cas d'incident
 1. **Arrêter.** `pnpm securite arreter inscription` (ou `ia`, `paiement`, `tournois`). `pnpm securite deconnecter-tous` ferme toutes les sessions.
 2. **Garder les preuves.** Exporte les tentatives dans AdmSecurite : elles s'effacent après 90 jours. Ne supprime rien.

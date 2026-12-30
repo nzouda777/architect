@@ -9,7 +9,7 @@ import commun from "../commun.module.css";
 import { useEnvoi, useMessage } from "../useEnvoi";
 
 /** Écran sans maquette : « Je n'ai plus mon téléphone ». */
-export function CptSecours() {
+export function CptSecours({ suite }: { suite?: string }) {
   const t = useTranslations("cpt.CptSecours");
   const message = useMessage();
   const [code, setCode] = useState("");
@@ -23,12 +23,13 @@ export function CptSecours() {
       <Titre>{t("titre")}</Titre>
       <Texte taille={18}>{t("texte")}</Texte>
       <form action={envoyer} className={commun.form}>
+        {suite ? <input type="hidden" name="suite" value={suite} /> : null}
         <Champ etiquette={t("champ")} name="code" autoComplete="off" autoCapitalize="none" spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} erreur={faux ? t("faux") : (message(reponse) ?? undefined)} />
         <Bouton type="submit" grand bloc enCours={enCours}>
           {t("ouvrir")}
         </Bouton>
       </form>
-      <Lien href={route("CptDouble")}>{t("retour")}</Lien>
+      <Lien href={`${route("CptDouble")}${suite ? `?suite=${encodeURIComponent(suite)}` : ""}`}>{t("retour")}</Lien>
       <Note icone="question">{t("plusRien")}</Note>
     </CarteCentree>
   );

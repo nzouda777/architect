@@ -118,6 +118,8 @@ Ajouté par `0005_partage_import`, `0006_taches` et `0007_exports_objets` :
 - `app.eleves_a_effacer`, `app.effacer_eleve`, `app.effacer_compte` : tâches seulement. Le compte part, les factures restent sans nom, un jeu déjà joué est retiré sans auteur ni phrase du cours ;
 - `exports` vise un jeu, un défi, un élève ou une leçon. On n'exporte que ce qu'on peut lire. Un bilan disparaît pour l'enseignant si le partage est retiré.
 
+Ajouté par `0008_suspension` : `app.changer_suspension(compte, suspendre)`, administration seulement. `architect_app` n'écrit plus `users.status` ni `users.erase_by` : avant, le support pouvait changer l'état d'un administrateur.
+
 ## Tâches planifiées
 
 Une route par tâche, un module dans `src/server/taches/`. `routeTache` vérifie `CRON_SECRET`. `jouer(tâche, période, faire)` empêche deux passages en même temps et laisse reprendre après un échec (`job_runs`). Heures en UTC.

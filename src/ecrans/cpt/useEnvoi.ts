@@ -23,6 +23,8 @@ export function useMessage() {
       case "verification":
       case "confirmation":
         return t("session");
+      case "entretien":
+        return t("entretien");
       case "refuse":
         return t("refuse");
       case "invalide":
@@ -30,7 +32,7 @@ export function useMessage() {
       default: {
         const d = r?.etat === "ok" ? r.donnees : null;
         const etat = d && typeof d === "object" && "etat" in d ? d.etat : null;
-        return etat === "arrete" || etat === "absent" || etat === "deja_un_compte" || etat === "compte_ferme" ? t(etat) : etat === "invalide" ? t("courriel") : null;
+        return etat === "arrete" || etat === "entretien" || etat === "absent" || etat === "deja_un_compte" || etat === "compte_ferme" ? t(etat) : etat === "invalide" ? t("courriel") : null;
       }
     }
   };

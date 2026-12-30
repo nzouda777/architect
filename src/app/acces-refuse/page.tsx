@@ -7,7 +7,7 @@ import { definirPage } from "@/server/acces/cadre";
 
 export const metadata = titre("sys", "EtatRefus");
 
-export default definirPage({ nom: "sys.EtatRefus", acces: { genre: "public", raison: "Dit seulement où repartir" } }, async () => {
+export default definirPage({ nom: "sys.EtatRefus", acces: { genre: "public", raison: "Dit seulement où repartir" }, entretien: "Un refus se dit même pendant l'entretien" }, async () => {
   const s = await adulteCourant();
   const premier = s.etat === "ouverte" ? s.adulte.espaces[0] : undefined;
   const public_ = s.etat === "ouverte" ? (premier === "enseignant" ? "enseignant" : "adulte") : (await eleveCourant()) ? "eleve" : "visiteur";
