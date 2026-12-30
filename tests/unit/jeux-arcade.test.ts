@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aRevoir } from "@/jeux/cartes/regles";
 import { SCHEMAS } from "@/jeux/contenu/schemas";
+import { melangerFrise } from "@/jeux/frise/regles";
 import { avancer, depart, type Rejeu, type Source } from "@/jeux/moteur";
 import { atelier, melangerLettres } from "@/jeux/lettres/regles";
 import { reglesDe } from "@/jeux/regles";
@@ -96,5 +97,24 @@ describe("Grand livre de la mer", () => {
     expect(ouvre(bon)).toBe(true);
     expect(ouvre(bon, { intrus: ["a"] })).toBe(false);
     for (const x of [l("Trois.", "c"), l("___ et ___", "c"), l("Trois ______.", "a")]) expect(ouvre([...bon.slice(0, 2), x])).toBe(false);
+  });
+});
+
+describe("Gare du temps", () => {
+  const l = archi("frise").lignes.map((x) => x.prompt);
+  const inverse = [l[1], l[0], ...l.slice(2)];
+  it("10 par wagon juste au premier départ, 5 ensuite ; les dates n'arrivent qu'avec les wagons justes", () => {
+    const un = jouer("frise", [{ train: inverse }]);
+    expect(un).toMatchObject({ points: 30, justes: 3, finie: false, retour: { message: { cle: "friseBilan", valeurs: { nombre: 3 } } } });
+    expect(un.vue.wagons).toEqual([null, null, { texte: l[2], date: "1867" }, { texte: l[3], date: "1885" }, { texte: l[4], date: "1965" }]);
+    expect(jouer("frise", [{ train: inverse }, { train: l }])).toMatchObject({ points: 40, justes: 3, finie: true });
+    expect(jouer("frise", [{ train: l }])).toMatchObject({ points: 50, justes: 5, finie: true, max: 50 });
+    // Un wagon déjà juste ne se rouvre pas.
+    expect(un.essayer({ train: [l[0], l[1], l[3], l[2], l[4]] })).toBeNull();
+  });
+  it("jamais déjà en ordre ; des dates pareilles ou à l'envers ne s'ouvrent pas", () => {
+    for (let i = 0; i < 300; i++) expect(melangerFrise(["a", "b", "c", "d"], `g${i}`).join("")).not.toBe("abcd");
+    const f = (d: string[]) => SCHEMAS.frise.safeParse({ contenu: {}, lignes: d.map((answer, i) => ({ prompt: `e${i}`, answer })) }).success;
+    expect([f(["1", "2", "3", "4"]), f(["1", "3", "2", "4"]), f(["1", "2", "2", "4"]), f(["matin", "midi", "soir", "nuit"])]).toEqual([true, false, false, true]);
   });
 });

@@ -1,6 +1,7 @@
 import { bingo } from "@/jeux/bingo/regles";
 import { cartes } from "@/jeux/cartes/regles";
 import { BONUS } from "@/jeux/contenu/modeles";
+import { frise } from "@/jeux/frise/regles";
 import { mots } from "@/jeux/mots/regles";
 import { trouverPartout } from "@/jeux/contenu/grille";
 import { atelier } from "@/jeux/lettres/regles";
@@ -83,6 +84,7 @@ export const JOUEURS: Record<string, Joueur> = {
       return e.erreur || !mot ? null : { trou, mot };
     },
   ),
+  frise: joueur(frise, (j) => ({ train: j.evenements.map((x) => x.texte) }), (j, e) => (e.essais ? null : { train: j.melange })),
   phrase: joueur(phrase, (j, e) => ({ mots: j.phrases[e.rang]!.reponse.split(" ") }), (j, e) => (e.erreur ? null : { mots: j.phrases[e.rang]!.mots })),
   mots: joueur(
     mots,

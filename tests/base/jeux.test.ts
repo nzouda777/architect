@@ -136,6 +136,7 @@ const TRICHES: Record<string, Geste[]> = {
   bingo: [{ coche: "Bonus" }, { coche: "81" }, { coche: "1000" }, { coche: 42 }, { absente: false }, { coche: "42", absente: true }, { coche: "42", points: 60 }],
   cartes: [{ note: "trouve" }, { note: "oublie" }, { retourner: true, note: "trouve" }, { retourner: false }, { note: "parfait" }, { verso: true }],
   trous: [{ trou: 0, mot: "inventé" }, { trou: 9, mot: "mammifère" }, { trou: -1, mot: "mammifère" }, { trou: 0.5, mot: "mammifère" }, { trou: 0 }, { trou: 0, mot: "Saint-Laurent", juste: true }],
+  frise: [{ train: [] }, { train: Array(5).fill("Fondation de Québec") }, { train: ["1608", "1642", "1867", "1885", "1965"] }, { train: ["Fondation de Québec", "Fondation de Montréal", "Naissance de la Confédération", "Fin du chemin de fer vers le Pacifique"] }, { train: null }],
 };
 
 describe("triche", () => {
@@ -165,6 +166,24 @@ describe("triche", () => {
     for (const g of gestes) expect(donnees(await ana.action(jouer, { partie: e.partie, seq: 0, geste: g })).etat, JSON.stringify(g)).toBe("impossible");
     expect(await gestesDe(e.partie)).toEqual([]);
     expect(await partieDe(e.partie)).toMatchObject({ status: "en_cours", points: 0 });
+  });
+
+  it("frise : une correction écrit une ligne par wagon ; les réécrire ou les sauter ne donne rien", async () => {
+    const e = await commencer(ana, { modele: "frise", recommencer: true });
+    const s = await solution(e.partie);
+    const [un, deux] = [s.faux(s.j as never, s.regles.debut(s.j) as never)!, s.juste(s.j as never, s.regles.debut(s.j) as never)];
+    const apres = await geste(ana, e.partie, 0, un);
+    const lignes = await gestesDe(e.partie);
+    expect(lignes).toHaveLength(6);
+    expect(apres.seq).toBe(6);
+    expect(lignes.reduce((n, x) => n + x.points, 0)).toBe(apres.points);
+    // Le même départ renvoyé, au même numéro ou au milieu de la correction, ne se rejoue pas.
+    for (const seq of [0, 1, 5]) expect(donnees(await ana.action(jouer, { partie: e.partie, seq, geste: deux })).points).toBe(apres.points);
+    expect(await gestesDe(e.partie)).toHaveLength(6);
+    const { fin } = await finir(ana, apres);
+    const a = await partieDe(e.partie);
+    expect(fin.points).toBe(a.points);
+    expect((await gestesDe(e.partie)).filter((x) => x.correct)).toHaveLength(5);
   });
 
   it("dix envois simultanés du même dernier geste donnent les briques une fois", async () => {
