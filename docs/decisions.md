@@ -38,3 +38,12 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | Accueil : « Voir le suivi », « Voir une fiche » et « Voir l'espace parent » mènent à `/enseignants` et `/familles` | La maquette ouvre des pages privées, un visiteur tomberait sur la connexion | `src/ecrans/site/Accueil/Accueil.tsx` |
 | 2026-12-30 | Accueil : le courriel tapé n'est pas transmis à l'inscription | Un courriel ne va jamais dans une adresse | Le passer par une action serveur |
 | 2026-12-30 | Textes de `/ref/composants` écrits dans le code | Page interne, jamais publique | Les déplacer dans les messages |
+| 2026-12-30 | Trois rôles de connexion : `architect_migration`, `architect_app`, `architect_auth` | Les secrets de connexion restent invisibles pour le code des écrans | Donner les droits d'`architect_auth` à `architect_app` dans une migration |
+| 2026-12-30 | RLS forcée sur toutes les tables, pas seulement celles des personnes | Une table oubliée reste fermée | Une règle `USING (true)` par table |
+| 2026-12-30 | L'école lit des fonctions qui rendent des comptes, jamais des lignes d'élèves | Aucun nom ne peut sortir par erreur | `app.ecole_*` dans les migrations |
+| 2026-12-30 | Points, briques et meilleur résultat écrits par des déclencheurs | Un résultat hors ligne envoyé deux fois ne compte qu'une fois | Migration `0003_regles` |
+| 2026-12-30 | Courriels de la démonstration en `@exemple.ca`, au lieu de `erables.ca` dans PrfCompte, EcoCompte et EcoInviter | Règle de `CLAUDE.md`. `erables.ca` reste seulement un domaine d'école | `src/server/db/demo/personnes.ts` |
+| 2026-12-30 | Démonstration figée au 29 décembre 2026, 23 h, avec `DATE_DEMO` | Les maquettes disent « hier », « vendredi », « il y a 2 jours » | Retirer la variable |
+| 2026-12-30 | Chiffres de toute la plateforme dans `metrics_daily` | Compter à chaque visite serait lent, et la démonstration n'invente pas 6 140 élèves | Requêtes directes |
+| 2026-12-30 | Tables et colonnes ajoutées à `docs/donnees.md` : suivi d'école, code d'école, import, planification, réglages, mesures | Des boutons des maquettes n'avaient aucune écriture possible | Liste dans `docs/base.md` |
+| 2026-12-30 | Contradictions entre maquettes tranchées dans `docs/base.md` | Un même élève a deux chiffres selon l'écran | Jeu de démonstration |

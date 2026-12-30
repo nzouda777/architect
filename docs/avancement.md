@@ -23,5 +23,8 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 - Guide des composants : `docs/composants.md`. Galerie : `/ref/composants`. Brouillon d'un écran : `node scripts/convertir.mjs <Écran>`.
 - Pas encore de vraie route : AboGestion, ElvMaison, Admin et Monde attendent les sessions et les données. Accueil et CptConnexion ont la leur, sans formulaire branché.
 
+- Base de données faite (phase 2, première partie) : guide, rôles et table écran par écran dans `docs/base.md`. Reste dans la phase 2 : `acces`, puis `controle-securite`.
+- Tâches de nuit à écrire : `metrics_daily`, `student_insights`, `weekly_reports`, purge et effacement (les fonctions `app.purger_journaux`, `app.effacer_eleve` et `app.effacer_compte` existent).
+
 ## Clés manquantes
 Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, compte Vercel. Un double de test remplace chaque service en attendant.
