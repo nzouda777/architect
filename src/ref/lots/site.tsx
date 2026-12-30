@@ -59,4 +59,20 @@ export const site: Registre = {
     const [{ EcoDevisOk }, { DEVIS_ENVOYE }] = await Promise.all([import("@/ecrans/site/EcoDevisOk/EcoDevisOk"), import("@/fixtures/site")]);
     return cadre(<EcoDevisOk {...DEVIS_ENVOYE} facture={route("EcoFacture", { numero: "exemple" })} />);
   },
+  Fonctionnalites: async () => {
+    const { Fonctionnalites } = await import("@/ecrans/site/Fonctionnalites/Fonctionnalites");
+    return cadre(<Fonctionnalites />, [], { jeux: true });
+  },
+  SitEnseignants: async () => {
+    const { SitEnseignants } = await import("@/ecrans/site/SitEnseignants/SitEnseignants");
+    return cadre(<SitEnseignants />);
+  },
+  SitFamilles: async () => {
+    const { SitFamilles } = await import("@/ecrans/site/SitFamilles/SitFamilles");
+    return cadre(<SitFamilles />);
+  },
+  SitEcoles: async () => {
+    const { SitEcoles } = await import("@/ecrans/site/SitEcoles/SitEcoles");
+    return cadre(<SitEcoles />);
+  },
 };

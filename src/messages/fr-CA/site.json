@@ -1286,5 +1286,789 @@
     "titre": "Confiance",
     "navigation": "Documents",
     "description": "{document} d'Architect : ce que nous faisons, écrit simplement."
+  },
+  "apercus": {
+    "comptes": {
+      "enseignant": {
+        "nom": "Mélanie Gagnon",
+        "initiales": "MG"
+      },
+      "famille": {
+        "nom": "Nadia Keïta",
+        "initiales": "NK"
+      },
+      "ecole": {
+        "nom": "Karim Haddad",
+        "initiales": "KH",
+        "detail": "Directeur"
+      },
+      "enfant": "Naomi"
+    },
+    "StudioIA": {
+      "titre": "Transformer un cours en jeux",
+      "cours": "Mes cours et leurs jeux",
+      "sansIA": "Créer sans l'IA",
+      "etapes": [
+        "Le cours",
+        "Les notions",
+        "Le jeu",
+        "La relecture"
+      ],
+      "relire": "Relisez avant de publier",
+      "consigne": "Corrigez un mot ou une réponse, puis validez chaque ligne.",
+      "element": "Élément à trier",
+      "reponse": "Réponse",
+      "reponses": [
+        "Solide",
+        "Liquide",
+        "Gaz"
+      ],
+      "lignes": [
+        {
+          "mot": "Glaçon",
+          "reponse": "Solide",
+          "valide": true
+        },
+        {
+          "mot": "Pluie",
+          "reponse": "Liquide",
+          "valide": true
+        },
+        {
+          "mot": "Vapeur d’eau",
+          "reponse": "Gaz",
+          "valide": false
+        },
+        {
+          "mot": "Grêle",
+          "reponse": "Solide",
+          "valide": false
+        },
+        {
+          "mot": "Rivière",
+          "reponse": "Liquide",
+          "valide": false
+        },
+        {
+          "mot": "Neige",
+          "reponse": "Solide",
+          "valide": false
+        }
+      ],
+      "valide": "Validé",
+      "valider": "Valider",
+      "voit": "Ce que voit l'élève",
+      "jeu": "Les états de l'eau",
+      "reste": "Encore 4 lignes à valider avant la publication.",
+      "ouvrir": "Ouvrir l'archipel de l'élève",
+      "precedente": "Étape précédente",
+      "publier": "Publier pour 4e A"
+    },
+    "Studio": {
+      "titre": "Créer un jeu",
+      "texte": "Écrivez vos mots une fois, puis essayez-les dans plusieurs jeux.",
+      "avecIA": "Partir d'un cours avec l'IA",
+      "modele": "Modèle de jeu",
+      "modeles": [
+        "Paires",
+        "Quiz",
+        "Lettres mélangées",
+        "Bingo",
+        "Mots cachés",
+        "Cartes mémoire"
+      ],
+      "titreDuJeu": "Titre du jeu",
+      "jeu": "Les métiers du chantier",
+      "mots": "Mots et indices",
+      "mot": "Mot",
+      "indice": "Indice",
+      "supprimer": "Supprimer",
+      "lignes": [
+        {
+          "mot": "maçon",
+          "indice": "Il monte les murs"
+        },
+        {
+          "mot": "plombier",
+          "indice": "Il pose les tuyaux"
+        },
+        {
+          "mot": "peintre",
+          "indice": "Il colore les murs"
+        },
+        {
+          "mot": "architecte",
+          "indice": "Il dessine les plans"
+        },
+        {
+          "mot": "menuisier",
+          "indice": "Il travaille le bois"
+        }
+      ],
+      "ajouter": "Ajouter un mot",
+      "consigne": "Associe chaque mot à son indice.",
+      "tuiles": [
+        "maçon",
+        "Il colore les murs",
+        "plombier",
+        "Il dessine les plans",
+        "peintre",
+        "Il travaille le bois",
+        "architecte",
+        "Il monte les murs",
+        "menuisier",
+        "Il pose les tuyaux"
+      ],
+      "donner": "Donner à 4e A",
+      "imprimer": "Imprimer la version papier"
+    },
+    "Suivi": {
+      "titre": "Les fractions freinent 4e A",
+      "texte": "Activité dans cette classe, du 21 au 27 décembre. Extrait de 8 élèves sur 28.",
+      "ordre": "Ordre des élèves",
+      "aider": "À aider d'abord",
+      "parNom": "Par nom",
+      "colonnes": [
+        "Élève",
+        "Vocabulaire",
+        "Phrases",
+        "Calcul",
+        "Fractions",
+        "Sciences"
+      ],
+      "eleves": [
+        {
+          "nom": "Jacob L.",
+          "notes": [
+            57,
+            48,
+            52,
+            31,
+            60
+          ]
+        },
+        {
+          "nom": "Félix G.",
+          "notes": [
+            68,
+            61,
+            55,
+            38,
+            64
+          ]
+        },
+        {
+          "nom": "Liam R.",
+          "notes": [
+            74,
+            70,
+            66,
+            58,
+            71
+          ]
+        },
+        {
+          "nom": "Samuel D.",
+          "notes": [
+            71,
+            65,
+            80,
+            62,
+            75
+          ]
+        },
+        {
+          "nom": "Naomi K.",
+          "notes": [
+            84,
+            80,
+            71,
+            46,
+            78
+          ]
+        },
+        {
+          "nom": "Zoé P.",
+          "notes": [
+            79,
+            82,
+            77,
+            69,
+            81
+          ]
+        },
+        {
+          "nom": "Maya T.",
+          "notes": [
+            86,
+            90,
+            79,
+            76,
+            83
+          ]
+        },
+        {
+          "nom": "Aïcha B.",
+          "notes": [
+            92,
+            88,
+            85,
+            78,
+            90
+          ]
+        }
+      ],
+      "moins": "Moins de 50 % : à reprendre",
+      "cours": "50 à 74 % : en cours",
+      "acquis": "75 % et plus : acquis",
+      "trois": "Trois élèves sont sous 50 % en fractions.",
+      "groupe": "Formez un groupe et donnez-leur le même jeu.",
+      "creer": "Créer le groupe",
+      "derniere": "Dernière activité : il y a 2 jours, 20 minutes cette semaine",
+      "score": "Score moyen par semaine",
+      "scoreTexte": "Score moyen des six dernières semaines, de 55 à 50 pour cent",
+      "scores": [
+        55,
+        53,
+        52,
+        50,
+        49,
+        50
+      ],
+      "bloque": "Ce qui bloque",
+      "erreur": "Il confond numérateur et dénominateur, et lit les consignes trop vite.",
+      "derniers": "Derniers jeux",
+      "jeux": [
+        {
+          "nom": "La tour de calcul",
+          "points": "30 / 50"
+        },
+        {
+          "nom": "Marché du tri",
+          "points": "50 / 80"
+        },
+        {
+          "nom": "Pont des phrases",
+          "points": "10 / 30"
+        }
+      ],
+      "adapte": "Donner un jeu adapté",
+      "message": "Préparer un message au parent",
+      "fiche": "Ouvrir la fiche complète"
+    },
+    "Ressource": {
+      "cliquez": "Cliquez sur un texte pour le modifier",
+      "page": "Page 1 sur 3",
+      "nom": "Nom : ......................................",
+      "date": "Date : ....................",
+      "arbre": "Les parties de l'arbre",
+      "un": "Écris le nom de chaque partie sur les lignes.",
+      "dessin": "Arbre avec trois parties à nommer : feuille, tronc et racine",
+      "deux": "Entoure les mots qui parlent de l'arbre.",
+      "mots": "racine pain feuille tronc lune branche",
+      "actions": "Actions sur la fiche",
+      "titre": "Fiche : les parties de l'arbre",
+      "texte": "Sciences, 4e année. 3 pages avec corrigé, 25 minutes.",
+      "donner": "Donner à une classe",
+      "emporter": "Emporter une copie modifiable",
+      "formats": [
+        {
+          "nom": "Word",
+          "texte": "Pour changer le texte et imprimer"
+        },
+        {
+          "nom": "PowerPoint",
+          "texte": "Pour projeter en classe"
+        },
+        {
+          "nom": "Envoyer vers mon Canva",
+          "texte": "Pour refaire la mise en page"
+        },
+        {
+          "nom": "PDF",
+          "texte": "Prêt à imprimer, non modifiable"
+        }
+      ],
+      "sequence": "Dans la même séquence",
+      "sequenceTexte": "Jeu « Trouver le mot », quiz de 10 questions, matériel : feuilles séchées et loupe."
+    },
+    "CoursIA": {
+      "titre": "Mes cours deviennent des jeux",
+      "texte": "Déposez un cours : l'IA propose du contenu pour chaque type de jeu, et vous validez.",
+      "quota": "3 jeux IA sur 5 ce mois",
+      "ajouter": "Ajouter un cours",
+      "cours": "Les états de l’eau",
+      "matiere": "Sciences, 4e année",
+      "valides": "1 jeu validé",
+      "lues": "Sciences, 4e année. 4 phrases lues.",
+      "voir": "Voir le cours",
+      "possibles": "10 jeux possibles sur 12",
+      "jeux": [
+        {
+          "signe": "Aa",
+          "fond": "#1B6B3C",
+          "nom": "Trouver le mot",
+          "avis": "Adapté",
+          "etat": ""
+        },
+        {
+          "signe": "?",
+          "fond": "#A8551B",
+          "nom": "Tour de quiz",
+          "avis": "Très adapté",
+          "etat": "valide"
+        },
+        {
+          "signe": "2",
+          "fond": "#1B6B3C",
+          "nom": "Paires",
+          "avis": "Adapté",
+          "etat": ""
+        },
+        {
+          "signe": "3",
+          "fond": "#0F6E7C",
+          "nom": "Marché du tri",
+          "avis": "Très adapté",
+          "etat": "choisi"
+        },
+        {
+          "signe": "ab",
+          "fond": "#0F6E7C",
+          "nom": "Pont des phrases",
+          "avis": "Adapté",
+          "etat": ""
+        },
+        {
+          "signe": "zA",
+          "fond": "#F6C445",
+          "nom": "Lettres mélangées",
+          "avis": "Adapté",
+          "etat": ""
+        },
+        {
+          "signe": "16",
+          "fond": "#9C2C10",
+          "nom": "Bingo",
+          "avis": "Adapté",
+          "etat": ""
+        },
+        {
+          "signe": "↻",
+          "fond": "#8CCB9C",
+          "nom": "Cartes mémoire",
+          "avis": "Adapté",
+          "etat": ""
+        },
+        {
+          "signe": "…",
+          "fond": "#1D6E8F",
+          "nom": "Texte à trous",
+          "avis": "Très adapté",
+          "etat": ""
+        },
+        {
+          "signe": "1→",
+          "fond": "#DDE1F3",
+          "nom": "Frise du temps",
+          "avis": "Il manque des informations",
+          "etat": ""
+        },
+        {
+          "signe": "N",
+          "fond": "#DDE1F3",
+          "nom": "Carte à explorer",
+          "avis": "Il manque des informations",
+          "etat": ""
+        },
+        {
+          "signe": "!",
+          "fond": "#20275E",
+          "nom": "Enquête en équipe",
+          "avis": "Adapté",
+          "etat": ""
+        }
+      ],
+      "valide": "Validé",
+      "choisi": "Marché du tri",
+      "pourquoi": "Le cours range des éléments en catégories.",
+      "contenu": "Contenu proposé",
+      "lignes": [
+        {
+          "mot": "Glace",
+          "etal": "Étal : Solide",
+          "phrase": "(phrase 2)"
+        },
+        {
+          "mot": "Pluie",
+          "etal": "Étal : Liquide",
+          "phrase": "(phrase 4)"
+        },
+        {
+          "mot": "Vapeur",
+          "etal": "Étal : Gaz",
+          "phrase": "(phrase 3)"
+        },
+        {
+          "mot": "Neige",
+          "etal": "Étal : Solide",
+          "phrase": "(phrase 4)"
+        }
+      ],
+      "retirer": "Retirer",
+      "autre": "Proposer une autre ligne",
+      "apercu": "Aperçu élève",
+      "range": "Range au bon étal",
+      "etals": [
+        "Solide",
+        "Liquide",
+        "Gaz"
+      ],
+      "validerJeu": "Valider ce jeu",
+      "bilan": "1 jeu validé à partir de ce cours",
+      "donner": "Donner à 4e A"
+    },
+    "PrfDefi": {
+      "retour": "Retour : les défis",
+      "titre": "Donner un défi",
+      "jeu": "Le jeu",
+      "jeux": [
+        "Marché du tri : les états de l’eau",
+        "Forêt des mots : la forêt boréale",
+        "Tour de calcul : fractions"
+      ],
+      "pourQui": "Pour qui ?",
+      "groupe": "Groupe",
+      "groupes": [
+        {
+          "valeur": "classe",
+          "texte": "Toute la classe",
+          "detail": "28 élèves"
+        },
+        {
+          "valeur": "groupe",
+          "texte": "Un groupe",
+          "detail": "À renforcer, 6 élèves"
+        },
+        {
+          "valeur": "eleves",
+          "texte": "Quelques élèves",
+          "detail": "Vous choisissez"
+        }
+      ],
+      "ouvre": "Ouvre le",
+      "ouvreLe": "4 janvier 2027",
+      "rendre": "À rendre avant le",
+      "rendreLe": "8 janvier 2027, 16 h",
+      "reglages": [
+        "Trois essais, le meilleur compte",
+        "Afficher la leçon avant de jouer",
+        "Rappel la veille aux élèves en retard"
+      ],
+      "verront": "Ce que verront les élèves",
+      "trier": "Trier les états de l'eau",
+      "duree": "10 minutes, avant vendredi 16 h",
+      "essayer": "Essayer le jeu",
+      "donner": "Donner ce défi"
+    },
+    "PrfDirect": {
+      "question": "Question 3 sur 10",
+      "arreter": "Arrêter",
+      "titre": "Quel arbre perd ses aiguilles en automne ?",
+      "reponses": [
+        "Le sapin",
+        "Le mélèze",
+        "L'épinette",
+        "Le pin"
+      ],
+      "consigne": "Chaque élève lève le carton de sa forme. Comptez, puis touchez la réponse de la classe.",
+      "cartons": "Cartons à imprimer",
+      "montrer": "Montrer la réponse"
+    },
+    "FamBilan": {
+      "titre": "Bilan de Naomi",
+      "semaine": "Semaine du 21 décembre 2026",
+      "pdf": "Télécharger en PDF",
+      "bien": "Ce qui va bien",
+      "bienTexte": "Le vocabulaire. Elle a retenu 10 mots sur 12.",
+      "resiste": "Ce qui résiste",
+      "resisteTexte": "Les fractions. Elle additionne le chiffre du bas.",
+      "temps": "Temps de jeu par jour, en minutes",
+      "tempsTexte": "Temps de jeu : lundi 20, mardi 25, mercredi 15, jeudi 30, vendredi 20 minutes",
+      "jours": [
+        {
+          "jour": "Lun.",
+          "minutes": 20
+        },
+        {
+          "jour": "Mar.",
+          "minutes": 25
+        },
+        {
+          "jour": "Mer.",
+          "minutes": 15
+        },
+        {
+          "jour": "Jeu.",
+          "minutes": 30
+        },
+        {
+          "jour": "Ven.",
+          "minutes": 20
+        }
+      ],
+      "derniers": "Ses derniers jeux",
+      "reussi": "Réussi",
+      "foret": "Forêt des mots",
+      "foretTexte": "Tous les mots trouvés",
+      "reprendre": "À reprendre",
+      "tour": "Tour de calcul : fractions",
+      "tourTexte": "6 sur 13"
+    },
+    "FamTemps": {
+      "titre": "Temps de jeu de Naomi",
+      "texte": "Les devoirs donnés par l'école ne sont jamais bloqués.",
+      "parJour": "Par jour d'école",
+      "ecole": "École",
+      "durees": [
+        "15 min",
+        "30 min",
+        "45 min",
+        "1 h"
+      ],
+      "fin": "Fin de semaine",
+      "dureesFin": [
+        "30 min",
+        "1 h",
+        "1 h 30",
+        "Sans limite"
+      ],
+      "avant": "Pas avant",
+      "heuresAvant": [
+        "7 h",
+        "8 h",
+        "9 h"
+      ],
+      "apres": "Pas après",
+      "heuresApres": [
+        "19 h 30",
+        "20 h",
+        "21 h"
+      ],
+      "enregistrer": "Enregistrer",
+      "verra": "Ce que verra Naomi",
+      "dormir": "« Ta maison va dormir. Tout est enregistré. À demain ! »",
+      "voir": "Voir l'écran",
+      "aujourdhui": "Aujourd'hui seulement",
+      "ajouter": "Ajouter 10 minutes"
+    },
+    "EcoRapport": {
+      "titre": "Rapport par niveau",
+      "texte": "Automne 2026. Aucun enseignant ni élève n'est nommé.",
+      "pdf": "Exporter en PDF",
+      "niveau": "Niveau",
+      "niveaux": [
+        "3e année",
+        "4e année",
+        "5e année",
+        "6e année"
+      ],
+      "reussite": "Réussite par notion",
+      "notions": [
+        {
+          "nom": "Vocabulaire",
+          "taux": 81
+        },
+        {
+          "nom": "Lecture",
+          "taux": 74
+        },
+        {
+          "nom": "Calcul",
+          "taux": 72
+        },
+        {
+          "nom": "Accord du verbe",
+          "taux": 58
+        },
+        {
+          "nom": "Fractions",
+          "taux": 52
+        }
+      ],
+      "note": "Les classes de moins de 10 élèves sont regroupées, pour ne reconnaître personne."
+    }
+  },
+  "Fonctionnalites": {
+    "ongletTitre": "Fonctionnalités",
+    "description": "Un studio de jeux, une aide à la rédaction, un monde à explorer, un suivi et des fiches modifiables. Cinq outils qui partagent la même leçon.",
+    "titre": "Tout pour enseigner, jouer et suivre au même endroit",
+    "texte": "Cinq outils qui partagent la même leçon. Vous l'écrivez une seule fois.",
+    "creer": "Créer mon premier jeu",
+    "fin": "Commencez par la leçon de demain",
+    "StudioIA": {
+      "titre": "Transformez une leçon en jeu",
+      "texte": "L'IA prépare, vous décidez.",
+      "points": [
+        "Texte, Word, PDF ou photo de page",
+        "Chaque question cite la phrase de votre leçon",
+        "Publication bloquée tant que tout n’est pas relu"
+      ],
+      "lien": "Essayer le parcours IA"
+    },
+    "Studio": {
+      "titre": "Créez un jeu à la main",
+      "texte": "Écrivez vos mots une fois et essayez-les dans plusieurs jeux.",
+      "points": [
+        "Six modèles au pilote, douze à terme",
+        "Aperçu élève en direct",
+        "Version papier avec corrigé"
+      ],
+      "lien": "Ouvrir le studio"
+    },
+    "Monde": {
+      "titre": "Offrez un monde à explorer",
+      "texte": "Huit îles, une mission de classe et une maison qui grandit.",
+      "points": [
+        "Seul, en équipe ou au tableau",
+        "Difficulté adaptée aux dernières parties",
+        "Aucune discussion avec des inconnus"
+      ],
+      "lien": "Jouer maintenant"
+    },
+    "Suivi": {
+      "titre": "Voyez qui aider en un coup d’œil",
+      "texte": "Les élèves en difficulté apparaissent en premier.",
+      "points": [
+        "Résultats par compétence",
+        "Erreur la plus fréquente de chaque élève",
+        "Groupe de soutien et jeu adapté en un clic"
+      ],
+      "lien": "Ouvrir le suivi"
+    },
+    "Ressource": {
+      "titre": "Gardez des fiches vraiment modifiables",
+      "texte": "Changez une consigne, imprimez, projetez.",
+      "points": [
+        "Word et PowerPoint au lancement",
+        "Canva et Google ensuite",
+        "Corrigé et matériel inclus"
+      ],
+      "lien": "Voir une fiche"
+    }
+  },
+  "SitEnseignants": {
+    "ongletTitre": "Pour les enseignants",
+    "description": "Donnez votre leçon, relisez le jeu, voyez qui aider. Gratuit pour votre classe.",
+    "titre": "Gardez vos soirées, pas vos piles de corrections",
+    "texte": "Donnez votre leçon, relisez le jeu, voyez qui aider. Tout part de ce que vous enseignez déjà.",
+    "creer": "Créer mon premier jeu",
+    "voir": "Voir les jeux",
+    "fin": "Gratuit pour votre classe",
+    "CoursIA": {
+      "titre": "Un cours devient douze jeux possibles",
+      "texte": "L'IA essaie chaque type de jeu et dit franchement lesquels ne conviennent pas.",
+      "lien": "Essayer avec un cours"
+    },
+    "PrfDefi": {
+      "titre": "Un défi donné en trois choix",
+      "texte": "Le jeu, le groupe, la date. Le rappel part tout seul.",
+      "lien": "Donner un défi"
+    },
+    "PrfDirect": {
+      "titre": "Une seule tablette ? Jouez au tableau",
+      "texte": "Toute la classe répond ensemble, même sans appareil.",
+      "lien": "Voir le mode tableau"
+    }
+  },
+  "SitFamilles": {
+    "ongletTitre": "Pour les familles",
+    "description": "Votre enfant révise ce qu'il voit en classe. Vous décidez du temps, des tournois et des données.",
+    "titre": "Un temps d'écran qui fait avancer",
+    "texte": "Votre enfant révise ce qu'il voit vraiment en classe. Vous décidez du temps, des tournois et des données.",
+    "creer": "Créer un compte parent",
+    "offre": "Voir l'offre Famille",
+    "fin": "Commencez avec le compte gratuit",
+    "FamBilan": {
+      "titre": "Un bilan que l'on comprend en une minute",
+      "texte": "Un progrès, une difficulté et une activité à faire ensemble.",
+      "lien": "Voir un exemple de bilan"
+    },
+    "FamTemps": {
+      "titre": "Vous fixez la limite",
+      "texte": "Le jeu s'arrête tout seul, avec un message gentil.",
+      "lien": "Régler le temps de jeu"
+    },
+    "jamais": "Ce que votre enfant ne verra jamais",
+    "refus": [
+      {
+        "titre": "Une publicité",
+        "texte": "Ni dans les jeux, ni dans les courriels."
+      },
+      {
+        "titre": "Un achat",
+        "texte": "Les offres s'adressent à vous, jamais à lui."
+      },
+      {
+        "titre": "Un inconnu",
+        "texte": "Aucune discussion libre, seulement des phrases prêtes."
+      },
+      {
+        "titre": "Sa dernière place",
+        "texte": "Le bas d'un classement n'est pas affiché."
+      }
+    ]
+  },
+  "SitEcoles": {
+    "ongletTitre": "Pour les écoles",
+    "description": "Une licence pour toute l'école : 5 $ par élève et par an, taxes en sus. Vue de direction et formation incluses.",
+    "titre": "Une licence, toute l'école avance ensemble",
+    "texte": "5 $ par élève et par an, taxes en sus. Tous les enseignants, la vue de direction et la formation sont inclus.",
+    "soumission": "Demander une soumission",
+    "parler": "Nous parler",
+    "fin": "Recevez un prix en deux minutes",
+    "EcoRapport": {
+      "titre": "Des résultats par niveau, jamais un palmarès",
+      "texte": "Vous voyez les notions à soutenir. Vous ne classez pas vos enseignants.",
+      "lien": "Voir le rapport"
+    },
+    "rentree": "De la première rencontre à la rentrée",
+    "semaines": [
+      {
+        "titre": "Semaine 1",
+        "texte": "Soumission et réponses aux questions du comité."
+      },
+      {
+        "titre": "Semaine 2",
+        "texte": "Évaluation de la vie privée avec votre responsable."
+      },
+      {
+        "titre": "Semaine 3",
+        "texte": "Import des classes et invitations des enseignants."
+      },
+      {
+        "titre": "Semaine 4",
+        "texte": "Formation d'une heure et premiers défis."
+      }
+    ],
+    "calendrier": "Calendrier type, à confirmer avec chaque école.",
+    "comite": "Ce que demandera votre comité",
+    "questions": {
+      "donnees": {
+        "titre": "Où sont les données ?",
+        "texte": "Hébergement prévu au Canada. Fournisseur à confirmer.",
+        "lien": "Lire"
+      },
+      "accord": {
+        "titre": "Qui donne l'accord des parents ?",
+        "texte": "L'école peut le recueillir. Le suivi est inclus.",
+        "lien": "Voir l'écran"
+      },
+      "payer": {
+        "titre": "Comment payer ?",
+        "texte": "Par facture, avec carte ou virement, 30 jours.",
+        "lien": "Voir une facture"
+      }
+    }
   }
 }

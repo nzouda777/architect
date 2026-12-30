@@ -55,6 +55,12 @@
 .apercu { margin: 0 auto; }
 .recit .apercu { box-shadow: 0 24px 60px rgba(20, 27, 61, .2); }
 
+/* Sur téléphone, le menu d'un écran réduit reste une colonne, un peu plus aérée dans les pages `recit`. */
+@media (max-width: 700px) {
+  .recit .apercu nav[aria-label^="Nav"] { padding: 28px 16px; gap: 8px; }
+  .recit .apercu nav[aria-label^="Nav"] > * { margin: 0 0 4px; white-space: normal; }
+}
+
 .fin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
 .finTitre { max-width: 15em; }
 

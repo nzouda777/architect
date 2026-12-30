@@ -1,0 +1,7 @@
+.heros { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+.titre { max-width: 14em; }
+.texte { font-size: 20px; }
+.points { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.points li { padding-left: 30px; position: relative; }
+.points svg { position: absolute; left: 0; top: 4px; }
+.lien { font-weight: 700; }
