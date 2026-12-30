@@ -8,6 +8,7 @@ import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { creerClasse } from "@/server/actions/prof-a";
 import { Bouton, Carte, Case, Champ, ChoixSegmente, EntetePage, Lien, Liste, Titre } from "@/ui";
+import { usePreparation } from "../Lecon";
 import { CoqueProf, type Prof } from "../commun";
 import css from "./PrfNouvelle.module.css";
 
@@ -26,9 +27,13 @@ export function PrfNouvelle({ prof, depart = { nom: "", annee: "" } }: { prof: P
   const message = useMessage();
   const { envoyer, enCours, reponse, donnees } = useEnvoi(creerClasse);
   const [nom, setNom] = useState(depart.nom);
-  const [annee, setAnnee] = useState<Annee>(depart.annee);
+  // Déjà dit pendant l'inscription : on ne le redemande pas.
+  const prepare = usePreparation();
+  const [choisie, setAnnee] = useState<Annee | null>(depart.annee || null);
+  const annee: Annee = choisie ?? prepare?.niveau ?? "";
   const [matieres, setMatieres] = useState<readonly string[]>(["francais", "mathematique"]);
-  const [programme, setProgramme] = useState<string>("QC");
+  const [voulu, setProgramme] = useState<string | null>(null);
+  const programme = voulu ?? prepare?.province ?? "QC";
   const champs = reponse?.etat === "invalide" ? reponse.champs : {};
   return (
     <CoqueProf prof={prof} actif="Classe">

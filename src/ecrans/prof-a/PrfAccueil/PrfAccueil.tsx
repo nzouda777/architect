@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { apresDeuxPoints } from "@/i18n/deux-points";
 import { route } from "@/routes";
 import { Barre, BoutonLien, Carte, Colonnes, EntetePage, Icone, Lien, Ligne, Rang, Texte, Titre, TitreDetail } from "@/ui";
+import { Lecon } from "../Lecon";
 import { CoqueProf, useNotion, type Notion, type Prof } from "../commun";
 import css from "../commun.module.css";
 
@@ -82,6 +83,7 @@ export function PrfAccueil({ prof, accueil: a }: { prof: Prof; accueil: Accueil 
           </BoutonLien>
         </Rang>
       </EntetePage>
+      <Lecon />
       <Colonnes
         large={
           <>

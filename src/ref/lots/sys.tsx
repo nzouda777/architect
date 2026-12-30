@@ -5,6 +5,14 @@ import type { Registre } from "../types";
 const cadre = (ecran: ReactNode) => <Textes lots={["sys", "cpt"]}>{ecran}</Textes>;
 
 export const sys: Registre = {
+  Sit404: async () => {
+    const { Sit404 } = await import("@/ecrans/sys/Sit404/Sit404");
+    return <Sit404 />;
+  },
+  SitPanne: async () => {
+    const { SitPanne } = await import("@/ecrans/sys/SitPanne/SitPanne");
+    return <SitPanne />;
+  },
   EtatSession: async () => {
     const { EtatSession } = await import("@/ecrans/sys/EtatSession/EtatSession");
     return cadre(<EtatSession />);

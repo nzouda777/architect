@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { route } from "@/routes";
 import { BoutonLien, Carte, EntetePage, Grille, Lien, Note, RondIcone, Texte, Titre } from "@/ui";
+import { Lecon } from "../Lecon";
 import { CoqueProf, type Prof } from "../commun";
 
 /** Première visite : tant qu'aucune classe n'a d'élève. `classe` : la classe déjà créée. */
@@ -9,6 +10,7 @@ export function PrfVide({ prof, prenom, classe, tableau }: { prof: Prof; prenom:
   return (
     <CoqueProf prof={prof} actif="PrfAccueil">
       <EntetePage titre={t("bienvenue", { prenom })} sousTitre={t("sousTitre")} />
+      <Lecon />
       <Grille min={260}>
         <Carte>
           <RondIcone icone="groupe" taille={72} />

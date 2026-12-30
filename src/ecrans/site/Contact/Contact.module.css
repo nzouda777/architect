@@ -1,0 +1,15 @@
+.page { display: flex; flex-wrap: wrap; gap: 56px; }
+.intro { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.texte { font-size: 20px; }
+.coordonnees { border-radius: 22px; background: #FFFFFF; padding: 24px; }
+.coordonnee + .coordonnee { margin-top: 12px; }
+.carte { flex: 1.3 1 440px; min-width: 0; border-radius: 28px; background: #FFFFFF; padding: clamp(24px, 3vw, 40px); box-sizing: border-box; }
+.formulaire { display: grid; gap: 18px; position: relative; }
+
+/* Dans la maquette, les trois rôles sont des boutons séparés sur fond pâle. */
+.roles { padding: 0; gap: 8px; background: none; border-radius: 0; }
+.roles button { flex: 0 0 auto; min-height: 48px; padding: 0 18px; border-radius: 14px; font: 700 16px var(--texte-bouton); }
+.roles button[aria-pressed="false"] { background: #EDF0FF; }
+.formulaire .message { min-height: 130px; resize: vertical; }
+.promesse { font-size: 16px; color: #4A5275; }
+.merci { min-height: 420px; display: flex; flex-direction: column; justify-content: center; gap: 14px; align-items: flex-start; }

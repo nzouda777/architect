@@ -18,6 +18,11 @@ Lis avant de commencer : `CLAUDE.md`, `docs/composants.md`, `docs/acces.md`, `do
 - États chargement, vide et erreur. Une suppression simple s'annule pendant 10 secondes.
 - Chaque action a ses cas dans `tests/acces/<lot>.ts`. Parcours dans `tests/e2e/<lot>.spec.ts`. Clavier et 320 px vérifiés.
 
+## Pièges déjà rencontrés
+- Une liste (`select`) contrôlée dans `<form action={…}>` revient à sa première valeur après la réponse. Utilise `onSubmit` avec `startTransition`, comme `src/ecrans/site/EcoDevis/Formulaire.tsx`.
+- Dans un parcours Playwright, attends le courriel avec `lienRecu(adresse, Date.now())` pris juste avant l'envoi, sans marge : sinon le test reprend un ancien lien.
+- Un test instable se diagnostique. Il ne se relance pas jusqu'au vert.
+
 ## Interdit
 `reference/`, `scripts/fidelite.mjs`, le seuil, les masques, le schéma, `src/ui/`, `src/styles/`, la configuration, `src/server/securite`, `src/server/acces` et `src/server/db`. Pour un besoin partagé : termine le reste et décris la demande exacte dans ton rapport. Pas de service externe, pas d'autre agent, pas de push, pas de fusion dans `main`.
 

@@ -20,7 +20,8 @@ const BOUTON = { enseignant: /^Enseignant/, famille: /^Parent/, ecole: /^École/
 /** Connexion d'un adulte : l'écran, le courriel, le lien. S'arrête là où l'application l'envoie. */
 export async function entrerParCourriel(page: Page, courriel: string, espace: keyof typeof BOUTON = "enseignant", suite?: string) {
   await oublierLesEssais();
-  const debut = Date.now() - 1000;
+  // Même horloge que le serveur. Une marge ferait reprendre le lien d'une connexion précédente, déjà utilisé.
+  const debut = Date.now();
   await page.goto(`/connexion${suite ? `?suite=${encodeURIComponent(suite)}` : ""}`);
   await page.getByRole("button", { name: BOUTON[espace] }).click();
   await page.getByLabel("Votre courriel").fill(courriel);
@@ -28,6 +29,7 @@ export async function entrerParCourriel(page: Page, courriel: string, espace: ke
   await page.waitForURL("**/connexion/lien-envoye");
   await page.goto(await lienRecu(courriel, debut));
   await page.waitForURL((u) => !u.pathname.startsWith("/connexion/entrer"));
+  expect(new URL(page.url()).pathname, "la connexion doit aboutir").not.toMatch(/^\/connexion/);
 }
 
 export async function codeDouble(secret: string, pas = 0): Promise<string> {

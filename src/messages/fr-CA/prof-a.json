@@ -514,5 +514,17 @@
     "rappel": "Il te reste un défi : {titre}",
     "corrige": "Ton travail est corrigé : {titre}",
     "aReprendre": "Tu peux améliorer ton travail : {titre}"
+  },
+  "Lecon": {
+    "titre": "Votre leçon est là",
+    "detail": "Vous l'avez écrite avant votre inscription. Elle reste sur cet appareil pendant 24 heures. Copiez-la pour la garder plus longtemps.",
+    "etiquette": "Ma leçon",
+    "copier": "Copier ma leçon",
+    "copiee": "C'est copié.",
+    "aLaMain": "La copie n'a pas marché. Choisissez le texte, puis copiez-le.",
+    "retirer": "Retirer de cet appareil",
+    "confirmer": "Oui, la retirer",
+    "garder": "Non, la garder",
+    "question": "Retirer cette leçon ? Elle ne pourra pas revenir."
   }
 }
