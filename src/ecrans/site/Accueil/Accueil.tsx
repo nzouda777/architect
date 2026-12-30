@@ -4,7 +4,7 @@ import { JOUEUR_DEMO, MISSION_DEMO } from "@/ecrans/jeux/Monde/demonstration";
 import { Monde } from "@/ecrans/jeux/Monde/Monde";
 import { route } from "@/routes";
 import { Aller, Apercu, cx, EntetePublic, Grille, PiedPublic } from "@/ui";
-import { Comparaison, Gestes, Heures, Offres, Questions } from "./interactif";
+import { Comparaison, Essai, Gestes, Heures, Offres, Questions } from "./interactif";
 import { DecorFinal, DecorHeros, MaisonBriques, VisageBrique } from "./dessins";
 import css from "./Accueil.module.css";
 
@@ -31,13 +31,7 @@ function Heros() {
         <div className={css.herosTexte}>
           <h1 className={css.herosTitre}>{t("heros.titre")}</h1>
           <p className={css.chapeau}>{t("heros.texte")}</p>
-          <div className={css.essai}>
-            {/* Le courriel ne passe jamais dans l'adresse : l'inscription le redemande. */}
-            <input type="email" autoComplete="email" aria-label={t("heros.courriel")} placeholder={t("heros.courriel")} className={css.essaiCourriel} />
-            <Aller href={route("Inscription")} className={cx(css.appel, css.essaiBouton)}>
-              {t("heros.bouton")}
-            </Aller>
-          </div>
+          <Essai />
           <p className={css.gratuit}>{t("heros.gratuit")}</p>
         </div>
         <div className={css.herosApercu}>

@@ -1,0 +1,51 @@
+.tete { display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+.texte { font-size: 20px; max-width: 34em; }
+.periode { background: #FFFFFF; }
+
+.offres { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 16px; text-align: left; }
+.offre { border-radius: 26px; padding: 32px 26px; display: flex; flex-direction: column; gap: 10px; background: #FFFFFF; color: #141B3D; }
+.vedette { background: #2340C8; color: #FFFFFF; }
+.prix { font: 800 50px/1 var(--titre); }
+.unite { font-size: 16px; }
+.offre .offreTexte { margin: 8px 0 16px; }
+
+.offreLien {
+  margin-top: auto;
+  min-height: 54px;
+  border-radius: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #141B3D;
+  color: #FFFFFF;
+}
+
+.offreLien:hover { color: #FFFFFF; }
+.vedette .offreLien { background: #FFC21A; color: #141B3D; }
+
+.comparer { display: flex; flex-direction: column; gap: 28px; }
+.defile { overflow-x: auto; }
+.tableau { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; font-size: 17px; }
+.colonneFonction { width: 32%; padding: 14px 22px; text-align: left; }
+.colonne { width: 17%; padding: 14px 12px; }
+.fonction { padding: 16px 22px; text-align: left; border-top: 1px solid #E4E8F7; }
+.cellule { padding: 16px 12px; text-align: center; border-top: 1px solid #E4E8F7; }
+.non { color: #6A7194; }
+
+.estimateur { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+.reglage { flex: 1 1 380px; min-width: 0; }
+.curseurNom { display: grid; gap: 6px; font-weight: 700; margin-top: 26px; }
+.curseur { width: 100%; box-sizing: border-box; min-height: 54px; padding: 0; accent-color: #2340C8; }
+.resultat { flex: 1 1 340px; border-radius: 26px; background: #FFFFFF; padding: 34px; box-sizing: border-box; min-width: 0; }
+.total { display: block; font: 800 64px/1.05 var(--titre); color: #2340C8; }
+.resultat .resultatNote { margin: 6px 0 20px; }
+.soumission { background: #141B3D; color: #FFFFFF; }
+.soumission:hover { color: #FFFFFF; }
+
+/* À 320 px, une carte de 255 px et ses marges tiennent sans défilement. */
+@media (max-width: 340px) {
+  .total { font-size: 52px; }
+  .resultat { padding: 26px 20px; }
+}

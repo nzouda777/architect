@@ -39,5 +39,12 @@
   "compteSupprime": {
     "sujet": "Votre compte Architect est fermé",
     "corps": "Bonjour,\n\nVotre compte est fermé. Les données seront effacées au plus tard le {date}.\n\nVous n'avez pas fait cette demande ? Écrivez-nous avant cette date :\n{adresse}"
+  },
+  "contactSujet": "Message du site : {role, select, enseignant {enseignant} direction {direction} other {parent}}",
+  "soumissionSujetDossier": "Soumission demandée : {nombre} élèves",
+  "soumissionDossier": "École ou centre : {ecole}\nProvince : {province}\nÉlèves : {nombre}\nSous-total : {sousTotal}\nTaxes : {taxes}\nTotal par an : {total}\nDémonstration demandée : {demo}",
+  "soumission": {
+    "sujet": "Votre soumission Architect",
+    "corps": "Bonjour,\n\nVoici la soumission demandée pour une licence d'école, numéro {numero}.\n\nÉlèves : {nombre}\nProvince : {province}\nSous-total, à 5 $ par élève et par an : {sousTotal}\nTaxes : {taxes}\nTotal par an : {total}\n\nTous les enseignants, la vue de direction et la formation sont inclus. Elle est valable jusqu'au {date} et n'engage à rien.\n\nVous n'avez rien demandé ? Ignorez ce message."
   }
 }

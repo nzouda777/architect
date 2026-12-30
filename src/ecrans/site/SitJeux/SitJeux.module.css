@@ -1,0 +1,34 @@
+/* La maquette laisse 40 px entre le texte et les filtres. */
+.filtres { margin-top: 20px; }
+
+.jeux { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 18px; }
+.place { display: grid; }
+
+.jeu {
+  border-radius: 22px;
+  padding: 24px;
+  min-height: 150px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: #FFFFFF;
+}
+
+.jeu:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 4px; }
+.nom { font: 800 27px/1.1 var(--titre); }
+.genre { margin-top: 6px; }
+.matiere { margin-top: auto; padding-top: 16px; font-weight: 700; }
+.annonce { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+.vert { background: #1B6B3C; }
+.bleu { background: #16298A; }
+.ocre { background: #A8551B; }
+.lac { background: #0F6E7C; }
+.miel { background: #F2B632; }
+.brique { background: #9C2C10; }
+.menthe { background: #8CCB9C; }
+.mer { background: #1D6E8F; }
+.rose { background: #A33E45; }
+.nuit { background: #20275E; }
+.miel, .miel:hover, .menthe, .menthe:hover { color: #141B3D; }

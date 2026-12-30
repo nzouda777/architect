@@ -1,0 +1,4 @@
+.formulaire { display: flex; flex-direction: column; gap: 20px; }
+.champ { width: 100%; max-width: 680px; }
+.resultats { margin: 0; font: 700 24px/1.2 var(--titre); }
+.toutes { margin-top: 14px; }

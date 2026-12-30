@@ -1,12 +1,27 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import { route } from "@/routes";
+import { commencerEssai } from "@/server/actions/site";
 import { Aller, ChoixSegmente, cx } from "@/ui";
 import css from "./Accueil.module.css";
 
 const QUATRE = ["0", "1", "2", "3"] as const;
+
+/** Le courriel part dans le corps de la demande et revient par un témoin : il n'est jamais dans une adresse. */
+export function Essai() {
+  const t = useTranslations("site.Accueil.heros");
+  const [, envoyer, enCours] = useActionState(commencerEssai, null);
+  return (
+    <form action={envoyer} noValidate className={css.essai}>
+      <input type="email" name="courriel" autoComplete="email" maxLength={254} aria-label={t("courriel")} placeholder={t("courriel")} className={css.essaiCourriel} />
+      <button type="submit" disabled={enCours} className={cx(css.appel, css.essaiBouton)}>
+        {t("bouton")}
+      </button>
+    </form>
+  );
+}
 
 export function Comparaison() {
   const t = useTranslations("site.Accueil.comparer");

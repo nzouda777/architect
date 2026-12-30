@@ -1,0 +1,9 @@
+.tete { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+.intro { flex: 1 1 420px; min-width: 0; }
+.intro .texte { margin-top: 20px; font-size: 21px; max-width: 30em; }
+.principes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px 64px; }
+.principes .principe { font-size: 28px; }
+.principes .principeTexte { margin-top: 8px; }
+.equipe { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.portrait { width: 100%; aspect-ratio: 1 / 1; border-radius: 24px; background: #CBD4FF; display: flex; align-items: center; justify-content: center; color: #2B3773; }
+.nom { display: block; margin-top: 12px; font: 700 21px var(--titre); }

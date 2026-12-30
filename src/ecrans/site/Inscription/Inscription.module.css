@@ -1,0 +1,78 @@
+.page { display: flex; flex-wrap: wrap; min-height: 900px; }
+
+.gauche {
+  position: relative;
+  flex: 1.1 1 460px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 34px clamp(20px, 6vw, 96px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.marque { font: 800 26px var(--titre); color: #141B3D; text-decoration: none; }
+.barre { display: flex; gap: 8px; }
+.trait { flex: 1; height: 10px; border-radius: 5px; background: #DDE1F3; }
+.fait { background: #2340C8; }
+
+/* Titre principal de la page, à la taille d'un h2 dans la maquette. */
+.gauche .question { font-size: clamp(29px, 3.4vw, 44px); line-height: 1.08; }
+.question:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+
+.compte, .fournisseurs, .courriel { display: grid; gap: 16px; }
+.formulaire { display: grid; gap: 18px; }
+
+.fournisseur {
+  min-height: 58px;
+  border: 2px solid #AEB8E6;
+  border-radius: 16px;
+  background: #FFFFFF;
+  color: #141B3D;
+  font: 700 18px var(--texte-bouton);
+  cursor: pointer;
+}
+
+.courriel { margin-top: 8px; }
+.note { font-size: 16px; color: #4A5275; }
+.parti { padding: 14px 18px; border-radius: 14px; background: #D3F1E2; color: #0F5A3C; font-size: 17px; overflow-wrap: anywhere; }
+
+.niveaux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.niveau { min-height: 66px; border: 0; border-radius: 16px; background: #EDF0FF; color: #141B3D; font: 700 19px var(--titre); cursor: pointer; }
+.niveau[aria-pressed="true"] { background: #2340C8; color: #FFFFFF; }
+
+.formulaire .lecon { min-height: 170px; resize: vertical; }
+.exemple { min-height: 52px; border: 0; background: transparent; color: #2340C8; font: 700 17px var(--texte-bouton); cursor: pointer; }
+
+.retour {
+  margin-top: auto;
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #4A5275;
+  font: 600 16px var(--texte-bouton);
+  cursor: pointer;
+}
+
+/* La place du bouton reste : la page ne bouge pas entre les étapes. */
+.retour[hidden] { display: block; visibility: hidden; }
+
+.droite {
+  flex: 1 1 420px;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #0D1B55;
+  color: #FFFFFF;
+  padding: 48px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+}
+
+.apercu { --k: .42; box-shadow: 0 24px 60px rgba(20, 27, 61, .2); }
+.promesse { max-width: 520px; display: grid; gap: 14px; }
+.droite .promesseTitre { font-size: 27px; line-height: 1.25; font-weight: 700; }
