@@ -17,6 +17,8 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - [x] Administration B : contenus, relecture, modèles, tournois, scores, support et annonces
   - Écrans confiés à d'autres phases : moteur IA côté enseignant et AdminIA à `ia` ; abonnements, EcoCarte et EcoPaye à `paiement`
 - [ ] 4. Jeux (agent `jeux`)
+  - [x] Moteur de parties et six premiers jeux, avec l'accueil et la fin. Ajouter un jeu : en-tête de `src/jeux/moteur.ts`
+  - [ ] Sept autres jeux, Arcade, maison, équipe, tournois, hors ligne
 - [ ] 5. IA et exports (agent `ia`)
 - [ ] 6. Paiement et courriels (agent `paiement`)
 - [ ] 7. Contrôle (agents `controle-*`)
@@ -94,6 +96,11 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `donnees` : réserver un modèle à un niveau (colonne manquante) ; droit de l'équipe d'écrire une notification.
 - Aucun écran n'enregistre un avis juridique : une bourse est toujours refusée.
 - « Écrire » dans AdmFiche ouvre le support sans viser la personne. Un document déjà fabriqué reste téléchargeable après la désactivation de son modèle.
+
+- `jeux` : aucun écran ne montre les parties `a_verifier` jouées en classe ou à la maison ; seuls les tournois en ont un.
+- Badges : leurs conditions ne sont écrites nulle part, donc aucun n'est donné. À décider.
+- `jeux` : une grille de 12 colonnes donne des cases de 29 px à 390 px et de 24 px à 320 px, petites au doigt. Le réglage `temps` n'a pas d'effet, faute de chronomètre. La démo `Monde` garde ses propres règles, en double du moteur.
+- Jeux non essayés avec un vrai lecteur d'écran ni sur une vieille tablette.
 
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.

@@ -73,14 +73,14 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | Fait | Écran | Titre | Route | Accès |
 |---|---|---|---|---|
 | [x] | Monde | L'archipel des jeux, jouable | `/eleve` | eleve |
-| [ ] | JeuMots | La forêt des mots | `/eleve/jeux/foret-des-mots` | eleve |
-| [ ] | JeuPhare | Le phare du savoir | `/eleve/jeux/phare-du-savoir` | eleve |
-| [ ] | JeuCalcul | La tour de calcul | `/eleve/jeux/tour-de-calcul` | eleve |
-| [ ] | JeuTri | Le marché du tri | `/eleve/jeux/marche-du-tri` | eleve |
-| [ ] | JeuPaires | La ferme des paires | `/eleve/jeux/ferme-des-paires` | eleve |
-| [ ] | JeuPhrase | Le pont des phrases | `/eleve/jeux/pont-des-phrases` | eleve |
+| [x] | JeuMots | La forêt des mots | `/eleve/jeux/foret-des-mots` | eleve |
+| [x] | JeuPhare | Le phare du savoir | `/eleve/jeux/phare-du-savoir` | eleve |
+| [x] | JeuCalcul | La tour de calcul | `/eleve/jeux/tour-de-calcul` | eleve |
+| [x] | JeuTri | Le marché du tri | `/eleve/jeux/marche-du-tri` | eleve |
+| [x] | JeuPaires | La ferme des paires | `/eleve/jeux/ferme-des-paires` | eleve |
+| [x] | JeuPhrase | Le pont des phrases | `/eleve/jeux/pont-des-phrases` | eleve |
 | [ ] | Arcade | L'archipel du savoir, jouable | `/eleve/archipel-du-savoir` | eleve |
-| [ ] | JeuIntro | Avant de jouer : règle et mode | `/eleve/jeux/[jeu]#regle` | eleve |
+| [x] | JeuIntro | Avant de jouer : règle et mode | `/eleve/jeux/[jeu]#regle` | eleve |
 | [ ] | JeuLettres | L'atelier des lettres | `/eleve/jeux/atelier-des-lettres` | eleve |
 | [ ] | JeuBingo | La fête du bingo | `/eleve/jeux/fete-du-bingo` | eleve |
 | [ ] | JeuCartes | La serre des souvenirs | `/eleve/jeux/serre-des-souvenirs` | eleve |
@@ -88,7 +88,7 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [ ] | JeuFrise | La gare du temps | `/eleve/jeux/gare-du-temps` | eleve |
 | [ ] | JeuGeo | La baie des cartes | `/eleve/jeux/baie-des-cartes` | eleve |
 | [ ] | JeuEnquete | Le musée des énigmes | `/eleve/jeux/musee-des-enigmes` | eleve |
-| [ ] | JeuFin | Fin de partie | `/eleve/jeux/[jeu]#fin` | eleve |
+| [x] | JeuFin | Fin de partie | `/eleve/jeux/[jeu]#fin` | eleve |
 | [x] | ElvBienvenue | Élève : créer son avatar | `/eleve/bienvenue` | eleve |
 | [ ] | ElvMaison | Élève : ma maison à construire | `/eleve/maison` | eleve |
 | [x] | ElvClasses | Élève : mes classes | `/eleve/classes` | eleve |
