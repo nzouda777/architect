@@ -2,6 +2,7 @@ import type { PropsJeu } from "@/ecrans/jeux/Jeu/Jeu";
 import { JEUX } from "@/ecrans/jeux/Monde/demonstration";
 import type { VueBingo } from "@/jeux/bingo/regles";
 import type { VueCartes } from "@/jeux/cartes/regles";
+import type { VueTrous } from "@/jeux/trous/regles";
 import type { VueLettres } from "@/jeux/lettres/regles";
 import type { VueMots } from "@/jeux/mots/regles";
 import type { VuePaires } from "@/jeux/paires/regles";
@@ -56,3 +57,21 @@ export const JeuLettres = partie("lettres", "L’atelier des lettres", 10, { fai
 const CARTE = [42, 18, 56, 24, 35, 64, 12, 30, 27, 48, 36, 20, 15, 72, 40, 9].map(String);
 export const JeuBingo = partie("bingo", "La fête du bingo", 30, { fait: 3, total: 6, boule: "6 × 3", sorties: ["42", "24", "25"], carte: CARTE.map((texte) => ({ texte, coche: ["42", "24"].includes(texte) })), reste: 2 } satisfies VueBingo, dit("5 × 5 = 25 : il n’était pas sur ta carte."));
 export const JeuCartes = partie("cartes", "La serre des souvenirs", 20, { fait: 2, total: 5, recto: "squirrel", exemple: "The squirrel is fast.", verso: "écureuil", notes: ["trouve", "hesite"], suivi: true } satisfies VueCartes, { accueil: { cle: "souvenir" } });
+export const JeuTrous = partie(
+  "trous",
+  "Le grand livre de la mer",
+  20,
+  {
+    fait: 2,
+    total: 5,
+    phrases: [
+      { avant: "Le béluga vit dans l’estuaire du ", apres: ".", mot: "Saint-Laurent" },
+      { avant: "Ce n’est pas un poisson, c’est un ", apres: ".", mot: "mammifère" },
+      { avant: "Il remonte à la surface pour ", apres: ".", mot: null },
+      { avant: "Né gris, il devient ", apres: " à l’âge adulte.", mot: null },
+      { avant: "On le surnomme « canari des mers », car il produit beaucoup de ", apres: ".", mot: null },
+    ],
+    banque: ["respirer", "sons", "Saint-Laurent", "écailles", "mammifère", "blanc"].map((mot) => ({ mot, place: ["Saint-Laurent", "mammifère"].includes(mot) })),
+  } satisfies VueTrous,
+  dit("Oui ! Le béluga allaite ses petits."),
+);

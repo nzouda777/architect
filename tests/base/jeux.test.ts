@@ -135,6 +135,7 @@ const TRICHES: Record<string, Geste[]> = {
   lettres: [{ mot: "MAÇO" }, { mot: "MAÇONS" }, { mot: "ZZZZZ" }, { mot: "" }, { aide: "MAÇON" }, { aide: "XYZ" }, { mot: "MAÇON", points: 40 }, { mot: "PLOMBIER" }],
   bingo: [{ coche: "Bonus" }, { coche: "81" }, { coche: "1000" }, { coche: 42 }, { absente: false }, { coche: "42", absente: true }, { coche: "42", points: 60 }],
   cartes: [{ note: "trouve" }, { note: "oublie" }, { retourner: true, note: "trouve" }, { retourner: false }, { note: "parfait" }, { verso: true }],
+  trous: [{ trou: 0, mot: "inventé" }, { trou: 9, mot: "mammifère" }, { trou: -1, mot: "mammifère" }, { trou: 0.5, mot: "mammifère" }, { trou: 0 }, { trou: 0, mot: "Saint-Laurent", juste: true }],
 };
 
 describe("triche", () => {

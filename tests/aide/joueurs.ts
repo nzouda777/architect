@@ -10,6 +10,7 @@ import { phrase } from "@/jeux/phrase/regles";
 import { calcul } from "@/jeux/calcul/regles";
 import { quiz } from "@/jeux/quiz/regles";
 import { tri } from "@/jeux/tri/regles";
+import { trous } from "@/jeux/trous/regles";
 import type { Jeu, Ligne } from "@/server/db/socle";
 
 // Un joueur par jeu : il connaît les réponses (le contenu lu par le serveur) et dit le prochain geste. `faux` : il se trompe exprès.
@@ -70,6 +71,18 @@ export const JOUEURS: Record<string, Joueur> = {
     },
   ),
   cartes: joueur(cartes, (_, e) => (e.retournee ? { note: "trouve" } : { retourner: true }), (_, e) => (e.retournee ? { note: "oublie" } : { retourner: true })),
+  trous: joueur(
+    trous,
+    (j, e) => {
+      const trou = j.phrases.findIndex((_, k) => !e.faites.includes(k));
+      return { trou, mot: j.phrases[trou]!.mot };
+    },
+    (j, e) => {
+      const trou = j.phrases.findIndex((_, k) => !e.faites.includes(k));
+      const mot = j.banque.find((m) => m !== j.phrases[trou]!.mot && !e.faites.some((k) => j.phrases[k]!.mot === m));
+      return e.erreur || !mot ? null : { trou, mot };
+    },
+  ),
   phrase: joueur(phrase, (j, e) => ({ mots: j.phrases[e.rang]!.reponse.split(" ") }), (j, e) => (e.erreur ? null : { mots: j.phrases[e.rang]!.mots })),
   mots: joueur(
     mots,

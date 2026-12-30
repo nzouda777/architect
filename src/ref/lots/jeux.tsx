@@ -1,7 +1,7 @@
 import { Textes } from "@/i18n/Textes";
 import type { Registre } from "../types";
 
-type Partie = "JeuMots" | "JeuPhare" | "JeuCalcul" | "JeuTri" | "JeuPaires" | "JeuPhrase" | "JeuIntro" | "JeuFin" | "JeuLettres" | "JeuBingo" | "JeuCartes";
+type Partie = "JeuMots" | "JeuPhare" | "JeuCalcul" | "JeuTri" | "JeuPaires" | "JeuPhrase" | "JeuIntro" | "JeuFin" | "JeuLettres" | "JeuBingo" | "JeuCartes" | "JeuTrous";
 async function partie(nom: Partie) {
   const [{ Jeu }, f] = await Promise.all([import("@/ecrans/jeux/Jeu/Jeu"), import("@/fixtures/jeux")]);
   return (
@@ -31,4 +31,5 @@ export const jeux: Registre = {
   JeuLettres: () => partie("JeuLettres"),
   JeuBingo: () => partie("JeuBingo"),
   JeuCartes: () => partie("JeuCartes"),
+  JeuTrous: () => partie("JeuTrous"),
 };

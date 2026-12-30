@@ -8,8 +8,9 @@ import { paires } from "./paires/regles";
 import { phrase } from "./phrase/regles";
 import { quiz } from "./quiz/regles";
 import { tri } from "./tri/regles";
+import { trous } from "./trous/regles";
 
 /** Les jeux que le serveur sait corriger, par `games.template_slug`. Un modèle absent d'ici ne s'ouvre pas. */
-const REGLES: Record<string, Regles> = { mots, quiz, calcul, tri, paires, phrase, lettres: atelier, bingo, cartes };
+const REGLES: Record<string, Regles> = { mots, quiz, calcul, tri, paires, phrase, lettres: atelier, bingo, cartes, trous };
 export const reglesDe = (modele: string): Regles | null => (Object.hasOwn(REGLES, modele) ? REGLES[modele]! : null);
 export const MODELES_JOUABLES = Object.keys(REGLES);

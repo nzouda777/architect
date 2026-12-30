@@ -82,3 +82,19 @@ describe("Serre des souvenirs", () => {
     expect(ids(["a", "b", "c", "d"].map((x) => s(x, "trouve", 0)))).toBe("abcd");
   });
 });
+
+describe("Grand livre de la mer", () => {
+  it("les phrases se prennent dans tous les sens ; un mot placé ne sert plus", () => {
+    const p = jouer("trous", [{ trou: 3, mot: "blanc" }, { trou: 1, mot: "sons" }, { trou: 1, mot: "mammifère" }]);
+    expect(p).toMatchObject({ points: 15, justes: 1, vue: { fait: 2 } });
+    for (const g of [{ trou: 3, mot: "blanc" }, { trou: 0, mot: "blanc" }]) expect(p.essayer(g)).toBeNull();
+  });
+  it("une phrase sans trou, avec deux trous, ou deux fois le même mot ne s'ouvre pas", () => {
+    const l = (prompt: string, answer: string) => ({ prompt, answer });
+    const bon = [l("Un ______.", "a"), l("Deux ______.", "b"), l("Trois ______.", "c")];
+    const ouvre = (lignes: object[], contenu = {}) => SCHEMAS.trous.safeParse({ contenu, lignes }).success;
+    expect(ouvre(bon)).toBe(true);
+    expect(ouvre(bon, { intrus: ["a"] })).toBe(false);
+    for (const x of [l("Trois.", "c"), l("___ et ___", "c"), l("Trois ______.", "a")]) expect(ouvre([...bon.slice(0, 2), x])).toBe(false);
+  });
+});
