@@ -61,3 +61,25 @@
   .panier { padding: 8px 4px; gap: 6px; font-size: 14px; }
   .panier > span { padding: 5px 6px; }
 }
+
+/* Grande grille au téléphone : la vue d'ensemble d'abord, puis de près si l'élève le demande. */
+.loupe { flex: 0 1 440px; min-width: 280px; align-self: flex-start; }
+.agrandir { display: none; }
+@media (max-width: 700px) {
+  .loupe { width: 100%; }
+  .agrandir {
+    display: block;
+    min-height: 48px;
+    margin: 0 auto 10px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #141B3D;
+    font: 700 16px var(--texte-bouton);
+    cursor: pointer;
+  }
+  .loupe[data-pres] .cadreGrille { max-height: 72vh; overflow: auto; overscroll-behavior: contain; border-radius: 22px; }
+  .loupe[data-pres] .grille { width: calc(var(--colonnes) * 50px); }
+  .loupe[data-pres] .lettre { min-width: 44px; min-height: 44px; font-size: 22px; }
+}
