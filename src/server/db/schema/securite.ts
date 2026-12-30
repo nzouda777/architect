@@ -47,11 +47,11 @@ export const authEvents = pgTable(
     requestId: text("request_id"),
   },
   (t) => [
-    index("auth_events_created_at_idx").on(t.createdAt.desc()),
-    index("auth_events_user_id_idx").on(t.userId, t.createdAt.desc()),
-    index("auth_events_reseau_idx").on(t.networkHmac, t.createdAt.desc()),
-    index("auth_events_courriel_idx").on(t.emailHmac, t.createdAt.desc()),
-    index("auth_events_domaine_idx").on(t.emailDomain, t.createdAt.desc()).where(sql`${t.emailDomain} is not null`),
+    index("auth_events_created_at_idx").on(t.createdAt),
+    index("auth_events_user_id_idx").on(t.userId, t.createdAt),
+    index("auth_events_reseau_idx").on(t.networkHmac, t.createdAt),
+    index("auth_events_courriel_idx").on(t.emailHmac, t.createdAt),
+    index("auth_events_domaine_idx").on(t.emailDomain, t.createdAt).where(sql`${t.emailDomain} is not null`),
     parmi(t.space, ESPACES),
     parmi(t.outcome, ["reussi", "echec", "bloque", "info"]),
     parmi(t.reason, RAISONS_CONNEXION),
@@ -77,9 +77,9 @@ export const auditLog = pgTable(
     requestId: text("request_id"),
   },
   (t) => [
-    index("audit_log_created_at_idx").on(t.createdAt.desc()),
-    index("audit_log_actor_id_idx").on(t.actorId, t.createdAt.desc()),
-    index("audit_log_cible_idx").on(t.targetKind, t.targetId, t.createdAt.desc()),
+    index("audit_log_created_at_idx").on(t.createdAt),
+    index("audit_log_actor_id_idx").on(t.actorId, t.createdAt),
+    index("audit_log_cible_idx").on(t.targetKind, t.targetId, t.createdAt),
     parmi(t.actorKind, ["adulte", "equipe", "systeme"]),
   ],
 );
@@ -165,7 +165,7 @@ export const securityAlerts = pgTable(
   },
   (t) => [
     ...indexe(t.handledBy),
-    index("security_alerts_statut_idx").on(t.status, t.createdAt.desc()),
+    index("security_alerts_statut_idx").on(t.status, t.createdAt),
     parmi(t.kind, GENRES_ALERTE),
     parmi(t.status, ["ouverte", "ecole", "bloquee", "close"]),
   ],
@@ -247,7 +247,7 @@ export const serviceIncidents = pgTable(
     startedAt: moment("started_at").notNull(),
     resolvedAt: moment("resolved_at"),
   },
-  (t) => [index("service_incidents_started_at_idx").on(t.startedAt.desc())],
+  (t) => [index("service_incidents_started_at_idx").on(t.startedAt)],
 );
 
 /** Une tâche planifiée ne traite une période qu'une fois. */

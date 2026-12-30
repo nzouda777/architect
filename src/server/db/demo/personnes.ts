@@ -82,11 +82,12 @@ export const ENSEIGNANTS_AUTRES = ["Chantal Morin", "Patrick Lemay", "Isabelle C
 export async function semerPersonnes(db: BaseDemo, eleves: EleveDemo[]) {
   // --- Écoles
   await ajouter(db, t.schools, [
-    { id: ec("erables"), name: "École des Érables", province: "QC", billingAddress: "120, rue des Érables, Québec", billingEmail: "direction@exemple.ca", status: "active", createdAt: le("2025-08-18") },
+    { id: ec("erables"), name: "École des Érables", province: "QC", billingAddress: "120, rue des Érables, Québec", billingEmail: "direction@exemple.ca", joinCode: "ERABLES-2026", status: "active", createdAt: le("2025-08-18") },
     { id: ec("fleuve"), name: "École du Fleuve", province: "QC", status: "active", createdAt: le("2025-09-02") },
     { id: ec("boise"), name: "École du Boisé", province: "ON", status: "active", createdAt: le("2026-01-20") },
     { id: ec("baie"), name: "École de la Baie", province: "NB", status: "active", createdAt: le("2026-08-24") },
   ]);
+  await ajouter(db, t.schoolFollowups, [{ id: demoId("suivi:erables:evaluation"), schoolId: ec("erables"), kind: "evaluation_vie_privee", happenedOn: "2026-01-14", createdAt: le("2026-01-14") }]);
   await ajouter(db, t.schoolDomains, [{ id: demoId("domaine:erables"), schoolId: ec("erables"), domain: "erables.ca" }]);
 
   // --- Adultes. Courriels en @exemple.ca seulement.

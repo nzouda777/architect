@@ -130,9 +130,9 @@ export const invoices = pgTable(
   },
   (t) => [
     ...indexe(t.subscriptionId, t.licenceId),
-    index("invoices_customer_id_idx").on(t.customerId, t.issuedAt.desc()),
-    index("invoices_statut_idx").on(t.status, t.issuedAt.desc()),
-    parmi(t.currency, ["CAD"]),
+    index("invoices_customer_id_idx").on(t.customerId, t.issuedAt),
+    index("invoices_statut_idx").on(t.status, t.issuedAt),
+    index("invoices_issued_at_idx").on(t.issuedAt),    parmi(t.currency, ["CAD"]),
     parmi(t.province, PROVINCES),
     parmi(t.status, ["ouverte", "en_attente", "payee", "echec", "remboursee", "annulee"]),
     parmi(t.method, ["carte", "debit", "virement"]),
@@ -206,7 +206,7 @@ export const quotes = pgTable(
   },
   (t) => [
     ...indexe(t.schoolId),
-    index("quotes_statut_idx").on(t.status, t.createdAt.desc()),
+    index("quotes_statut_idx").on(t.status, t.createdAt),
     parmi(t.province, PROVINCES),
     parmi(t.status, ["envoyee", "acceptee", "expiree"]),
     regle("quotes_montants_ck", sql`${t.seats} > 0 and ${t.totalCents} = ${t.subtotalCents} + ${t.taxCents}`),

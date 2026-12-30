@@ -220,6 +220,21 @@ describe("accord et invitation", () => {
   });
 });
 
+describe("code d'école", () => {
+  it("fait entrer un enseignant dans une école sous licence, et ne rétablit pas une personne retirée", async () => {
+    const code = `ESSAI-${m.marque.toUpperCase()}`;
+    await p.db.update(t.schools).set({ joinCode: code }).where(eq(t.schools.id, m.autreEcole));
+    const entrer = (userId: string, espace: "enseignant" | "famille" = "enseignant") =>
+      avecAdulte({ userId, espace }, async (tx) => (await tx.execute<{ e: string | null }>(sql`select app.rejoindre_ecole(${code.toLowerCase()}) as e`)).rows[0]!.e);
+    expect(await entrer(m.bruno)).toBeNull(); // pas de licence
+    await p.db.insert(t.licences).values({ schoolId: m.autreEcole, seats: 10, pricePerSeatCents: 500, startsOn: "2020-01-01", endsOn: "2090-01-01", status: "active" });
+    expect(await entrer(m.parentAna, "famille")).toBeNull();
+    expect(await entrer(m.bruno)).toBe(m.autreEcole);
+    await p.db.update(t.memberships).set({ status: "retire" }).where(and(eq(t.memberships.userId, m.bruno), eq(t.memberships.schoolId, m.autreEcole)));
+    expect(await entrer(m.bruno)).toBeNull();
+  });
+});
+
 describe("identifiants", () => {
   it("sont des UUID v7, dans la base comme dans l'application", async () => {
     const v7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

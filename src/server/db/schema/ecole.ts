@@ -12,6 +12,8 @@ export const schools = pgTable(
     billingAddress: text("billing_address"),
     billingEmail: text("billing_email"),
     schoolYear: choix("school_year", ["aout_juin", "septembre_juin"]).notNull().default("aout_juin"),
+    /** Code qu'un enseignant saisit pour rejoindre l'école (PrfAbonnement). Vide : fermé. */
+    joinCode: text("join_code").unique(),
     status: choix("status", ["prospect", "active", "fermee"]).notNull().default("prospect"),
     createdAt: creeLe(),
     updatedAt: majLe(),
@@ -20,6 +22,7 @@ export const schools = pgTable(
     longueur(t.name, 160),
     parmi(t.province, PROVINCES),
     parmi(t.schoolYear, ["aout_juin", "septembre_juin"]),
+    regle("schools_join_code_ck", sql`${t.joinCode} ~ '^[A-Z0-9]{4,8}(-[A-Z0-9]{4,8}){1,3}$'`),
     parmi(t.status, ["prospect", "active", "fermee"]),
   ],
 );
@@ -33,6 +36,21 @@ export const schoolDomains = pgTable(
     createdAt: creeLe(),
   },
   (t) => [...indexe(t.schoolId), regle("school_domains_domain_ck", sql`${t.domain} = lower(${t.domain})`)],
+);
+
+/** Suivi d'une école par l'équipe (AdmEcole) : appel noté, évaluation signée, licence prolongée. On ajoute, on ne modifie pas. */
+export const schoolFollowups = pgTable(
+  "school_followups",
+  {
+    id: identifiant(),
+    schoolId: uuid("school_id").notNull().references(() => schools.id, { onDelete: "cascade" }),
+    kind: choix("kind", ["appel", "evaluation_vie_privee", "prolongation", "note"]).notNull(),
+    body: text("body"),
+    happenedOn: date("happened_on").notNull(),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: creeLe(),
+  },
+  (t) => [index("school_followups_school_id_idx").on(t.schoolId, t.happenedOn), ...indexe(t.createdBy), parmi(t.kind, ["appel", "evaluation_vie_privee", "prolongation", "note"]), longueur(t.body, 2000)],
 );
 
 export const classes = pgTable(
@@ -334,7 +352,7 @@ export const consents = pgTable(
   },
   (t) => [
     ...indexe(t.versionId, t.requestId),
-    index("consents_dernier_idx").on(t.studentId, t.scope, t.signedAt.desc()),
+    index("consents_dernier_idx").on(t.studentId, t.scope, t.signedAt),
     parmi(t.scope, PORTEES_ACCORD),
     longueur(t.signerName, 120),
   ],

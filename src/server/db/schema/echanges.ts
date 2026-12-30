@@ -20,8 +20,8 @@ export const threads = pgTable(
   },
   (t) => [
     ...indexe(t.classId, t.studentId),
-    index("threads_teacher_id_idx").on(t.teacherId, t.lastMessageAt.desc()),
-    index("threads_parent_id_idx").on(t.parentId, t.lastMessageAt.desc()),
+    index("threads_teacher_id_idx").on(t.teacherId, t.lastMessageAt),
+    index("threads_parent_id_idx").on(t.parentId, t.lastMessageAt),
     uniqueIndex("threads_prive_uq").on(t.classId, t.teacherId, t.parentId, t.studentId).where(sql`${t.kind} = 'prive'`),
     uniqueIndex("threads_classe_uq").on(t.classId, t.teacherId).where(sql`${t.kind} = 'classe'`),
     parmi(t.kind, ["prive", "classe"]),
@@ -62,8 +62,8 @@ export const notifications = pgTable(
     createdAt: creeLe(),
   },
   (t) => [
-    index("notifications_user_id_idx").on(t.userId, t.createdAt.desc()),
-    index("notifications_student_id_idx").on(t.studentId, t.createdAt.desc()),
+    index("notifications_user_id_idx").on(t.userId, t.createdAt),
+    index("notifications_student_id_idx").on(t.studentId, t.createdAt),
     parmi(t.kind, ["defi", "badge", "ligue", "correction", "message", "jeu_ia", "carte_bloquee", "compte", "paiement"]),
     regle("notifications_destinataire_ck", sql`num_nonnulls(${t.userId}, ${t.studentId}) = 1`),
   ],
@@ -116,7 +116,7 @@ export const supportTickets = pgTable(
   },
   (t) => [
     ...indexe(t.userId, t.assignedTo),
-    index("support_tickets_statut_idx").on(t.status, t.createdAt.desc()),
+    index("support_tickets_statut_idx").on(t.status, t.createdAt),
     longueur(t.subject, 200),
     parmi(t.contactRole, ["enseignant", "direction", "parent", "autre"]),
     parmi(t.source, ["contact", "compte", "soumission", "confidentialite", "adresse_refusee"]),

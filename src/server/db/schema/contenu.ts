@@ -76,6 +76,8 @@ export const lessons = pgTable(
     pages: jsonb("pages").$type<string[][]>().notNull().default([]),
     /** Aide-mémoire montré avant de jouer. */
     summary: text("summary"),
+    /** Matériel à prévoir (Ressource). */
+    materials: text("materials"),
     sequenceTitle: text("sequence_title"),
     status: choix("status", ["brouillon", "programmee", "visible", "terminee"]).notNull().default("brouillon"),
     visibleAt: moment("visible_at"),
@@ -271,7 +273,7 @@ export const exports_ = pgTable(
   },
   (t) => [
     ...indexe(t.gameId),
-    index("exports_user_idx").on(t.userId, t.createdAt.desc()),
+    index("exports_user_idx").on(t.userId, t.createdAt),
     parmi(t.kind, ["fiche", "cartes", "diplomes", "cartons", "tableau", "cartes_memoire", "agenda", "resultats", "bilan"]),
     parmi(t.format, ["docx", "pptx", "pdf", "google_docs", "canva", "csv", "xlsx"]),
     parmi(t.status, ["en_cours", "pret", "echec"]),

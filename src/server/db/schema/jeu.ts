@@ -49,7 +49,7 @@ export const brickLedger = pgTable(
     createdAt: creeLe(),
   },
   (t) => [
-    index("brick_ledger_student_id_idx").on(t.studentId, t.createdAt.desc()),
+    index("brick_ledger_student_id_idx").on(t.studentId, t.createdAt),
     // Une partie ne paie qu'une fois, un décor ne se paie qu'une fois.
     uniqueIndex("brick_ledger_attempt_uq").on(t.attemptId),
     uniqueIndex("brick_ledger_house_item_uq").on(t.houseItemId),

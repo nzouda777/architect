@@ -109,6 +109,10 @@ describe("démonstration", () => {
     expect(await une("select (select count(*)::int from library_items where status = 'en_attente') as relire, (select count(*)::int from reports where status = 'ouvert') as signales, (select count(*)::int from support_tickets where status <> 'resolu') as aide")).toEqual({ relire: 12, signales: 3, aide: 5 });
   });
 
+  it("administration : 4 600 parties le 25 décembre, le plus haut du mois", async () => {
+    expect(await une("select day::text as jour, value::int as parties from metrics_daily where metric = 'parties_jouees' order by value desc limit 1")).toEqual({ jour: "2026-12-25", parties: 4600 });
+  });
+
   it("garde des identifiants de forme UUID v7", async () => {
     const r = await drizzle(client).execute<{ n: number }>(sql`select count(*)::int as n from students where substr(id::text, 15, 1) <> '7'`);
     expect(r.rows[0]!.n).toBe(0);

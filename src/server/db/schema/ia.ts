@@ -21,6 +21,8 @@ export const aiJobs = pgTable(
     /** Note franche du modèle de jeu pour ce cours. */
     fit: choix("fit", ["tres_adapte", "adapte", "informations_manquantes"]),
     fitReason: text("fit_reason"),
+    /** Réglages de la demande : classe, durée, difficulté (StudioIA). Jamais un nom d'élève. */
+    options: jsonb("options").$type<Record<string, unknown>>().notNull().default({}),
     result: jsonb("result").$type<Record<string, unknown>>(),
     /** Code d'erreur, jamais le texte du cours. */
     errorCode: text("error_code"),
@@ -31,7 +33,7 @@ export const aiJobs = pgTable(
   },
   (t) => [
     ...indexe(t.courseId, t.templateSlug, t.gameId, t.submissionId),
-    index("ai_jobs_user_id_idx").on(t.userId, t.createdAt.desc()),
+    index("ai_jobs_user_id_idx").on(t.userId, t.createdAt),
     index("ai_jobs_file_idx").on(t.createdAt).where(sql`${t.status} in ('attente', 'en_cours')`),
     uniqueIndex("ai_jobs_proposition_uq").on(t.courseId, t.templateSlug).where(sql`${t.kind} = 'proposition' and ${t.status} not in ('echec', 'abandonne')`),
     parmi(t.kind, GENRES_IA),

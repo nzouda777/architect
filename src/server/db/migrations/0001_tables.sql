@@ -299,6 +299,18 @@ CREATE TABLE "school_domains" (
 	CONSTRAINT "school_domains_domain_ck" CHECK ("school_domains"."domain" = lower("school_domains"."domain"))
 );
 --> statement-breakpoint
+CREATE TABLE "school_followups" (
+	"id" uuid PRIMARY KEY DEFAULT app.uuid_v7() NOT NULL,
+	"school_id" uuid NOT NULL,
+	"kind" text NOT NULL,
+	"body" text,
+	"happened_on" date NOT NULL,
+	"created_by" uuid,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "school_followups_kind_ck" CHECK ("school_followups"."kind" in ('appel', 'evaluation_vie_privee', 'prolongation', 'note')),
+	CONSTRAINT "school_followups_body_len" CHECK (char_length("school_followups"."body") between 1 and 2000)
+);
+--> statement-breakpoint
 CREATE TABLE "schools" (
 	"id" uuid PRIMARY KEY DEFAULT app.uuid_v7() NOT NULL,
 	"name" text NOT NULL,
@@ -306,12 +318,15 @@ CREATE TABLE "schools" (
 	"billing_address" text,
 	"billing_email" text,
 	"school_year" text DEFAULT 'aout_juin' NOT NULL,
+	"join_code" text,
 	"status" text DEFAULT 'prospect' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "schools_join_code_unique" UNIQUE("join_code"),
 	CONSTRAINT "schools_name_len" CHECK (char_length("schools"."name") between 1 and 160),
 	CONSTRAINT "schools_province_ck" CHECK ("schools"."province" in ('QC', 'ON', 'NB', 'AB', 'BC', 'MB', 'NL', 'NS', 'NT', 'NU', 'PE', 'SK', 'YT')),
 	CONSTRAINT "schools_school_year_ck" CHECK ("schools"."school_year" in ('aout_juin', 'septembre_juin')),
+	CONSTRAINT "schools_join_code_ck" CHECK ("schools"."join_code" ~ '^[A-Z0-9]{4,8}(-[A-Z0-9]{4,8}){1,3}$'),
 	CONSTRAINT "schools_status_ck" CHECK ("schools"."status" in ('prospect', 'active', 'fermee'))
 );
 --> statement-breakpoint
@@ -526,6 +541,7 @@ CREATE TABLE "lessons" (
 	"minutes" smallint,
 	"pages" jsonb DEFAULT '[]'::jsonb NOT NULL,
 	"summary" text,
+	"materials" text,
 	"sequence_title" text,
 	"status" text DEFAULT 'brouillon' NOT NULL,
 	"visible_at" timestamp with time zone,
@@ -1223,6 +1239,7 @@ CREATE TABLE "ai_jobs" (
 	"status" text DEFAULT 'attente' NOT NULL,
 	"fit" text,
 	"fit_reason" text,
+	"options" jsonb DEFAULT '{}'::jsonb NOT NULL,
 	"result" jsonb,
 	"error_code" text,
 	"tries" integer DEFAULT 0 NOT NULL,
@@ -1451,6 +1468,8 @@ ALTER TABLE "imports" ADD CONSTRAINT "imports_created_by_users_id_fk" FOREIGN KE
 ALTER TABLE "play_limits" ADD CONSTRAINT "play_limits_student_id_students_id_fk" FOREIGN KEY ("student_id") REFERENCES "public"."students"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "play_limits" ADD CONSTRAINT "play_limits_updated_by_users_id_fk" FOREIGN KEY ("updated_by") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "school_domains" ADD CONSTRAINT "school_domains_school_id_schools_id_fk" FOREIGN KEY ("school_id") REFERENCES "public"."schools"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "school_followups" ADD CONSTRAINT "school_followups_school_id_schools_id_fk" FOREIGN KEY ("school_id") REFERENCES "public"."schools"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "school_followups" ADD CONSTRAINT "school_followups_created_by_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "student_credentials" ADD CONSTRAINT "student_credentials_student_id_students_id_fk" FOREIGN KEY ("student_id") REFERENCES "public"."students"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "student_sessions" ADD CONSTRAINT "student_sessions_student_id_students_id_fk" FOREIGN KEY ("student_id") REFERENCES "public"."students"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "student_settings" ADD CONSTRAINT "student_settings_student_id_students_id_fk" FOREIGN KEY ("student_id") REFERENCES "public"."students"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -1608,6 +1627,7 @@ CREATE UNIQUE INDEX "staff_roles_uq" ON "staff_roles" USING btree ("user_id","ro
 CREATE INDEX "two_factor_user_id_idx" ON "two_factor" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "two_factor_secret_idx" ON "two_factor" USING btree ("secret");--> statement-breakpoint
 CREATE INDEX "users_last_seen_at_idx" ON "users" USING btree ("last_seen_at");--> statement-breakpoint
+CREATE INDEX "users_created_at_idx" ON "users" USING btree ("created_at");--> statement-breakpoint
 CREATE INDEX "users_erase_by_idx" ON "users" USING btree ("erase_by") WHERE "users"."erase_by" is not null;--> statement-breakpoint
 CREATE INDEX "verifications_identifier_idx" ON "verifications" USING btree ("identifier");--> statement-breakpoint
 CREATE INDEX "verifications_expires_at_idx" ON "verifications" USING btree ("expires_at");--> statement-breakpoint
@@ -1631,7 +1651,7 @@ CREATE UNIQUE INDEX "consent_requests_ouverte_uq" ON "consent_requests" USING bt
 CREATE INDEX "consent_requests_statut_idx" ON "consent_requests" USING btree ("status","sent_at");--> statement-breakpoint
 CREATE INDEX "consents_version_id_idx" ON "consents" USING btree ("version_id");--> statement-breakpoint
 CREATE INDEX "consents_request_id_idx" ON "consents" USING btree ("request_id");--> statement-breakpoint
-CREATE INDEX "consents_dernier_idx" ON "consents" USING btree ("student_id","scope","signed_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "consents_dernier_idx" ON "consents" USING btree ("student_id","scope","signed_at");--> statement-breakpoint
 CREATE INDEX "enrollments_class_id_idx" ON "enrollments" USING btree ("class_id");--> statement-breakpoint
 CREATE INDEX "enrollments_student_id_idx" ON "enrollments" USING btree ("student_id");--> statement-breakpoint
 CREATE INDEX "guardianships_user_id_idx" ON "guardianships" USING btree ("user_id");--> statement-breakpoint
@@ -1645,6 +1665,8 @@ CREATE INDEX "imports_created_by_idx" ON "imports" USING btree ("created_by");--
 CREATE INDEX "imports_erase_at_idx" ON "imports" USING btree ("erase_at");--> statement-breakpoint
 CREATE INDEX "play_limits_updated_by_idx" ON "play_limits" USING btree ("updated_by");--> statement-breakpoint
 CREATE INDEX "school_domains_school_id_idx" ON "school_domains" USING btree ("school_id");--> statement-breakpoint
+CREATE INDEX "school_followups_school_id_idx" ON "school_followups" USING btree ("school_id","happened_on");--> statement-breakpoint
+CREATE INDEX "school_followups_created_by_idx" ON "school_followups" USING btree ("created_by");--> statement-breakpoint
 CREATE INDEX "student_sessions_student_id_idx" ON "student_sessions" USING btree ("student_id");--> statement-breakpoint
 CREATE INDEX "student_sessions_expires_at_idx" ON "student_sessions" USING btree ("expires_at");--> statement-breakpoint
 CREATE INDEX "students_school_id_idx" ON "students" USING btree ("school_id");--> statement-breakpoint
@@ -1659,7 +1681,7 @@ CREATE INDEX "course_sentences_course_id_idx" ON "course_sentences" USING btree 
 CREATE UNIQUE INDEX "course_sentences_uq" ON "course_sentences" USING btree ("course_id","position");--> statement-breakpoint
 CREATE INDEX "courses_owner_id_idx" ON "courses" USING btree ("owner_id");--> statement-breakpoint
 CREATE INDEX "exports_game_id_idx" ON "exports" USING btree ("game_id");--> statement-breakpoint
-CREATE INDEX "exports_user_idx" ON "exports" USING btree ("user_id","created_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "exports_user_idx" ON "exports" USING btree ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX "game_items_game_version_id_idx" ON "game_items" USING btree ("game_version_id");--> statement-breakpoint
 CREATE INDEX "game_items_sentence_id_idx" ON "game_items" USING btree ("sentence_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "game_items_uq" ON "game_items" USING btree ("game_version_id","position");--> statement-breakpoint
@@ -1694,8 +1716,8 @@ CREATE INDEX "assignments_group_id_idx" ON "assignments" USING btree ("group_id"
 CREATE INDEX "assignments_class_id_idx" ON "assignments" USING btree ("class_id","status","due_at");--> statement-breakpoint
 CREATE INDEX "attempt_events_game_item_id_idx" ON "attempt_events" USING btree ("game_item_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "attempt_events_uq" ON "attempt_events" USING btree ("attempt_id","seq");--> statement-breakpoint
-CREATE INDEX "attempts_eleve_idx" ON "attempts" USING btree ("student_id","started_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "attempts_class_id_idx" ON "attempts" USING btree ("class_id","started_at" DESC NULLS LAST) WHERE "attempts"."class_id" is not null;--> statement-breakpoint
+CREATE INDEX "attempts_eleve_idx" ON "attempts" USING btree ("student_id","started_at");--> statement-breakpoint
+CREATE INDEX "attempts_class_id_idx" ON "attempts" USING btree ("class_id","started_at") WHERE "attempts"."class_id" is not null;--> statement-breakpoint
 CREATE INDEX "attempts_assignment_id_idx" ON "attempts" USING btree ("assignment_id","student_id") WHERE "attempts"."assignment_id" is not null;--> statement-breakpoint
 CREATE INDEX "attempts_tournoi_idx" ON "attempts" USING btree ("tournament_id","student_id","finished_at") WHERE "attempts"."tournament_id" is not null;--> statement-breakpoint
 CREATE INDEX "attempts_team_id_idx" ON "attempts" USING btree ("team_id") WHERE "attempts"."team_id" is not null;--> statement-breakpoint
@@ -1739,7 +1761,7 @@ CREATE INDEX "weekly_reports_hard_skill_idx" ON "weekly_reports" USING btree ("h
 CREATE INDEX "appeals_entry_id_idx" ON "appeals" USING btree ("entry_id");--> statement-breakpoint
 CREATE INDEX "appeals_opened_by_idx" ON "appeals" USING btree ("opened_by");--> statement-breakpoint
 CREATE INDEX "appeals_decided_by_idx" ON "appeals" USING btree ("decided_by");--> statement-breakpoint
-CREATE INDEX "brick_ledger_student_id_idx" ON "brick_ledger" USING btree ("student_id","created_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "brick_ledger_student_id_idx" ON "brick_ledger" USING btree ("student_id","created_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "brick_ledger_attempt_uq" ON "brick_ledger" USING btree ("attempt_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "brick_ledger_house_item_uq" ON "brick_ledger" USING btree ("house_item_id");--> statement-breakpoint
 CREATE INDEX "house_items_student_id_idx" ON "house_items" USING btree ("student_id");--> statement-breakpoint
@@ -1768,8 +1790,8 @@ CREATE INDEX "email_log_statut_idx" ON "email_log" USING btree ("status","create
 CREATE INDEX "help_votes_article_idx" ON "help_votes" USING btree ("article");--> statement-breakpoint
 CREATE INDEX "messages_sender_id_idx" ON "messages" USING btree ("sender_id");--> statement-breakpoint
 CREATE INDEX "messages_thread_id_idx" ON "messages" USING btree ("thread_id","created_at");--> statement-breakpoint
-CREATE INDEX "notifications_user_id_idx" ON "notifications" USING btree ("user_id","created_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "notifications_student_id_idx" ON "notifications" USING btree ("student_id","created_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "notifications_user_id_idx" ON "notifications" USING btree ("user_id","created_at");--> statement-breakpoint
+CREATE INDEX "notifications_student_id_idx" ON "notifications" USING btree ("student_id","created_at");--> statement-breakpoint
 CREATE INDEX "reports_reported_by_idx" ON "reports" USING btree ("reported_by");--> statement-breakpoint
 CREATE INDEX "reports_handled_by_idx" ON "reports" USING btree ("handled_by");--> statement-breakpoint
 CREATE INDEX "reports_cible_idx" ON "reports" USING btree ("target_kind","target_id");--> statement-breakpoint
@@ -1777,22 +1799,23 @@ CREATE INDEX "support_messages_author_id_idx" ON "support_messages" USING btree 
 CREATE INDEX "support_messages_ticket_id_idx" ON "support_messages" USING btree ("ticket_id","created_at");--> statement-breakpoint
 CREATE INDEX "support_tickets_user_id_idx" ON "support_tickets" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "support_tickets_assigned_to_idx" ON "support_tickets" USING btree ("assigned_to");--> statement-breakpoint
-CREATE INDEX "support_tickets_statut_idx" ON "support_tickets" USING btree ("status","created_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "support_tickets_statut_idx" ON "support_tickets" USING btree ("status","created_at");--> statement-breakpoint
 CREATE INDEX "threads_class_id_idx" ON "threads" USING btree ("class_id");--> statement-breakpoint
 CREATE INDEX "threads_student_id_idx" ON "threads" USING btree ("student_id");--> statement-breakpoint
-CREATE INDEX "threads_teacher_id_idx" ON "threads" USING btree ("teacher_id","last_message_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "threads_parent_id_idx" ON "threads" USING btree ("parent_id","last_message_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "threads_teacher_id_idx" ON "threads" USING btree ("teacher_id","last_message_at");--> statement-breakpoint
+CREATE INDEX "threads_parent_id_idx" ON "threads" USING btree ("parent_id","last_message_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "threads_prive_uq" ON "threads" USING btree ("class_id","teacher_id","parent_id","student_id") WHERE "threads"."kind" = 'prive';--> statement-breakpoint
 CREATE UNIQUE INDEX "threads_classe_uq" ON "threads" USING btree ("class_id","teacher_id") WHERE "threads"."kind" = 'classe';--> statement-breakpoint
 CREATE INDEX "invoices_subscription_id_idx" ON "invoices" USING btree ("subscription_id");--> statement-breakpoint
 CREATE INDEX "invoices_licence_id_idx" ON "invoices" USING btree ("licence_id");--> statement-breakpoint
-CREATE INDEX "invoices_customer_id_idx" ON "invoices" USING btree ("customer_id","issued_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "invoices_statut_idx" ON "invoices" USING btree ("status","issued_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "invoices_customer_id_idx" ON "invoices" USING btree ("customer_id","issued_at");--> statement-breakpoint
+CREATE INDEX "invoices_statut_idx" ON "invoices" USING btree ("status","issued_at");--> statement-breakpoint
+CREATE INDEX "invoices_issued_at_idx" ON "invoices" USING btree ("issued_at");--> statement-breakpoint
 CREATE INDEX "licences_school_id_idx" ON "licences" USING btree ("school_id");--> statement-breakpoint
 CREATE INDEX "licences_ends_on_idx" ON "licences" USING btree ("ends_on");--> statement-breakpoint
 CREATE UNIQUE INDEX "licences_debut_uq" ON "licences" USING btree ("school_id","starts_on") WHERE "licences"."status" <> 'annulee';--> statement-breakpoint
 CREATE INDEX "quotes_school_id_idx" ON "quotes" USING btree ("school_id");--> statement-breakpoint
-CREATE INDEX "quotes_statut_idx" ON "quotes" USING btree ("status","created_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "quotes_statut_idx" ON "quotes" USING btree ("status","created_at");--> statement-breakpoint
 CREATE INDEX "refunds_requested_by_idx" ON "refunds" USING btree ("requested_by");--> statement-breakpoint
 CREATE INDEX "refunds_handled_by_idx" ON "refunds" USING btree ("handled_by");--> statement-breakpoint
 CREATE INDEX "refunds_invoice_id_idx" ON "refunds" USING btree ("invoice_id");--> statement-breakpoint
@@ -1807,21 +1830,21 @@ CREATE INDEX "ai_jobs_course_id_idx" ON "ai_jobs" USING btree ("course_id");--> 
 CREATE INDEX "ai_jobs_template_slug_idx" ON "ai_jobs" USING btree ("template_slug");--> statement-breakpoint
 CREATE INDEX "ai_jobs_game_id_idx" ON "ai_jobs" USING btree ("game_id");--> statement-breakpoint
 CREATE INDEX "ai_jobs_submission_id_idx" ON "ai_jobs" USING btree ("submission_id");--> statement-breakpoint
-CREATE INDEX "ai_jobs_user_id_idx" ON "ai_jobs" USING btree ("user_id","created_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "ai_jobs_user_id_idx" ON "ai_jobs" USING btree ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX "ai_jobs_file_idx" ON "ai_jobs" USING btree ("created_at") WHERE "ai_jobs"."status" in ('attente', 'en_cours');--> statement-breakpoint
 CREATE UNIQUE INDEX "ai_jobs_proposition_uq" ON "ai_jobs" USING btree ("course_id","template_slug") WHERE "ai_jobs"."kind" = 'proposition' and "ai_jobs"."status" not in ('echec', 'abandonne');--> statement-breakpoint
 CREATE INDEX "ai_usage_job_id_idx" ON "ai_usage" USING btree ("job_id");--> statement-breakpoint
 CREATE INDEX "ai_usage_created_at_idx" ON "ai_usage" USING btree ("created_at");--> statement-breakpoint
 CREATE INDEX "usage_counters_user_id_idx" ON "usage_counters" USING btree ("user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "usage_counters_uq" ON "usage_counters" USING btree ("user_id","counter","period_start");--> statement-breakpoint
-CREATE INDEX "audit_log_created_at_idx" ON "audit_log" USING btree ("created_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "audit_log_actor_id_idx" ON "audit_log" USING btree ("actor_id","created_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "audit_log_cible_idx" ON "audit_log" USING btree ("target_kind","target_id","created_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "auth_events_created_at_idx" ON "auth_events" USING btree ("created_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "auth_events_user_id_idx" ON "auth_events" USING btree ("user_id","created_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "auth_events_reseau_idx" ON "auth_events" USING btree ("network_hmac","created_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "auth_events_courriel_idx" ON "auth_events" USING btree ("email_hmac","created_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "auth_events_domaine_idx" ON "auth_events" USING btree ("email_domain","created_at" DESC NULLS LAST) WHERE "auth_events"."email_domain" is not null;--> statement-breakpoint
+CREATE INDEX "audit_log_created_at_idx" ON "audit_log" USING btree ("created_at");--> statement-breakpoint
+CREATE INDEX "audit_log_actor_id_idx" ON "audit_log" USING btree ("actor_id","created_at");--> statement-breakpoint
+CREATE INDEX "audit_log_cible_idx" ON "audit_log" USING btree ("target_kind","target_id","created_at");--> statement-breakpoint
+CREATE INDEX "auth_events_created_at_idx" ON "auth_events" USING btree ("created_at");--> statement-breakpoint
+CREATE INDEX "auth_events_user_id_idx" ON "auth_events" USING btree ("user_id","created_at");--> statement-breakpoint
+CREATE INDEX "auth_events_reseau_idx" ON "auth_events" USING btree ("network_hmac","created_at");--> statement-breakpoint
+CREATE INDEX "auth_events_courriel_idx" ON "auth_events" USING btree ("email_hmac","created_at");--> statement-breakpoint
+CREATE INDEX "auth_events_domaine_idx" ON "auth_events" USING btree ("email_domain","created_at") WHERE "auth_events"."email_domain" is not null;--> statement-breakpoint
 CREATE INDEX "data_requests_requested_by_idx" ON "data_requests" USING btree ("requested_by");--> statement-breakpoint
 CREATE INDEX "data_requests_student_id_idx" ON "data_requests" USING btree ("student_id");--> statement-breakpoint
 CREATE INDEX "data_requests_statut_idx" ON "data_requests" USING btree ("status","due_at");--> statement-breakpoint
@@ -1832,6 +1855,6 @@ CREATE INDEX "network_blocks_reseau_idx" ON "network_blocks" USING btree ("netwo
 CREATE INDEX "platform_settings_updated_by_idx" ON "platform_settings" USING btree ("updated_by");--> statement-breakpoint
 CREATE INDEX "rate_limits_updated_at_idx" ON "rate_limits" USING btree ("updated_at");--> statement-breakpoint
 CREATE INDEX "security_alerts_handled_by_idx" ON "security_alerts" USING btree ("handled_by");--> statement-breakpoint
-CREATE INDEX "security_alerts_statut_idx" ON "security_alerts" USING btree ("status","created_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "service_incidents_started_at_idx" ON "service_incidents" USING btree ("started_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "security_alerts_statut_idx" ON "security_alerts" USING btree ("status","created_at");--> statement-breakpoint
+CREATE INDEX "service_incidents_started_at_idx" ON "service_incidents" USING btree ("started_at");--> statement-breakpoint
 CREATE INDEX "trusted_networks_added_by_idx" ON "trusted_networks" USING btree ("added_by");

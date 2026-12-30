@@ -171,5 +171,15 @@ export async function semerService(db: BaseDemo, eleves: EleveDemo[]) {
     ...([["mots", 412, 81, 92], ["quiz", 530, 77, 82], ["paires", 318, 84, 94], ["tri", 264, 79, 88], ["phrase", 190, 68, 86], ["bingo", 106, 72, 87], ["lettres", 148, 83, 93], ["cartes", 94, 88, 91], ["trous", 71, 74, 80], ["frise", 39, 70, 69], ["carte", 22, 76, 77], ["enquete", 14, 69, 61]] as const)
       .flatMap(([m, crees, finies, gardees]) => [mesure("jeux_crees", crees, m), mesure("parties_terminees_pourcent", finies, m), mesure("ia_lignes_gardees_pourcent", gardees, m)]),
   ]);
+  // Courbe de l'accueil d'administration : dix points de la maquette, reliés jour par jour. 4 600 parties le 25 décembre.
+  const courbe = (mois: string, points: [number, number][]) =>
+    points.slice(1).flatMap(([j2, v2], i) => {
+      const [j1, v1] = points[i]!;
+      return Array.from({ length: j2 - j1 + (i === points.length - 2 ? 1 : 0) }, (_, k) => mesure("parties_jouees", Math.round(v1 + ((v2 - v1) * k) / (j2 - j1)), "", `${mois}-${String(j1 + k).padStart(2, "0")}`));
+    });
+  await ajouter(db, t.metricsDaily, [
+    ...courbe("2026-12", [[1, 2100], [4, 2300], [7, 2600], [10, 2450], [13, 3050], [16, 3200], [19, 3600], [22, 4050], [25, 4600], [27, 4200]]),
+    ...courbe("2026-11", [[1, 1500], [4, 1600], [7, 1750], [10, 1650], [13, 2000], [16, 2050], [19, 2250], [22, 2400], [25, 2550], [27, 2500]]),
+  ]);
   if (MODELES.length !== 13) throw new Error("Treize jeux attendus");
 }

@@ -136,7 +136,7 @@ GRANT SELECT, INSERT, UPDATE ON
   billing_customers, subscriptions, licences, invoices, refunds, stripe_events, quotes, ai_jobs, security_alerts, data_requests, skills
 TO architect_app;--> statement-breakpoint
 -- Ajout seulement.
-GRANT SELECT, INSERT ON consents, consent_versions, audit_log, auth_events, brick_ledger, attempt_events, team_messages, reviews, ai_usage, help_votes TO architect_app;--> statement-breakpoint
+GRANT SELECT, INSERT ON school_followups, consents, consent_versions, audit_log, auth_events, brick_ledger, attempt_events, team_messages, reviews, ai_usage, help_votes TO architect_app;--> statement-breakpoint
 -- Écrit seulement par une fonction.
 GRANT SELECT ON usage_counters TO architect_app;--> statement-breakpoint
 GRANT SELECT, UPDATE, DELETE ON house_items TO architect_app;--> statement-breakpoint
@@ -176,7 +176,7 @@ DECLARE t text; droits text;
 BEGIN
   FOR t, droits IN SELECT * FROM (VALUES
     ('users', 'SELECT, DELETE'), ('memberships', 'SELECT, INSERT, UPDATE'), ('staff_roles', 'SELECT, INSERT, UPDATE'), ('invitations', 'SELECT, UPDATE'),
-    ('schools', 'SELECT'), ('classes', 'SELECT'), ('class_teachers', 'SELECT'), ('class_codes', 'SELECT'), ('enrollments', 'SELECT, INSERT, UPDATE'),
+    ('schools', 'SELECT'), ('licences', 'SELECT'), ('classes', 'SELECT'), ('class_teachers', 'SELECT'), ('class_codes', 'SELECT'), ('enrollments', 'SELECT, INSERT, UPDATE'),
     ('students', 'SELECT, UPDATE, DELETE'), ('student_credentials', 'SELECT, UPDATE'), ('student_sessions', 'SELECT, INSERT, UPDATE, DELETE'),
     ('guardianships', 'SELECT, INSERT, UPDATE'), ('consent_versions', 'SELECT'), ('consent_requests', 'SELECT, UPDATE'), ('consents', 'SELECT, INSERT'),
     ('games', 'SELECT'), ('assignments', 'SELECT'), ('assignment_targets', 'SELECT, UPDATE'), ('attempts', 'SELECT'), ('teams', 'SELECT'), ('team_members', 'SELECT'),
@@ -269,6 +269,8 @@ CREATE POLICY ecole_modifie ON schools FOR UPDATE TO architect_app USING (id = A
 CREATE POLICY equipe_lit ON schools FOR SELECT TO architect_app USING ((SELECT app.equipe('administration', 'support', 'finance')));--> statement-breakpoint
 CREATE POLICY equipe_ajoute ON schools FOR INSERT TO architect_app WITH CHECK ((SELECT app.equipe('administration')));--> statement-breakpoint
 CREATE POLICY equipe_modifie ON schools FOR UPDATE TO architect_app USING ((SELECT app.equipe('administration')));--> statement-breakpoint
+CREATE POLICY equipe_lit ON school_followups FOR SELECT TO architect_app USING ((SELECT app.equipe('administration', 'support', 'finance')));--> statement-breakpoint
+CREATE POLICY equipe_ajoute ON school_followups FOR INSERT TO architect_app WITH CHECK ((SELECT app.equipe('administration', 'support')) AND created_by = (SELECT app.utilisateur()));--> statement-breakpoint
 CREATE POLICY equipe ON school_domains TO architect_app USING ((SELECT app.equipe('administration')));--> statement-breakpoint
 
 CREATE POLICY enseignant_lit ON classes FOR SELECT TO architect_app USING (id = ANY ((SELECT app.mes_classes())::uuid[]) OR ((SELECT app.espace()) = 'enseignant' AND created_by = (SELECT app.adulte_actif())));--> statement-breakpoint

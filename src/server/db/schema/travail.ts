@@ -172,8 +172,8 @@ export const attempts = pgTable(
     createdAt: creeLe(),
   },
   (t) => [
-    index("attempts_eleve_idx").on(t.studentId, t.startedAt.desc()),
-    index("attempts_class_id_idx").on(t.classId, t.startedAt.desc()).where(sql`${t.classId} is not null`),
+    index("attempts_eleve_idx").on(t.studentId, t.startedAt),
+    index("attempts_class_id_idx").on(t.classId, t.startedAt).where(sql`${t.classId} is not null`),
     index("attempts_assignment_id_idx").on(t.assignmentId, t.studentId).where(sql`${t.assignmentId} is not null`),
     index("attempts_tournoi_idx").on(t.tournamentId, t.studentId, t.finishedAt).where(sql`${t.tournamentId} is not null`),
     index("attempts_team_id_idx").on(t.teamId).where(sql`${t.teamId} is not null`),

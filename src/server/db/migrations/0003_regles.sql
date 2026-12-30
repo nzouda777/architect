@@ -221,6 +221,17 @@ LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   RETURNING e.class_id
 $$;--> statement-breakpoint
 
+-- Un enseignant saisit le code de son école (PrfAbonnement). Il faut une licence en cours. Une personne retirée ne revient pas seule.
+CREATE FUNCTION app.rejoindre_ecole(p_code text) RETURNS uuid
+LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  INSERT INTO memberships AS m (user_id, school_id, role, status)
+  SELECT app.adulte_actif(), s.id, 'enseignant', 'actif' FROM schools s
+  WHERE s.join_code = upper(btrim(p_code)) AND app.acteur() = 'adulte' AND app.espace() = 'enseignant' AND app.adulte_actif() IS NOT NULL
+    AND EXISTS (SELECT 1 FROM licences l WHERE l.school_id = s.id AND l.status = 'active' AND l.ends_on >= current_date)
+  ON CONFLICT DO NOTHING
+  RETURNING m.school_id
+$$;--> statement-breakpoint
+
 -- ============================================================ 5. École : des comptes, jamais un nom d'élève
 CREATE FUNCTION app.ecole_visible(p_ecole uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT p_ecole = ANY (app.mes_ecoles()) OR app.equipe('administration', 'support') OR app.systeme()

@@ -33,7 +33,7 @@ export const users = pgTable(
     regle("users_email_ck", sql`${t.email} = lower(${t.email}) and char_length(${t.email}) <= 254`),
     longueur(t.name, 120, 0),
     index("users_last_seen_at_idx").on(t.lastSeenAt),
-    index("users_erase_by_idx").on(t.eraseBy).where(sql`${t.eraseBy} is not null`),
+    index("users_created_at_idx").on(t.createdAt),    index("users_erase_by_idx").on(t.eraseBy).where(sql`${t.eraseBy} is not null`),
   ],
 );
 
