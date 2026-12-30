@@ -156,8 +156,8 @@ describe("enseignant", () => {
     await avecAdulte(prof(m.bruno), async (tx) => {
       expect(await tx.select().from(t.classes)).toEqual([]);
       expect(await tx.select().from(t.students)).toEqual([]);
-      expect(await tx.update(t.users).set({ status: "actif" }).where(eq(t.users.id, m.bruno)).returning()).toEqual([]);
     });
+    expect(await code(avecAdulte(prof(m.bruno), (tx) => tx.update(t.users).set({ status: "actif" }).where(eq(t.users.id, m.bruno))))).toBe(REFUS);
     await p.db.update(t.users).set({ status: "actif" }).where(eq(t.users.id, m.bruno));
   });
 });

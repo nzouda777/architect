@@ -126,6 +126,10 @@ APP_URL=http://localhost:3100 pnpm e2e
 - `recente: true` et `ecrans: true` : après son code, la personne revient à la page de départ. Le chemin vient de `x-chemin`, écrit par `proxy.ts`, et passe par `cheminInterne`. Le geste n'est jamais rejoué : elle le refait.
 - `ligne: { champ, cle: "slug", droit }` : pour un objet dont la clé est un mot court (`game_templates.slug`). Sans `cle`, un UUID est exigé.
 
+## Suspendre un compte
+
+`suspendreCompte` (`src/server/actions/suspension.ts`) : administration, motif, code récent. Les sessions et l'appareil familial se ferment dans la même transaction. Pour un membre de l'équipe, la réponse est `equipe` : son rôle se retire d'abord. La base refuse toute autre voie (`docs/base.md`).
+
 ## Mode entretien
 
 - L'administration le pose et le retire avec l'action `reglerEntretien` (`src/server/actions/entretien.ts`), qui demande un code récent et s'écrit au journal. En secours : `pnpm securite entretien oui` ou `non`. Les serveurs suivent en cinq secondes.
