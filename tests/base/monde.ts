@@ -1,12 +1,11 @@
 // Un petit monde inventé, écrit par le rôle de migration. Chaque fichier de test crée le sien : aucun ordre à respecter.
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Client } from "pg";
-import { inject } from "vitest";
 import * as t from "@/server/db/schema";
 import { uuidV7 } from "@/server/db/uuid";
 
 export async function proprietaire() {
-  const client = new Client({ connectionString: inject("adresses").DATABASE_URL_DIRECT });
+  const client = new Client({ connectionString: process.env.DATABASE_URL_DIRECT });
   await client.connect();
   return { db: drizzle(client, { schema: t }), client, fermer: () => client.end() };
 }
