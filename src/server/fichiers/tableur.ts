@@ -1,30 +1,24 @@
 import "server-only";
-import { crc32, deflateRawSync, inflateRawSync } from "node:zlib";
+import { crc32, deflateRawSync } from "node:zlib";
+import { attribut, decoder, ouvrirArchive, parcourir, Refus, type RefusFichier } from "./archive";
 
 // Le seul endroit qui lit ou écrit un tableau Excel (.xlsx) ou CSV. Aucune dépendance : `xlsx` (SheetJS) n'est plus publié sur npm,
 // `exceljs` n'est plus maintenu, et on ne lit qu'un tableau simple. Une archive est ouverte avec `node:zlib`, limites comprises.
 // Rien n'est exécuté : ni formule, ni macro, ni lien externe, ni entité XML.
 
 export const FICHIER_MAX = 3_000_000;
-const ENTREES_MAX = 200;
 const DECOMPRESSE_MAX = 30_000_000;
 export const LIGNES_MAX = 5000;
 const COLONNES_MAX = 40;
 const CELLULE_MAX = 200;
 
-export type RefusFichier = "format" | "trop_gros" | "trop_de_lignes" | "macros" | "illisible" | "vide";
+export type { RefusFichier };
 /** `numero` : la ligne du fichier, telle que la personne la voit dans Excel. */
 export interface LigneLue {
   numero: number;
   cellules: string[];
 }
 export type FichierLu = { ok: true; lignes: LigneLue[] } | { ok: false; raison: RefusFichier };
-
-class Refus extends Error {
-  constructor(readonly raison: RefusFichier) {
-    super(raison);
-  }
-}
 
 /** Des bornes plus basses que celles du lecteur, pour une petite liste. */
 export interface Bornes {
@@ -107,100 +101,8 @@ function lireCsv(octets: Buffer, bornes: Required<Bornes>): LigneLue[] {
   return lignes;
 }
 
-// ---------------------------------------------------------------- Archive
-
-interface Entree {
-  methode: number;
-  debut: number;
-  taille: number;
-}
-/** Lit la table de l'archive. Refuse le chiffrement, ZIP64 et les archives trop pleines. */
-function ouvrirArchive(z: Buffer, decompresse: number): (nom: string) => string | null {
-  let fin = -1;
-  for (let i = z.length - 22; i >= Math.max(0, z.length - 65_557); i--)
-    if (z.readUInt32LE(i) === 0x06054b50) {
-      fin = i;
-      break;
-    }
-  if (fin < 0) throw new Refus("illisible");
-  const nombre = z.readUInt16LE(fin + 10);
-  if (nombre > ENTREES_MAX) throw new Refus("trop_gros");
-  const entrees = new Map<string, Entree>();
-  let p = z.readUInt32LE(fin + 16);
-  for (let i = 0; i < nombre; i++) {
-    if (z.readUInt32LE(p) !== 0x02014b50) throw new Refus("illisible");
-    if (z.readUInt16LE(p + 8) & 1) throw new Refus("format");
-    const [n, plus, note] = [z.readUInt16LE(p + 28), z.readUInt16LE(p + 30), z.readUInt16LE(p + 32)];
-    const nom = z.toString("utf8", p + 46, p + 46 + n).replaceAll("\\", "/").replace(/^\//, "");
-    if (/vbaProject|macrosheets/i.test(nom)) throw new Refus("macros");
-    entrees.set(nom, { methode: z.readUInt16LE(p + 10), taille: z.readUInt32LE(p + 20), debut: z.readUInt32LE(p + 42) });
-    p += 46 + n + plus + note;
-  }
-  let reste = decompresse;
-  return (nom) => {
-    const e = entrees.get(nom);
-    if (!e) return null;
-    if (z.readUInt32LE(e.debut) !== 0x04034b50) throw new Refus("illisible");
-    const debut = e.debut + 30 + z.readUInt16LE(e.debut + 26) + z.readUInt16LE(e.debut + 28);
-    const brut = z.subarray(debut, debut + e.taille);
-    let clair: Buffer;
-    if (e.methode === 0) clair = brut;
-    else if (e.methode === 8) {
-      // La taille annoncée peut mentir : la limite porte sur ce qui sort vraiment.
-      try {
-        clair = inflateRawSync(brut, { maxOutputLength: Math.max(1, reste) });
-      } catch (x) {
-        throw new Refus(x instanceof RangeError ? "trop_gros" : "illisible");
-      }
-    } else throw new Refus("format");
-    reste -= clair.length;
-    if (reste <= 0) throw new Refus("trop_gros");
-    const texte = clair.toString("utf8");
-    if (/<!(?:DOCTYPE|ENTITY)/i.test(texte)) throw new Refus("format");
-    return texte;
-  };
-}
-
 // ---------------------------------------------------------------- XML d'Excel
 
-type Morceau = { genre: "ouvre" | "ferme" | "seul"; nom: string; attributs: string } | { genre: "texte"; texte: string };
-/** Parcourt un XML en une passe, sans retour en arrière. Assez pour les fichiers d'Excel. */
-function* parcourir(xml: string): Generator<Morceau> {
-  let i = 0;
-  while (i < xml.length) {
-    const o = xml.indexOf("<", i);
-    if (o < 0) return;
-    if (o > i) yield { genre: "texte", texte: xml.slice(i, o) };
-    if (xml.startsWith("<!--", o)) {
-      const f = xml.indexOf("-->", o);
-      if (f < 0) return;
-      i = f + 3;
-      continue;
-    }
-    let f = o + 1;
-    for (let guillemet = ""; f < xml.length; f++) {
-      const c = xml[f]!;
-      if (guillemet) guillemet = c === guillemet ? "" : guillemet;
-      else if (c === '"' || c === "'") guillemet = c;
-      else if (c === ">") break;
-    }
-    const brut = xml.slice(o + 1, f);
-    i = f + 1;
-    if (brut[0] === "?" || brut[0] === "!") continue;
-    const ferme = brut[0] === "/";
-    const corps = ferme ? brut.slice(1) : brut;
-    const coupe = corps.search(/[\s/]/);
-    const nom = (coupe < 0 ? corps : corps.slice(0, coupe)).replace(/^.*:/, "");
-    yield { genre: ferme ? "ferme" : brut.endsWith("/") ? "seul" : "ouvre", nom, attributs: coupe < 0 ? "" : corps.slice(coupe) };
-  }
-}
-const ENTITES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-const point = (n: number) => (n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : "");
-const decoder = (s: string) => s.replace(/&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|(amp|lt|gt|quot|apos));/gi, (_, h?: string, d?: string, n?: string) => (h ? point(parseInt(h, 16)) : d ? point(Number(d)) : (ENTITES[n!.toLowerCase()] ?? "")));
-const attribut = (attributs: string, nom: string) => {
-  const m = new RegExp(`(?:^|\\s)(?:\\w+:)?${nom}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(attributs);
-  return m ? decoder(m[1] ?? m[2] ?? "") : null;
-};
 const colonne = (ref: string) => [...(/^[A-Z]{1,3}/.exec(ref)?.[0] ?? "")].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
 
 function textesPartages(xml: string | null): string[] {

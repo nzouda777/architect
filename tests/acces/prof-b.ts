@@ -1,7 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { FABRIQUES } from "@/server/exports/fabrique";
 import { t, uuidV7 } from "@/server/db";
-import { jourIso } from "@/i18n/dates-prof";
 import { dans, proprietaire, type Monde, type Proprietaire } from "../base/monde";
 import type { CasDuLot } from "./types";
 
@@ -87,11 +86,4 @@ export const cas: CasDuLot = {
   "prof.PrfCourriel": { valide: () => ({}), sansObjet: "Un formulaire vide" },
   "prof.Studio": { valide: () => ({}), sansObjet: "Le jeu d'un autre est introuvable (tests/base/prof-b.test.ts)" },
   "prof.Ressource": { valide: async (m) => ({ id: await lecon(m, "anne") }), autre: async (m) => ({ id: await lecon(m, "bruno") }) },
-  "prof.PrfLimite": {
-    valide: async (m) => {
-      await ecrire(({ db }) => db.insert(t.usageCounters).values({ userId: m.anne, counter: "jeu_ia", periodStart: `${jourIso(new Date()).slice(0, 7)}-01`, used: 5 }).onConflictDoNothing());
-      return {};
-    },
-    sansObjet: "Les chiffres de la session",
-  },
 };

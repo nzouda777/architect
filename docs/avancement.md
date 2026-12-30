@@ -20,6 +20,9 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - [x] Moteur de parties et six premiers jeux, avec l'accueil et la fin. Ajouter un jeu : en-tête de `src/jeux/moteur.ts`
   - [ ] Sept autres jeux, Arcade, maison, équipe, tournois, hors ligne
 - [ ] 5. IA et exports (agent `ia`)
+  - [x] Moteur IA, relecture, quotas et budget, avec le faux modèle seulement
+  - [ ] Exports Word, PowerPoint et PDF, PrfExport
+  - [ ] Mesure avec une vraie clé : `pnpm ia:mesure --reel` (payant, attend un oui du propriétaire)
 - [ ] 6. Paiement et courriels (agent `paiement`)
 - [ ] 7. Contrôle (agents `controle-*`)
 - [ ] 8. Prévisualisation Vercel
@@ -101,6 +104,13 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - Badges : leurs conditions ne sont écrites nulle part, donc aucun n'est donné. À décider.
 - `jeux` : une grille de 12 colonnes donne des cases de 29 px à 390 px et de 24 px à 320 px, petites au doigt. Le réglage `temps` n'a pas d'effet, faute de chronomètre. La démo `Monde` garde ses propres règles, en double du moteur.
 - Jeux non essayés avec un vrai lecteur d'écran ni sur une vieille tablette.
+
+- IA : la qualité, le coût et les délais réels ne sont pas mesurés. Les prix du faux modèle sont inventés.
+- IA : « Le texte n'entraîne aucun modèle » est affiché. Le contrat du fournisseur doit le garantir avant l'ouverture.
+- IA : la recherche des noms compare aux prénoms des classes et de l'école, avec une majuscule. Un prénom écrit en minuscules, ou d'un élève inconnu d'Architect, n'est pas arrêté.
+- IA : l'application accepte 20 Mo, Vercel coupe vers 4,5 Mo. Prévoir un envoi direct vers le stockage, ou baisser la limite affichée.
+- IA : photos, Google Drive et difficulté adaptée ne sont pas ouverts, et l'écran le dit. Aucune sonde ne mesure l'état du service.
+- `donnees` : règle pour que l'équipe écrive ses lignes d'`ai_jobs` (aujourd'hui `avecSysteme` après contrôle) ; colonne de difficulté dans `assignments` ; `ia.budget_cents` dans le socle.
 
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.

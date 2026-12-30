@@ -330,11 +330,15 @@ test.describe("mon compte", () => {
 
   test("28 (fin). la limite du mois : les vrais chiffres et les voies gratuites", async ({ page }) => {
     await entrerParCourriel(page, apres);
-    expect((await page.request.get("/enseignant/cours")).status()).toBe(404);
-    await base((c) => c.query("insert into usage_counters (id, user_id, counter, period_start, used) select gen_random_uuid(), id, 'jeu_ia', $2::date, 5 from users where email = $1", [apres, "2026-12-01"]));
+    // Sous la limite, la même adresse montre « Mes cours ».
+    await page.goto("/enseignant/cours");
+    await titre(page, "Mes cours deviennent des jeux");
+    await base((c) => c.query("insert into usage_counters (id, user_id, counter, period_start, used) select gen_random_uuid(), id, 'jeu_ia', date_trunc('month', now() at time zone 'America/Toronto')::date, 5 from users where email = $1", [apres]));
     await page.goto("/enseignant/cours");
     await titre(page, "Vous avez créé vos 5 jeux du mois");
-    await expect(page.getByText("Le compteur repart le 1er janvier.")).toBeVisible();
+    const [annee, mois] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(new Date()).split("-").map(Number);
+    const suivant = new Intl.DateTimeFormat("fr-CA", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(annee!, mois!, 1)));
+    await expect(page.getByText(`Le compteur repart le 1er ${suivant}.`)).toBeVisible();
     await expect(lien(page, "Passer à Pro")).toHaveAttribute("href", "/enseignant/abonnement/paiement");
     await lien(page, "Créer à la main").click();
     await titre(page, "Créer un jeu");
