@@ -1365,64 +1365,6 @@
       "precedente": "Étape précédente",
       "publier": "Publier pour 4e A"
     },
-    "Studio": {
-      "titre": "Créer un jeu",
-      "texte": "Écrivez vos mots une fois, puis essayez-les dans plusieurs jeux.",
-      "avecIA": "Partir d'un cours avec l'IA",
-      "modele": "Modèle de jeu",
-      "modeles": [
-        "Paires",
-        "Quiz",
-        "Lettres mélangées",
-        "Bingo",
-        "Mots cachés",
-        "Cartes mémoire"
-      ],
-      "titreDuJeu": "Titre du jeu",
-      "jeu": "Les métiers du chantier",
-      "mots": "Mots et indices",
-      "mot": "Mot",
-      "indice": "Indice",
-      "supprimer": "Supprimer",
-      "lignes": [
-        {
-          "mot": "maçon",
-          "indice": "Il monte les murs"
-        },
-        {
-          "mot": "plombier",
-          "indice": "Il pose les tuyaux"
-        },
-        {
-          "mot": "peintre",
-          "indice": "Il colore les murs"
-        },
-        {
-          "mot": "architecte",
-          "indice": "Il dessine les plans"
-        },
-        {
-          "mot": "menuisier",
-          "indice": "Il travaille le bois"
-        }
-      ],
-      "ajouter": "Ajouter un mot",
-      "consigne": "Associe chaque mot à son indice.",
-      "tuiles": [
-        "maçon",
-        "Il colore les murs",
-        "plombier",
-        "Il dessine les plans",
-        "peintre",
-        "Il travaille le bois",
-        "architecte",
-        "Il monte les murs",
-        "menuisier",
-        "Il pose les tuyaux"
-      ],
-      "donner": "Donner à 4e A",
-      "imprimer": "Imprimer la version papier"
-    },
     "Suivi": {
       "titre": "Les fractions freinent 4e A",
       "texte": "Activité dans cette classe, du 21 au 27 décembre. Extrait de 8 élèves sur 28.",
@@ -1556,42 +1498,6 @@
       "adapte": "Donner un jeu adapté",
       "message": "Préparer un message au parent",
       "fiche": "Ouvrir la fiche complète"
-    },
-    "Ressource": {
-      "cliquez": "Cliquez sur un texte pour le modifier",
-      "page": "Page 1 sur 3",
-      "nom": "Nom : ......................................",
-      "date": "Date : ....................",
-      "arbre": "Les parties de l'arbre",
-      "un": "Écris le nom de chaque partie sur les lignes.",
-      "dessin": "Arbre avec trois parties à nommer : feuille, tronc et racine",
-      "deux": "Entoure les mots qui parlent de l'arbre.",
-      "mots": "racine pain feuille tronc lune branche",
-      "actions": "Actions sur la fiche",
-      "titre": "Fiche : les parties de l'arbre",
-      "texte": "Sciences, 4e année. 3 pages avec corrigé, 25 minutes.",
-      "donner": "Donner à une classe",
-      "emporter": "Emporter une copie modifiable",
-      "formats": [
-        {
-          "nom": "Word",
-          "texte": "Pour changer le texte et imprimer"
-        },
-        {
-          "nom": "PowerPoint",
-          "texte": "Pour projeter en classe"
-        },
-        {
-          "nom": "Envoyer vers mon Canva",
-          "texte": "Pour refaire la mise en page"
-        },
-        {
-          "nom": "PDF",
-          "texte": "Prêt à imprimer, non modifiable"
-        }
-      ],
-      "sequence": "Dans la même séquence",
-      "sequenceTexte": "Jeu « Trouver le mot », quiz de 10 questions, matériel : feuilles séchées et loupe."
     },
     "CoursIA": {
       "titre": "Mes cours deviennent des jeux",

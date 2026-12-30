@@ -4,7 +4,6 @@ export { CoursIA } from "./CoursIA";
 export { EcoRapport } from "./EcoRapport";
 export { FamBilan, FamTemps } from "./Famille";
 export { PrfDefi, PrfDirect } from "./Defis";
-export { Ressource } from "./Ressource";
-export { Studio } from "./Studio";
+export { Ressource, Studio } from "./ProfB";
 export { StudioIA } from "./StudioIA";
 export { Suivi } from "./Suivi";

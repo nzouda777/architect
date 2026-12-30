@@ -40,7 +40,9 @@ const BANDEAUX: Record<Modele, [NomIcone, string | undefined]> = {
   carte: ["drapeau", css.ciel],
   calcul: ["graphique", css.nuit],
 };
-const ANNEES = ["4", "3", "5", "1", "2", "6"];
+/** Les choix de la maquette. La vraie route les offre tous. */
+const ANNEES = ["4", "3", "5"];
+const TOUTES_ANNEES = ["1", "2", "3", "4", "5", "6"];
 
 export function PrfBiblio({ prof, vue: v }: { prof: Prof; vue: BiblioVue }) {
   const t = useTranslations("prof-b.PrfBiblio");
@@ -96,16 +98,16 @@ export function PrfBiblio({ prof, vue: v }: { prof: Prof; vue: BiblioVue }) {
       <Rang aligner="bas">
         <Champ className={css.chercher} etiquette={t("chercher")} maxLength={60} autoComplete="off" value={filtre.mots} onChange={(e) => changer({ mots: e.target.value }, 300)} />
         <Liste className={css.filtre} etiquette={t("annee")} value={filtre.annee} onChange={(e) => changer({ annee: e.target.value }, 0)}>
-          {ANNEES.map((a) => (
+          {(v.miens ? TOUTES_ANNEES : ANNEES).map((a) => (
             <option key={a} value={a}>
               {c("annee", { n: Number(a) })}
             </option>
           ))}
-          <option value="">{t("toutes")}</option>
+          {v.miens ? <option value="">{t("toutes")}</option> : null}
         </Liste>
         <Liste className={css.filtre} etiquette={t("matiere")} value={filtre.matiere} onChange={(e) => changer({ matiere: e.target.value as Filtre["matiere"] }, 0)}>
           <option value="">{t("toutes")}</option>
-          {MATIERES.map((m) => (
+          {(v.miens ? MATIERES : MATIERES.slice(0, 2)).map((m) => (
             <option key={m} value={m}>
               {c("matiere", { m })}
             </option>

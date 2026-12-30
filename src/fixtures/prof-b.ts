@@ -22,7 +22,7 @@ export const PrfBiblio: BiblioVue = {
     total: 6,
     jeux: [
       jeu("foret", "Les mots de la forêt", "mots", "Français, 4e année", "Julie B."),
-      jeu("animaux", "Animaux d'ici : où vivent-ils ?", "tri", "Science, 4e année", "l'équipe Architect"),
+      jeu("animaux", "Animaux d'ici : où vivent-ils ?", "tri", "Science, 4e année", "l'équipe Architect"),
       jeu("nf", "La Nouvelle-France", "frise", "Univers social, 4e année", "Marc T."),
       jeu("bingo", "Bingo des multiplications", "bingo", "Mathématique, 4e année", "l'équipe Architect"),
       jeu("mer", "Lire un texte sur la mer", "trous", "Français, 4e année", "Sophie R."),
@@ -87,13 +87,13 @@ export const PrfCompte: CompteVue = {
   courriel: "melanie.gagnon@erables.ca",
   langue: "fr-CA",
   avis: { message: true, jeu_ia: true, resume_lundi: false },
-  offre: { genre: "mois", montant: "10,34 $", date: "29 janvier 2027" },
+  offre: { genre: "mois", montant: "10,34 $", date: "29 janvier 2027" },
   drive: true,
   canva: false,
   peutRelier: true,
   appareils: 2,
 };
-export const PrfLimite: LimiteVue = { jeux: 5, repart: "1er janvier", prix: "8,99 $", jeuxPro: 60 };
+export const PrfLimite: LimiteVue = { jeux: 5, repart: "1er janvier", prix: "8,99 $", jeuxPro: 60 };
 
 export const Studio: StudioVue = {
   classe,
