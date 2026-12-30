@@ -134,6 +134,7 @@ describe("chaque jeu contre la vraie base", () => {
 const TRICHES: Record<string, Geste[]> = {
   lettres: [{ mot: "MAÇO" }, { mot: "MAÇONS" }, { mot: "ZZZZZ" }, { mot: "" }, { aide: "MAÇON" }, { aide: "XYZ" }, { mot: "MAÇON", points: 40 }, { mot: "PLOMBIER" }],
   bingo: [{ coche: "Bonus" }, { coche: "81" }, { coche: "1000" }, { coche: 42 }, { absente: false }, { coche: "42", absente: true }, { coche: "42", points: 60 }],
+  cartes: [{ note: "trouve" }, { note: "oublie" }, { retourner: true, note: "trouve" }, { retourner: false }, { note: "parfait" }, { verso: true }],
 };
 
 describe("triche", () => {
@@ -328,4 +329,27 @@ it("ouvrir depuis le serveur sans élève connu ne donne rien", async () => {
 it("dit à l'enseignant ce que l'élève a répondu, jamais un numéro de carte ou de case", () => {
   expect([{ choix: "10" }, { etal: "Fruits" }, { mots: ["Le", "chat", "dort"] }, { mot: "MAÇNO" }, { suite: "wagon 3" }, { coche: "42" }, { absente: true }, { trou: 1, mot: "blanc" }, { lieu: "MB" }, { note: "hesite" }, { accuser: "Rose" }, "le sapin", 7].map(gesteEnTexte)).toEqual(["10", "Fruits", "Le chat dort", "MAÇNO", "wagon 3", "42", "Je ne l'ai pas sur ma carte", "blanc", "le Manitoba", "Hésité", "Rose", "le sapin", "7"]);
   for (const g of [{ carte: 5 }, { de: 3, a: 9 }, { passer: true }, { aide: "MA" }, { retourner: true }, { indice: 2 }, { train: ["a", "b"] }, { lieu: "toString" }, null, true]) expect(gesteEnTexte(g)).toBe("");
+});
+
+describe("serre des souvenirs : les cartes reviennent au bon moment", () => {
+  it("à la maison, les cartes oubliées d'abord ; un devoir les montre toutes, sans promesse", async () => {
+    type Vue = { recto: string; total: number; suivi: boolean };
+    let e = await commencer(ben, { modele: "cartes", recommencer: true });
+    const premier = (e.vue as unknown as Vue).recto;
+    for (let i = 0; i < 5; i++) {
+      e = await geste(ben, e.partie, e.seq, { retourner: true });
+      e = await geste(ben, e.partie, e.seq, { note: i === 0 ? "trouve" : i === 1 ? "hesite" : "oublie" });
+    }
+    const deux = (await commencer(ben, { modele: "cartes" })).vue as unknown as Vue;
+    expect(deux).toMatchObject({ total: 3, suivi: true });
+    expect(deux.recto).not.toBe(premier);
+    // Trois jours plus tard, la carte hésitée revient ; huit jours plus tard, toutes.
+    for (const [jours, total] of [[3, 4], [5, 5]] as const) {
+      await p.db.execute(sql`update attempt_events set created_at = created_at - make_interval(days => ${jours}) where attempt_id = ${e.partie}`);
+      await p.db.execute(sql`update attempts set started_at = started_at - make_interval(days => ${jours}) where id = ${e.partie}`);
+      expect(((await commencer(ben, { modele: "cartes", recommencer: true })).vue as unknown as Vue).total).toBe(total);
+    }
+    const { defi } = await devoir("cartes");
+    expect((await commencer(ana, { modele: "cartes", defi })).vue).toMatchObject({ total: 5, suivi: false });
+  }, 30_000);
 });

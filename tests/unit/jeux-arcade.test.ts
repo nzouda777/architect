@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { aRevoir } from "@/jeux/cartes/regles";
 import { SCHEMAS } from "@/jeux/contenu/schemas";
 import { avancer, depart, type Rejeu, type Source } from "@/jeux/moteur";
 import { atelier, melangerLettres } from "@/jeux/lettres/regles";
@@ -61,5 +62,23 @@ describe("Fête du bingo", () => {
     const s = archi("bingo");
     const carte = (s.contenu as { carte: number[] }).carte;
     expect(SCHEMAS.bingo.safeParse({ contenu: { carte: carte.map((x) => (x === 18 ? 19 : x)) }, lignes: s.lignes.map(({ prompt, answer }) => ({ prompt, answer })) }).success).toBe(false);
+  });
+});
+
+describe("Serre des souvenirs", () => {
+  it("se tromper ne coûte rien ; le verso arrive quand la carte est retournée", () => {
+    expect(jouer("cartes", []).vue).toMatchObject({ recto: "snow", verso: null });
+    expect(jouer("cartes", [{ retourner: true }]).vue).toMatchObject({ verso: "neige" });
+    expect(jouer("cartes", [{ retourner: true }, { note: "oublie" }])).toMatchObject({ points: 10, justes: 0, vue: { recto: "maple", verso: null } });
+    expect(jouer("cartes", [{ retourner: true }]).essayer({ retourner: true })).toBeNull();
+  });
+  it("répétition espacée : 0, 2 et 7 jours, les oubliées d'abord", () => {
+    const c = ["a", "b", "c", "d"].map((id) => ({ id }));
+    const s = (ligne: string, note: string, jours: number) => ({ ligne, geste: { note }, jours });
+    const ids = (m: ReturnType<typeof s>[]) => aRevoir(c, m).map((x) => x.id).join("");
+    expect(ids([])).toBe("abcd");
+    expect(ids([s("a", "trouve", 6), s("b", "hesite", 1), s("c", "oublie", 0)])).toBe("cd");
+    expect(ids([s("a", "trouve", 7), s("b", "hesite", 2), s("c", "oublie", 0)])).toBe("cabd");
+    expect(ids(["a", "b", "c", "d"].map((x) => s(x, "trouve", 0)))).toBe("abcd");
   });
 });

@@ -1,4 +1,5 @@
 import { bingo } from "@/jeux/bingo/regles";
+import { cartes } from "@/jeux/cartes/regles";
 import { BONUS } from "@/jeux/contenu/modeles";
 import { mots } from "@/jeux/mots/regles";
 import { trouverPartout } from "@/jeux/contenu/grille";
@@ -68,6 +69,7 @@ export const JOUEURS: Record<string, Joueur> = {
       return e.erreur || !autre ? null : { coche: autre };
     },
   ),
+  cartes: joueur(cartes, (_, e) => (e.retournee ? { note: "trouve" } : { retourner: true }), (_, e) => (e.retournee ? { note: "oublie" } : { retourner: true })),
   phrase: joueur(phrase, (j, e) => ({ mots: j.phrases[e.rang]!.reponse.split(" ") }), (j, e) => (e.erreur ? null : { mots: j.phrases[e.rang]!.mots })),
   mots: joueur(
     mots,

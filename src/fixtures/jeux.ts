@@ -1,6 +1,7 @@
 import type { PropsJeu } from "@/ecrans/jeux/Jeu/Jeu";
 import { JEUX } from "@/ecrans/jeux/Monde/demonstration";
 import type { VueBingo } from "@/jeux/bingo/regles";
+import type { VueCartes } from "@/jeux/cartes/regles";
 import type { VueLettres } from "@/jeux/lettres/regles";
 import type { VueMots } from "@/jeux/mots/regles";
 import type { VuePaires } from "@/jeux/paires/regles";
@@ -54,3 +55,4 @@ const dit = (texte: string) => ({ accueil: { cle: "dit" as const, valeurs: { tex
 export const JeuLettres = partie("lettres", "L’atelier des lettres", 10, { fait: 1, total: 4, indice: "Il répare les tuyaux.", tuiles: [..."BLEPRMIO"], debut: "" } satisfies VueLettres, dit("Bravo pour maçon ! Au mot suivant."), [3, 1, 7]);
 const CARTE = [42, 18, 56, 24, 35, 64, 12, 30, 27, 48, 36, 20, 15, 72, 40, 9].map(String);
 export const JeuBingo = partie("bingo", "La fête du bingo", 30, { fait: 3, total: 6, boule: "6 × 3", sorties: ["42", "24", "25"], carte: CARTE.map((texte) => ({ texte, coche: ["42", "24"].includes(texte) })), reste: 2 } satisfies VueBingo, dit("5 × 5 = 25 : il n’était pas sur ta carte."));
+export const JeuCartes = partie("cartes", "La serre des souvenirs", 20, { fait: 2, total: 5, recto: "squirrel", exemple: "The squirrel is fast.", verso: "écureuil", notes: ["trouve", "hesite"], suivi: true } satisfies VueCartes, { accueil: { cle: "souvenir" } });
