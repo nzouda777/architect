@@ -38,6 +38,7 @@ export const paires: Regles<JeuPaires, EtatPaires, z.infer<typeof geste>, VuePai
   },
   geste,
   delai: 120,
+  humain: 600,
   debut: () => ({ ouvertes: [], gagnees: [], vues: [], manquees: [] }),
   jouer(j, e, { carte: n }) {
     const carte = j.cartes[n];

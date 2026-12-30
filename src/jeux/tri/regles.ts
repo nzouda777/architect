@@ -27,6 +27,7 @@ export const tri: Regles<JeuTri, EtatTri, z.infer<typeof geste>, VueTri> = {
   },
   geste,
   delai: 250,
+  humain: 700,
   debut: () => ({ rang: 0, erreur: false }),
   jouer(j, e, { etal }) {
     const p = j.produits[e.rang];

@@ -38,6 +38,7 @@ export const phrase: Regles<JeuPhrase, EtatPhrase, z.infer<typeof geste>, VuePhr
   },
   geste,
   delai: 400,
+  humain: 2500,
   debut: () => ({ rang: 0, erreur: false }),
   jouer(j, e, g) {
     const p = j.phrases[e.rang];

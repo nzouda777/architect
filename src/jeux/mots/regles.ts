@@ -46,6 +46,7 @@ export const mots: Regles<JeuMots, EtatMots, z.infer<typeof geste>, VueMots> = {
   },
   geste,
   delai: 250,
+  humain: 1000,
   debut: () => ({ trouves: [], arret: false }),
   jouer(j, e, g) {
     if ("finir" in g) return themeFait(j, e) ? { etat: { ...e, arret: true }, trace: rien, retour: { ton: "neutre", message: { cle: "fin" } } } : null;

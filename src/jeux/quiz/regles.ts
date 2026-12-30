@@ -36,6 +36,7 @@ export const reglesQuestions = (modele: string, lire: Regles<JeuQuiz>["lire"]): 
   lire,
   geste: gesteQuiz,
   delai: 350,
+  humain: 1000,
   debut: () => ({ rang: 0, etages: 0, essais: [] }),
   jouer(j, e, g) {
     const q = j.questions[e.rang];

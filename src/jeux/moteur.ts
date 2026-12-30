@@ -80,6 +80,8 @@ export interface Regles<J = unknown, E = unknown, G = unknown, V = unknown> {
   accueil?(j: J, e: E): Message | null;
   /** Temps minimal entre deux gestes, en millisecondes. Sous ce temps, ce n'est pas une main. */
   delai: number;
+  /** Temps moyen par réponse, en millisecondes, sous lequel une partie très réussie attend le regard d'une personne. */
+  humain: number;
 }
 
 /** 10 points au premier essai, 5 après une erreur ou un indice. */
@@ -114,3 +116,6 @@ export function rejouer<J, E, G, V>(r: Regles<J, E, G, V>, j: J, gestes: readonl
   }
   return p;
 }
+
+/** Une partie presque sans faute, trop vite pour un humain. Elle n'est pas annulée : une personne la regarde. */
+export const suspecte = (r: Pick<Regles, "humain">, p: { reponses: number; justes: number; questions: number; duree: number }) => p.reponses >= 3 && p.justes * 10 >= p.questions * 8 && p.duree < p.reponses * r.humain;
