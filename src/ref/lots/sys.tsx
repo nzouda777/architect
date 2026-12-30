@@ -21,4 +21,20 @@ export const sys: Registre = {
     const { EtatSupprOk } = await import("@/ecrans/sys/EtatSupprOk/EtatSupprOk");
     return cadre(<EtatSupprOk date="28 janvier 2027" />);
   },
+  EtatCharge: async () => {
+    const [{ EtatCharge }, f] = await Promise.all([import("@/ecrans/sys/EtatCharge/EtatCharge"), import("@/fixtures/prof-a")]);
+    return cadre(<EtatCharge {...f.prof} />);
+  },
+  EtatVide: async () => {
+    const [{ EtatVide }, f] = await Promise.all([import("@/ecrans/sys/EtatVide/EtatVide"), import("@/fixtures/prof-a")]);
+    return cadre(<EtatVide {...f.prof} />);
+  },
+  EtatErreur: async () => {
+    const [{ EtatErreur }, f] = await Promise.all([import("@/ecrans/sys/EtatErreur/EtatErreur"), import("@/fixtures/prof-a")]);
+    return cadre(<EtatErreur {...f.prof} />);
+  },
+  EtatEnreg: async () => {
+    const [{ EtatEnreg }, f] = await Promise.all([import("@/ecrans/sys/EtatEnreg/EtatEnreg"), import("@/fixtures/prof-a")]);
+    return cadre(<EtatEnreg {...f.prof} {...f.EtatEnreg} />);
+  },
 };

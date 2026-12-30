@@ -1,0 +1,24 @@
+/* Le champ de fichier garde le clavier et le focus ; son étiquette a l'allure d'un bouton blanc bordé. */
+.fichier {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid #C9D0F5;
+  border-radius: 14px;
+  background: #FFFFFF;
+  color: #141B3D;
+  font: 700 16px var(--texte-bouton);
+  cursor: pointer;
+}
+.fichier:hover { background: #EDF0FF; }
+.fichier:focus-within { outline: 3px solid #2340C8; outline-offset: 2px; }
+.cache { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+
+.demande { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; }
+
+.feuille { display: flex; flex-direction: column; gap: 18px; padding: 24px; break-after: page; }
+.feuille:last-child { break-after: auto; }

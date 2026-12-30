@@ -1,0 +1,10 @@
+.pied { margin-top: auto; align-self: center; display: flex; flex-direction: column; gap: 10px; }
+.message {
+  padding: 8px 10px 8px 22px;
+  border-radius: 16px;
+  background: #141B3D;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
