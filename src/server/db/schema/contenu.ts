@@ -1,8 +1,9 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgTable, smallint, text, uniqueIndex, uuid, unique } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, smallint, text, uniqueIndex, uuid, unique, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { annee, anneeValide, choix, creeLe, identifiant, indexe, longueur, majLe, MATIERES, moment, parmi, regle } from "./outils";
 import { users } from "./identite";
-import { classes } from "./ecole";
+import { classes, students } from "./ecole";
+import { assignments } from "./travail";
 
 /** Notions suivies : vocabulaire, fractions… Table de référence. */
 export const skills = pgTable("skills", {
@@ -261,6 +262,10 @@ export const exports_ = pgTable(
     id: identifiant(),
     userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     gameId: uuid("game_id").references(() => games.id, { onDelete: "set null" }),
+    /** Résultats d'un défi, bilan d'un élève, cartes d'une leçon. Un export d'élève part avec l'élève : son fichier s'efface avant. */
+    assignmentId: uuid("assignment_id").references((): AnyPgColumn => assignments.id, { onDelete: "set null" }),
+    studentId: uuid("student_id").references(() => students.id, { onDelete: "cascade" }),
+    lessonId: uuid("lesson_id").references(() => lessons.id, { onDelete: "set null" }),
     kind: choix("kind", ["fiche", "cartes", "diplomes", "cartons", "tableau", "cartes_memoire", "agenda", "resultats", "bilan"]).notNull(),
     format: choix("format", ["docx", "pptx", "pdf", "google_docs", "canva", "csv", "xlsx"]).notNull(),
     options: jsonb("options").$type<Record<string, boolean>>().notNull().default({}),
@@ -272,7 +277,7 @@ export const exports_ = pgTable(
     createdAt: creeLe(),
   },
   (t) => [
-    ...indexe(t.gameId),
+    ...indexe(t.gameId, t.assignmentId, t.studentId, t.lessonId),
     index("exports_user_idx").on(t.userId, t.createdAt),
     parmi(t.kind, ["fiche", "cartes", "diplomes", "cartons", "tableau", "cartes_memoire", "agenda", "resultats", "bilan"]),
     parmi(t.format, ["docx", "pptx", "pdf", "google_docs", "canva", "csv", "xlsx"]),

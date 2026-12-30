@@ -7,6 +7,7 @@ import { changerAccord } from "@/server/acces/accords";
 import { adressePage, ecrire } from "@/server/acces/courriels";
 import type { Adulte } from "@/server/acces/identite";
 import { titresJoues } from "@/server/eleve/titres";
+import { effacerFichiersEleve } from "@/server/fichiers/eleve";
 import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import type { Feuille } from "@/server/fichiers/tableur";
 
@@ -136,20 +137,27 @@ export async function apresSuppression(parent: Adulte, eleveId: string, fin: Dat
 }
 
 /** Chaque nuit : les effacements promis, les lignes d'import, et les copies qu'un arrêt aurait laissées en route. */
-export async function effacerEcheances(): Promise<{ eleves: number; imports: number; copies: number }> {
-  const r = await avecSysteme("effacements promis", async (tx) => {
-    // La date promise est passée, ou douze mois sans activité.
-    const dus = (await tx.execute<{ id: string }>(sql`select x as id from app.eleves_a_effacer(500) x`)).rows;
-    let eleves = 0;
-    for (const { id } of dus) {
-      await tx.execute(sql`update data_requests set status = 'faite', done_at = now() where student_id = ${id}::uuid and kind = 'suppression' and status in ('recue', 'en_cours')`);
-      const fait = await tx.execute<{ ok: boolean }>(sql`select app.effacer_eleve(${id}::uuid) as ok`);
-      if (fait.rows[0]?.ok) eleves++;
+export async function effacerEcheances(): Promise<{ eleves: number; retards: number; imports: number; copies: number }> {
+  // La date promise est passée, ou douze mois sans activité. Un élève à la fois : un fichier qui résiste garde cet élève pour la nuit suivante, pas les autres.
+  const dus = await avecSysteme("élèves à effacer", async (tx) => (await tx.execute<{ id: string }>(sql`select x as id from app.eleves_a_effacer(500) x`)).rows);
+  let [eleves, retards] = [0, 0];
+  for (const { id } of dus) {
+    try {
+      await effacerFichiersEleve(id);
+      const fait = await avecSysteme("effacement d'un élève", async (tx) => {
+        await tx.execute(sql`update data_requests set status = 'faite', done_at = now() where student_id = ${id}::uuid and kind = 'suppression' and status in ('recue', 'en_cours')`);
+        return (await tx.execute<{ ok: boolean }>(sql`select app.effacer_eleve(${id}::uuid) as ok`)).rows[0]?.ok;
+      });
+      if (fait) eleves++;
+    } catch {
+      retards++;
     }
-    const imports = (await tx.delete(t.imports).where(lte(t.imports.eraseAt, sql`now()`)).returning({ id: t.imports.id })).length;
-    const copies = await tx.select({ id: t.dataRequests.id }).from(t.dataRequests).where(and(eq(t.dataRequests.kind, "copie"), eq(t.dataRequests.status, "recue"), gt(t.dataRequests.dueAt, sql`now()`))).limit(200);
-    return { eleves, imports, copies };
-  });
+  }
+  if (retards) console.error(`Effacement en retard : ${retards} élèves`);
+  const r = await avecSysteme("imports et copies de la nuit", async (tx) => ({
+    imports: (await tx.delete(t.imports).where(lte(t.imports.eraseAt, sql`now()`)).returning({ id: t.imports.id })).length,
+    copies: await tx.select({ id: t.dataRequests.id }).from(t.dataRequests).where(and(eq(t.dataRequests.kind, "copie"), eq(t.dataRequests.status, "recue"), gt(t.dataRequests.dueAt, sql`now()`))).limit(200),
+  }));
   for (const c of r.copies) await ouvrirCopie(c.id);
-  return { eleves: r.eleves, imports: r.imports, copies: r.copies.length };
+  return { eleves, retards, imports: r.imports, copies: r.copies.length };
 }

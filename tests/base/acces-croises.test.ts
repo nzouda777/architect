@@ -1,4 +1,4 @@
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { avecAdulte, avecDossier, avecEleve, avecEquipe, avecSysteme, baseAuth, sansIdentite, t, uuidV7 } from "@/server/db";
 import { baseApp } from "@/server/db/connexion";
@@ -215,6 +215,35 @@ describe("élève", () => {
   it("n'écrit ni briques, ni partie pour un autre", async () => {
     expect(await code(avecEleve(m.ana, (tx) => tx.insert(t.brickLedger).values({ studentId: m.ana, delta: 1000, reason: "depart" })))).toBe(REFUS);
     expect(await code(avecEleve(m.ana, (tx) => tx.insert(t.attempts).values({ studentId: m.ben, gameId: m.jeu, gameVersionId: m.version, context: "maison", maxPoints: 10, itemCount: 1 })))).toBe(REFUS);
+  });
+});
+
+describe("exports", () => {
+  const ligne = (userId: string, plus: Partial<typeof t.exports_.$inferInsert>) => ({ userId, kind: "bilan" as const, format: "pdf" as const, fileName: "f.pdf", ...plus });
+  const essai = (id: string, plus: Partial<typeof t.exports_.$inferInsert>) => avecAdulte(prof(id), (tx) => tx.insert(t.exports_).values(ligne(id, plus)).returning({ id: t.exports_.id }));
+
+  it("ne visent que ce que la personne peut lire", async () => {
+    const lecon = uuidV7();
+    await p.db.insert(t.lessons).values({ id: lecon, ownerId: m.anne, classId: m.classeA, title: "L'eau", subject: "sciences" });
+    for (const plus of [{ studentId: m.ana }, { assignmentId: m.defi, kind: "resultats" as const }, { lessonId: lecon, kind: "cartes_memoire" as const }, { gameId: m.jeu, kind: "fiche" as const }, { studentId: m.cleo, kind: "diplomes" as const }]) expect(await essai(m.anne, plus)).toHaveLength(1);
+    // Le collègue de la même école, puis un partage refusé.
+    for (const plus of [{ studentId: m.ana }, { assignmentId: m.defi }, { lessonId: lecon }]) expect(await code(essai(m.bruno, plus))).toBe(REFUS);
+    expect(await code(essai(m.anne, { studentId: m.cleo }))).toBe(REFUS);
+    // Un parent : son enfant, jamais le défi de toute la classe.
+    const demande = (plus: object) => avecAdulte(parent(m.parentAna), (tx) => tx.insert(t.exports_).values(ligne(m.parentAna, plus)));
+    await demande({ studentId: m.ana });
+    expect(await code(demande({ studentId: m.ben }))).toBe(REFUS);
+    expect(await code(demande({ assignmentId: m.defi }))).toBe(REFUS);
+  });
+  it("ne changent pas d'objet, et disparaissent quand l'élève n'est plus suivi", async () => {
+    const [e] = await essai(m.bruno, { studentId: m.ben });
+    const lire = () => avecAdulte(prof(m.bruno), (tx) => tx.select({ id: t.exports_.id }).from(t.exports_).where(eq(t.exports_.id, e!.id)));
+    expect(await lire()).toHaveLength(1);
+    expect(await code(avecAdulte(prof(m.bruno), (tx) => tx.update(t.exports_).set({ studentId: m.ana }).where(eq(t.exports_.id, e!.id))))).toBe(REFUS);
+    const place = and(eq(t.enrollments.studentId, m.ben), eq(t.enrollments.classId, m.classeB));
+    await p.db.update(t.enrollments).set({ leftAt: new Date() }).where(place);
+    expect(await lire()).toHaveLength(0);
+    await p.db.update(t.enrollments).set({ leftAt: null }).where(place);
   });
 });
 

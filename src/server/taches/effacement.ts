@@ -71,9 +71,9 @@ const oublierTraces = () =>
   });
 
 export async function effacer() {
-  const { eleves, imports, copies } = await effacerEcheances();
+  const { eleves, retards, imports, copies } = await effacerEcheances();
   const comptes = await effacerComptes();
   const exports = await effacerExports();
   await oublierTraces();
-  return { eleves, imports, copies, ...comptes, exports };
+  return { eleves, retards, imports, copies, ...comptes, exports };
 }

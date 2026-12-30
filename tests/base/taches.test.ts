@@ -154,6 +154,28 @@ describe("effacement", () => {
     expect(await effacer()).toMatchObject({ comptes: 0, abonnes: 0, echecs: 0, fichiers: 0 });
   });
 
+  it("un élève part avec les fichiers où il figure, et reste si l'un d'eux résiste", async () => {
+    const n = await creerMonde(p);
+    const cle = () => `exports/${uuidV7()}.pdf`;
+    const [bilan, resultats, autre] = [cle(), cle(), cle()];
+    for (const c of [bilan, resultats, autre]) await stockage().deposer(c, Buffer.from("x"));
+    const base = { userId: n.anne, format: "pdf" as const, fileName: "f.pdf" };
+    await p.db.insert(t.exports_).values([
+      { ...base, kind: "bilan", studentId: n.ana, storageKey: bilan },
+      { ...base, kind: "resultats", assignmentId: n.defi, storageKey: resultats },
+      { ...base, kind: "fiche", gameId: n.jeu, storageKey: autre },
+    ]);
+    const [mauvais] = await p.db.insert(t.exports_).values({ ...base, kind: "diplomes", studentId: n.ana, storageKey: "../interdit" }).returning();
+    await p.db.update(t.students).set({ eraseBy: dans(-1) }).where(eq(t.students.id, n.ana));
+    expect(await effacer()).toMatchObject({ eleves: 0, retards: 1 });
+    expect(await compter("students", "id = $1", [n.ana])).toBe(1);
+    await p.db.update(t.exports_).set({ storageKey: null }).where(eq(t.exports_.id, mauvais!.id));
+    expect(await effacer()).toMatchObject({ eleves: 1, retards: 0 });
+    expect(await Promise.all([bilan, resultats, autre].map(async (c) => (await stockage().lire(c)) !== null))).toEqual([false, false, true]);
+    expect(await effacer()).toMatchObject({ eleves: 0, retards: 0 });
+    await stockage().effacer(autre);
+  });
+
   it("un stockage en panne garde le compte pour la nuit suivante", async () => {
     await p.db.insert(t.exports_).values({ userId: m.bruno, kind: "fiche", format: "docx", fileName: "f.docx", storageKey: "../interdit" });
     await p.db.update(t.users).set({ eraseBy: dans(-1) }).where(eq(t.users.id, m.bruno));
