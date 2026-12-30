@@ -11,7 +11,7 @@ import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
 import { limiter } from "@/server/securite/limiter";
 import { codeActuel } from "./classes";
 import { accordActuel, complet, elevesDe, etatReel, nomEleve, type Qui } from "./commun";
-import { initialeValide, prenomValide, type EleveLu } from "./tableur";
+import { initialeValide, prenomValide, type EleveLu } from "./liste";
 
 const JOUR = 86_400_000;
 const DUREE_DEMANDE = 30 * JOUR;

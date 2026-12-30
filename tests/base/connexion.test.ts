@@ -295,8 +295,8 @@ describe("équipe Architect", () => {
     expect(await etat(v)).toBe("ouverte");
   });
   it("attaque : un code déjà utilisé ne resert pas ; un code de secours sert une fois", async () => {
-    const { v, secret, codes } = await equipeConnectee(m.courriel("relecture"));
-    expect((await v.action(verifier, { code: await codeActuel(secret) })).reponse).toMatchObject({ donnees: { etat: "faux" } });
+    const { v, codes, code } = await equipeConnectee(m.courriel("relecture"));
+    expect((await v.action(verifier, { code })).reponse).toMatchObject({ donnees: { etat: "faux" } });
     expect(codes).toHaveLength(10);
     expect((await v.action(verifierSecours, { code: codes[0]! })).vers).toBe("/admin");
     expect((await v.action(verifierSecours, { code: codes[0]! })).reponse).toMatchObject({ donnees: { etat: "faux" } });

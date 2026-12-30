@@ -1,0 +1,14 @@
+.largeur { max-width: 760px; }
+/* Le texte garde ses retours à la ligne. Il est toujours affiché comme du texte. */
+.bulle {
+  max-width: 80%;
+  box-sizing: content-box;
+  padding: 13px 17px;
+  border-radius: 18px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.moi { align-self: flex-end; background: #DFE5FF; }
+.autre { align-self: flex-start; background: #F0F2FA; }
+.quand { margin-top: 4px; font-size: 14px; color: #4A5275; }
+.pastille { width: 10px; height: 10px; flex: none; border-radius: 50%; background: #C8401A; }

@@ -54,5 +54,25 @@
   "courrielChange": {
     "sujet": "L'adresse de votre compte a changé",
     "corps": "Bonjour,\n\nL'adresse de votre compte Architect vient de changer. Vos liens de connexion arrivent maintenant à la nouvelle adresse.\n\nCe n'est pas vous ? Écrivez-nous tout de suite :\n{adresse}"
+  },
+  "messageRecu": {
+    "sujet": "Un message vous attend dans Architect",
+    "corps": "Bonjour,\n\nUn nouveau message vous attend. Pour protéger l'enfant, il se lit seulement dans votre espace :\n{adresse}\n\nVous pouvez arrêter ces avis dans « Mon compte »."
+  },
+  "copiePrete": {
+    "sujet": "La copie des données est prête",
+    "corps": "Bonjour,\n\nLa copie que vous avez demandée est prête. Connectez-vous pour la télécharger, pendant {jours} jours :\n{adresse}\n\nVous n'avez rien demandé ? Écrivez-nous."
+  },
+  "eleveSupprime": {
+    "sujet": "Le compte de votre enfant est fermé",
+    "corps": "Bonjour,\n\nLe compte est fermé dès maintenant. Le profil, les réponses et les progrès seront effacés au plus tard le {date}.\n\nVous n'avez pas fait cette demande ? Écrivez-nous avant cette date :\n{adresse}"
+  },
+  "invitationParent": {
+    "sujet": "Un parent vous invite sur Architect",
+    "corps": "Bonjour,\n\nUn parent vous invite à suivre votre enfant sur Architect : lire ses bilans et régler son temps de jeu.\n\nOuvrez l'invitation :\n{adresse}\n\nElle est valable {jours} jours, pour cette adresse seulement. Vous ne connaissez pas cette personne ? Ignorez ce message."
+  },
+  "invitationEcole": {
+    "sujet": "{ecole} vous invite sur Architect",
+    "corps": "Bonjour,\n\n{ecole} vous invite à rejoindre Architect{role, select, direction {, avec la vue de direction} other {}}. Votre compte est inclus dans la licence de l'école.\n\nOuvrez l'invitation :\n{adresse}\n\nElle est valable {jours} jours, pour cette adresse seulement. Vous ne connaissez pas cette école ? Ignorez ce message."
   }
 }
