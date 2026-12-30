@@ -633,12 +633,10 @@
   },
   "EssaiJeu": {
     "description": "Essayez {jeu} avec un exemple, sans compte. Rien n'est enregistré.",
-    "classe": "l'essai",
-    "mission": "Essaie « {jeu} » avec un exemple",
     "retour": "Tous les jeux",
     "note": "C'est un essai avec un exemple. Rien n'est enregistré.",
-    "bientot": "L'essai de ce jeu n'est pas encore ouvert",
-    "bientotTexte": "{jeu} se prépare. Essayez un autre jeu en attendant.",
+    "ferme": "Ce jeu est fermé pour le moment",
+    "fermeTexte": "Essayez un autre jeu en attendant.",
     "autres": "Choisir un autre jeu"
   },
   "Sit404": {
