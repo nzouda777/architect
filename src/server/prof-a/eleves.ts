@@ -10,7 +10,7 @@ import { verifierCourriel } from "@/server/securite/courriel";
 import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
 import { limiter } from "@/server/securite/limiter";
 import { codeActuel } from "./classes";
-import { accordActuel, elevesDe, etatReel, nomEleve, type Qui } from "./commun";
+import { accordActuel, complet, elevesDe, etatReel, nomEleve, type Qui } from "./commun";
 import { initialeValide, prenomValide, type EleveLu } from "./tableur";
 
 const JOUR = 86_400_000;
@@ -65,7 +65,7 @@ async function sansAccord(tx: Tx, classe: string) {
       prenom: t.students.firstName,
       initiale: t.students.lastInitial,
       accord: accordActuel("compte"),
-      demande: sql<Demande | null>`(select json_build_object('id', r.id, 'status', r.status, 'courriel', r.parent_email, 'envoyee', r.sent_at, 'relancee', r.last_reminder_at, 'fin', r.expires_at) from ${t.consentRequests} r where r.student_id = ${t.students.id} and r.status <> 'annulee' order by r.sent_at desc, r.id desc limit 1)`,
+      demande: sql<Demande | null>`(select json_build_object('id', r.id, 'status', r.status, 'courriel', r.parent_email, 'envoyee', r.sent_at, 'relancee', r.last_reminder_at, 'fin', r.expires_at) from ${t.consentRequests} r where r.student_id = ${complet(t.students.id)} and r.status <> 'annulee' order by r.sent_at desc, r.id desc limit 1)`,
     })
     .from(t.students)
     .innerJoin(t.enrollments, and(eq(t.enrollments.studentId, t.students.id), eq(t.enrollments.classId, classe), isNull(t.enrollments.leftAt)))

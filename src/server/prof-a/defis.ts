@@ -10,7 +10,7 @@ import { initiales } from "@/i18n/initiales";
 import { messages } from "@/messages";
 import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { elevesSousMoitie } from "./classes";
-import { avancements, choisir, courte, elevesDe, etatReel, travauxEnAttente, type EtatDefi, type MaClasse, type Qui } from "./commun";
+import { avancements, choisir, complet, courte, elevesDe, etatReel, travauxEnAttente, type EtatDefi, type MaClasse, type Qui } from "./commun";
 
 const avis = createTranslator({ locale: "fr-CA", messages, namespace: "prof-a.avis" });
 
@@ -35,7 +35,7 @@ export async function jeuxPrets(tx: Tx, qui: Qui, annee: number | null, aussi?: 
       nom: t.games.title,
       minutes: t.games.minutes,
       notion: t.games.skillSlug,
-      titre: sql<string | null>`(select a.title from ${t.assignments} a where a.game_id = ${t.games.id} and a.created_by = ${qui.userId} and a.deleted_at is null and a.kind = 'defi' order by a.created_at desc, a.id desc limit 1)`,
+      titre: sql<string | null>`(select a.title from ${t.assignments} a where a.game_id = ${complet(t.games.id)} and a.created_by = ${qui.userId} and a.deleted_at is null and a.kind = 'defi' order by a.created_at desc, a.id desc limit 1)`,
     })
     .from(t.games)
     .where(and(pret(tx), or(eq(t.games.ownerId, qui.userId), aussi ? eq(t.games.id, aussi) : undefined, and(isNull(t.games.ownerId), annee ? or(isNull(t.games.grade), eq(t.games.grade, annee)) : undefined))))
@@ -64,7 +64,7 @@ export async function listeDefis(tx: Tx, qui: Qui, classes: readonly MaClasse[],
   const travail = (a: { id: string }) => travaux.find((w) => w.defi === a.id)?.id ?? null;
   const notes = await reussites(tx, finis.map((a) => a.id));
   const tournois = await tx
-    .select({ id: t.tournaments.id, titre: t.tournaments.name, classe: t.tournaments.classId, debut: t.tournaments.startsAt, fin: t.tournaments.endsAt, participants: sql<number>`(select count(*)::int from ${t.tournamentEntries} e join ${t.leagues} g on g.id = e.league_id where g.tournament_id = ${t.tournaments.id})` })
+    .select({ id: t.tournaments.id, titre: t.tournaments.name, classe: t.tournaments.classId, debut: t.tournaments.startsAt, fin: t.tournaments.endsAt, participants: sql<number>`(select count(*)::int from ${t.tournamentEntries} e join ${t.leagues} g on g.id = e.league_id where g.tournament_id = ${complet(t.tournaments.id)})` })
     .from(t.tournaments)
     .where(and(inArray(t.tournaments.classId, ids), sql`${t.tournaments.status} <> 'brouillon'`))
     .orderBy(desc(t.tournaments.startsAt))
@@ -341,7 +341,7 @@ export async function donnerAdapte(tx: Tx, qui: Qui, classe: { id: string; annee
   const eleves = eleve ? (await elevesDe(tx, classe.id)).filter((e) => e.id === eleve).map((e) => e.id) : await elevesSousMoitie(tx, classe.id, notion);
   if (!eleves.length) return { etat: "sans_jeu" };
   const enCours = await tx
-    .select({ id: t.assignments.id, titre: t.assignments.title, eleves: sql<string[]>`array(select x.student_id::text from ${t.assignmentTargets} x where x.assignment_id = ${t.assignments.id})` })
+    .select({ id: t.assignments.id, titre: t.assignments.title, eleves: sql<string[]>`array(select x.student_id::text from ${t.assignmentTargets} x where x.assignment_id = ${complet(t.assignments.id)})` })
     .from(t.assignments)
     .where(and(eq(t.assignments.classId, classe.id), eq(t.assignments.gameId, jeu.id), eq(t.assignments.createdBy, qui.userId), eq(t.assignments.audience, "eleves"), eq(t.assignments.status, "ouvert"), isNull(t.assignments.deletedAt), gt(t.assignments.dueAt, maintenant)));
   const deja = enCours.find((a) => eleves.every((id) => a.eleves.includes(id)));

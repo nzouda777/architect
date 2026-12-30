@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm";
+import type { PgColumn } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import type { Notion, Prof } from "@/ecrans/prof-a/commun";
 import { initiales } from "@/i18n/initiales";
@@ -33,6 +34,12 @@ export async function mesClasses(tx: Tx, qui: Pick<Qui, "userId">): Promise<MaCl
 
 export const enseigne = async (tx: Tx, id: string, qui: Pick<Qui, "userId">): Promise<boolean> => (await tx.select({ id: t.classTeachers.id }).from(t.classTeachers).where(and(eq(t.classTeachers.classId, id), eq(t.classTeachers.userId, qui.userId))).limit(1)).length > 0;
 
+/**
+ * « "games"."id" » en entier. Drizzle écrit seulement « "id" » dans une sélection sur une seule table :
+ * dans une sous-requête, Postgres y lirait la colonne de la table intérieure, sans erreur.
+ */
+export const complet = (c: PgColumn) => sql`${c.table}.${sql.identifier(c.name)}`;
+
 const mesClassesSql = (qui: Pick<Qui, "userId">) => sql`(select ct.class_id from ${t.classTeachers} ct where ct.user_id = ${qui.userId})`;
 
 /** Élève présent dans une de mes classes. */
@@ -62,7 +69,7 @@ export interface EleveClasse {
   partage: boolean;
 }
 /** Dernière réponse du parent pour une portée. */
-export const accordActuel = (portee: "compte" | "tournois" | "partage") => sql<boolean | null>`(select c.granted from ${t.consents} c where c.student_id = ${t.students.id} and c.scope = ${portee} order by c.signed_at desc, c.id desc limit 1)`;
+export const accordActuel = (portee: "compte" | "tournois" | "partage") => sql<boolean | null>`(select c.granted from ${t.consents} c where c.student_id = ${complet(t.students.id)} and c.scope = ${portee} order by c.signed_at desc, c.id desc limit 1)`;
 
 export async function elevesDe(tx: Tx, classe: string): Promise<EleveClasse[]> {
   const l = await tx
