@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { EtatPartie } from "@/jeux/partie";
-import { avancer, depart, type Source } from "@/jeux/moteur";
+import { avancer, depart, estSuite, type Source } from "@/jeux/moteur";
 import { MODELES_JOUABLES, reglesDe } from "@/jeux/regles";
 import { abandonner, jouer, ouvrir } from "@/server/actions/jeux";
 import { avecAdulte, avecEleve, t, uuidV7 } from "@/server/db";
@@ -61,7 +61,7 @@ async function finir(v: Visiteur, e: Etat, faux = 0): Promise<{ fin: Etat; atten
   const s = await solution(e.partie);
   let q = depart(s.regles, s.j);
   let etat = e;
-  for (const g of await gestesDe(e.partie)) q = avancer(s.regles, s.j, q, g.answer)!.partie;
+  for (const g of await gestesDe(e.partie)) if (!estSuite(g.answer)) q = avancer(s.regles, s.j, q, g.answer)!.partie;
   let reste = faux;
   while (etat.etat === "en_cours") {
     const f = reste > 0 ? s.faux(s.j as never, q.etat as never) : null;
@@ -131,6 +131,10 @@ describe("chaque jeu contre la vraie base", () => {
   }, 30_000);
 });
 
+const TRICHES: Record<string, Geste[]> = {
+  lettres: [{ mot: "MAÇO" }, { mot: "MAÇONS" }, { mot: "ZZZZZ" }, { mot: "" }, { aide: "MAÇON" }, { aide: "XYZ" }, { mot: "MAÇON", points: 40 }, { mot: "PLOMBIER" }],
+};
+
 describe("triche", () => {
   it("les champs ajoutés à la demande sont refusés", async () => {
     const e = await commencer(ana, { modele: "tri" });
@@ -150,6 +154,14 @@ describe("triche", () => {
     expect((await avecEleve(m.ben, (tx) => jouerGeste(tx, { eleveId: m.ben }, { partie: e.partie, seq: 0, geste: { etal: "Fruits" } }, async () => null))).reponse).toEqual({ etat: "absent" });
     expect((await avecEleve(m.ben, (tx) => jouerGeste(tx, { eleveId: m.ana }, { partie: e.partie, seq: 0, geste: { etal: "Fruits" } }, async () => null))).reponse).toEqual({ etat: "absent" });
     expect(await gestesDe(e.partie)).toEqual([]);
+  });
+
+  // Des gestes propres à chaque jeu : annoncer sa note, sauter une étape, toucher ce qui n'existe pas. Rien n'est écrit, aucun point.
+  it.each(Object.entries(TRICHES))("%s : ses gestes trafiqués sont refusés", async (modele, gestes) => {
+    const e = await commencer(ana, { modele, recommencer: true });
+    for (const g of gestes) expect(donnees(await ana.action(jouer, { partie: e.partie, seq: 0, geste: g })).etat, JSON.stringify(g)).toBe("impossible");
+    expect(await gestesDe(e.partie)).toEqual([]);
+    expect(await partieDe(e.partie)).toMatchObject({ status: "en_cours", points: 0 });
   });
 
   it("dix envois simultanés du même dernier geste donnent les briques une fois", async () => {
@@ -213,7 +225,7 @@ describe("triche", () => {
 describe("ce qui ne s'ouvre pas", () => {
   const refus = async (v: Visiteur, lieu: object) => donnees(await v.action(ouvrir, lieu)).etat as string;
   it("modèle inconnu, jeu non relu, jeu supprimé, défi d'un autre, défi fermé", async () => {
-    expect(await refus(ana, { modele: "bingo" })).toBe("absent");
+    expect(await refus(ana, { modele: "inconnu" })).toBe("absent");
     expect(await refus(ana, { modele: "constructor" })).toBe("absent");
     expect(await refus(ana, { modele: "tri", jeu: uuidV7() })).toBe("absent");
     const pasRelu = await devoir("tri", { publie: false });
@@ -313,6 +325,6 @@ it("ouvrir depuis le serveur sans élève connu ne donne rien", async () => {
 });
 
 it("dit à l'enseignant ce que l'élève a répondu, jamais un numéro de carte ou de case", () => {
-  expect([{ choix: "10" }, { etal: "Fruits" }, { mots: ["Le", "chat", "dort"] }, "le sapin", 7].map(gesteEnTexte)).toEqual(["10", "Fruits", "Le chat dort", "le sapin", "7"]);
-  for (const g of [{ carte: 5 }, { de: 3, a: 9 }, { passer: true }, null, true]) expect(gesteEnTexte(g)).toBe("");
+  expect([{ choix: "10" }, { etal: "Fruits" }, { mots: ["Le", "chat", "dort"] }, { mot: "MAÇNO" }, { suite: "wagon 3" }, "le sapin", 7].map(gesteEnTexte)).toEqual(["10", "Fruits", "Le chat dort", "MAÇNO", "wagon 3", "le sapin", "7"]);
+  for (const g of [{ carte: 5 }, { de: 3, a: 9 }, { passer: true }, { aide: "MA" }, null, true]) expect(gesteEnTexte(g)).toBe("");
 });

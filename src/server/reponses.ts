@@ -13,8 +13,8 @@ export function gesteEnTexte(geste: unknown): string {
   if (typeof geste === "string") return geste;
   if (typeof geste === "number") return String(geste);
   if (!geste || typeof geste !== "object") return "";
-  const [choix, etal, mots] = ["choix", "etal", "mots"].map((cle) => (geste as Record<string, unknown>)[cle]);
-  if (typeof choix === "string") return choix;
-  if (typeof etal === "string") return etal;
+  const { mots, ...g } = geste as Record<string, unknown>;
+  // `suite` : une ligne écrite par un geste qui corrige plusieurs questions, déjà en mots.
+  for (const cle of ["choix", "etal", "mot", "suite"]) if (typeof g[cle] === "string") return g[cle];
   return Array.isArray(mots) ? mots.filter((m) => typeof m === "string").join(" ") : "";
 }

@@ -22,6 +22,8 @@ export interface Message {
   valeurs?: Record<string, string | number>;
 }
 
+export const dire = (cle: CleGuide, valeurs?: Record<string, string | number>): Message => (valeurs ? { cle, valeurs } : { cle });
+
 /** Une ligne de `game_items`. */
 export interface LigneSource {
   id: string;

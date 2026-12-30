@@ -1,5 +1,6 @@
 import type { PropsJeu } from "@/ecrans/jeux/Jeu/Jeu";
 import { JEUX } from "@/ecrans/jeux/Monde/demonstration";
+import type { VueLettres } from "@/jeux/lettres/regles";
 import type { VueMots } from "@/jeux/mots/regles";
 import type { VuePaires } from "@/jeux/paires/regles";
 import type { EtatPartie } from "@/jeux/partie";
@@ -45,3 +46,8 @@ export const JeuMots = partie("mots", "Forêt des mots", 15, {
 } satisfies VueMots);
 export const JeuIntro: PropsJeu = { lieu: { modele: "frise" }, intro: { modele: "frise", titre: "La gare du temps", architect: true, matiere: "histoire", minutes: 4, enCours: false, defi: null } };
 export const JeuFin = partie("carte", "La baie des cartes", 55, null, { etat: "finie", fin: { max: 60, briques: 11, retenir: "le Canada compte 10 provinces et 3 territoires." } });
+
+// L'archipel du savoir : les états de départ de reference/source/Arcade.dc.html.
+const dit = (texte: string) => ({ accueil: { cle: "dit" as const, valeurs: { texte } } });
+
+export const JeuLettres = partie("lettres", "L’atelier des lettres", 10, { fait: 1, total: 4, indice: "Il répare les tuyaux.", tuiles: [..."BLEPRMIO"], debut: "" } satisfies VueLettres, dit("Bravo pour maçon ! Au mot suivant."), [3, 1, 7]);

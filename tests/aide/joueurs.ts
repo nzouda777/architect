@@ -1,5 +1,6 @@
 import { mots } from "@/jeux/mots/regles";
 import { trouverPartout } from "@/jeux/contenu/grille";
+import { atelier } from "@/jeux/lettres/regles";
 import { avancer, depart, type LigneSource, type Regles, type Rejeu, type Source } from "@/jeux/moteur";
 import { paires } from "@/jeux/paires/regles";
 import { phrase } from "@/jeux/phrase/regles";
@@ -50,6 +51,11 @@ export const JOUEURS: Record<string, Joueur> = {
       if (o === undefined) return { carte: libres.find((i) => !e.vues.includes(i)) ?? libres.find((i) => !e.manquees.includes(j.cartes[i]!.paire)) ?? libres[0]! };
       return { carte: libres.find((i) => i !== o && j.cartes[i]!.paire !== j.cartes[o]!.paire && !e.vues.includes(i)) ?? libres.find((i) => i !== o && j.cartes[i]!.paire !== j.cartes[o]!.paire)! };
     },
+  ),
+  lettres: joueur(
+    atelier,
+    (j, e) => ({ mot: j.mots[e.rang]!.mot }),
+    (j, e) => (e.erreur ? null : { mot: j.mots[e.rang]!.tuiles.join("") }),
   ),
   phrase: joueur(phrase, (j, e) => ({ mots: j.phrases[e.rang]!.reponse.split(" ") }), (j, e) => (e.erreur ? null : { mots: j.phrases[e.rang]!.mots })),
   mots: joueur(

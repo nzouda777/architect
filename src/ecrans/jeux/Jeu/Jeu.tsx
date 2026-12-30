@@ -202,7 +202,7 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
         {h.decor}
         {enTete}
         <div className={cx(base.guide, css.guide)} data-arcade={arcade || undefined}>
-          <Briko etiquette={t("briko")} />
+          <Briko etiquette={t("briko")} taille={arcade ? 66 : undefined} />
           <p aria-live="polite" className={base.bulle} data-lire="">
             {dit?.seq === partie.seq ? dire(g, dit.message) : <Bulle retour={partie.retour} accueil={partie.accueil} intro={intro} passer={entree.passer === true} dire={(m, explication) => dire(g, m, explication)} />}
           </p>
