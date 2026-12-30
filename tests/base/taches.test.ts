@@ -378,16 +378,21 @@ describe("chiffres du jour", () => {
     const jours = async () => (await p.db.select().from(t.metricsDaily).where(eq(t.metricsDaily.day, veille)).orderBy(t.metricsDaily.metric, t.metricsDaily.dimension)).map((x) => [x.metric, x.dimension, x.value]);
     await p.db.insert(t.metricsDaily).values([{ day: veille, metric: "ia_budget_pourcent", value: 12 }, { day: veille, metric: "ia_secondes_par_jeu", value: 9 }]).onConflictDoNothing();
     const attendu = await compter("attempts", "status = 'terminee' and (finished_at at time zone 'America/Toronto')::date = $1::date", [veille]);
+    // Les autres fichiers de tests ajoutent des élèves dans la même base pendant celui-ci : le compte est encadré, pas figé.
+    const eleves = () => compter("students", "erase_by is null", []);
+    const stables = (l: Awaited<ReturnType<typeof jours>>) => l.filter(([metrique]) => !String(metrique).startsWith("eleves"));
+    const elevesAvant = await eleves();
     const r = await mesurerJour(new Date());
     expect(r).toMatchObject({ jour: veille, jours: 7 });
     const avant = await jours();
     const lire = (l: typeof avant, m: string, d = "") => l.find((x) => x[0] === m && x[1] === d)?.[2];
     expect(lire(avant, "parties_jouees")).toBe(attendu);
-    expect(lire(avant, "eleves")).toBe(await compter("students", "erase_by is null", []));
+    expect(lire(avant, "eleves")).toBeGreaterThanOrEqual(elevesAvant);
+    expect(lire(avant, "eleves")).toBeLessThanOrEqual(await eleves());
     expect(lire(avant, "ia_budget_pourcent")).toBe(12); // écrit par quelqu'un d'autre : intouché
     expect(lire(avant, "ia_secondes_par_jeu")).toBeUndefined(); // aucune IA encore : pas de zéro inventé
     await mesurerJour(new Date());
-    expect(await jours()).toEqual(avant);
+    expect(stables(await jours())).toEqual(stables(avant));
     // Une partie arrivée en retard, une licence neuve : la nuit refaite corrige.
     await joue(n.ben, instantLocal(veille, 12 * 60), oui(1));
     await p.db.insert(t.licences).values({ schoolId: n.ecole, seats: 100, pricePerSeatCents: 1200, startsOn: decalerJour(veille, -10), endsOn: decalerJour(veille, 20), status: "active" });

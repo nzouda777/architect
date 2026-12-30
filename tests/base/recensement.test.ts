@@ -60,6 +60,8 @@ beforeAll(async () => {
   for (const f of parcourir(join(RACINE, "tests/acces"))) if (!f.endsWith("types.ts")) Object.assign(cas, ((await import(f)) as { cas: CasDuLot }).cas);
   const p = await proprietaire();
   m = await creerMonde(p);
+  // Le Studio enregistre un jeu « paires » : ce fichier prépare son modèle lui-même, sans compter sur l'ordre des autres.
+  await p.db.insert(t.gameTemplates).values({ slug: "paires", name: "paires", islandName: "paires", subjectsLabel: "Toutes", archipelago: 1, position: 90 }).onConflictDoNothing();
   await p.db.update(t.users).set({ spaces: ["enseignant"] }).where(eq(t.users.id, m.bruno));
   await p.fermer();
 }, 120_000);
