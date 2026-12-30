@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { startTransition, useState, type FormEvent } from "react";
 import { Piege, Souci } from "@/ecrans/cpt/Commun";
 import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { demanderSoumission } from "@/server/actions/site";
@@ -34,12 +34,18 @@ export function Formulaire({ depart, provinces, pdf }: { depart: DepartDevis; pr
   const refus = donnees?.etat === "courriel" ? t(`erreurs.${donnees.raison}`) : undefined;
   const nombre = lireNombre(s.eleves);
   const prix = nombre === null ? null : calculerLicence(nombre, s.province);
+  // `action` viderait le formulaire après la réponse, et la liste reviendrait au Québec sans le dire.
+  const soumettre = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const donnees = new FormData(e.currentTarget);
+    startTransition(() => envoyer(donnees));
+  };
   const montant = (cents: number | undefined) => (cents === undefined ? "–" : ecrireCents(cents));
   return (
     <Colonnes
       large={
         <Carte fond="gris" marge={28}>
-          <form action={envoyer} noValidate className={css.formulaire}>
+          <form onSubmit={soumettre} noValidate className={css.formulaire}>
             <Piege />
             <Rang aligner="bas" className={css.rang}>
               <Champ etiquette={t("ecole")} className={css.large} name="ecole" autoComplete="organization" maxLength={120} required value={s.ecole} onChange={ecrire("ecole")} erreur={champs.ecole ? t("erreurs.ecole") : undefined} />

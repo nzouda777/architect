@@ -36,7 +36,7 @@ function Heros() {
         </div>
         <div className={css.herosApercu}>
           <div className={css.cadre}>
-            <Apercu format="heros">
+            <Apercu format="heros" className={css.petit}>
               <Monde joueur={JOUEUR_DEMO} mission={MISSION_DEMO} depart="tri" integre />
             </Apercu>
           </div>
@@ -211,7 +211,7 @@ export function Accueil({ partie = 1 }: { partie?: 1 | 2 }) {
               <h2>{t("jouer.titre")}</h2>
               <p className={css.jouerTexte}>{t("jouer.texte")}</p>
               <div className={css.jouerCadre}>
-                <Apercu format="grand">
+                <Apercu format="grand" className={css.petit}>
                   <Monde joueur={JOUEUR_DEMO} mission={MISSION_DEMO} integre />
                 </Apercu>
               </div>

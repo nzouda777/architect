@@ -917,3 +917,8 @@
 @media (prefers-reduced-motion: reduce) {
   .flotte { animation: none; }
 }
+
+/* Sous 390 px, les jeux montrés rétrécissent pour tenir dans la page. */
+@media (max-width: 389px) {
+  .petit { --k: .218; }
+}

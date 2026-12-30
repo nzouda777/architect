@@ -39,6 +39,7 @@ export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", g
   const [part, partir] = useTransition();
   const externe = useEnvoi(entrerParFournisseur);
   const titre = useRef<HTMLHeadingElement>(null);
+  const aBouge = useRef(false);
 
   // Le navigateur rend ce qui avait été préparé avant un rechargement ou une correction d'adresse.
   useEffect(() => {
@@ -52,10 +53,13 @@ export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", g
     garderPreparation(suite);
   };
   const aller = (e: Etape) => {
+    aBouge.current = true;
     setEtape(e);
-    // Un lecteur d'écran et le clavier repartent du titre de la nouvelle étape.
-    requestAnimationFrame(() => titre.current?.focus());
   };
+  // Un lecteur d'écran et le clavier repartent du titre de la nouvelle étape, une fois qu'il est affiché.
+  useEffect(() => {
+    if (aBouge.current) titre.current?.focus();
+  }, [etape]);
 
   const demande = useEnvoi(async (avant: unknown, donnees: unknown) => {
     const r = await demanderInscription(avant, donnees);
