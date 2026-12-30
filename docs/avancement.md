@@ -60,3 +60,10 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.
+
+## Pause du 30 décembre 2026 (limite d'utilisation atteinte)
+Deux lots sont interrompus, chacun dans sa copie isolée et sur sa branche. Les reprendre avant d'en lancer d'autres, selon `docs/lots.md` :
+- Famille et école : `.claude/worktrees/agent-a04ca23684f717987`, branche `worktree-agent-a04ca23684f717987` (ports 3130 et 54333).
+- Enseignant B : `.claude/worktrees/agent-a1dc970e7ea89e9cf`, branche `worktree-agent-a1dc970e7ea89e9cf` (ports 3140 et 54334). PrfMessages attend la messagerie du lot famille.
+
+Ensuite : élève, administration, puis phases 4 à 8.
