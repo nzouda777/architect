@@ -112,3 +112,12 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | « Joindre une fiche » explique qu'un message ne porte pas de fichier et propose d'imprimer le bilan | La table des messages n'a pas de pièce jointe | PrfMessages |
 | 2026-12-30 | Planification : les défis donnés y paraissent et mènent à leurs résultats | Une seule vérité, pas de double saisie | `src/server/prof-b/plan.ts` |
 | 2026-12-30 | Aperçus publics Studio et Ressource : les vrais écrans, inertes | Un seul dessin à tenir | `src/ecrans/site/apercus/ProfB.tsx` |
+| 2026-12-30 | Temps de jeu fini : ElvPause remplace les îles à `/eleve`. S'il reste un devoir ouvert, l'écran y mène au lieu de renvoyer au parent | Un devoir n'est jamais bloqué | `lirePause` dans `src/server/eleve/accueil.ts` |
+| 2026-12-30 | « Voir l'écran » de FamTemps ouvre `/famille/enfants/[id]/temps/ecran`, avec des liens vers l'espace du parent | Un parent n'a pas de session d'élève | `ecranPause`, `lirePauseParent` |
+| 2026-12-30 | Sur `/eleve`, les îles et la mission mènent aux routes des jeux. Rien ne se joue dans la page. `/ref` et le site public gardent l'essai jouable | L'essai ne compte pas de points : ses briques disparaîtraient au rechargement | Propriété `reel` de Monde |
+| 2026-12-30 | Réglages d'accessibilité lus avec la page et appliqués autour de chaque écran, jeux compris. « Plus lisible » veut dire plus d'espace, sans autre police. « Taille » agrandit toute la page | C'est ce que dit la maquette. Aucun clignotement, tous les appareils | `PageEleve`, `Espace`, `useReglages` |
+| 2026-12-30 | Lecture à voix haute : seulement une voix installée sur l'appareil | Certains navigateurs envoient le texte à un service en ligne | `src/ecrans/eleve/voix.ts` |
+| 2026-12-30 | Nom de jeu : six propositions tirées d'une liste de 240 environ, refusées si elles n'en viennent pas | Trois noms pour toute une classe se répéteraient. Jamais de texte libre | `src/ecrans/eleve/pseudos.ts` |
+| 2026-12-30 | « Améliorer mon texte » ouvre le texte sur place et envoie une nouvelle version, une par réponse de l'enseignant, 20 au plus | Aucune maquette derrière ce bouton | ElvRendu, `ameliorer` |
+| 2026-12-30 | Recherche d'un élève : jeux d'Architect et bibliothèque relue, de son année ou d'une année voisine, et leçons qu'il peut ouvrir. Le mot n'est jamais dans l'adresse | Il cherche peut-être un prénom | `chercherMot` |
+| 2026-12-30 | Une adresse inconnue sous `/eleve` a son propre écran | La page absente du site mène aux offres | `src/app/eleve/[...ailleurs]/page.tsx`, ElvPanne |
