@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
 import form from "@/ecrans/cpt/commun.module.css";
@@ -30,6 +31,7 @@ export type PlanVue = {
 type Choix = { jour: string; case: CaseVue | null };
 
 export function PrfPlan({ prof, vue: v }: { prof: Prof; vue: PlanVue }) {
+  const router = useRouter();
   const t = useTranslations("prof-b.PrfPlan");
   const [ouvert, setOuvert] = useState<Choix | null>(null);
   const [papier, setPapier] = useState<object | null>(null);
@@ -115,6 +117,7 @@ export function PrfPlan({ prof, vue: v }: { prof: Prof; vue: PlanVue }) {
           fermer={(x) => {
             setOuvert(null);
             setFait(x);
+            if (x) router.refresh();
           }}
         />
       ) : null}
@@ -148,7 +151,10 @@ function Formulaire({ choix, classe, jours, fermer }: { choix: Choix; classe: st
   const [genre, setGenre] = useState<GenrePlan>(choix.case?.genre ?? "lecon");
   const [jour, setJour] = useState(choix.jour);
   const boite = useRef<HTMLDivElement>(null);
-  useEffect(() => boite.current?.querySelector("input:not([type=hidden])")?.scrollIntoView({ block: "center" }), []);
+  useEffect(() => {
+    // Entre accolades : un navigateur récent rend une promesse, que React prendrait pour un nettoyage.
+    void boite.current?.querySelector("input:not([type=hidden])")?.scrollIntoView({ block: "center" });
+  }, []);
   const etat = garder.donnees?.etat ?? enlever.donnees?.etat;
   const suite = useRef(fermer);
   useEffect(() => {

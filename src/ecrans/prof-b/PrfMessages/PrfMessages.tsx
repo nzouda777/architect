@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useRef, useState } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
 import form from "@/ecrans/cpt/commun.module.css";
@@ -100,12 +101,16 @@ export function PrfMessages({ prof, vue: v }: { prof: Prof; vue: MessagesVue }) 
 
 function Fil({ o, reel }: { o: Ouverte; reel: boolean }) {
   const t = useTranslations("prof-b.PrfMessages");
+  const router = useRouter();
   const message = useMessage();
   const [texte, setTexte] = useState("");
   const [joindre, setJoindre] = useState(false);
   const { envoyer, enCours, reponse, donnees } = useEnvoi(async (...a: unknown[]) => {
     const r = await (o.classe ? ecrireAClasse(...a) : ecrireAuParent(...a));
-    if (r.etat === "ok" && r.donnees.etat === "envoye") setTexte("");
+    if (r.etat === "ok" && r.donnees.etat === "envoye") {
+      setTexte("");
+      router.refresh();
+    }
     return r;
   });
   const fil = o.prive?.fil;
@@ -114,8 +119,11 @@ function Fil({ o, reel }: { o: Ouverte; reel: boolean }) {
   useEffect(() => {
     if (lu.current || !fil || !o.nouveau || !reel) return;
     lu.current = true;
-    startTransition(() => void lireFilParent({ fil }));
-  }, [fil, o.nouveau, reel]);
+    startTransition(async () => {
+      await lireFilParent({ fil });
+      router.refresh();
+    });
+  }, [fil, o.nouveau, reel, router]);
   const faux = reponse?.etat === "invalide";
   return (
     <Carte ecart={12}>

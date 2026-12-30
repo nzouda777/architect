@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { base, eleveDemo, oublierLesEssais } from "./aide/base";
 import { courriels } from "./aide/courriels";
+import { attendreMonTour } from "./aide/tour";
+import { prete } from "./aide/prete";
 import { entrerParCourriel, session } from "./aide/sessions";
 
 // Parcours 7 (côté enseignant), 27, 29, 31, 32, 33 et 35 de docs/flows.md. Tout passe par les vrais écrans.
@@ -119,20 +121,24 @@ test.describe("dans la classe 4e A", () => {
   test.describe.configure({ mode: "serial" });
   test.use({ storageState: session("enseignant") });
   let depart: Date;
+  let rendre: () => Promise<void>;
   test.beforeAll(async () => {
+    test.setTimeout(120_000);
+    rendre = await attendreMonTour();
     depart = (await uneLigne<{ n: Date }>("select now() as n")).n;
     await oublierLesEssais();
   });
-  test.afterAll(() =>
-    base(async (c) => {
+  test.afterAll(async () => {
+    await base(async (c) => {
       const moi = "(select id from users where email = 'melanie.gagnon@exemple.ca')";
       await c.query(`delete from board_sessions where host_id = ${moi} and created_at >= $1`, [depart]);
       await c.query(`delete from notifications where created_at >= $1 and student_id is not null`, [depart]);
       await c.query(`delete from tournaments where created_by = ${moi} and created_at >= $1`, [depart]);
       await c.query(`delete from assignments where created_by = ${moi} and created_at >= $1`, [depart]);
       await c.query(`delete from teacher_notes where author_id = ${moi} and body = 'Note du test'`);
-    }),
-  );
+    });
+    await rendre();
+  });
 
   test("29. un exercice adapté en un geste ; une seconde fois, il existe déjà", async ({ page }) => {
     await page.goto(`/enseignant/classes/${await quatreA()}`);
@@ -180,6 +186,7 @@ test.describe("dans la classe 4e A", () => {
   test("32. la fiche garde une note privée et prépare un message", async ({ page }) => {
     await page.goto(`/enseignant/eleves/${await eleveDemo("Naomi", "K.")}`);
     await titre(page, "Naomi K.");
+    await prete(page);
     await page.getByRole("textbox").fill("Note du test");
     await bouton(page, /^Enregistrer/).click();
     await expect.poll(async () => (await uneLigne<{ n: string }>("select count(*) as n from teacher_notes where body = 'Note du test'")).n).toBe("1");

@@ -101,3 +101,14 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | Facture : « Par virement : demandez les coordonnées », au lieu des coordonnées fournies par Stripe | Stripe n'est pas relié. /ref garde le texte de la maquette | Propriété `maquette` de EcoFacture |
 | 2026-12-30 | Contrat de service : « Projet, à faire valider par un juriste », au lieu d'une date de version | Aucun contrat n'est signé par un juriste | Propriété `maquette` de EcoDonnees |
 | 2026-12-30 | Aperçus publics FamBilan, FamTemps et EcoRapport : les vrais écrans, inertes, avec les données des maquettes | Un seul dessin à tenir | `src/ecrans/site/apercus/` |
+| 2026-12-30 | Changer de courriel : écran PrfCourriel à `/enseignant/compte/courriel`, ouvert par un lien envoyé à la nouvelle adresse. L'ancienne est prévenue | Absent des maquettes. Le courriel sert à se connecter | `src/ecrans/prof-b/PrfCourriel/` |
+| 2026-12-30 | Studio : un champ « Matière » sur la vraie route | La bibliothèque et le suivi en ont besoin. `/ref` garde la maquette | `src/ecrans/prof-b/Studio/` |
+| 2026-12-30 | PrfLimite s'affiche à `/enseignant/cours` quand l'offre gratuite a atteint son quota de jeux avec l'IA | `ecrans.json` donne cette route, partagée avec l'IA | `src/app/enseignant/cours/page.tsx`, à compléter par `ia` |
+| 2026-12-30 | Exports : PDF, Word et PowerPoint disent « pas encore offert » et proposent l'impression. Aucun quota n'est pris | Aucune fabrique n'existe encore. Google Docs et Canva sont éteints | Registre `FABRIQUES` dans `src/server/exports/fabrique.ts` |
+| 2026-12-30 | Fichier d'export refait à chaque téléchargement, pendant 7 jours. Rien n'est stocké. Offre gratuite : 5 exports par mois | Aucun fichier à protéger. Le quota se prend en une seule opération | `src/server/prof-b/exports.ts`, `src/server/prof-b/offre.ts` |
+| 2026-12-30 | Bibliothèque : l'anonymat s'applique au serveur, le vrai nom ne part jamais au navigateur | Le navigateur n'est jamais cru | `src/server/prof-b/biblio.ts` |
+| 2026-12-30 | Recherche : le mot cherché n'est jamais dans l'adresse | Un enseignant cherche aussi des prénoms d'élèves | `chercherPartout` |
+| 2026-12-30 | Messages : écrire à tous les parents d'une classe, un message séparé par famille. Un courriel par parent et par jour | Aucune famille ne voit les autres, personne n'est harcelé | `src/server/messages/classe.ts` |
+| 2026-12-30 | « Joindre une fiche » explique qu'un message ne porte pas de fichier et propose d'imprimer le bilan | La table des messages n'a pas de pièce jointe | PrfMessages |
+| 2026-12-30 | Planification : les défis donnés y paraissent et mènent à leurs résultats | Une seule vérité, pas de double saisie | `src/server/prof-b/plan.ts` |
+| 2026-12-30 | Aperçus publics Studio et Ressource : les vrais écrans, inertes | Un seul dessin à tenir | `src/ecrans/site/apercus/ProfB.tsx` |
