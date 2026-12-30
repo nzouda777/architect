@@ -26,8 +26,11 @@ export const users = pgTable(
     lastSeenAt: moment("last_seen_at"),
     /** Suppression demandée : effacement au plus tard à cette date. */
     eraseBy: moment("erase_by"),
+    /** Espaces choisis par la personne à l'inscription. Ils n'ouvrent aucune donnée : la RLS décide ligne par ligne. L'espace école vient de `memberships`. */
+    spaces: text("spaces").array().notNull().default(sql`'{}'::text[]`),
   },
   (t) => [
+    regle("users_spaces_ck", sql`${t.spaces} <@ array['enseignant', 'famille']::text[]`),
     parmi(t.status, ETATS_COMPTE),
     parmi(t.locale, ["fr-CA", "en-CA"]),
     regle("users_email_ck", sql`${t.email} = lower(${t.email}) and char_length(${t.email}) <= 254`),
@@ -75,6 +78,37 @@ export const sessions = pgTable(
     /** Affichage de CptAppareils : « Chrome sur Windows », « Québec ». */
     deviceLabel: text("device_label"),
     region: text("region"),
+    /** Dernière activité, à la minute près. `expires_at` reste la limite absolue, fixée à la connexion. */
+    lastActiveAt: moment("last_active_at").notNull().defaultNow(),
+    /** Double vérification réussie dans cette session. Vide : l'équipe n'a encore accès à rien. */
+    mfaAt: moment("mfa_at"),
+  },
+  (t) => [...indexe(t.userId, t.expiresAt)],
+);
+
+/** Navigateurs déjà vus pour un compte. Un nouveau navigateur déclenche un courriel. */
+export const knownDevices = pgTable(
+  "known_devices",
+  {
+    id: identifiant(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    /** Empreinte du témoin posé dans le navigateur. */
+    deviceHash: text("device_hash").notNull(),
+    firstSeenAt: moment("first_seen_at").notNull().defaultNow(),
+    lastSeenAt: moment("last_seen_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("known_devices_uq").on(t.userId, t.deviceHash), index("known_devices_vu_idx").on(t.lastSeenAt)],
+);
+
+/** Appareil familial : un parent connecté l'a ouvert à ses enfants (CptProfils). Lu seulement par les fonctions `connexion.*`. */
+export const familyDevices = pgTable(
+  "family_devices",
+  {
+    id: identifiant(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    createdAt: creeLe(),
+    expiresAt: moment("expires_at").notNull(),
   },
   (t) => [...indexe(t.userId, t.expiresAt)],
 );

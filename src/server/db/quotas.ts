@@ -22,13 +22,13 @@ export interface Essai {
   attendreSecondes: number;
 }
 
-/** Compte un essai. `cle` est déjà une empreinte HMAC. Socle de `limiter()`, qui appartient à l'agent acces. */
+/** Compte un essai. `cle` est déjà une empreinte HMAC. Socle de `limiter()` (`src/server/securite/limiter.ts`). */
 export async function compterEssai(
   base: Pick<Base, "execute">,
-  e: { action: string; cle: string; max: number; fenetreSecondes: number; blocageSecondes?: number },
+  e: { action: string; cle: string; max: number; fenetreSecondes: number; blocageSecondes?: number; plafondSecondes?: number },
 ): Promise<Essai> {
   const r = await base.execute<{ autorise: boolean; reste: number; attendre_secondes: number }>(sql`
-    select * from app.compter_essai(${e.action}, ${e.cle}, ${e.max}::int, make_interval(secs => ${e.fenetreSecondes}::int), make_interval(secs => ${e.blocageSecondes ?? e.fenetreSecondes}::int))`);
+    select * from app.compter_essai(${e.action}, ${e.cle}, ${e.max}::int, make_interval(secs => ${e.fenetreSecondes}::int), make_interval(secs => ${e.blocageSecondes ?? e.fenetreSecondes}::int), make_interval(secs => ${e.plafondSecondes ?? 86_400}::int))`);
   const l = r.rows[0];
   if (!l) throw new Error("compter_essai n'a rien rendu");
   return { autorise: l.autorise, reste: l.reste, attendreSecondes: l.attendre_secondes };

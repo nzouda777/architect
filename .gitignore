@@ -16,3 +16,6 @@ next-env.d.ts
 .fidelite-parts-*
 .captures
 .brouillons
+
+# Double local des courriels : contient des liens de connexion
+.courriels
