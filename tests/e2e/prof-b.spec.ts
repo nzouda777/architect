@@ -330,7 +330,9 @@ test.describe("mon compte", () => {
 
   test("28 (fin). la limite du mois : les vrais chiffres et les voies gratuites", async ({ page }) => {
     await entrerParCourriel(page, apres);
-    expect((await page.request.get("/enseignant/cours")).status()).toBe(404);
+    // Sous la limite, la même adresse montre « Mes cours ».
+    await page.goto("/enseignant/cours");
+    await titre(page, "Mes cours deviennent des jeux");
     await base((c) => c.query("insert into usage_counters (id, user_id, counter, period_start, used) select gen_random_uuid(), id, 'jeu_ia', $2::date, 5 from users where email = $1", [apres, "2026-12-01"]));
     await page.goto("/enseignant/cours");
     await titre(page, "Vous avez créé vos 5 jeux du mois");
