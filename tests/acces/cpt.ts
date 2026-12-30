@@ -15,6 +15,8 @@ async function sessionDe(m: Monde, qui: "anne" | "bruno") {
 const soi = "Ne touche que le compte de la session";
 
 export const cas: CasDuLot = {
+  "cpt.demanderCourriel": { valide: (m) => ({ courriel: m.courriel("anne"), espace: "enseignant" }), sansObjet: soi },
+  "cpt.confirmerCourriel": { valide: () => ({ jeton: "x".repeat(43), espace: "enseignant" }), sansObjet: "Le jeton ne marche que dans le compte qui l'a demandé" },
   "cpt.ajouterEspace": { valide: () => ({ espace: "famille" }), sansObjet: soi },
   "cpt.ouvrirFamille": { valide: () => ({}), sansObjet: "Les enfants viennent des liens de parenté de la session" },
   "cpt.verifier": { valide: () => ({ code: "000000" }), sansObjet: soi },

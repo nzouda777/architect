@@ -11,7 +11,7 @@ import { route } from "@/routes";
 import type { Reponse } from "@/server/acces/cadre";
 import { quitter } from "@/server/actions/cpt";
 import { inviterParent, modifierAvis, modifierCompte } from "@/server/actions/fam";
-import { Aller, Bouton, Carte, Champ, Colonnes, CoqueEspace, EntetePage, Interrupteur, Lien, Liste, Note, Rang, Texte, Titre } from "@/ui";
+import { Bouton, Carte, Champ, Colonnes, CoqueEspace, EntetePage, Interrupteur, Lien, Liste, Note, Rang, Texte, Titre } from "@/ui";
 import type { CadreFamille } from "../types";
 
 const AVIS = ["bilan", "message", "nouvelles"] as const;
@@ -22,17 +22,18 @@ export interface DonneesCompte extends CadreFamille {
   langue: (typeof LANGUES)[number];
   avis: Avis;
   enfants: { id: string; prenom: string }[];
-  /** Le courriel est l'identité de connexion : il ne change pas ici. */
-  courrielFixe?: boolean;
 }
 
-export function FamCompte({ utilisateur, enfant, courriel, langue: l, avis, enfants, courrielFixe }: DonneesCompte) {
+export function FamCompte({ utilisateur, enfant, courriel: actuel, langue: l, avis, enfants }: DonneesCompte) {
   const t = useTranslations("fam.FamCompte");
   const message = useMessage();
   const [nom, setNom] = useState(utilisateur.nom);
+  const [courriel, setCourriel] = useState(actuel);
   const [langue, setLangue] = useState(l);
   const compte = useEnvoi(modifierCompte);
-  const nomFaux = compte.reponse?.etat === "invalide";
+  const champs = compte.reponse?.etat === "invalide" ? compte.reponse.champs : {};
+  const d = compte.donnees;
+  const courrielFaux = d?.etat === "refus" ? t(d.raison === "invalide" ? "courrielFaux" : d.raison) : champs.courriel ? t("courrielFaux") : undefined;
   return (
     <CoqueEspace espace="famille" enfant={enfant} utilisateur={utilisateur}>
       <EntetePage titre={t("titre")} />
@@ -41,13 +42,8 @@ export function FamCompte({ utilisateur, enfant, courriel, langue: l, avis, enfa
           <Carte>
             <Titre niveau={2}>{t("vous")}</Titre>
             <form method="post" onSubmit={soumettre(compte.envoyer)} className={commun.form} noValidate>
-              <Champ etiquette={t("nom")} name="nom" autoComplete="name" maxLength={80} value={nom} onChange={(e) => setNom(e.target.value)} erreur={nomFaux ? t("nomFaux") : undefined} />
-              <Champ etiquette={t("courriel")} type="email" autoComplete="email" readOnly value={courriel} />
-              {courrielFixe ? (
-                <Texte taille={15} gris>
-                  {t.rich("courrielFixe", { lien: (x) => <Aller href={route("Contact")}>{x}</Aller> })}
-                </Texte>
-              ) : null}
+              <Champ etiquette={t("nom")} name="nom" autoComplete="name" maxLength={80} value={nom} onChange={(e) => setNom(e.target.value)} erreur={champs.nom ? t("nomFaux") : undefined} />
+              <Champ etiquette={t("courriel")} type="email" name="courriel" autoComplete="email" maxLength={254} value={courriel} onChange={(e) => setCourriel(e.target.value)} erreur={courrielFaux} />
               <Liste etiquette={t("langue")} name="langue" value={langue} onChange={(e) => setLangue(e.target.value as typeof langue)}>
                 {LANGUES.map((x) => (
                   <option key={x} value={x} lang={x}>
@@ -58,12 +54,16 @@ export function FamCompte({ utilisateur, enfant, courriel, langue: l, avis, enfa
               <Bouton type="submit" enCours={compte.enCours}>
                 {t("enregistrer")}
               </Bouton>
-              {compte.donnees ? (
+              {d?.etat === "enregistre" ? (
                 <Note ton="reussite" icone="coche" annonce>
-                  {t(compte.donnees.langue === "en-CA" ? "anglais" : "enregistre")}
+                  {t(d.langue === "en-CA" ? "anglais" : "enregistre")}
+                </Note>
+              ) : d?.etat === "confirmer" ? (
+                <Note icone="enveloppe" annonce>
+                  {t("confirmer", { adresse: d.adresse })}
                 </Note>
               ) : null}
-              <Souci>{nomFaux ? null : message(compte.reponse)}</Souci>
+              <Souci>{champs.nom || champs.courriel ? null : message(compte.reponse)}</Souci>
             </form>
           </Carte>
         }

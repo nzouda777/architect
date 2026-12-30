@@ -1,1 +1,1 @@
-.largeur { max-width: 660px; }
+.largeur { max-width: 660px; display: grid; gap: 20px; }

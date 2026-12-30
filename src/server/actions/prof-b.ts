@@ -9,13 +9,14 @@ import { fautes } from "@/jeux/contenu/studio";
 import { route } from "@/routes";
 import { definirAction, versPage, type QuiAdulte } from "@/server/acces/cadre";
 import { deconnecter, fermerAutres } from "@/server/acces/appareils";
+import { demanderChangement } from "@/server/acces/changer-courriel";
 import { t, uuidV7, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
 import { ecrireMessage, estMembre, marquerLus, prevenir, signalerFil, TEXTE_MAX } from "@/server/messages";
 import { ecrireAClasse as ecrireMotClasse } from "@/server/messages/classe";
 import { enseigne, mesClasses, suitEleve } from "@/server/prof-a/commun";
 import { chercherJeux, monJeu, partager } from "@/server/prof-b/biblio";
-import { confirmerChangement, demanderChangement, garderAvis, prevenirAncienne } from "@/server/prof-b/compte";
+import { garderAvis } from "@/server/prof-b/compte";
 import { exporter } from "@/server/prof-b/exports";
 import { jeuLisible, lireFicheJeu } from "@/server/prof-b/fiches";
 import { parentsDe } from "@/server/prof-b/messagerie";
@@ -254,19 +255,6 @@ export const modifierProfil = definirAction({
   },
   // L'adresse n'est pas dans le journal : seulement le fait.
   journal: (_, r) => (r.etat === "confirmer" ? { action: "compte.courriel_demande" } : null),
-});
-
-export const confirmerCourriel = definirAction({
-  nom: "prof.confirmerCourriel",
-  acces,
-  limite: sensible,
-  entree: z.object({ jeton: z.string().max(200) }),
-  operation: async ({ tx, qui, entree, ensuite }) => {
-    const r = await confirmerChangement(tx, qui, entree.jeton);
-    if (r.etat === "fait") ensuite(prevenirAncienne(qui.courriel));
-    return r;
-  },
-  journal: (_, r) => (r.etat === "fait" ? { action: "compte.courriel_change" } : null),
 });
 
 export const modifierAvis = definirAction({

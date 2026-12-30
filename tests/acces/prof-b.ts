@@ -72,7 +72,6 @@ export const cas: CasDuLot = {
   "prof.signalerParent": { valide: async (m) => ({ fil: await fil(m, "anne"), raison: "Ce ton m'inquiète" }), autre: async (m) => ({ fil: await fil(m, "bruno"), raison: "Ce ton m'inquiète" }) },
   "prof.PrfMessages": { valide: () => ({}), sansObjet: "Le rang de l'adresse choisit parmi ses conversations" },
   "prof.modifierProfil": { valide: (m) => ({ nom: "Mme Anne", courriel: m.courriel("anne"), langue: "fr-CA" }), sansObjet: soi },
-  "prof.confirmerCourriel": { valide: () => ({ jeton: "x".repeat(43) }), sansObjet: "Le jeton ne marche que dans le compte qui l'a demandé" },
   "prof.modifierAvis": { valide: () => ({ avis: "message", actif: true }), sansObjet: soi },
   "prof.quitterPartout": { valide: () => ({}), sansObjet: soi },
 

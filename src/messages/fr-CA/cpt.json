@@ -305,5 +305,28 @@
     "aucunTitre": "Votre compte n'a pas encore d'espace",
     "aucunTexte": "Choisissez ce que vous voulez faire avec Architect.",
     "quitter": "Me déconnecter"
+  },
+  "Courriel": {
+    "ongletTitre": "Confirmer mon adresse",
+    "titre": "Confirmer votre nouvelle adresse",
+    "texte": "Votre compte Architect passera à cette adresse. Vos liens de connexion y arriveront.",
+    "confirmer": "Confirmer",
+    "fait": "Votre adresse est changée",
+    "faitTexte": "Votre prochain lien de connexion arrivera à {adresse}.",
+    "mort": "Ce lien ne marche plus",
+    "mortTexte": "Il a servi, ou ses 15 minutes sont passées. Demandez un nouveau lien depuis votre compte.",
+    "prise": "Cette adresse ne peut pas être utilisée",
+    "priseTexte": "Choisissez une autre adresse depuis votre compte.",
+    "retour": "Retour à mon compte",
+    "votre": "Votre connexion",
+    "champ": "Votre courriel de connexion",
+    "aide": "Vos liens de connexion y arrivent. Il est différent du courriel de facturation.",
+    "changer": "Changer ce courriel",
+    "pareil": "C'est déjà votre adresse.",
+    "demande": "Ouvrez le lien envoyé à {adresse} pour confirmer ce changement. Il est valable 15 minutes. D'ici là, votre ancienne adresse reste la bonne.",
+    "faux": "Cette adresse n'est pas complète. Exemple : nom@ecole.ca",
+    "temporaire": "Cette adresse est temporaire. Utilisez une adresse que vous gardez.",
+    "sans_serveur": "Cette adresse ne reçoit pas de courriels. Vérifiez-la.",
+    "trop": "Trop de demandes pour cette adresse. Réessayez plus tard."
   }
 }

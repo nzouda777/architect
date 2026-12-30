@@ -181,5 +181,5 @@ export async function lireCompte(tx: Tx, qui: QuiAdulte): Promise<DonneesCompte>
   const [u] = await tx.select({ langue: t.users.locale, avis: t.userSettings.emailPreferences }).from(t.users).leftJoin(t.userSettings, eq(t.userSettings.userId, t.users.id)).where(eq(t.users.id, qui.userId));
   const a = u?.avis ?? {};
   // Le bilan et les messages partent par défaut, les nouvelles seulement après un choix.
-  return { ...cadre, courriel: qui.courriel, langue: u?.langue ?? "fr-CA", avis: { bilan: a.bilan ?? true, message: a.message ?? true, nouvelles: a.nouvelles ?? false }, enfants: enfants.map(({ id, prenom }) => ({ id, prenom })), courrielFixe: true };
+  return { ...cadre, courriel: qui.courriel, langue: u?.langue ?? "fr-CA", avis: { bilan: a.bilan ?? true, message: a.message ?? true, nouvelles: a.nouvelles ?? false }, enfants: enfants.map(({ id, prenom }) => ({ id, prenom })) };
 }

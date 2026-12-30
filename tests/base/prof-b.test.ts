@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { chercherBiblio, chercherPartout, confirmerCourriel, donnerLecon, ecrireAClasse, ecrireAuParent, exporterJeu, garderCase, garderJeu, lireFiche, lireFilParent, modifierAvis, modifierLecon, modifierProfil, partagerJeu, quitterPartout, supprimerCase } from "@/server/actions/prof-b";
+import { chercherBiblio, chercherPartout, donnerLecon, ecrireAClasse, ecrireAuParent, exporterJeu, garderCase, garderJeu, lireFiche, lireFilParent, modifierAvis, modifierLecon, modifierProfil, partagerJeu, quitterPartout, supprimerCase } from "@/server/actions/prof-b";
 import type { QuiAdulte } from "@/server/acces/cadre";
 import { avecAdulte, t, uuidV7 } from "@/server/db";
 import type { Fabriques } from "@/server/exports/fabrique";
@@ -13,6 +13,8 @@ import { lirePlan } from "@/server/prof-b/plan";
 import { lireMessagerie } from "@/server/prof-b/messagerie";
 import { lireRessource } from "@/server/prof-b/ressource";
 import { ouvrirStudio } from "@/server/prof-b/studio";
+import { confirmerCourriel, demanderCourriel } from "@/server/actions/cpt";
+import { modifierCompte } from "@/server/actions/fam";
 import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from "./monde";
 import { adulteConnecte } from "./sessions";
 import { courrielsDe, jetonDe, type Visiteur } from "./visiteur";
@@ -266,19 +268,42 @@ describe("compte", () => {
     expect(await lire(m.anne)).toMatchObject({ email: m.courriel("anne"), displayName: "Mme Anne" });
     const jeton = recu(nouvelle);
     expect(jeton).toHaveLength(43);
-    expect(donnees(await bruno.action(confirmerCourriel, { jeton }))).toEqual({ etat: "mort" });
-    expect(donnees(await anne.action(confirmerCourriel, { jeton }))).toEqual({ etat: "fait", adresse: nouvelle });
+    expect(donnees(await bruno.action(confirmerCourriel, { jeton, espace: "enseignant" }))).toEqual({ etat: "mort" });
+    expect(donnees(await anne.action(confirmerCourriel, { jeton, espace: "enseignant" }))).toEqual({ etat: "fait", adresse: nouvelle });
     expect(await lire(m.anne)).toMatchObject({ email: nouvelle, emailVerified: true });
     expect(JSON.stringify(courrielsDe(m.courriel("anne")).at(-1))).toContain("vient de changer");
-    expect(donnees(await anne.action(confirmerCourriel, { jeton }))).toEqual({ etat: "mort" });
+    expect(donnees(await anne.action(confirmerCourriel, { jeton, espace: "enseignant" }))).toEqual({ etat: "mort" });
     const journal = JSON.stringify(await p.db.select().from(t.auditLog).where(eq(t.auditLog.actorId, m.anne)));
     expect(journal).toContain("compte.courriel_change");
     expect(journal).not.toContain("@");
   });
+  it("un parent et une direction passent par le même parcours, et le lien mène à leur espace", async () => {
+    for (const [qui, espace, id] of [["parentana", "famille", m.parentAna], ["direction", "ecole", m.direction]] as const) {
+      const v = await adulteConnecte(m.courriel(qui), espace);
+      const autre = await adulteConnecte(m.courriel(qui), espace);
+      const nouvelle = `neuf-${espace}.${m.marque}@exemple.ca`;
+      const demander = (courriel: string) => (espace === "famille" ? v.action(modifierCompte, { nom: "Nadia Essai", courriel, langue: "fr-CA" }) : v.action(demanderCourriel, { courriel, espace }));
+      expect(donnees(await demander("a@yopmail.com"))).toEqual({ etat: "refus", raison: "temporaire" });
+      expect(donnees(await demander(nouvelle))).toEqual({ etat: "confirmer", adresse: nouvelle });
+      expect((await lire(id)).email).toBe(m.courriel(qui));
+      expect(courrielsDe(nouvelle).at(-1)!.texte).toContain(`/${espace}/compte/courriel#jeton=`);
+      const jeton = recu(nouvelle);
+      // Volé par une autre personne connectée, ou présenté sous un espace qui n'est pas à soi : rien.
+      expect(donnees(await bruno.action(confirmerCourriel, { jeton, espace: "enseignant" }))).toEqual({ etat: "mort" });
+      expect((await bruno.action(confirmerCourriel, { jeton, espace })).reponse).toEqual({ etat: "refuse" });
+      const deux = await Promise.all([1, 2].map(() => v.action(confirmerCourriel, { jeton, espace })));
+      expect(deux.map((r) => (donnees(r) as { etat: string }).etat).sort()).toEqual(["fait", "mort"]);
+      expect((await lire(id)).email).toBe(nouvelle);
+      expect(JSON.stringify(courrielsDe(m.courriel(qui)).at(-1))).toContain("vient de changer");
+      // L'autre appareil est fermé, celui-ci reste.
+      expect((await autre.action(demanderCourriel, { courriel: nouvelle, espace })).reponse).toEqual({ etat: "session" });
+      expect(donnees(await v.action(demanderCourriel, { courriel: nouvelle, espace }))).toEqual({ etat: "pareil" });
+    }
+  });
   it("une adresse déjà prise ne se devine pas avant l'ouverture du lien", async () => {
     const prise = m.courriel("parentben");
     expect(donnees(await bruno.action(modifierProfil, { nom: "M. Bruno", courriel: prise, langue: "fr-CA" }))).toEqual({ etat: "confirmer", adresse: prise });
-    expect(donnees(await bruno.action(confirmerCourriel, { jeton: recu(prise) }))).toEqual({ etat: "prise" });
+    expect(donnees(await bruno.action(confirmerCourriel, { jeton: recu(prise), espace: "enseignant" }))).toEqual({ etat: "prise" });
     expect((await lire(m.bruno)).email).toBe(m.courriel("bruno"));
   });
   it("« Me déconnecter partout » ferme aussi cet appareil", async () => {

@@ -218,5 +218,5 @@ export async function lireVie(tx: Tx, qui: QuiAdulte): Promise<DonneesVie> {
 }
 export async function lireCompte(tx: Tx, qui: QuiAdulte): Promise<DonneesCompteEcole> {
   const e = await ecoleCourante(tx, qui);
-  return { ...cadreEcole(qui), ecole: { nom: e.name, adresse: e.billingAddress ?? "", courriel: e.billingEmail ?? "", annee: e.schoolYear }, code: e.joinCode };
+  return { ...cadreEcole(qui), ecole: { nom: e.name, adresse: e.billingAddress ?? "", courriel: e.billingEmail ?? "", annee: e.schoolYear }, code: e.joinCode, connexion: qui.courriel };
 }

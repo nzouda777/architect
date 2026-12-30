@@ -6,6 +6,7 @@ import { DUREES_ECOLE, DUREES_FIN, HEURES_APRES, HEURES_AVANT, SANS_LIMITE } fro
 import { route } from "@/routes";
 import { ajouterEnfant } from "@/server/acces/accords";
 import { definirAction, versPage, type QuiAdulte } from "@/server/acces/cadre";
+import { demanderChangement } from "@/server/acces/changer-courriel";
 import { CHEMINS } from "@/server/acces/chemins";
 import { adressePage, ecrire } from "@/server/acces/courriels";
 import { nettoyerCode } from "@/server/acces/eleves";
@@ -177,11 +178,18 @@ export const demanderCopie = definirAction({
 export const modifierCompte = definirAction({
   nom: "fam.modifierCompte",
   acces: famille,
-  entree: z.object({ nom: z.string().trim().min(2).max(80).regex(/^[^<>@\p{Cc}]+$/u), langue: z.enum(["fr-CA", "en-CA"]) }),
-  operation: async ({ tx, entree, qui }) => {
+  entree: z.object({ nom: z.string().trim().min(2).max(80).regex(/^[^<>@\p{Cc}]+$/u), courriel: z.string().trim().min(3).max(254), langue: z.enum(["fr-CA", "en-CA"]) }),
+  limite: { action: "compte.sensible", cles: compte },
+  operation: async ({ tx, entree, qui, ensuite }) => {
+    const demande = entree.courriel.toLowerCase() === qui.courriel ? null : await demanderChangement(qui, entree.courriel);
+    if (demande?.etat === "refus") return demande;
     await tx.update(t.users).set({ name: entree.nom, locale: entree.langue, updatedAt: new Date() }).where(eq(t.users.id, qui.userId));
-    return { etat: "enregistre" as const, langue: entree.langue };
+    if (!demande) return { etat: "enregistre" as const, langue: entree.langue };
+    ensuite(demande.finir);
+    return { etat: "confirmer" as const, adresse: demande.adresse };
   },
+  // L'adresse n'est pas dans le journal : seulement le fait.
+  journal: (_, r) => (r.etat === "confirmer" ? { action: "compte.courriel_demande" } : null),
 });
 
 export const modifierAvis = definirAction({

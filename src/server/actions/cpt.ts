@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { definirAction, versPage } from "@/server/acces/cadre";
 import { ajouterEnfant, changerAccord, donnerAccord, ouvrirDemande, ouvrirEspaceFamille, refuserAccord, rouvrirAccord } from "@/server/acces/accords";
 import { deconnecter, fermerAutres, fermerSession } from "@/server/acces/appareils";
+import { confirmerChangement, demanderChangement, prevenirAncienne } from "@/server/acces/changer-courriel";
 import { ACCUEILS, cheminInterne, CHEMINS, espaceDuChemin } from "@/server/acces/chemins";
 import { preparerApplication, verifierCode } from "@/server/acces/double";
 import { choisirEleve, deconnecterEleve, IMAGES, lireCarte, nettoyerCode, ouvrirAppareilFamille, ouvrirClasse, toucherImage } from "@/server/acces/eleves";
@@ -439,4 +440,37 @@ export const deconnecterAutres = definirAction({
     return versPage(`/${entree.espace}/compte/appareils`);
   },
   journal: () => ({ action: "autres_appareils_deconnectes" }),
+});
+
+// ---------------------------------------------------------------- Courriel de connexion
+
+const sensible = { action: "compte.sensible", cles: ({ qui }: { qui: { userId: string } }) => ({ compte: qui.userId }) } as const;
+
+/** Rien ne change avant l'ouverture du lien envoyé à la nouvelle adresse. L'adresse n'est pas dans le journal. */
+export const demanderCourriel = definirAction({
+  nom: "cpt.demanderCourriel",
+  acces: { genre: "adulte", espace: "choisi" },
+  entree: z.object({ courriel: z.string().trim().min(3).max(254), espace }),
+  limite: sensible,
+  operation: async ({ qui, entree, ensuite }) => {
+    if (entree.courriel.toLowerCase() === qui.courriel) return { etat: "pareil" as const };
+    const r = await demanderChangement(qui, entree.courriel);
+    if (r.etat === "refus") return r;
+    ensuite(r.finir);
+    return { etat: "confirmer" as const, adresse: r.adresse };
+  },
+  journal: (_, r) => (r.etat === "confirmer" ? { action: "compte.courriel_demande" } : null),
+});
+
+export const confirmerCourriel = definirAction({
+  nom: "cpt.confirmerCourriel",
+  acces: { genre: "adulte", espace: "choisi" },
+  entree: z.object({ jeton: z.string().max(200), espace }),
+  limite: sensible,
+  operation: async ({ tx, qui, entree, ensuite }) => {
+    const r = await confirmerChangement(tx, qui, entree.jeton);
+    if (r.etat === "fait") ensuite(prevenirAncienne(qui.courriel));
+    return r;
+  },
+  journal: (_, r) => (r.etat === "fait" ? { action: "compte.courriel_change" } : null),
 });

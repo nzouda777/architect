@@ -79,5 +79,6 @@ export const cas: CasDuLot = {
   "ecole.EcoLicence": rien,
   "ecole.EcoDonnees": rien,
   "ecole.EcoCompte": rien,
+  "ecole.EcoCourriel": rien,
   "ecole.EcoFacture": { valide: async (m) => ({ numero: await facture(m, "ecole") }), sansObjet: "Le numéro est cherché parmi les factures de l'école. Voir tests/base/ecole.test.ts" },
 };

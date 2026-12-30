@@ -274,19 +274,6 @@
     "supprimer": "Supprimer mon compte",
     "trop": "Trop de demandes pour cette adresse. Réessayez plus tard."
   },
-  "PrfCourriel": {
-    "ongletTitre": "Confirmer mon adresse",
-    "titre": "Confirmer votre nouvelle adresse",
-    "texte": "Votre compte Architect passera à cette adresse. Vos liens de connexion y arriveront.",
-    "confirmer": "Confirmer",
-    "fait": "Votre adresse est changée",
-    "faitTexte": "Votre prochain lien de connexion arrivera à {adresse}.",
-    "mort": "Ce lien ne marche plus",
-    "mortTexte": "Il a servi, ou ses 15 minutes sont passées. Demandez un nouveau lien depuis votre compte.",
-    "prise": "Cette adresse ne peut pas être utilisée",
-    "priseTexte": "Choisissez une autre adresse depuis votre compte.",
-    "retour": "Retour à mon compte"
-  },
   "PrfLimite": {
     "ongletTitre": "Vos jeux du mois",
     "retour": "Retour : mes cours",
@@ -410,5 +397,8 @@
     "sansParentTexte": "Un parent apparaît ici quand il a donné son accord et créé son compte. Vous pouvez lui envoyer la demande depuis la page « Ajouter des élèves ».",
     "aucun": "Aucune conversation.",
     "creerClasse": "Créer ma classe"
+  },
+  "PrfCourriel": {
+    "ongletTitre": "Confirmer mon adresse"
   }
 }

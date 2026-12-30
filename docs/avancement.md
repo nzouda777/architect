@@ -76,7 +76,6 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - SitPanne jamais déclenchée par une vraie erreur de page : à prouver par un test.
 - Propriétaire : le document « Cookies » cite Google Fonts et un mot de passe, ce qui est faux. Taux de taxes à confirmer.
 
-- `acces` : parcours vérifié pour changer de courriel (FamCompte renvoie à Contact pour l'instant).
 - `paiement` : partir de la facture créée par `demanderFacture` ; EcoCarte, virement, activation de la licence.
 - Import d'école : pas de blocage au-delà des places de la licence ; un élève qui change de classe est recréé.
 

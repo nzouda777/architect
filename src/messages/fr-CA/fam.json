@@ -185,7 +185,6 @@
     "nom": "Nom",
     "nomFaux": "Écrivez votre nom, de 2 à 80 caractères.",
     "courriel": "Courriel",
-    "courrielFixe": "Ce courriel sert à vous connecter. Pour le changer, <lien>écrivez-nous</lien>.",
     "langue": "Langue",
     "fr-CA": "Français",
     "en-CA": "English",
@@ -209,6 +208,10 @@
     "courrielFaux": "Vérifiez cette adresse de courriel.",
     "ajouterDabord": "Ajoutez d'abord un enfant.",
     "deconnecter": "Me déconnecter",
-    "supprimer": "Supprimer mon compte"
+    "supprimer": "Supprimer mon compte",
+    "confirmer": "Ouvrez le lien envoyé à {adresse} pour confirmer ce changement. Il est valable 15 minutes. D'ici là, votre ancienne adresse reste la bonne.",
+    "temporaire": "Cette adresse est temporaire. Utilisez une adresse que vous gardez.",
+    "sans_serveur": "Cette adresse ne reçoit pas de courriels. Vérifiez-la.",
+    "trop": "Trop de demandes pour cette adresse. Réessayez plus tard."
   }
 }

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { startTransition, useState } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
 import commun from "@/ecrans/cpt/commun.module.css";
+import { ChangerCourriel } from "@/ecrans/cpt/Courriel/ChangerCourriel";
 import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { quitter } from "@/server/actions/cpt";
@@ -17,9 +18,11 @@ export interface DonneesCompteEcole extends CadreEcole {
   ecole: { nom: string; adresse: string; courriel: string; annee: (typeof ANNEES)[number] };
   /** Code que les enseignants saisissent pour rejoindre l'école. */
   code?: string | null;
+  /** Vraie route : le courriel de connexion de la personne. */
+  connexion?: string;
 }
 
-export function EcoCompte({ utilisateur, ecole, code }: DonneesCompteEcole) {
+export function EcoCompte({ utilisateur, ecole, code, connexion }: DonneesCompteEcole) {
   const t = useTranslations("ecole.EcoCompte");
   const message = useMessage();
   const [s, setS] = useState(ecole);
@@ -60,6 +63,7 @@ export function EcoCompte({ utilisateur, ecole, code }: DonneesCompteEcole) {
             <Souci>{Object.keys(champs).length ? null : (message(reponse) ?? message(sortie.reponse))}</Souci>
           </form>
         </Carte>
+        {connexion ? <ChangerCourriel espace="ecole" courriel={connexion} /> : null}
       </div>
     </CoqueEspace>
   );
