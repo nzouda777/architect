@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, gt, inArray, isNotNull, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { disposableEmailBlocklistSet } from "disposable-email-domains-js";
-import { t, type Tx } from "@/server/db";
+import { baseAuth, t, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
 import { nettoyerCourriel, REGLES_COURRIEL } from "./courriel";
 import type { Raison } from "./journal";
@@ -91,7 +91,9 @@ export async function debloquer(tx: Tx, id: string): Promise<void> {
   if (l.userId) {
     await oublier("double.verification", { compte: l.userId });
     const [u] = await tx.select({ courriel: t.users.email }).from(t.users).where(eq(t.users.id, l.userId));
-    if (u) await oublier("lien.demande", { courriel: u.courriel, connu: "", reseau: l.reseau ?? "" });
+    // Chaque appareil connu de la personne a son propre compteur de demandes.
+    const connus = await baseAuth().select({ h: t.knownDevices.deviceHash }).from(t.knownDevices).where(eq(t.knownDevices.userId, l.userId));
+    if (u) for (const connu of ["", ...connus.map((c) => c.h)]) await oublier("lien.demande", { courriel: u.courriel, connu, reseau: l.reseau ?? "" });
   } else if (l.reseau) await oublier("lien.demande", { courriel: "", connu: "", reseau: l.reseau });
   if (l.reseau) await tx.update(t.networkBlocks).set({ liftedAt: new Date() }).where(and(eq(t.networkBlocks.networkHmac, l.reseau), isNull(t.networkBlocks.liftedAt)));
 }

@@ -184,7 +184,7 @@ describe("inscription", () => {
     for (const c of ["x@yopmail.com", "x@a.b.mailinator.com"]) {
       const v = new Visiteur();
       expect((await v.action(inscrire, { nom: "Robot Essai", courriel: c, espace: "famille" })).vers).toBe("/inscription");
-      expect(v.pot.get("__Host-refus")).toBe(c);
+      expect(JSON.parse(v.pot.get("__Host-refus")!)).toMatchObject({ courriel: c });
       expect(courrielsDe(c)).toHaveLength(0);
     }
   });

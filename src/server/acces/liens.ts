@@ -34,14 +34,17 @@ type SuiteLien = z.input<typeof suiteLien>;
 const temoinLien = z.object({ courriel: z.string().max(254), empreinte: z.string(), voulu: z.enum(["enseignant", "famille", "ecole"]).nullable(), inscription: z.object({ nom: z.string().max(120), espace: z.enum(["enseignant", "famille"]) }).nullable(), suite: z.string().nullable() });
 type TemoinLien = z.infer<typeof temoinLien>;
 
-export function lireTemoinLien(v: Visite): TemoinLien | null {
+function lireTemoin<T>(v: Visite, nom: "lien" | "refus", forme: z.ZodType<T>): T | null {
   try {
-    const lu = temoinLien.safeParse(JSON.parse(v.lire("lien") ?? "null"));
+    const lu = forme.safeParse(JSON.parse(v.lire(nom) ?? "null"));
     return lu.success ? lu.data : null;
   } catch {
     return null;
   }
 }
+export const lireTemoinLien = (v: Visite): TemoinLien | null => lireTemoin(v, "lien", temoinLien);
+/** Une demande arrêtée par l'adresse : CptMail la reprend en entier, avec la nouvelle adresse. */
+export const lireTemoinRefus = (v: Visite) => lireTemoin(v, "refus", temoinLien.omit({ empreinte: true }));
 
 /** Écrit une trace courte dans `verifications` : effacée par la tâche de nuit. */
 const noter = (identifier: string, value: string, secondes: number) => baseAuth().insert(t.verifications).values({ identifier, value, expiresAt: new Date(Date.now() + secondes * 1000) });
@@ -72,13 +75,14 @@ export async function demanderLien(v: Visite, d: Demande): Promise<ResultatDeman
   }
   const [compte] = await baseAuth().select({ id: t.users.id, etat: t.users.status }).from(t.users).where(eq(t.users.email, net.courriel)).limit(1);
   const limite = await limiter("lien.demande", { reseau: v.reseau.cle, courriel: net.courriel, connu: await appareilConnu(compte?.id, appareil) });
-  if (!limite.autorise) return refuserEssai(v, limite, { espace, courriel: net.courriel });
+  // Rattaché au compte s'il existe : la personne le voit dans ses connexions, et l'équipe peut la débloquer.
+  if (!limite.autorise) return refuserEssai(v, limite, { espace, courriel: net.courriel, userId: compte?.id });
 
   // Même contrôle avec ou sans compte : le refus ne révèle que le domaine, que la personne vient de taper.
   const verdict = await verifierCourriel(net.courriel);
   if (!verdict.accepte) {
     await journaliser({ raison: "domaine_refuse", espace, courriel: net.courriel, reseau: v.reseau, appareil: v.appareil, requete: v.requete });
-    v.poser("refus", net.courriel);
+    v.poser("refus", JSON.stringify({ courriel: net.courriel, voulu: d.voulu, inscription: d.inscription ?? null, suite: cheminInterne(d.suite) } satisfies Omit<TemoinLien, "empreinte">));
     return { etat: "refuse", raison: verdict.raison, domaine: verdict.domaine };
   }
 
@@ -87,6 +91,8 @@ export async function demanderLien(v: Visite, d: Demande): Promise<ResultatDeman
   const jeton = await creerLien(net.courriel, d.inscription?.nom, v.entetes);
   const empreinte = empreinteJeton(jeton);
   v.poser("lien", JSON.stringify({ courriel: net.courriel, empreinte, voulu: d.voulu, inscription: d.inscription ?? null, suite } satisfies TemoinLien));
+
+  v.effacer("refus");
 
   const finir = async () => {
     const effacer = () => baseAuth().delete(t.verifications).where(eq(t.verifications.identifier, `magic-link:${empreinte}`));

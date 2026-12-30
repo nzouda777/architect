@@ -19,3 +19,6 @@ next-env.d.ts
 
 # Double local des courriels : contient des liens de connexion
 .courriels
+
+# Sessions de test ouvertes par Playwright
+.sessions

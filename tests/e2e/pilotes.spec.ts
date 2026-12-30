@@ -50,5 +50,7 @@ test("la connexion s'adapte au profil et n'a aucun courriel rempli", async ({ pa
   await bouton(page, /^Élève/).click();
   await expect(page.getByRole("link", { name: "Entrer mon code de classe" })).toHaveAttribute("href", "/classe");
   await bouton(page, /^Parent/).click();
-  await expect(page.getByRole("link", { name: "Google" })).toHaveAttribute("href", "/famille");
+  // Sans leurs clés, Google et Microsoft sont cachés : le lien par courriel reste.
+  await expect(bouton(page, "Google")).toHaveCount(0);
+  await expect(bouton(page, "Recevoir mon lien de connexion")).toBeVisible();
 });

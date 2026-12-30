@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { t } from "@/server/db";
 import { RECENSEMENT, type ActionServeur, type Fiche, type PropsPage } from "@/server/acces/cadre";
 import { lireAdulte, lireEleve } from "@/server/acces/identite";

@@ -4,12 +4,13 @@ import { nettoyerCourriel, verifierCourriel } from "@/server/securite/courriel";
 import { Textes } from "@/i18n/Textes";
 import { titre } from "@/i18n/titre";
 import { definirPage } from "@/server/acces/cadre";
+import { lireTemoinRefus } from "@/server/acces/liens";
 
 export const metadata = titre("cpt", "Vous");
 
 export default definirPage({ nom: "cpt.Inscription", acces: { genre: "public", raison: "Création de compte" } }, async ({ visite }) => {
   // Une adresse refusée est corrigée ici, dans CptMail.
-  const refusee = visite.lire("refus") ?? "";
+  const refusee = lireTemoinRefus(visite)?.courriel ?? "";
   const verdict = nettoyerCourriel(refusee) ? await verifierCourriel(refusee) : null;
   return (
     <Textes lots={["cpt"]}>

@@ -10,7 +10,7 @@ import { preparerApplication, verifierCode } from "@/server/acces/double";
 import { choisirEleve, deconnecterEleve, IMAGES, lireCarte, nettoyerCode, ouvrirAppareilFamille, ouvrirClasse, toucherImage } from "@/server/acces/eleves";
 import { commencerFournisseur } from "@/server/acces/fournisseurs";
 import { accepterInvitation, ouvrirInvitation } from "@/server/acces/invitations";
-import { ajouterEspaces, demanderLien, examinerLien, ouvrirLien, renvoyerLien, type LienOuvert, type ResultatDemande } from "@/server/acces/liens";
+import { ajouterEspaces, demanderLien, lireTemoinRefus, examinerLien, ouvrirLien, renvoyerLien, type LienOuvert, type ResultatDemande } from "@/server/acces/liens";
 import { CHAMP_PIEGE } from "@/server/securite/robots";
 import { journaliser } from "@/server/securite/journal";
 import { limiter } from "@/server/securite/limiter";
@@ -80,7 +80,11 @@ export const corrigerCourriel = definirAction({
   acces: publique("Remplacer une adresse temporaire"),
   entree: z.object({ courriel: z.string().max(320) }),
   limite: { interne: "lien.demande" },
-  operation: async ({ entree, visite, ensuite }) => suiteDemande(await demanderLien(visite, { courriel: entree.courriel, voulu: null }), ensuite),
+  operation: async ({ entree, visite, ensuite }) => {
+    // Le nom et l'espace déjà donnés sont gardés : la personne ne recommence pas.
+    const avant = lireTemoinRefus(visite);
+    return suiteDemande(await demanderLien(visite, { voulu: avant?.voulu ?? null, suite: avant?.suite, inscription: avant?.inscription, courriel: entree.courriel }), ensuite);
+  },
 });
 
 export const renvoyer = definirAction({

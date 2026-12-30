@@ -5,8 +5,8 @@ import { alerter } from "@/server/securite/alertes";
 import { verifierCourriel } from "@/server/securite/courriel";
 import { estArrete } from "@/server/securite/drapeaux";
 import { nouveauJeton } from "@/server/securite/empreintes";
-import { journaliser } from "@/server/securite/journal";
-import { limiter, oublierEssais } from "@/server/securite/limiter";
+import { empreinteCourriel, journaliser } from "@/server/securite/journal";
+import { compteursDe, limiter, oublierEssais } from "@/server/securite/limiter";
 import { mettreAJourListe } from "@/server/securite/liste-temporaire";
 import { lireReseau } from "@/server/securite/reseau";
 import { proprietaire, type Proprietaire } from "./monde";
@@ -15,8 +15,8 @@ let p: Proprietaire;
 let n = 0;
 const nouveauReseau = () => lireReseau(new Headers({ "x-vercel-forwarded-for": `10.${(n >> 8) & 255}.${n++ & 255}.7`, "x-vercel-ip-country": "CA" }), { VERCEL: "1" });
 const dns = { resolveMx: async () => [{ exchange: "mx", priority: 1 }], resolve4: async () => [], resolve6: async () => [] } as unknown as NonNullable<Parameters<typeof verifierCourriel>[1]>["dns"];
-/** Fait vieillir les compteurs, au lieu d'attendre. */
-const vieillir = (secondes: number) => p.client.query("update rate_limits set window_start = window_start - make_interval(secs => $1), blocked_until = blocked_until - make_interval(secs => $1)", [secondes]);
+/** Fait vieillir ces compteurs seulement, au lieu d'attendre : les autres suites partagent la base. */
+const vieillir = (secondes: number, cles: string[]) => p.client.query("update rate_limits set window_start = window_start - make_interval(secs => $1), blocked_until = blocked_until - make_interval(secs => $1) where key = any($2)", [secondes, cles]);
 
 beforeAll(async () => {
   p = await proprietaire();
@@ -35,7 +35,7 @@ describe("limiter", () => {
     const r = await demande(c);
     expect(r).toMatchObject({ autorise: false, cause: "essais" });
     if (!r.autorise) expect(r.attendreSecondes).toBeGreaterThan(890);
-    await vieillir(901);
+    await vieillir(901, compteursDe("lien.demande", { courriel: c, connu: "", reseau: "" }).map((x) => x.cle));
     for (let i = 0; i < 3; i++) expect((await demande(c)).autorise).toBe(true);
     const s = await demande(c);
     if (!s.autorise) expect(s.attendreSecondes).toBeGreaterThan(1790);
@@ -164,8 +164,10 @@ describe("journaliser", () => {
     expect(b.map((x) => x.networkHmac)).toEqual([pirate.cle]);
   });
   it("alerte : 20 échecs sur un compte en une heure", async () => {
-    for (let i = 0; i < 20; i++) await journaliser({ ...base, raison: "2fa_faux", reseau: nouveauReseau(), courriel: "vingt@exemple.ca" });
-    expect((await p.db.select().from(t.securityAlerts).where(eq(t.securityAlerts.kind, "compte_echecs"))).length).toBe(1);
+    const courriel = `vingt-${nouveauJeton().slice(0, 8).toLowerCase()}@exemple.ca`;
+    for (let i = 0; i < 20; i++) await journaliser({ ...base, raison: "2fa_faux", reseau: nouveauReseau(), courriel });
+    const l = await p.db.select({ d: t.securityAlerts.details }).from(t.securityAlerts).where(eq(t.securityAlerts.kind, "compte_echecs"));
+    expect(l.filter((a) => a.d.sujet === empreinteCourriel(courriel))).toHaveLength(1);
   });
   it("alerte : administration depuis un nouveau pays", async () => {
     const userId = "01900000-0000-7000-8000-00000000abcd";
