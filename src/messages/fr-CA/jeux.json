@@ -100,7 +100,42 @@
       "motBonus": "Mot bonus : {mot} !",
       "assezDeBonus": "{mot} : bien vu ! Tu as déjà tes cinq mots bonus.",
       "motMontre": "Le mot est {mot}. Cherche-le dans la grille.",
-      "themeFait": "Tu as trouvé tous les mots ! Cherche les mots bonus, ou termine."
+      "themeFait": "Tu as trouvé tous les mots ! Cherche les mots bonus, ou termine.",
+      "dit": "{texte}",
+      "lettresBon": "Bravo, {mot} !",
+      "lettresDebut": "{nombre, plural, =0 {La première lettre est {premiere}. Essaie encore.} =1 {La première lettre est juste. Continue à partir de là.} other {Les # premières lettres sont justes. Continue à partir de là.}}",
+      "lettrePosee": "J’ai posé la lettre {lettre}. À toi !",
+      "lettresDonne": "Le mot est {mot}.",
+      "motRang": "Mot {rang} sur {total}.",
+      "boulePas": "{valeur}, ce n’est pas {boule}. Recompte.",
+      "boulePasMot": "« {valeur} » ne va pas avec « {boule} ». Essaie encore.",
+      "bouleLa": "Regarde encore : {boule} est bien sur ta carte.",
+      "bouleLaMot": "Regarde encore : la réponse est bien sur ta carte.",
+      "bouleCochee": "{boule} = {valeur} : bien coché !",
+      "bouleCocheeMot": "{valeur} : bien coché !",
+      "bouleAbsente": "{boule} = {valeur} : il n’était pas sur ta carte.",
+      "bouleAbsenteMot": "« {valeur} » : ce n’était pas sur ta carte.",
+      "souvenir": "Est-ce que tu t’en souvenais ?",
+      "carteOubliee": "On la reverra tout à l’heure.",
+      "carteHesitee": "Elle reviendra dans 2 jours.",
+      "carteTrouvee": "Bravo ! Elle reviendra dans une semaine.",
+      "carteNotee": "C’est noté. Carte suivante.",
+      "trouBon": "Exact ! Phrase suivante.",
+      "trouOui": "Oui !",
+      "trouPas": "« {mot} » ne va pas dans cette phrase. Relis-la jusqu’au point.",
+      "friseWagon": "Touche maintenant le bon wagon.",
+      "friseDabord": "Choisis d’abord un événement.",
+      "frisePlace": "Placé ! Choisis un autre événement.",
+      "friseDescend": "L’événement est redescendu du train.",
+      "friseBilan": "{nombre, plural, =0 {Aucun wagon à sa place. Cherche d’abord le plus ancien.} =1 {1 wagon est bien placé. Replace les autres.} other {# wagons sont bien placés. Replace les autres.}}",
+      "friseBon": "Le train part, tous les wagons sont à leur place !",
+      "lieuPas": "Ici, c’est {lieu}. Cherche plus {vers, select, est {à l’est} ouest {à l’ouest} sud {au sud} other {au nord}}.",
+      "lieuBon": "Bien vu, c’est {lieu} ! Un tampon de plus.",
+      "suspectEcarte": "{nom} quitte la liste des suspects.",
+      "suspectRevient": "{nom} revient parmi les suspects.",
+      "contredit": "{nom} porte le {numero} : cela contredit l’indice « {indice} »",
+      "accuseNon": "Ce n’est pas {nom}. Relis les indices.",
+      "accuseOui": "Bravo, c’est {nom} ! L’énigme est résolue."
     },
     "continuer": "Continuer",
     "tour": "La tour monte d'un étage à chaque bonne réponse",
@@ -222,12 +257,49 @@
       "frise": {
         "titre": "La gare du temps",
         "regle": "Place chaque événement dans un wagon, du plus ancien au plus récent.",
-        "consigne": "Place chaque événement dans un wagon, du plus ancien au plus récent."
+        "consigne": "Choisis un événement, puis touche un wagon. Le plus ancien va à gauche.",
+        "retenir": "Québec est fondée en 1608 et la Confédération naît en 1867."
       },
       "carte": {
         "titre": "La baie des cartes",
         "regle": "Lis le nom et l’indice, puis touche la bonne province ou le bon territoire.",
-        "consigne": "Lis le nom et l’indice, puis touche la bonne province ou le bon territoire."
+        "consigne": "Touche la carte. Si tu te trompes, je te dis où chercher.",
+        "retenir": "le Canada compte 10 provinces et 3 territoires."
+      },
+      "lettres": {
+        "titre": "L’atelier des lettres",
+        "regle": "Lis l’indice, puis accroche les lettres dans l’ordre pour construire le mot.",
+        "consigne": "Touche les lettres dans l’ordre du mot.",
+        "retenir": "maçon prend une cédille, et boulanger s’écrit avec « an »."
+      },
+      "bingo": {
+        "titre": "La fête du bingo",
+        "regle": "Calcule la boule, puis coche le résultat. Une ligne complète et c’est gagné !",
+        "regleClasse": "Lis la boule, puis coche la bonne réponse. Une ligne complète et c’est gagné !",
+        "consigne": "Calcule la boule, puis cherche le résultat sur ta carte.",
+        "consigneClasse": "Lis la boule, puis cherche la réponse sur ta carte.",
+        "retenir": "7 × 6 = 42 et 8 × 7 = 56."
+      },
+      "cartes": {
+        "titre": "La serre des souvenirs",
+        "regle": "Cherche la réponse dans ta tête, retourne la carte et dis si tu t’en souvenais.",
+        "consigne": "Dis la traduction dans ta tête, puis retourne la carte.",
+        "consigneClasse": "Dis la réponse dans ta tête, puis retourne la carte.",
+        "retenir": "les mots oubliés reviennent aujourd’hui, les autres plus tard."
+      },
+      "trous": {
+        "titre": "Le grand livre de la mer",
+        "regle": "Choisis le bon mot pour chaque trou. Le dessin apparaît à mesure que tu lis.",
+        "consigne": "Lis la phrase entière avant de choisir un mot.",
+        "retenir": "le béluga est un mammifère : il respire à la surface."
+      },
+      "enquete": {
+        "titre": "Le musée des énigmes",
+        "regle": "Qui a caché la maquette du pont ? Lis tous les indices pour trouver.",
+        "regleClasse": "Lis tous les indices, puis trouve la bonne personne.",
+        "consigne": "Qui a caché la maquette du pont ? Ouvre tous les indices.",
+        "consigneClasse": "Qui est-ce ? Ouvre tous les indices.",
+        "retenir": "18 est pair, multiple de 3, et la somme de ses chiffres est 9."
       }
     },
     "retour": "Retour aux îles",
@@ -237,6 +309,80 @@
     "gain": "Ta maison gagne {nombre, plural, =1 {1 brique} other {# briques}}",
     "rejouer": "Rejouer",
     "autreIle": "Choisir une autre île",
-    "entrer": "Entrer"
+    "entrer": "Entrer",
+    "pas": "{fait, plural, =0 {Aucune étape réussie} =1 {1 étape réussie} other {# étapes réussies}} sur {total}",
+    "tousLesJeux": "Tous les jeux"
+  },
+  "Plateaux": {
+    "lettres": {
+      "mot": "Le mot à construire",
+      "vide": "Case {rang} vide",
+      "retirer": "Retirer la lettre {lettre}",
+      "lettre": "Lettre {lettre}{posee, select, oui {, posée} other {}}",
+      "aide": "Poser une lettre pour moi",
+      "suivant": "Mot suivant",
+      "finir": "Terminer"
+    },
+    "bingo": {
+      "boule": "Boule {rang}",
+      "absent": "Je ne l'ai pas sur ma carte",
+      "sorties": "Boules déjà sorties",
+      "carte": "Ta carte",
+      "reste": "{nombre, plural, =0 {Bingo ! Ta ligne est complète.} =1 {Plus qu’une case pour une ligne !} other {Encore # cases pour une ligne}}"
+    },
+    "cartes": {
+      "recto": "En anglais",
+      "verso": "En français",
+      "question": "Question",
+      "reponse": "Réponse",
+      "souvenir": "Est-ce que tu t'en souvenais ?",
+      "oublie": "Oublié",
+      "hesite": "Hésité",
+      "trouve": "Trouvé",
+      "oublieSuite": "Revoir aujourd’hui",
+      "hesiteSuite": "Revoir dans 2 jours",
+      "trouveSuite": "Revoir dans une semaine",
+      "oublieSeul": "Je ne savais plus",
+      "hesiteSeul": "J’ai dû chercher",
+      "trouveSeul": "Je le savais",
+      "retourner": "Retourner la carte",
+      "plantes": "Une plante pousse pour chaque carte révisée"
+    },
+    "trous": {
+      "beluga": "Le béluga du Saint-Laurent",
+      "dessin": "Un béluga qui prend ses couleurs à mesure que le texte se complète",
+      "trou": "Trou {rang}{ici, select, oui {, choisi} other {}}",
+      "mots": "Mots à placer"
+    },
+    "frise": {
+      "evenements": "Événements à placer",
+      "partir": "Faire partir le train",
+      "ancien": "Le plus ancien",
+      "recent": "Le plus récent",
+      "wagon": "Wagon {rang} : {texte}",
+      "wagonVide": "Wagon {rang}, vide"
+    },
+    "carte": {
+      "trouve": "Trouve sur la carte",
+      "passeport": "Ton passeport",
+      "carte": "Carte du Canada",
+      "trouvee": "{lieu}, trouvé",
+      "region": "Région {rang}, {nordSud, select, nord {au nord} sud {au sud} other {au centre}}, {estOuest, select, est {à l’est} ouest {à l’ouest} other {au milieu}}",
+      "approcher": "Voir l’est de plus près",
+      "reculer": "Voir tout le Canada"
+    },
+    "enquete": {
+      "equipe": "Les indices de l'équipe",
+      "indices": "Les indices",
+      "indice": "Indice {rang}",
+      "ouvrir": "Ouvrir son indice",
+      "ouvrirSeul": "Ouvrir l’indice",
+      "ecarter": "Écarte ceux que les indices excluent",
+      "suspect": "{nom}, numéro {numero}{ecarte, select, oui {, écarté} other {}}",
+      "ouvrez": "Ouvrez les quatre indices",
+      "ouvre": "Ouvre tous les indices",
+      "encore": "{nombre, plural, =0 {Tous les suspects sont écartés} other {Encore # suspects}}",
+      "accuser": "Accuser {nom}"
+    }
   }
 }

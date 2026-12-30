@@ -6,9 +6,13 @@ interface Entree {
   Plateau: ComponentType<PropsPlateau>;
   /** Montre une bonne réponse jusqu'à « Continuer » au lieu de passer tout de suite à la suite. */
   tenir?: boolean;
+  /** Après une erreur, on peut aussi passer à la question suivante : le guide le dit. */
+  passer?: boolean;
+  /** Un jeu de l'archipel du savoir : étapes et bouton « Écouter » dans l'en-tête. Sa vue porte `fait` et `total`. */
+  arcade?: boolean;
 }
 // Chaque jeu est un fichier à part : il n'est téléchargé que si l'élève l'ouvre.
-const questions: Entree = { Plateau: dynamic(() => import("./quiz/Plateau")), tenir: true };
+const questions: Entree = { Plateau: dynamic(() => import("./quiz/Plateau")), tenir: true, passer: true };
 const PLATEAUX: Record<string, Entree> = {
   quiz: questions,
   calcul: questions,

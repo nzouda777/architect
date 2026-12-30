@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { IleCarte, IleFrise, SceneCarte, SceneFrise } from "@/ecrans/jeux/Jeu/dessins";
+import { IleBingo, IleCarte, IleCartes, IleEnquete, IleFrise, IleLettres, IleTrous, SceneBingo, SceneCarte, SceneCartes, SceneEnquete, SceneFrise, SceneLettres, SceneTrous } from "@/ecrans/jeux/Jeu/dessins";
 import { jeu as demo, type IdJeu } from "@/ecrans/jeux/Monde/demonstration";
 import { Collines, Ile, SceneJeu } from "@/ecrans/jeux/Monde/dessins";
 
@@ -32,6 +32,11 @@ const HABILLAGES: Record<string, () => Habillage> = {
   tri: () => monde("tri"),
   paires: () => monde("paires"),
   phrase: () => monde("phrase"),
+  lettres: () => ({ fond: "#F6C445", encre: "#141B3D", decor: <SceneLettres />, ile: <IleLettres /> }),
+  bingo: () => ({ fond: "#9C2C10", encre: "#FFFFFF", decor: <SceneBingo />, ile: <IleBingo /> }),
+  cartes: () => ({ fond: "#8CCB9C", encre: "#0C3A20", decor: <SceneCartes />, ile: <IleCartes /> }),
+  trous: () => ({ fond: "#1D6E8F", encre: "#FFFFFF", decor: <SceneTrous />, ile: <IleTrous /> }),
+  enquete: () => ({ fond: "#20275E", encre: "#FFFFFF", decor: <SceneEnquete />, ile: <IleEnquete /> }),
   frise: () => ({ fond: "#A33E45", encre: "#FFFFFF", decor: <SceneFrise />, ile: <IleFrise /> }),
   carte: () => ({ fond: "#1D6E8F", encre: "#FFFFFF", decor: <SceneCarte />, ile: <IleCarte /> }),
 };

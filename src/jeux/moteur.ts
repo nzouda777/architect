@@ -33,9 +33,17 @@ export interface LigneSource {
 export interface Source {
   contenu: unknown;
   lignes: LigneSource[];
+  /** Seulement pour un jeu qui la demande (`Regles.memoire`), et jamais dans un devoir. */
+  memoire?: Souvenir[];
+}
+/** La dernière réponse de cet élève sur une ligne, dans une partie d'avant. `jours` : jours passés jusqu'au début de la partie. */
+export interface Souvenir {
+  ligne: string;
+  geste: unknown;
+  jours: number;
 }
 
-/** Ce que le geste laisse dans `attempt_events`. Un geste, une trace. */
+/** Ce que le geste laisse dans `attempt_events`. */
 export interface Trace {
   /** `reponse` : compte dans la réussite. `bonus` : des points, hors réussite. `aide` : un geste sans correction (carte retournée, lettre touchée). */
   genre: "reponse" | "indice" | "bonus" | "aide";
@@ -46,6 +54,10 @@ export interface Trace {
   premier: boolean;
   points: 0 | 5 | 10;
 }
+/** Une ligne de plus pour un geste qui répond à plusieurs questions d'un coup. `reponse` : ce que l'élève a répondu, en mots pour l'enseignant. */
+export interface TraceLiee extends Trace {
+  reponse: string;
+}
 export interface Retour {
   message: Message;
   ton: "juste" | "faux" | "neutre";
@@ -55,6 +67,8 @@ export interface Retour {
 export interface Coup<E> {
   etat: E;
   trace: Trace;
+  /** Le train de la Gare du temps corrige cinq wagons en un geste, l'accusation du Musée quatre indices. */
+  autres?: TraceLiee[];
   retour: Retour;
 }
 
@@ -78,6 +92,8 @@ export interface Regles<J = unknown, E = unknown, G = unknown, V = unknown> {
   retenir?(j: J, e: E): string | null;
   /** Message quand on ouvre ou reprend la partie. Sans lui : la consigne. */
   accueil?(j: J, e: E): Message | null;
+  /** Ce jeu choisit son contenu d'après les parties d'avant (cartes mémoire). */
+  memoire?: true;
   /** Temps minimal entre deux gestes, en millisecondes. Sous ce temps, ce n'est pas une main. */
   delai: number;
   /** Temps moyen par réponse, en millisecondes, sous lequel une partie très réussie attend le regard d'une personne. */
@@ -93,6 +109,7 @@ export interface Rejeu<E> {
   etat: E;
   points: number;
   justes: number;
+  /** Lignes écrites dans `attempt_events` : une par geste, plus ses traces liées. C'est le numéro du prochain geste. */
   gestes: number;
 }
 export const depart = <J, E, G, V>(r: Regles<J, E, G, V>, j: J): Rejeu<E> => ({ etat: r.debut(j), points: 0, justes: 0, gestes: 0 });
@@ -102,9 +119,14 @@ export function avancer<J, E, G, V>(r: Regles<J, E, G, V>, j: J, p: Rejeu<E>, ge
   if (!g.success || r.finie(j, p.etat)) return null;
   const coup = r.jouer(j, p.etat, g.data);
   if (!coup) return null;
-  const { trace: t } = coup;
-  return { coup, partie: { etat: coup.etat, points: Math.min(r.max(j), p.points + t.points), justes: p.justes + (t.genre === "reponse" && t.premier && t.juste ? 1 : 0), gestes: p.gestes + 1 } };
+  const traces: Trace[] = [coup.trace, ...(coup.autres ?? [])];
+  const points = traces.reduce((n, t) => n + t.points, p.points);
+  const justes = traces.filter((t) => t.genre === "reponse" && t.premier && t.juste).length;
+  return { coup, partie: { etat: coup.etat, points: Math.min(r.max(j), points), justes: p.justes + justes, gestes: p.gestes + traces.length } };
 }
+
+/** Une ligne de `attempt_events` qui n'est pas un geste : la suite de celui d'avant. Aucun jeu n'accepte un geste de cette forme. */
+export const estSuite = (geste: unknown): boolean => typeof geste === "object" && geste !== null && "suite" in geste;
 
 /** Rejoue des gestes enregistrés. Un geste devenu impossible arrête tout : le contenu ne correspond plus à la partie. */
 export function rejouer<J, E, G, V>(r: Regles<J, E, G, V>, j: J, gestes: readonly unknown[]): Rejeu<E> | null {
