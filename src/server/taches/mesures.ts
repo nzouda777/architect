@@ -5,13 +5,13 @@ import { decalerJour, momentLocal } from "@/server/temps-de-jeu";
 
 // Les chiffres de l'administration, une fois par jour, pour la journée qui vient de finir à Toronto. Des comptes, jamais une personne.
 // Un chiffre qu'on ne peut pas calculer n'a pas de ligne : l'écran dit « pas encore mesuré », il n'invente rien.
-// Écrits par d'autres agents, faute de source aujourd'hui : `ia_budget_pourcent` (aucun budget en base), `ia_lignes_gardees_pourcent` (les lignes refusées ne sont pas gardées).
+// `ia_lignes_gardees_pourcent` n'est pas mesuré ici : AdminIAReglages le calcule sur les jeux validés (`src/server/ia/administration.ts`).
 
 export const MESURES = [
   "eleves_actifs_7j", "enseignants_actifs_7j", "ecoles_abonnees", "revenu_mensuel_cents", "eleves", "eleves_accord_pourcent", "enseignants", "parents",
   "familles_abonnees", "revenu_familles_cents", "revenu_pro_cents", "revenu_ecoles_cents", "classes_ouvertes", "eleves_par_classe", "licences_a_renouveler", "paiements_en_echec",
   "jeux_architect", "jeux_architect_ajoutes_mois", "jeux_enseignants", "jeux_enseignants_ia_pourcent", "relecture_delai_jours", "tournois_participants",
-  "ia_jeux_mois", "ia_secondes_par_jeu", "ia_publies_pourcent", "incidents_ouverts_90j", "parcours", "jeux_crees", "parties_terminees_pourcent",
+  "ia_jeux_mois", "ia_secondes_par_jeu", "ia_publies_pourcent", "ia_budget_pourcent", "incidents_ouverts_90j", "parcours", "jeux_crees", "parties_terminees_pourcent",
 ] as const;
 /** Une nuit manquée se rattrape : la courbe des parties se recalcule sur sept jours. */
 const RATTRAPAGE = 7;
@@ -62,6 +62,8 @@ const calcul = (jour: string) => sql`
     union all select 'ia_jeux_mois', '', (select count(*) from ia where status in ('pret', 'valide', 'abandonne'))
     union all select 'ia_secondes_par_jeu', '', (select round(avg(extract(epoch from finished_at - started_at))) from ia where status in ('pret', 'valide', 'abandonne') and finished_at > started_at)
     union all select 'ia_publies_pourcent', '', (select round(100.0 * count(*) filter (where status = 'valide') / nullif(count(*) filter (where status in ('valide', 'abandonne')), 0)) from ia)
+    -- Coûts en millièmes de cent, budget en cents. Sans réglage : 50 $ (BUDGET_DEFAUT_CENTS, src/server/ia/budget.ts).
+    union all select 'ia_budget_pourcent', '', (select floor(coalesce(sum(u.cost_millicents), 0) / nullif(10.0 * coalesce((select (p.value #>> '{}')::numeric from platform_settings p where p.key = 'ia.budget_cents' and jsonb_typeof(p.value) = 'number'), 5000), 0)) from b left join ai_usage u on u.created_at >= b.mois and u.created_at < b.fin)
     union all select 'incidents_ouverts_90j', '', (select count(*) from service_incidents i, b where i.started_at >= b.trimestre and i.resolved_at is null)
     -- Du premier essai à l'abonnement : les comptes d'enseignants créés depuis 90 jours, et jusqu'où ils sont allés.
     union all select 'parcours', 'compte_cree', (select count(*) from nouveaux)

@@ -282,6 +282,7 @@
     "gratuit": "Continuer gratuitement",
     "gratuitTexte": "Vos {n, plural, one {# jeu reste} other {# jeux restent}} à vous. Vous pouvez aussi en créer à la main, sans limite.",
     "main": "Créer à la main",
+    "cours": "Voir mes cours",
     "biblio": "Voir la bibliothèque",
     "pro": "Ou passer à Pro",
     "prix": "<fort>{montant}</fort> par mois, avant taxes",
