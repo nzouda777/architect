@@ -168,7 +168,7 @@ test.describe("Nadia, parent de Naomi", () => {
       await expect(page.getByText(/minutes en plus aujourd'hui|maximum est atteint/)).toBeVisible();
       await page.reload();
       await expect(page.getByLabel("Pas après")).toHaveValue("21:00");
-      await expect(lien(page, "Voir l'écran")).toHaveAttribute("href", "/eleve/pause");
+      await expect(lien(page, "Voir l'écran")).toHaveAttribute("href", /^\/famille\/enfants\/[0-9a-f-]{36}\/temps\/ecran$/);
     } finally {
       await base(async (c) => {
         await c.query("delete from play_limits where student_id = $1", [id]);
@@ -242,7 +242,7 @@ test.describe("Nadia, parent de Naomi", () => {
     }
     const absents: string[] = [];
     for (const h of vus) if (h.startsWith("/") && !h.endsWith("/fichier") && (await request.get(h, { maxRedirects: 0 })).status() === 404) absents.push(h);
-    // Pause (espace élève) et abonnement (paiement) : écrans d'autres lots, pas encore construits. Tout autre lien mort fait échouer le test.
-    expect(absents.filter((h) => !["/eleve/pause", "/famille/abonnement"].includes(h))).toEqual([]);
+    // Abonnement (paiement) : écran d'un autre lot, pas encore construit. Tout autre lien mort fait échouer le test.
+    expect(absents.filter((h) => h !== "/famille/abonnement")).toEqual([]);
   });
 });
