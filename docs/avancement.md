@@ -30,7 +30,7 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 - Pas encore de vraie route : AboGestion, ElvMaison, Admin et Monde. Après une connexion, `/enseignant`, `/famille`, `/ecole`, `/eleve` et `/admin` répondent donc « page introuvable » jusqu'à la phase 3.
 
 - Base de données faite (phase 2, première partie) : guide, rôles et table écran par écran dans `docs/base.md`. Reste dans la phase 2 : `controle-securite`.
-- Tâches planifiées faites : neuf routes `/api/taches/…`, cadre commun `src/server/taches/cadre.ts`, tableau dans `docs/base.md`. Chacune est jouée deux fois dans `tests/base/taches.test.ts`.
+- Tâches planifiées faites : neuf routes `/api/taches/…`, cadre commun `src/server/taches/cadre.ts`, tableau dans `docs/base.md`. Les sept nouvelles sont jouées deux fois dans `tests/base/taches.test.ts`. `nuit` et `defis` (déjà là) ne le sont pas par leur route.
 - Chaque fichier de `tests/base/` reçoit sa propre base, copiée d'un modèle migré : un test peut compter toute la plateforme.
 
 - Accès fait (phase 2, deuxième partie) : cadre obligatoire, exemple et parcours Playwright dans `docs/acces.md`. Chaque lot ajoute ses cas dans `tests/acces/<lot>.ts`.
