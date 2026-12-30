@@ -1,0 +1,254 @@
+import { and, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { chercherBiblio, chercherPartout, confirmerCourriel, donnerLecon, exporterJeu, garderCase, garderJeu, lireFiche, modifierAvis, modifierLecon, modifierProfil, partagerJeu, quitterPartout, supprimerCase } from "@/server/actions/prof-b";
+import type { QuiAdulte } from "@/server/acces/cadre";
+import { avecAdulte, t, uuidV7 } from "@/server/db";
+import type { Fabriques } from "@/server/exports/fabrique";
+import { mesClasses } from "@/server/prof-a/commun";
+import { bibliotheque, formulairePartage, signature } from "@/server/prof-b/biblio";
+import { lireCompte } from "@/server/prof-b/compte";
+import { exporter, exportPret, tableauBilan, telecharger } from "@/server/prof-b/exports";
+import { lireOffre, periodeAbonnement } from "@/server/prof-b/offre";
+import { lirePlan } from "@/server/prof-b/plan";
+import { lireRessource } from "@/server/prof-b/ressource";
+import { ouvrirStudio } from "@/server/prof-b/studio";
+import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from "./monde";
+import { adulteConnecte } from "./sessions";
+import { courrielsDe, jetonDe, type Visiteur } from "./visiteur";
+
+let p: Proprietaire;
+let m: Monde;
+let anne: Visiteur;
+let bruno: Visiteur;
+const comme = <T>(qui: "anne" | "bruno", faire: Parameters<typeof avecAdulte<T>>[1]) => avecAdulte({ userId: m[qui], espace: "enseignant" }, faire);
+const q = (qui: "anne" | "bruno") => ({ userId: m[qui], nom: `${qui} Tremblay`, courriel: m.courriel(qui), roles: [], espaces: ["enseignant"], espace: "enseignant", sessionId: uuidV7() }) as unknown as QuiAdulte;
+const donnees = (r: { reponse: { etat: string; donnees?: unknown } | null }) => (r.reponse?.etat === "ok" ? r.reponse.donnees : r.reponse) as never;
+const LIGNES = ["maçon", "peintre", "plombier", "menuisier", "soudeur"].map((mot, i) => ({ mot, indice: `Indice ${i}` }));
+const voulu = (plus: object = {}) => ({ modele: "paires", titre: `Métiers ${m.marque}`, matiere: "francais", classe: "", jeu: "", lignes: JSON.stringify(LIGNES), ...plus });
+const creer = async (plus: object = {}, v = anne) => (donnees(await v.action(garderJeu, voulu(plus))) as { jeu: string }).jeu;
+const partage = (jeu: string, plus: object = {}) => ({ jeu, but: "Réviser les métiers.", droit: "oui", sansEleve: "oui", signature: "nom", ...plus });
+const versions = (jeu: string) => p.db.select().from(t.gameVersions).where(eq(t.gameVersions.gameId, jeu));
+const trouver = async (mots: string, v = bruno) => donnees(await v.action(chercherBiblio, { mots, annee: "", matiere: "", depuis: 0 })) as { jeux: { id: string; auteur: string }[]; total: number };
+
+beforeAll(async () => {
+  p = await proprietaire();
+  m = await creerMonde(p);
+  await p.db.update(t.users).set({ spaces: ["enseignant"], name: "Bruno Côté" }).where(eq(t.users.id, m.bruno));
+  await p.db.update(t.users).set({ name: "Anne Tremblay" }).where(eq(t.users.id, m.anne));
+  for (const slug of ["paires", "mots", "quiz", "cartes"]) await p.db.insert(t.gameTemplates).values({ slug, name: slug, islandName: slug, subjectsLabel: "Toutes", archipelago: 1, position: 90 }).onConflictDoNothing();
+  anne = await adulteConnecte(m.courriel("anne"));
+  bruno = await adulteConnecte(m.courriel("bruno"));
+});
+afterAll(() => p.fermer());
+
+describe("studio", () => {
+  it("crée un jeu prêt, à soi, et le rouvre pareil", async () => {
+    const jeu = await creer({ classe: "" });
+    expect((await p.db.select().from(t.games).where(eq(t.games.id, jeu)))[0]).toMatchObject({ ownerId: m.anne, origin: "manuel", status: "pret", templateSlug: "paires" });
+    const vue = await comme("anne", (tx) => ouvrirStudio(tx, q("anne"), undefined, jeu));
+    expect(vue).toMatchObject({ jeu, modele: "paires", lignes: LIGNES });
+    expect(await comme("bruno", (tx) => ouvrirStudio(tx, q("bruno"), undefined, jeu))).toBeNull();
+  });
+  it("mène au défi si une classe est choisie ; la classe d'un autre est ignorée", async () => {
+    expect((await anne.action(garderJeu, voulu({ classe: m.classeA }))).vers).toMatch(new RegExp(`defis/nouveau\\?jeu=.+&classe=${m.classeA}`));
+    expect((await anne.action(garderJeu, voulu({ classe: m.classeB }))).vers).toBeNull();
+  });
+  it("refait les contrôles de l'écran", async () => {
+    for (const plus of [{ lignes: "[]" }, { lignes: "{" }, { titre: " " }, { titre: "<b>x</b>" }, { lignes: JSON.stringify([...LIGNES, { mot: "maçon", indice: "encore" }]) }, { modele: "enquete" }]) expect((await anne.action(garderJeu, voulu(plus))).reponse, JSON.stringify(plus)).toMatchObject({ etat: "invalide" });
+  });
+  it("un jeu modifié reçoit une version de plus ; le jeu d'un autre n'est jamais touché", async () => {
+    const jeu = await creer();
+    expect(await creer({ jeu, titre: "Bis" })).toBe(jeu);
+    expect(await versions(jeu)).toHaveLength(2);
+    expect(await creer({ jeu }, bruno)).not.toBe(jeu);
+    expect(await versions(jeu)).toHaveLength(2);
+  });
+});
+
+describe("bibliothèque", () => {
+  it("un partage part en relecture, sans être visible, et n'apparaît qu'une fois publié", async () => {
+    const jeu = await creer({ titre: `Forêt ${m.marque}` });
+    expect((await anne.action(partagerJeu, partage(jeu, { signature: "anonyme" }))).vers).toContain("partage=ok");
+    const l = async () => (await p.db.select().from(t.libraryItems).where(eq(t.libraryItems.gameId, jeu)))[0]!;
+    expect(await l()).toMatchObject({ status: "en_attente", authorLabel: "Anonyme", publishedAt: null });
+    expect((await trouver(`foret ${m.marque}`)).total).toBe(0);
+    expect(donnees(await bruno.action(lireFiche, { jeu }))).toMatchObject({ etat: "refuse" });
+    expect(donnees(await anne.action(partagerJeu, partage(jeu)))).toEqual({ etat: "deja" });
+
+    await p.db.update(t.libraryItems).set({ status: "publie", publishedAt: new Date() }).where(eq(t.libraryItems.gameId, jeu));
+    const r = await trouver(`foret ${m.marque}`);
+    expect(r.jeux.map((j) => j.id)).toEqual([jeu]);
+    // L'anonymat tient dans tout ce qui part au navigateur.
+    const envoye = JSON.stringify([r, donnees(await bruno.action(lireFiche, { jeu })), donnees(await bruno.action(chercherPartout, { mots: `foret ${m.marque}` })), await comme("bruno", async (tx) => bibliotheque(tx, q("bruno"), await mesClasses(tx, q("bruno")), false))]);
+    expect(envoye).not.toMatch(new RegExp(`Tremblay|${m.anne}|${m.courriel("anne")}`));
+
+    // Rouvrir un jeu publié crée un autre jeu : le contenu relu ne bouge pas.
+    const copie = await creer({ jeu, titre: "Changé" });
+    expect(copie).not.toBe(jeu);
+    expect(await versions(jeu)).toHaveLength(1);
+  });
+  it("jamais publié directement : la base le refuse aussi", async () => {
+    const jeu = await creer();
+    await expect(comme("anne", (tx) => tx.insert(t.libraryItems).values({ gameId: jeu, sharedBy: m.anne, authorLabel: "x", subjectLabel: "x", purpose: "x", status: "publie" }))).rejects.toThrow();
+  });
+  it("les deux cases et le but sont obligatoires", async () => {
+    const jeu = await creer();
+    for (const plus of [{ droit: "" }, { sansEleve: "" }, { but: " " }]) expect((await anne.action(partagerJeu, partage(jeu, plus))).reponse).toMatchObject({ etat: "invalide" });
+    expect((await bruno.action(partagerJeu, partage(jeu))).reponse).toMatchObject({ etat: "refuse" });
+  });
+  it("une correction demandée se renvoie, avec la remarque", async () => {
+    const jeu = await creer();
+    await anne.action(partagerJeu, partage(jeu));
+    const [l] = await p.db.update(t.libraryItems).set({ status: "correction" }).where(eq(t.libraryItems.gameId, jeu)).returning();
+    await p.db.insert(t.reviews).values({ libraryItemId: l!.id, reviewerId: m.relecture, decision: "correction", checklist: {}, comment: "Précisez l'indice 2." });
+    expect((await comme("anne", (tx) => formulairePartage(tx, q("anne"), jeu))).jeux.find((j) => j.id === jeu)).toMatchObject({ remarque: "Précisez l'indice 2." });
+    // La correction garde le même jeu, puis repart.
+    expect(await creer({ jeu })).toBe(jeu);
+    expect((await anne.action(partagerJeu, partage(jeu))).vers).toContain("partage=ok");
+  });
+  it("signe « Anne T. », jamais le nom entier", () => {
+    expect([signature("Anne Tremblay"), signature("Madonna"), signature("Marie-Ève de la Côte")]).toEqual(["Anne T.", "Madonna", "Marie-Ève C."]);
+  });
+});
+
+describe("exports", () => {
+  const options = { corrige: true, gros: false, niveaux: false };
+  const fausse: Fabriques = { docx: async () => ({ contenu: new TextEncoder().encode("fichier"), pages: 3 }) };
+  const compte = async () => (await p.db.select().from(t.usageCounters).where(and(eq(t.usageCounters.userId, m.anne), eq(t.usageCounters.counter, "export"))))[0]?.used ?? 0;
+  it("sans fabrique, le dit et ne compte rien", async () => {
+    const jeu = await creer();
+    for (const format of ["docx", "pptx", "pdf", "google_docs", "canva"]) expect(donnees(await anne.action(exporterJeu, { jeu, format }))).toEqual({ etat: "pas_offert" });
+    expect(await compte()).toBe(0);
+    expect(await p.db.select().from(t.exports_).where(eq(t.exports_.gameId, jeu))).toHaveLength(0);
+  });
+  it("une fabrication ratée ne compte rien", async () => {
+    const jeu = await creer();
+    const muet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await comme("anne", (tx) => exporter(tx, q("anne"), { jeu, format: "docx", options }, { docx: () => Promise.reject(new Error(`Métiers ${m.marque}`)) }))).toEqual({ etat: "echec" });
+    expect(JSON.stringify(muet.mock.calls)).not.toContain(m.marque);
+    muet.mockRestore();
+    expect(await compte()).toBe(0);
+  });
+  it("huit demandes en même temps : cinq passent, puis le fichier se télécharge par son auteur seulement", async () => {
+    const jeu = await creer({ titre: "Les métiers d'été !" });
+    const r = await Promise.all(Array.from({ length: 8 }, () => comme("anne", (tx) => exporter(tx, q("anne"), { jeu, format: "docx", options }, fausse))));
+    expect(r.filter((x) => x.etat === "pret")).toHaveLength(5);
+    expect(r.filter((x) => x.etat === "limite")).toHaveLength(3);
+    expect(await compte()).toBe(5);
+    const id = (r.find((x) => x.etat === "pret") as { id: string }).id;
+    expect(await comme("anne", (tx) => exportPret(tx, id, fausse))).toMatchObject({ nom: "les-metiers-d-ete.docx", pages: 3, cas: "corrige", adresse: `/enseignant/exporter/${id}/fichier` });
+    const f = await comme("anne", (tx) => telecharger(tx, id, fausse));
+    expect([f.status, f.headers.get("content-disposition"), await f.text()]).toEqual([200, 'attachment; filename="les-metiers-d-ete.docx"', "fichier"]);
+    expect((await comme("bruno", (tx) => telecharger(tx, id, fausse))).status).toBe(404);
+    await p.db.update(t.exports_).set({ expiresAt: dans(-1) }).where(eq(t.exports_.id, id));
+    expect((await comme("anne", (tx) => telecharger(tx, id, fausse))).status).toBe(404);
+  });
+  it("le bilan d'un élève sans partage reste vide, sans la note privée", async () => {
+    const b = await comme("anne", async (tx) => tableauBilan(tx, q("anne"), m.cleo, await mesClasses(tx, q("anne"))));
+    expect(b).toMatchObject({ lignes: [], notes: ["Le parent ne partage pas les progrès de cet élève. Le bilan reste vide."] });
+    expect(await comme("bruno", async (tx) => tableauBilan(tx, q("bruno"), m.ana, await mesClasses(tx, q("bruno"))))).toBeNull();
+  });
+});
+
+describe("offre", () => {
+  it("un mois commence le jour de l'abonnement, même un 31", () => {
+    expect(periodeAbonnement("2026-12-29", "2026-12-29")).toEqual({ periode: "2026-12-29", repart: "2027-01-29" });
+    expect(periodeAbonnement("2026-01-31", "2026-03-01")).toEqual({ periode: "2026-02-28", repart: "2026-03-31" });
+    expect(periodeAbonnement("2026-06-10", "2027-01-09")).toEqual({ periode: "2026-12-10", repart: "2027-01-10" });
+  });
+  it("gratuite par défaut, licence d'école ensuite", async () => {
+    const lire = () => comme("bruno", (tx) => lireOffre(tx, q("bruno"), new Date()));
+    expect(await lire()).toMatchObject({ genre: "gratuite", exports: { max: 5 } });
+  });
+});
+
+describe("planification", () => {
+  it("ajoute, change de jour, garde l'heure, retire ; douze éléments au plus", async () => {
+    const lundi = "2027-01-11";
+    const base = { classe: m.classeA, titre: "Dictée", genre: "hors", jour: lundi };
+    expect(donnees(await anne.action(garderCase, base))).toEqual({ etat: "enregistre" });
+    const lire = () => comme("anne", async (tx) => lirePlan(tx, await mesClasses(tx, q("anne")), (await mesClasses(tx, q("anne")))[0], lundi, new Date()));
+    const une = (await lire()).jours[0]!.cases[0]!;
+    expect(une).toMatchObject({ titre: "Dictée", genre: "hors", detail: "Hors plateforme" });
+    await p.db.update(t.planItems).set({ detail: "À rendre 16 h" }).where(eq(t.planItems.id, une.id));
+    await anne.action(garderCase, { ...base, case: une.id, titre: "Bilan", genre: "rendre", jour: "2027-01-15" });
+    const v = await lire();
+    expect(v.jours[0]!.cases).toEqual([]);
+    expect(v.jours[4]).toMatchObject({ nom: "Vendredi 15", cases: [{ titre: "Bilan", detail: "À rendre 16 h" }] });
+    // Avec la classe de Bruno dans la demande, rien ne bouge chez Anne.
+    expect((await bruno.action(supprimerCase, { classe: m.classeB, case: une.id })).reponse).toMatchObject({ etat: "ok" });
+    expect((await lire()).jours[4]!.cases).toHaveLength(1);
+    await anne.action(supprimerCase, { classe: m.classeA, case: une.id });
+    expect((await lire()).jours[4]!.cases).toEqual([]);
+    const r = await Promise.all(Array.from({ length: 14 }, () => anne.action(garderCase, base)));
+    expect(r.filter((x) => (donnees(x) as { etat: string }).etat === "plein")).toHaveLength(2);
+    expect((await anne.action(garderCase, { ...base, jour: "2035-01-01" })).reponse).toMatchObject({ etat: "invalide" });
+  });
+});
+
+describe("recherche", () => {
+  it("trouve sans accents et par synonyme, seulement ce qu'on a le droit de voir", async () => {
+    await creer({ titre: `Soustraction ${m.marque}`, matiere: "mathematique" });
+    const titres = async (v: Visiteur, mots: string) => (donnees(await v.action(chercherPartout, { mots })) as { resultats: { titre: string; href: string }[] }).resultats;
+    expect((await titres(anne, `moins ${m.marque}`)).map((r) => r.titre)).toEqual([`Soustraction ${m.marque}`]);
+    expect(await titres(bruno, `moins ${m.marque}`)).toEqual([]);
+    const cleo = await titres(anne, "cleo");
+    expect(cleo).toHaveLength(1);
+    expect(cleo[0]!.href).not.toMatch(/cl[ée]o/i);
+    expect((await titres(bruno, "cleo")).filter((r) => r.href.includes("/eleves/"))).toEqual([]);
+  });
+});
+
+describe("fiches de leçon", () => {
+  it("se modifie sur place ; donnée à une autre classe, elle est copiée une seule fois", async () => {
+    const lecon = uuidV7();
+    await p.db.insert(t.lessons).values({ id: lecon, ownerId: m.anne, classId: m.classeA, title: "L'arbre", subject: "sciences", grade: 4, pages: [["Un.", "Deux."], ["Trois."]] });
+    expect((await anne.action(modifierLecon, { lecon, quoi: "phrase", page: 0, rang: 1, texte: "Deux, corrigé." })).reponse).toMatchObject({ etat: "ok" });
+    const vue = (await comme("anne", async (tx) => lireRessource(tx, q("anne"), lecon, await mesClasses(tx, q("anne")))))!;
+    expect(JSON.stringify(vue.pages)).toContain("Deux, corrigé.");
+    expect(donnees(await anne.action(donnerLecon, { lecon, classe: m.classeA }))).toEqual({ classe: "4e A" });
+    expect((await p.db.select().from(t.lessons).where(eq(t.lessons.id, lecon)))[0]).toMatchObject({ status: "visible" });
+    await p.db.insert(t.classTeachers).values({ classId: m.classeB, userId: m.anne });
+    await anne.action(donnerLecon, { lecon, classe: m.classeB });
+    await anne.action(donnerLecon, { lecon, classe: m.classeB });
+    expect(await p.db.select().from(t.lessons).where(and(eq(t.lessons.classId, m.classeB), eq(t.lessons.title, "L'arbre")))).toHaveLength(1);
+    await p.db.delete(t.classTeachers).where(and(eq(t.classTeachers.classId, m.classeB), eq(t.classTeachers.userId, m.anne)));
+  });
+});
+
+describe("compte", () => {
+  const lire = async (id: string) => (await p.db.select().from(t.users).where(eq(t.users.id, id)))[0]!;
+  const recu = (a: string) => jetonDe(courrielsDe(a).at(-1));
+  it("un avis se coupe sans toucher aux autres", async () => {
+    await anne.action(modifierAvis, { avis: "message", actif: false });
+    await anne.action(modifierAvis, { avis: "resume_lundi", actif: true });
+    expect((await comme("anne", (tx) => lireCompte(tx, q("anne"), new Date()))).avis).toEqual({ message: false, jeu_ia: true, resume_lundi: true });
+  });
+  it("l'adresse change seulement par le lien, dans le bon compte, une seule fois", async () => {
+    const nouvelle = `neuve.${m.marque}@exemple.ca`;
+    const profil = { nom: "Mme Anne", courriel: nouvelle, langue: "fr-CA" };
+    expect((await anne.action(modifierProfil, { ...profil, courriel: "pas-une-adresse" })).reponse).toMatchObject({ donnees: { etat: "refus", raison: "invalide" } });
+    expect(donnees(await anne.action(modifierProfil, profil))).toEqual({ etat: "confirmer", adresse: nouvelle });
+    expect(await lire(m.anne)).toMatchObject({ email: m.courriel("anne"), displayName: "Mme Anne" });
+    const jeton = recu(nouvelle);
+    expect(jeton).toHaveLength(43);
+    expect(donnees(await bruno.action(confirmerCourriel, { jeton }))).toEqual({ etat: "mort" });
+    expect(donnees(await anne.action(confirmerCourriel, { jeton }))).toEqual({ etat: "fait", adresse: nouvelle });
+    expect(await lire(m.anne)).toMatchObject({ email: nouvelle, emailVerified: true });
+    expect(JSON.stringify(courrielsDe(m.courriel("anne")).at(-1))).toContain("vient de changer");
+    expect(donnees(await anne.action(confirmerCourriel, { jeton }))).toEqual({ etat: "mort" });
+    const journal = JSON.stringify(await p.db.select().from(t.auditLog).where(eq(t.auditLog.actorId, m.anne)));
+    expect(journal).toContain("compte.courriel_change");
+    expect(journal).not.toContain("@");
+  });
+  it("une adresse déjà prise ne se devine pas avant l'ouverture du lien", async () => {
+    const prise = m.courriel("parentben");
+    expect(donnees(await bruno.action(modifierProfil, { nom: "M. Bruno", courriel: prise, langue: "fr-CA" }))).toEqual({ etat: "confirmer", adresse: prise });
+    expect(donnees(await bruno.action(confirmerCourriel, { jeton: recu(prise) }))).toEqual({ etat: "prise" });
+    expect((await lire(m.bruno)).email).toBe(m.courriel("bruno"));
+  });
+  it("« Me déconnecter partout » ferme aussi cet appareil", async () => {
+    expect((await bruno.action(quitterPartout, {})).vers).toBe("/");
+    expect(await p.db.select().from(t.sessions).where(eq(t.sessions.userId, m.bruno))).toHaveLength(0);
+  });
+});

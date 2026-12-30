@@ -9,7 +9,6 @@ import { fautes } from "@/jeux/contenu/studio";
 import { route } from "@/routes";
 import { definirAction, versPage, type QuiAdulte } from "@/server/acces/cadre";
 import { deconnecter, fermerAutres } from "@/server/acces/appareils";
-import { CHEMINS } from "@/server/acces/chemins";
 import { t } from "@/server/db";
 import { maintenant } from "@/server/horloge";
 import { enseigne, mesClasses } from "@/server/prof-a/commun";
@@ -225,7 +224,7 @@ export const quitterPartout = definirAction({
   operation: async ({ tx, qui, visite }) => {
     await fermerAutres(tx, qui);
     await deconnecter(visite);
-    return versPage(CHEMINS.connexion);
+    return versPage(route("Accueil"));
   },
   journal: () => ({ action: "partout_deconnecte" }),
 });
