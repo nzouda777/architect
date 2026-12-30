@@ -13,7 +13,8 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - [x] Famille et école : 18 écrans. EcoCarte et EcoPaye restent à `paiement`
   - [x] Enseignant B : 12 écrans, fidèles à toutes les largeurs. PrfExport et PrfExportOk attendent la fabrique de fichiers de `ia`
   - [x] Élève : 10 écrans et la vraie route de Monde. Les jeux, la maison, l'équipe et les tournois restent à `jeux`
-  - [ ] Administration, en deux moitiés : A (listes, fiches, équipe, journal), puis B (relecture, modèles, tournois, support, annonces, paiement)
+  - [x] Administration A : vue d'ensemble, utilisateurs, écoles, paiements, journal, fiches et équipe. AdmPaiement attend le remboursement de `paiement`
+  - [ ] Administration B : AdminContenus, AdmRelecture, AdminJeux, AdmModele, AdminTournois, AdmTournoi, AdmSupport, AdmAnnonces. Leurs entrées de menu répondent « page introuvable » d'ici là. `lireRangees` et `Admin` (`vue`) attendent leurs trois listes
   - Écrans confiés à d'autres phases : moteur IA côté enseignant et AdminIA à `ia` ; abonnements, EcoCarte et EcoPaye à `paiement`
 - [ ] 4. Jeux (agent `jeux`)
 - [ ] 5. IA et exports (agent `ia`)
@@ -29,7 +30,7 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 - Ni Docker ni Postgres sur la machine : `embedded-postgres` sert de base locale.
 
 - Guide des composants : `docs/composants.md`. Galerie : `/ref/composants`. Brouillon d'un écran : `node scripts/convertir.mjs <Écran>`.
-- Pas encore de vraie route : AboGestion, ElvMaison, Admin et Monde. Après une connexion, `/enseignant`, `/famille`, `/ecole`, `/eleve` et `/admin` répondent donc « page introuvable » jusqu'à la phase 3.
+- Pas encore de vraie route : AboGestion et ElvMaison.
 
 - Base de données faite (phase 2, première partie) : guide, rôles et table écran par écran dans `docs/base.md`. Reste dans la phase 2 : `controle-securite`.
 - Tâches planifiées faites : neuf routes `/api/taches/…`, cadre commun `src/server/taches/cadre.ts`, tableau dans `docs/base.md`. Les sept nouvelles sont jouées deux fois dans `tests/base/taches.test.ts`. `nuit` et `defis` (déjà là) ne le sont pas par leur route.
@@ -54,7 +55,6 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `paiement` : le gabarit HTML du bilan (MelBilan). Le texte simple part déjà.
 - Rentrée : EcoImport demande un choix pour chaque élève déjà connu. Pour des centaines d'élèves, il faudrait une confirmation par classe, relue par une personne.
 - Effacement après douze mois sans activité : aucun courriel ne prévient le parent avant. À décider.
-- AdmEquipe : bouton de remise à zéro de la double vérification.
 - Jamais essayés : Google, Microsoft, BotID, Resend, Neon, Vercel, CI sur GitHub.
 
 - `jeux` : `max_points` et `points` sont écrits ensemble dans `attempts`. Les calculer tous les deux au serveur depuis la définition du jeu et les gestes validés, jamais depuis le navigateur.
@@ -80,7 +80,6 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `paiement` : partir de la facture créée par `demanderFacture` ; EcoCarte, virement, activation de la licence.
 - Import d'école : pas de blocage au-delà des places de la licence ; un élève qui change de classe est recréé.
 
-- `acces` : création du premier compte d'administration en production (rien ne le permet aujourd'hui), à faire et à documenter sans porte dérobée.
 - `jeux` : chaque page sous `/eleve` passe par `PageEleve`, qui applique les réglages ; `useReglages()` donne `temps`, `sons`, `calme` et `voix`. Un texte à lire porte `data-lire`. Un devoir arrive par `?defi=`, un jeu précis par `?jeu=` (`src/ecrans/eleve/jeux.ts`). Appeler `peutJouer`, et envoyer vers `/eleve/pause` sans devoir.
 - `jeux` : `Monde` dit « S'ouvre au niveau 6 » pour l'observatoire, sans rien derrière.
 - `donnees` : un élève ne peut écrire ni `play_time` (minutes de leçon), ni `student_badges` (« 10 leçons lues »).
@@ -94,4 +93,4 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.
 
 ## Suite
-Administration, puis phases 4 à 8.
+Administration B, puis phases 4 à 8.

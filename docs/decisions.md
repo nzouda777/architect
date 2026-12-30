@@ -133,3 +133,7 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | « Améliorer mon texte » ouvre le texte sur place et envoie une nouvelle version, une par réponse de l'enseignant, 20 au plus | Aucune maquette derrière ce bouton | ElvRendu, `ameliorer` |
 | 2026-12-30 | Recherche d'un élève : jeux d'Architect et bibliothèque relue, de son année ou d'une année voisine, et leçons qu'il peut ouvrir. Le mot n'est jamais dans l'adresse | Il cherche peut-être un prénom | `chercherMot` |
 | 2026-12-30 | Une adresse inconnue sous `/eleve` a son propre écran | La page absente du site mène aux offres | `src/app/eleve/[...ailleurs]/page.tsx`, ElvPanne |
+| 2026-12-30 | Listes de l'administration : le bouton d'action mène à la fiche, où le geste se fait | Un geste sensible demande un motif, parfois un code. Un clic dans une liste ne suffit pas | Ajouter un formulaire dans la ligne |
+| 2026-12-30 | Vue d'ensemble : « tout fonctionne » seulement si chaque service a un relevé de moins de vingt minutes | La maquette le dit toujours. Ce serait parfois faux | `bonjourBon` dans `admin.json` |
+| 2026-12-30 | La relecture ne reçoit pas le revenu mensuel. La case est retirée, pas masquée | Chacun voit seulement ce dont il a besoin | `src/server/admin/accueil.ts` |
+| 2026-12-30 | La recherche de l'équipe passe par une action, jamais par l'adresse | On y tape des noms et des courriels | `chercher` |

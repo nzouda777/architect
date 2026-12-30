@@ -7,7 +7,7 @@ import { Souci } from "@/ecrans/cpt/Commun";
 import { useMessage } from "@/ecrans/cpt/useEnvoi";
 import { route } from "@/routes";
 import type { ActionServeur, Reponse } from "@/server/acces/cadre";
-import { Bouton, BoutonLien, Note, Rang, ZoneTexte, type VarianteBouton } from "@/ui";
+import { Bouton, BoutonLien, Formulaire, Note, Rang, ZoneTexte, type VarianteBouton } from "@/ui";
 import css from "./Geste.module.css";
 
 type Props<D> = {
@@ -43,7 +43,7 @@ export function Geste<D>({ action, champs = {}, chemin, nom, envoyer, variante =
   const [ouvert, setOuvert] = useState(false);
   const [reponse, setReponse] = useState<Reponse<D> | null>(null);
   const [enCours, demarrer] = useTransition();
-  const forme = useRef<HTMLFormElement>(null);
+  const forme = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLDivElement>(null);
   const rendre = useRef(false);
   useEffect(() => {
@@ -86,7 +86,8 @@ export function Geste<D>({ action, champs = {}, chemin, nom, envoyer, variante =
     );
   }
   return (
-    <form ref={forme} method="post" onSubmit={soumettre} noValidate className={css.form}>
+    <div ref={forme}>
+    <Formulaire onSubmit={soumettre} noValidate className={css.form}>
       {Object.entries(champs).map(([cle, valeur]) => (
         <input key={cle} type="hidden" name={cle} value={valeur} />
       ))}
@@ -111,6 +112,7 @@ export function Geste<D>({ action, champs = {}, chemin, nom, envoyer, variante =
           {t("annuler")}
         </Bouton>
       </Rang>
-    </form>
+    </Formulaire>
+    </div>
   );
 }

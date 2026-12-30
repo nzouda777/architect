@@ -5,8 +5,8 @@ import type { Registre } from "../types";
 const vue = async (v: Vue) => {
   const [{ Admin }, f] = await Promise.all([import("@/ecrans/admin/Admin/Admin"), import("@/fixtures/Admin")]);
   return (
-    <Textes lots={["admin"]}>
-      <Admin vue={v} administrateur={f.ADMINISTRATRICE} pastilles={f.PASTILLES} contenu={f.CONTENUS[v]} accueil={v === "home" ? f.ACCUEIL : undefined} exemple />
+    <Textes lots={["admin", "cpt"]}>
+      <Admin vue={v} utilisateur={f.ADMINISTRATRICE} pastilles={f.PASTILLES} contenu={f.CONTENUS[v]} accueil={v === "home" ? f.ACCUEIL : undefined} exemple />
     </Textes>
   );
 };

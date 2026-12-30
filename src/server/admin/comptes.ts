@@ -61,8 +61,8 @@ export async function lireFiche(tx: Tx, qui: Adulte, id: string): Promise<Donnee
     actions: traces.map((x) => ({ id: x.id, titre: nomAction(x.action), detail: x.motif, date: jourCourt(x.le) })),
     paiement: factures[0]?.id ?? null,
     enfants: peutFaire(qui.roles, "ouvrirDossier") ? enfants.map((x) => x.id) : [],
-    peut: { lien: peutFaire(qui.roles, "envoyerLien") && (u.etat === "actif" || u.etat === "invite"), // Fermé tant que l'action de suspendre n'est pas dans `main` : aucun bouton mort.
-      suspendre: false },
+    peut: { lien: peutFaire(qui.roles, "envoyerLien") && (u.etat === "actif" || u.etat === "invite"),
+      suspendre: peutFaire(qui.roles, "suspendre") && id !== qui.userId && !equipe.length && (u.etat === "actif" || u.etat === "suspendu") },
   };
 }
 

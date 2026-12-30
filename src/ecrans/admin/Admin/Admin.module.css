@@ -438,3 +438,8 @@
   .menu { flex-direction: row; overflow-x: auto; padding: 12px; align-items: center; gap: 6px; }
   .menu > * { flex: none; white-space: nowrap; margin: 0; padding-bottom: 0; }
 }
+
+.rechercheChamp { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; }
+.boutonLien { display: inline-flex; box-sizing: border-box; align-items: center; justify-content: center; text-decoration: none; }
+.trouveesTitre { margin: 8px 14px 12px; font: 700 21px var(--titre); }
+.trouvee { padding: 8px 14px; }

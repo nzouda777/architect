@@ -1,4 +1,5 @@
 import { useId } from "react";
+import type { Trace } from "./vues";
 import css from "./Admin.module.css";
 
 export function DecorAdmin() {
@@ -25,10 +26,38 @@ export function DecorAdmin() {
   );
 }
 
-/**
- * Courbe de la maquette, dessinée en dur : elle sert aux données d'exemple.
- * L'écran réel devra calculer le tracé, l'échelle et les dates.
- */
+/** La vraie courbe, dans le cadre de la maquette. `trace` vient de `courbe.ts`. */
+export function CourbeReelle({ description, sommet, trace }: { description: string; sommet: string; trace: Trace }) {
+  return (
+    <svg viewBox="0 0 640 250" role="img" aria-label={description} className={css.courbe}>
+      <path d={trace.graduations.map((g) => `M44 ${g.y}H630`).join("")} stroke="#E4E8F7" />
+      <g fill="#4A5275" fontSize="13" className={css.police}>
+        {trace.graduations.map((g) => (
+          <text key={g.y} x="38" y={g.y + 4} textAnchor="end">
+            {g.texte}
+          </text>
+        ))}
+        {trace.jours.map((j, i) => (
+          <text key={j.x} x={j.x} y="244" textAnchor={i === 0 ? "start" : i === trace.jours.length - 1 ? "end" : "middle"}>
+            {j.texte}
+          </text>
+        ))}
+      </g>
+      <path d={trace.avant} fill="none" stroke="#9AA3CC" strokeWidth="3" strokeDasharray="6 6" />
+      <path d={trace.ligne} fill="none" stroke="#2340C8" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
+      {trace.sommet ? (
+        <>
+          <circle cx={trace.sommet.x} cy={trace.sommet.y} r="7" fill="#C8401A" stroke="#FFFFFF" strokeWidth="3" />
+          <text x={trace.sommet.x + (trace.sommet.x > 320 ? -12 : 12)} y={Math.max(14, trace.sommet.y - 10)} textAnchor={trace.sommet.x > 320 ? "end" : "start"} fill="#C8401A" fontSize="14" fontWeight="700" className={css.police}>
+            {sommet}
+          </text>
+        </>
+      ) : null}
+    </svg>
+  );
+}
+
+/** Courbe de la maquette, dessinée en dur : elle sert aux données d'exemple. */
 export function CourbeParties({ description, sommet }: { description: string; sommet: string }) {
   return (
     <svg viewBox="0 0 640 250" role="img" aria-label={description} className={css.courbe}>

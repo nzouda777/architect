@@ -1,16 +1,26 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
+import { Souci } from "@/ecrans/cpt/Commun";
+import { useMessage } from "@/ecrans/cpt/useEnvoi";
 import { route } from "@/routes";
-import { Aller, BoutonLien, cx, Icone, MaisonLogo } from "@/ui";
-import { CourbeParties, DecorAdmin } from "./dessins";
+import type { Reponse } from "@/server/acces/cadre";
+import { chercher } from "@/server/actions/admin-listes";
+import { Aller, BoutonLien, cx, Formulaire, Icone, MaisonLogo, type EntreeAdministration, type Utilisateur } from "@/ui";
+import { CourbeParties, CourbeReelle, DecorAdmin } from "./dessins";
 import { ENTREES, VUES, type Accueil, type Contenu, type Rangee, type Vue } from "./vues";
 import css from "./Admin.module.css";
 
 type Props = {
   vue?: Vue;
-  administrateur: { nom: string; prenom: string; initiales: string; detail: string };
+  utilisateur: Utilisateur;
+  /** Entrées de menu permises au rôle. Absent : tout le menu, comme dans la maquette. */
+  visibles?: readonly EntreeAdministration[];
+  /** Titre et phrase calculés, à la place de ceux de la maquette. */
+  phrases?: { titre: string; sousTitre: string };
+  /** La base a plus de lignes que la liste. */
+  suite?: boolean;
   /** Nombre à traiter, à côté de l'entrée de menu. */
   pastilles?: Partial<Record<Vue, number>>;
   contenu: Contenu;
@@ -21,6 +31,8 @@ type Props = {
   /** Vue `ai` : le moteur IA. */
   children?: ReactNode;
 };
+
+const simple = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 
 /** Page de détail ouverte par la première cellule. */
 function fiche(vue: Vue, id: string): string | null {
@@ -40,11 +52,11 @@ function fiche(vue: Vue, id: string): string | null {
   }
 }
 
-function Liste({ vue, rangees, total }: { vue: Vue; rangees: Rangee[]; total: string }) {
+function Liste({ vue, rangees, total, exemple }: { vue: Vue; rangees: Rangee[]; total: string; exemple?: boolean }) {
   const t = useTranslations("admin.Admin");
   const [faits, setFaits] = useState<Record<string, boolean>>({});
   const colonnes: string[] = t.raw(`vues.${vue}.colonnes` as "vues.users.colonnes");
-  const agir = t.has(`vues.${vue}.faire` as "vues.users.faire");
+  const agir = exemple && t.has(`vues.${vue}.faire` as "vues.users.faire");
   return (
     <section className={css.liste}>
       <div className={css.defile}>
@@ -74,6 +86,11 @@ function Liste({ vue, rangees, total }: { vue: Vue; rangees: Rangee[]; total: st
                     <button type="button" aria-pressed={!!faits[r.id]} onClick={() => setFaits({ ...faits, [r.id]: !faits[r.id] })} className={css.bouton}>
                       {t(`vues.${vue}.${faits[r.id] ? "fait" : "faire"}` as "vues.users.faire")}
                     </button>
+                  ) : r.action && fiche(vue, r.id) ? (
+                    // Le geste demande un motif et parfois un code : il se fait sur la fiche.
+                    <Aller href={fiche(vue, r.id)!} aria-label={t("actionPour", { action: r.action, nom: r.cellules[0]?.texte ?? "" })} className={cx(css.bouton, css.boutonLien)}>
+                      {r.action}
+                    </Aller>
                   ) : null}
                 </td>
               </tr>
@@ -105,10 +122,11 @@ function VueEnsemble({ accueil }: { accueil: Accueil }) {
               <span className={css.moisPrecedent}>{t("graphique.moisPrecedent")}</span>
             </span>
           </div>
-          <CourbeParties {...accueil.graphique} />
+          {accueil.graphique.trace === undefined ? <CourbeParties {...accueil.graphique} /> : accueil.graphique.trace ? <CourbeReelle {...accueil.graphique} trace={accueil.graphique.trace} /> : <p className={css.parcoursTexte}>{accueil.graphique.description}</p>}
         </section>
         <section className={css.aTraiter}>
           <h2 className={css.aTraiterTitre}>{t("aTraiter")}</h2>
+          {accueil.aTraiter.length ? null : <p className={css.parcoursTexte}>{t("rienATraiter")}</p>}
           {accueil.aTraiter.map((x) => (
             <Aller key={x.vue} href={route(ENTREES[x.vue].ecran)} className={css.tache}>
               <strong className={cx(css.tacheNombre, css[x.ton])}>{x.nombre}</strong>
@@ -123,12 +141,12 @@ function VueEnsemble({ accueil }: { accueil: Accueil }) {
       <div className={css.rang}>
         <section className={css.parcours}>
           <h2 className={css.blocTitre}>{t("parcours.titre")}</h2>
-          <p className={css.parcoursTexte}>{t("parcours.texte")}</p>
+          <p className={css.parcoursTexte}>{accueil.perte ?? t("parcours.texte")}</p>
           {accueil.parcours.map((e, i) => (
             <div key={e.nom} className={css.etape}>
               <span>{e.nom}</span>
               <div className={css.etapeFond}>
-                <div className={cx(css.etapeBarre, i === pire && css.perte)} style={{ width: `${(e.nombre / depart) * 100}%` }} />
+                <div className={cx(css.etapeBarre, i > 0 && i === pire && (pertes[i] ?? 0) > 0 && css.perte)} style={{ width: `${(e.nombre / depart) * 100}%` }} />
               </div>
               <strong className={css.etapeNombre}>{e.nombre}</strong>
             </div>
@@ -136,6 +154,7 @@ function VueEnsemble({ accueil }: { accueil: Accueil }) {
         </section>
         <section className={css.services}>
           <h2 className={css.servicesTitre}>{t("services")}</h2>
+          {accueil.services.length ? null : <p className={css.parcoursTexte}>{t("listes.pasMesure")}</p>}
           {accueil.services.map((x) => (
             <div key={x.nom} className={css.service}>
               <strong>{x.nom}</strong>
@@ -148,13 +167,43 @@ function VueEnsemble({ accueil }: { accueil: Accueil }) {
   );
 }
 
-export function Admin({ vue = "home", administrateur, pastilles = {}, contenu, accueil, exemple, children }: Props) {
+/** « Chercher partout » : ce qui est trouvé, avec le nom de sa liste. */
+function Trouvees({ rangees }: { rangees: Rangee[] }) {
+  const t = useTranslations("admin.Admin");
+  return (
+    <section aria-live="polite" className={css.liste}>
+      <h2 className={css.trouveesTitre}>{t("trouvees", { nombre: rangees.length })}</h2>
+      {rangees.map((r) => (
+        <Aller key={`${r.vue}${r.id}`} href={fiche(r.vue ?? "home", r.id) ?? route("Admin")} className={cx(css.tache, css.trouvee)}>
+          <span className={css.souple}>
+            <strong className={css.tacheTitre}>{r.cellules[0]?.texte}</strong>
+            {[t(`vues.${r.vue ?? "home"}.menu`), ...r.cellules.slice(1).map((c) => c.texte)].filter((x) => x !== "–").join(", ")}
+          </span>
+        </Aller>
+      ))}
+    </section>
+  );
+}
+
+export function Admin({ vue = "home", utilisateur, visibles, phrases, suite, pastilles = {}, contenu, accueil, exemple, children }: Props) {
   const t = useTranslations("admin.Admin");
   const [filtre, setFiltre] = useState("");
-  const cherche = filtre.trim().toLowerCase();
-  const rangees = contenu.rangees.filter((r) => !cherche || r.cellules.map((c) => c.texte).join(" ").toLowerCase().includes(cherche));
+  /** Réponse de la base pour le texte cherché. Tant que rien n'est envoyé, on filtre les lignes déjà là. */
+  const [reponse, setReponse] = useState<{ q: string; r: Reponse<{ etat: "trouve"; rangees: Rangee[]; suite: boolean } | { etat: "ferme" }> } | null>(null);
+  const [enCours, demarrer] = useTransition();
+  const message = useMessage();
+  const cherche = simple(filtre);
+  const deLaBase = reponse && simple(reponse.q) === cherche && reponse.r.etat === "ok" && reponse.r.donnees.etat === "trouve" ? reponse.r.donnees : null;
+  const rangees = deLaBase?.rangees ?? contenu.rangees.filter((r) => !cherche || simple(r.cellules.map((c) => c.texte).join(" ")).includes(cherche));
+  const reste = deLaBase ? deLaBase.suite : suite;
+  const envoyer = () => {
+    const q = filtre.trim();
+    if (exemple || q.length < 2 || (vue !== "home" && vue !== "users" && vue !== "schools" && vue !== "pay" && vue !== "log")) return;
+    demarrer(async () => setReponse({ q, r: await chercher({ vue, q }) }));
+  };
+  const voit = (e: EntreeAdministration) => !visibles || visibles.includes(e);
   const noms: string[] = t.raw(`vues.${vue}.chiffres`);
-  const valeurs = { prenom: administrateur.prenom, nombre: pastilles.review ?? 0 };
+  const valeurs = { prenom: utilisateur.nom.split(" ")[0] ?? "", nombre: pastilles.review ?? 0 };
   return (
     <div className={css.coque}>
       <nav aria-label={t("navigation")} className={css.menu}>
@@ -162,30 +211,36 @@ export function Admin({ vue = "home", administrateur, pastilles = {}, contenu, a
           <MaisonLogo cote={34} porte="#101A45" />
           <span className={css.nom}>{t("nom")}</span>
         </div>
-        {VUES.map((v) => (
+        {VUES.filter((v) => voit(ENTREES[v].ecran)).map((v) => (
           <Aller key={v} href={route(ENTREES[v].ecran)} aria-current={v === vue ? "page" : undefined} className={css.entree}>
             <Icone nom={ENTREES[v].icone} trait={2} />
             <span className={css.souple}>{t(`vues.${v}.menu`)}</span>
             {pastilles[v] ? <span className={css.pastille}>{pastilles[v]}</span> : null}
           </Aller>
         ))}
-        <Aller href={route("AdmSupport")} className={css.entree}>
+        {voit("AdmSupport") ? (
+          <Aller href={route("AdmSupport")} className={css.entree}>
           <Icone nom="question" />
           {t("support")}
-        </Aller>
-        <Aller href={route("AdmAnnonces")} className={css.entree}>
+          </Aller>
+        ) : null}
+        {voit("AdmAnnonces") ? (
+          <Aller href={route("AdmAnnonces")} className={css.entree}>
           <Icone nom="cloche" />
           {t("annonces")}
-        </Aller>
-        <Aller href={route("AdmEquipe")} className={css.entree}>
+          </Aller>
+        ) : null}
+        {voit("AdmEquipe") ? (
+          <Aller href={route("AdmEquipe")} className={css.entree}>
           <Icone nom="engrenage" />
           {t("equipe")}
-        </Aller>
+          </Aller>
+        ) : null}
         <div className={css.compte}>
-          <span className={css.initiales}>{administrateur.initiales}</span>
+          <span className={css.initiales}>{utilisateur.initiales}</span>
           <span>
-            <strong className={css.compteNom}>{administrateur.nom}</strong>
-            {administrateur.detail}
+            <strong className={css.compteNom}>{utilisateur.nom}</strong>
+            {utilisateur.detail}
           </span>
         </div>
       </nav>
@@ -194,8 +249,8 @@ export function Admin({ vue = "home", administrateur, pastilles = {}, contenu, a
           <DecorAdmin />
           <div className={css.enteteLigne}>
             <div className={css.enteteTexte}>
-              <h1 className={css.titre}>{t(`vues.${vue}.titre`, valeurs)}</h1>
-              <p className={css.sousTitre}>{t(`vues.${vue}.sousTitre`, valeurs)}</p>
+              <h1 className={css.titre}>{phrases?.titre ?? t(`vues.${vue}.titre`, valeurs)}</h1>
+              <p className={css.sousTitre}>{phrases?.sousTitre ?? t(`vues.${vue}.sousTitre`, valeurs)}</p>
               {vue === "log" || vue === "chal" ? (
                 <p className={css.raccourci}>
                   <BoutonLien variante="y" href={route(vue === "log" ? "AdmSecurite" : "AdmTournoi")}>
@@ -205,7 +260,16 @@ export function Admin({ vue = "home", administrateur, pastilles = {}, contenu, a
               ) : null}
             </div>
             {vue !== "ai" ? (
-              <label className={css.recherche}>
+              <Formulaire
+                role="search"
+                aria-busy={enCours || undefined}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  envoyer();
+                }}
+                className={css.recherche}
+              >
+                <label className={css.rechercheChamp}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2340C8" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" className={css.fixe}>
                   <circle cx="11" cy="11" r="7" />
                   <path d="M16.5 16.5L21 21" />
@@ -216,15 +280,17 @@ export function Admin({ vue = "home", administrateur, pastilles = {}, contenu, a
                   placeholder={t(vue === "home" ? "chercherPartout" : "filtrerListe")}
                   value={filtre}
                   onChange={(e) => setFiltre(e.target.value)}
+                  maxLength={120}
                   className={css.saisie}
                 />
-              </label>
+                </label>
+              </Formulaire>
             ) : null}
           </div>
         </header>
         <div className={css.corps}>
           <div className={css.chiffres}>
-            {contenu.chiffres.map((x, i) => (
+            {contenu.chiffres.map((x, i) => x && (
               <div key={noms[i]} className={css.chiffre}>
                 <span className={css.chiffreNom}>{noms[i]}</span>
                 <span className={css.chiffreValeur}>{x.valeur}</span>
@@ -232,9 +298,11 @@ export function Admin({ vue = "home", administrateur, pastilles = {}, contenu, a
               </div>
             ))}
           </div>
+          {reponse && simple(reponse.q) === cherche && !deLaBase ? <Souci>{message(reponse.r) ?? t("rechercheFermee")}</Souci> : null}
+          {vue === "home" && deLaBase ? <Trouvees rangees={deLaBase.rangees} /> : null}
           {vue === "home" && accueil ? <VueEnsemble accueil={accueil} /> : null}
           {vue === "ai" ? children : null}
-          {vue !== "home" && vue !== "ai" ? <Liste vue={vue} rangees={rangees} total={t(exemple ? "lignesExemple" : "lignes", { nombre: rangees.length })} /> : null}
+          {vue !== "home" && vue !== "ai" ? <Liste vue={vue} rangees={rangees} exemple={exemple} total={`${t(exemple ? "lignesExemple" : "lignes", { nombre: rangees.length })}${reste ? ` ${t(deLaBase ? "precisez" : "chercherSuite")}` : ""}`} /> : null}
         </div>
       </main>
     </div>

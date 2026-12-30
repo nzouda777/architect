@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { route } from "@/routes";
+import { suspendreCompte } from "@/server/actions/suspension";
 import { envoyerLienConnexion, ouvrirDossier } from "@/server/actions/administration";
 import { Bouton, BoutonLien, Carte, Colonnes, CoqueEspace, EntetePage, Lien, Ligne, Liste, Note, Texte, Titre, TitreDetail } from "@/ui";
 import { Geste } from "../Geste/Geste";
@@ -83,9 +84,7 @@ export function AdmFiche({ utilisateur, visibles, ...f }: PropsCadre & DonneesFi
                 {t("ecrire")}
               </BoutonLien>
               {f.peut.suspendre ? (
-                <Bouton variante="r" bloc>
-                  {t("suspendre")}
-                </Bouton>
+                <Suspension compte={f.id} suspendu={f.etat === "suspendu"} />
               ) : null}
               <Texte taille={15} gris>
                 {t("journal")}
@@ -104,6 +103,25 @@ function EnvoyerLien({ compte }: { compte: string }) {
   return (
     <Geste action={envoyerLienConnexion} champs={{ compte }} chemin={route("AdmFiche", { id: compte })} nom={t("lien")} envoyer={t("envoyer")} motif reussi={(d) => (d.etat === "envoye" ? t("lienEnvoye", { courriel: d.courriel }) : null)} refuse={() => t("lienRefuse")}>
       <Texte>{t("lienDetail")}</Texte>
+    </Geste>
+  );
+}
+
+function Suspension({ compte, suspendu }: { compte: string; suspendu: boolean }) {
+  const t = useTranslations("admin.AdmFiche");
+  return (
+    <Geste
+      key={String(suspendu)}
+      action={suspendreCompte}
+      champs={{ compte, suspendre: suspendu ? "non" : "oui" }}
+      chemin={route("AdmFiche", { id: compte })}
+      nom={t(suspendu ? "retablir" : "suspendre")}
+      variante={suspendu ? "s" : "r"}
+      motif
+      reussi={(d) => (d.etat === "fait" ? t(suspendu ? "retabli" : "suspendu") : null)}
+      refuse={(d) => (d.etat === "fait" ? null : t(`suspensionRefus.${d.etat}`))}
+    >
+      <Texte>{t(suspendu ? "retabliDetail" : "suspendreDetail")}</Texte>
     </Geste>
   );
 }

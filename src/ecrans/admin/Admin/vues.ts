@@ -17,14 +17,32 @@ export const ENTREES = {
 } as const satisfies Record<Vue, { ecran: string; icone: NomIcone }>;
 
 export type Statut = "bon" | "attente" | "alerte";
-export type Rangee = { id: string; cellules: { texte: string; statut?: Statut }[] };
+export type Rangee = {
+  id: string;
+  cellules: { texte: string; statut?: Statut }[];
+  /** Vrai écran : le nom du lien vers la fiche, où le geste se fait avec son motif. */
+  action?: string;
+  /** Recherche dans tout : la liste d'où vient la ligne. */
+  vue?: Vue;
+};
 
-/** Données d'une vue. Les titres, colonnes et noms des chiffres sont dans src/messages, sous admin.Admin.vues. */
-export type Contenu = { chiffres: { valeur: string; detail: string }[]; rangees: Rangee[] };
+/** Données d'une vue. Un chiffre `null` n'est pas ouvert à ce rôle. Les titres, colonnes et noms des chiffres sont dans src/messages, sous admin.Admin.vues. */
+export type Contenu = { chiffres: ({ valeur: string; detail: string } | null)[]; rangees: Rangee[] };
+
+export type Trace = {
+  graduations: { y: number; texte: string }[];
+  jours: { x: number; texte: string }[];
+  ligne: string;
+  avant: string;
+  sommet: { x: number; y: number } | null;
+};
 
 export type Accueil = {
-  graphique: { description: string; sommet: string };
+  /** `trace` absent : la courbe de la maquette. `null` : aucune partie mesurée ce mois-ci. */
+  graphique: { description: string; sommet: string; trace?: Trace | null };
   aTraiter: { nombre: string; titre: string; detail: string; vue: Vue; ton: "jaune" | "saumon" | "ciel" }[];
   parcours: { nom: string; nombre: number }[];
+  /** La phrase sous le titre du parcours. Absente : celle de la maquette. */
+  perte?: string;
   services: { nom: string; etat: string; enService: boolean }[];
 };

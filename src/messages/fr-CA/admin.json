@@ -176,6 +176,110 @@
           ""
         ]
       }
+    },
+    "ongletTitre": "Vue d'ensemble",
+    "actionPour": "{action} : {nom}",
+    "rienATraiter": "Rien à traiter pour le moment.",
+    "trouvees": "{nombre, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+    "chercherSuite": "Ce sont les 50 premières. Tapez un mot, puis Entrée, pour chercher dans toutes.",
+    "precisez": "Il y en a d'autres : précisez la recherche.",
+    "rechercheFermee": "Cette liste n'est pas ouverte à votre rôle.",
+    "listes": {
+      "pasMesure": "Pas encore mesuré",
+      "mesureLe": "mesuré le {date}",
+      "sansComparaison": "Pas encore de comparaison",
+      "stable": "comme il y a un mois",
+      "ecart": "{n} en un mois",
+      "ecartPourcent": "{n} % en un mois",
+      "accords": "{n} % avec accord parental",
+      "actifsSemaine": "{n} actifs cette semaine",
+      "abonnes": "{n} abonnés",
+      "auQuebec": "{n} au Québec",
+      "parClasse": "{n} élèves en moyenne",
+      "trenteJours": "dans les 30 jours",
+      "parMois": "{n} par mois",
+      "relance": "prochain essai le {date}",
+      "sansRelance": "aucun essai prévu",
+      "depuis90": "depuis 90 jours",
+      "tousDouble": "tous en double vérification",
+      "sansDouble": "{n} sans double vérification",
+      "repondreAvant": "répondre avant le {date}",
+      "sous30": "réponse sous 30 jours",
+      "direction": "Direction",
+      "enseignant": "Enseignant",
+      "parent": "Parent",
+      "adulte": "Compte adulte",
+      "equipe": "Équipe Architect",
+      "sansNom": "Sans nom",
+      "efface": "Compte effacé",
+      "systeme": "Système",
+      "sansLicence": "Aucune",
+      "etats": {
+        "actif": "Actif",
+        "invite": "Invité",
+        "suspendu": "Suspendu",
+        "ferme": "Fermé"
+      },
+      "offres": {
+        "famille": "Famille",
+        "pro": "Enseignant Pro",
+        "ecole": "École"
+      },
+      "moyens": {
+        "carte": "Carte de crédit",
+        "debit": "Débit",
+        "virement": "Virement",
+        "facture": "Facture"
+      },
+      "factures": {
+        "ouverte": "À payer",
+        "en_attente": "En attente",
+        "payee": "Payé",
+        "echec": "Échec",
+        "remboursee": "Remboursé",
+        "annulee": "Annulé"
+      },
+      "suspendre": "Suspendre",
+      "retablir": "Rétablir",
+      "ouvrir": "Ouvrir",
+      "relancer": "Relancer",
+      "verifier": "Vérifier",
+      "sansParties": "Aucune partie mesurée ce mois-ci.",
+      "courbe": "Parties jouées par jour ce mois-ci : {debut} au début, {fin} au dernier jour mesuré, et un sommet de {sommet} le {jour}.",
+      "sommet": "{n} le {jour}",
+      "taches": {
+        "relire": "Contenus à valider",
+        "relireDetail": "{n, plural, =0 {Arrivés depuis moins d''un jour} one {Le plus ancien attend depuis # jour} other {Le plus ancien attend depuis # jours}}",
+        "scores": "Scores de tournoi à vérifier",
+        "scoresDetail": "Avant la finale du {date}",
+        "echecs": "Paiements en échec",
+        "echecsDetail": "Personnes à prévenir",
+        "echecsRelance": "Prochain essai le {date}",
+        "licences": "Licences à renouveler",
+        "licenceLe": "Le {date}",
+        "licencesDetail": "Entre le {debut} et le {fin}"
+      },
+      "etapes": {
+        "compte_cree": "Compte créé",
+        "classe_creee": "Classe créée",
+        "premier_jeu": "Premier jeu donné",
+        "classe_active_30j": "Classe active à 30 jours",
+        "abonnement": "Abonnement"
+      },
+      "perte": "La plus grosse perte se produit avant l''étape « {etape} ».",
+      "sansPerte": "Aucune perte entre deux étapes.",
+      "services": {
+        "en_service": "En service",
+        "ralenti": "Ralenti",
+        "en_panne": "En panne",
+        "inconnu": "Non mesuré"
+      },
+      "bonjourBon": "Bonjour {prenom}, tout fonctionne",
+      "bonjourSoucis": "{n, plural, one {Bonjour {prenom}, un service est à vérifier} other {Bonjour {prenom}, # services sont à vérifier}}",
+      "bonjour": "Bonjour {prenom}",
+      "aRelire": "{n, plural, =0 {Aucun contenu n''attend votre relecture.} one {# contenu attend votre relecture.} other {# contenus attendent votre relecture.}}",
+      "activiteMonte": "L''activité dépasse celle du mois dernier.",
+      "activiteBaisse": "L''activité est sous celle du mois dernier."
     }
   },
   "AdmSecurite": {
@@ -460,7 +564,18 @@
     "sansReponse": "Sans réponse",
     "oui": "Oui",
     "non": "Non",
-    "efface": "Effacement prévu"
+    "efface": "Effacement prévu",
+    "suspendreDetail": "Ses sessions se ferment aussitôt. Ses données restent. Le compte peut être rétabli.",
+    "suspendu": "Le compte est suspendu.",
+    "retablir": "Rétablir le compte",
+    "retabliDetail": "La personne pourra demander un lien de connexion.",
+    "retabli": "Le compte est rétabli.",
+    "suspensionRefus": {
+      "deja": "C'est déjà fait. Rechargez la page.",
+      "equipe": "Cette personne est dans l'équipe. Retirez d'abord son rôle.",
+      "ferme": "Ce compte est en cours d'effacement.",
+      "refuse": "Ce compte ne peut pas être changé."
+    }
   },
   "AdmPaiement": {
     "ongletTitre": "Détail d'un paiement",
@@ -573,5 +688,17 @@
     "sansEleve": "N'écrivez aucun nom d'élève.",
     "enregistrer": "Enregistrer",
     "note": "Appel noté."
+  },
+  "AdminUsers": {
+    "ongletTitre": "Utilisateurs"
+  },
+  "AdminEcoles": {
+    "ongletTitre": "Écoles"
+  },
+  "AdminPaiements": {
+    "ongletTitre": "Abonnements et paiements"
+  },
+  "AdminJournal": {
+    "ongletTitre": "Sécurité et journal"
   }
 }
