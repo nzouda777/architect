@@ -6,7 +6,10 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 - [x] 0. Mise en place : projet, intégration continue, images de référence
 - [x] 1. Socle visuel (agent `design`) : pilotes Accueil, AboGestion, ElvMaison, CptConnexion, Admin
 - [x] 2. Données et accès : 241 tests, 27 parcours, 75 contrôles de fidélité. Attaque indépendante : aucune faille bloquante, 9 protections retirées sur 9 font échouer un test
-- [ ] 3. Écrans (agents `ecrans`, huit lots)
+- [ ] 3. Écrans (agents `ecrans`), un lot à la fois dans `main`
+  - [x] Site public et pages 404 et panne : 54 contrôles sur 54
+  - [x] Compte et accès (fait en phase 2)
+  - [ ] Enseignant A, enseignant B, élève, famille, école, administration
 - [ ] 4. Jeux (agent `jeux`)
 - [ ] 5. IA et exports (agent `ia`)
 - [ ] 6. Paiement et courriels (agent `paiement`)
@@ -41,6 +44,14 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 
 - `jeux` : `max_points` et `points` sont écrits ensemble dans `attempts`. Les calculer tous les deux au serveur depuis la définition du jeu et les gestes validés, jamais depuis le navigateur.
 - `controle-securite` (phase 7) : mesurer l'écart de durée entre compte connu et inconnu, jamais mesuré. Attaquer Google, Microsoft, fichiers, IA, paiement, injections dans les noms de classe et messages.
+
+- Enseignant A : reprendre la leçon préparée avant l'inscription (`lirePreparation`, `oublierPreparation`).
+- `jeux` : essai public direct dans un jeu, sans menu privé, et 7 essais sur 13 manquants dans `/jeux`.
+- Tâche planifiée : écrire `service_checks` toutes les 15 minutes, sinon `/statut` dit « Non mesuré ».
+- `paiement` : soumission d'école en PDF jointe au courriel, exemple de facture public (lien caché dans EcoDevisOk).
+- Dix aperçus redessinés dans `src/ecrans/site/apercus/index.tsx`, à remplacer par les vrais écrans.
+- SitPanne jamais déclenchée par une vraie erreur de page : à prouver par un test.
+- Propriétaire : le document « Cookies » cite Google Fonts et un mot de passe, ce qui est faux. Taux de taxes à confirmer.
 
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.
