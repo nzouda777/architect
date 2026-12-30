@@ -3,6 +3,7 @@ import { CODES } from "@/jeux/carte/lieux";
 import { carte } from "@/jeux/carte/regles";
 import { cartes } from "@/jeux/cartes/regles";
 import { BONUS } from "@/jeux/contenu/modeles";
+import { enquete } from "@/jeux/enquete/regles";
 import { frise } from "@/jeux/frise/regles";
 import { mots } from "@/jeux/mots/regles";
 import { trouverPartout } from "@/jeux/contenu/grille";
@@ -91,6 +92,11 @@ export const JOUEURS: Record<string, Joueur> = {
     carte,
     (j, e) => ({ lieu: j.lieux[e.rang]!.lieu }),
     (j, e) => (e.erreur ? null : { lieu: CODES.find((c) => !j.lieux.slice(0, e.rang + 1).some((x) => x.lieu === c))! }),
+  ),
+  enquete: joueur(
+    enquete,
+    (j, e) => (e.ouverts.length < j.indices.length ? { indice: j.indices.findIndex((_, k) => !e.ouverts.includes(k)) } : { accuser: j.solution }),
+    (j, e) => (e.manque !== null || e.ouverts.length < j.indices.length ? null : { accuser: j.suspects.find((s) => s.nom !== j.solution)!.nom }),
   ),
   phrase: joueur(phrase, (j, e) => ({ mots: j.phrases[e.rang]!.reponse.split(" ") }), (j, e) => (e.erreur ? null : { mots: j.phrases[e.rang]!.mots })),
   mots: joueur(

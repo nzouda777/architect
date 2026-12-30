@@ -138,6 +138,7 @@ const TRICHES: Record<string, Geste[]> = {
   trous: [{ trou: 0, mot: "inventé" }, { trou: 9, mot: "mammifère" }, { trou: -1, mot: "mammifère" }, { trou: 0.5, mot: "mammifère" }, { trou: 0 }, { trou: 0, mot: "Saint-Laurent", juste: true }],
   frise: [{ train: [] }, { train: Array(5).fill("Fondation de Québec") }, { train: ["1608", "1642", "1867", "1885", "1965"] }, { train: ["Fondation de Québec", "Fondation de Montréal", "Naissance de la Confédération", "Fin du chemin de fer vers le Pacifique"] }, { train: null }],
   carte: [{ lieu: "XX" }, { lieu: "bc" }, { lieu: "toString" }, { lieu: ["BC", "AB"] }, { lieu: "BC", rang: 5 }],
+  enquete: [{ accuser: "Théo" }, { accuser: "Personne" }, { indice: 4 }, { indice: -1 }, { indice: 0, accuser: "Théo" }, { ecarter: "Luce" }],
 };
 
 describe("triche", () => {
@@ -185,6 +186,16 @@ describe("triche", () => {
     const a = await partieDe(e.partie);
     expect(fin.points).toBe(a.points);
     expect((await gestesDe(e.partie)).filter((x) => x.correct)).toHaveLength(5);
+  });
+
+  it("enquête : l'accusation juste envoyée dix fois ensemble paie une fois", async () => {
+    let e = await commencer(ana, { modele: "enquete", recommencer: true });
+    for (const k of [0, 1, 2, 3]) e = await geste(ana, e.partie, e.seq, { indice: k });
+    await p.db.delete(t.rateLimits);
+    await attendre(400);
+    await Promise.all(Array.from({ length: 10 }, () => ana.action(jouer, { partie: e.partie, seq: e.seq, geste: { accuser: "Théo" } })));
+    expect(await partieDe(e.partie)).toMatchObject({ status: "terminee", points: 40, maxPoints: 40, firstTryCorrect: 4, itemCount: 4 });
+    expect(await briquesDe(e.partie)).toEqual([8]);
   });
 
   it("dix envois simultanés du même dernier geste donnent les briques une fois", async () => {

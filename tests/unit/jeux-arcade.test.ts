@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { direction, LIEUX } from "@/jeux/carte/lieux";
 import { aRevoir } from "@/jeux/cartes/regles";
 import { SCHEMAS } from "@/jeux/contenu/schemas";
+import { lireIndice, solutionUnique, SUSPECTS } from "@/jeux/enquete/indices";
 import { melangerFrise } from "@/jeux/frise/regles";
 import { avancer, depart, type Rejeu, type Source } from "@/jeux/moteur";
 import { atelier, melangerLettres } from "@/jeux/lettres/regles";
@@ -128,5 +129,26 @@ describe("Baie des cartes", () => {
     expect(p.essayer({ lieu: "BC" })).toBeNull();
     expect([direction("QC", "NU"), direction("BC", "QC"), direction("NU", "ON")]).toEqual(["ouest", "est", "sud"]);
     expect(Object.keys(LIEUX)).toHaveLength(13);
+  });
+});
+
+describe("Musée des énigmes", () => {
+  const ouvrir = [0, 1, 2, 3].map((indice) => ({ indice }));
+  it("on accuse après tous les indices ; une erreur coûte un indice, pas plus", () => {
+    expect(jouer("enquete", ouvrir.slice(0, 3)).essayer({ accuser: "Théo" })).toBeNull();
+    expect(jouer("enquete", ouvrir).essayer({ indice: 0 })).toBeNull();
+    expect(jouer("enquete", [...ouvrir, { accuser: "Théo" }])).toMatchObject({ points: 40, justes: 4, finie: true });
+    const rose = jouer("enquete", [...ouvrir, { accuser: "Rose" }]);
+    expect(rose).toMatchObject({ points: 0, finie: false, retour: { message: { cle: "contredit", valeurs: { nom: "Rose", numero: 30 } } } });
+    expect(jouer("enquete", [...ouvrir, { accuser: "Rose" }, { accuser: "Milo" }, { accuser: "Théo" }])).toMatchObject({ points: 30, justes: 3, finie: true });
+  });
+  it("les indices se lisent, et une seule personne reste", () => {
+    const essai = (texte: string, n: number) => lireIndice(texte)?.(n);
+    expect([essai("Son numéro est impair.", 7), essai("Son numéro est pair.", 7), essai("Son numéro est un multiple de 5.", 25), essai("Son numéro est plus grand que 9.", 9)]).toEqual([true, false, true, false]);
+    for (const x of ["Il porte un chapeau.", "Son numéro n’est pas pair.", "Son numéro est pair et plus petit que 30."]) expect(lireIndice(x), x).toBeNull();
+    const l = archi("enquete").lignes.map((x) => x.prompt);
+    expect(solutionUnique(SUSPECTS, l, "Théo")).toBe(true);
+    expect(solutionUnique(SUSPECTS, l, "Hugo")).toBe(false);
+    expect(solutionUnique(SUSPECTS, l.slice(0, 2), "Théo")).toBe(false);
   });
 });
