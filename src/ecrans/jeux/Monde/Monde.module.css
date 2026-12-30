@@ -606,6 +606,8 @@
 .mot[data-trouve] { background: #BFE8CB; color: #141B3D; text-decoration: line-through; }
 
 .ile:disabled { cursor: default; }
+.ileLien { text-align: center; text-decoration: none; }
+.partirLien { display: inline-flex; align-items: center; text-decoration: none; }
 .ile svg { animation: flotte 3.2s ease-in-out infinite alternate; }
 .ile:nth-child(even) svg { animation-duration: 4.1s; }
 .ile:nth-child(3n) svg { animation-duration: 3.7s; }

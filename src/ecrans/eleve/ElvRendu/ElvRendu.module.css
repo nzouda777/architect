@@ -1,0 +1,8 @@
+.moitie { flex: 1 1 380px; min-width: 0; }
+
+/* Le texte de l'élève et celui de l'enseignant : retours à la ligne gardés, jamais de HTML. */
+.libre { white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-width: 440px) {
+  .moitie { flex-basis: 100%; }
+}

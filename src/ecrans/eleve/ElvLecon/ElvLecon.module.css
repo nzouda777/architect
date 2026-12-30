@@ -1,0 +1,25 @@
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 34px;
+}
+
+.dessin { max-width: 100%; }
+
+.texte {
+  flex: 1 1 320px;
+  min-width: 0;
+  font-size: 22px;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.texte:focus { outline: none; }
+
+.phrase { margin: 0 0 14px; }
+.phrase:last-child { margin: 0; }
+
+@media (max-width: 389px) {
+  .texte { flex-basis: 220px; }
+}

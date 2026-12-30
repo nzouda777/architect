@@ -1,0 +1,11 @@
+/* Le titre d'un écran, posé sur le ciel. */
+.entete { color: #FFFFFF; }
+
+.colonnes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+/* Un formulaire autour des éléments d'une carte ne change pas leur mise en page. */
+.form { display: contents; }

@@ -1,0 +1,22 @@
+.taches { flex: 2 1 480px; min-width: 0; }
+
+.titre {
+  margin: 0;
+  font: 700 26px/1.2 var(--titre);
+}
+
+.cote {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  flex: 1 1 290px;
+}
+
+.portraits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+}

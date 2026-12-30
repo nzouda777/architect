@@ -1,18 +1,32 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Fragment, useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { route } from "@/routes";
-import { Aller, BoutonsEleve, Briko, Icone, Texte } from "@/ui";
+import { Aller, BoutonsEleve, Briko, Icone, Portrait, Texte, type Personnage } from "@/ui";
 import { jeu, type IdJeu } from "./demonstration";
 import { CielCarte, Collines, Ile, MaisonAgrandie, PortraitJoueur, Brique, SceneJeu } from "./dessins";
 import { Plateau } from "./Plateau";
 import { briquesGagnees, commencer, departDe, ILES_JOUABLES, pointsPossibles, type Depart, type Partie } from "./partie";
 import css from "./Monde.module.css";
 
+/** L'accueil d'un vrai élève : ses îles et sa mission mènent aux vrais jeux, rien ne se joue dans cette page. */
+export interface ReelMonde {
+  personnage: Personnage;
+  /** De 0 à 100, vers le niveau suivant. */
+  avance: number;
+  /** Sa classe, pour l'île de la classe. */
+  classe: string | null;
+  mission: { classe: string; texte: string; lien: string } | null;
+}
+/** Où mène chaque île. « eau » est l'île de la classe. */
+const VERS = { mots: "JeuMots", calcul: "JeuCalcul", paires: "JeuPaires", tri: "JeuTri", phrase: "JeuPhrase", phare: "JeuPhare", eau: "ElvClasses" } as const;
+
 type Props = {
   joueur: { prenom: string; niveau: number; briques: number };
-  mission: { classe: string; texte: string; jeu: IdJeu };
+  /** Mission de démonstration. Sans objet avec `reel`. */
+  mission?: { classe: string; texte: string; jeu: IdJeu };
+  reel?: ReelMonde;
   /** Partie déjà en cours à l'ouverture. Par défaut, la carte des îles. */
   depart?: Depart;
   /** Monde est montré dans une autre page : ses titres ne sont plus des h1 ni son contenu un `main`. */
@@ -26,7 +40,7 @@ const MENU = [
   { ecran: "ElvProfil", icone: "personne", texte: "moi" },
 ] as const;
 
-export function Monde({ joueur, mission, depart = "carte", integre }: Props) {
+export function Monde({ joueur, mission, reel, depart = "carte", integre }: Props) {
   const t = useTranslations("jeux.Monde");
   const [partie, setPartie] = useState<Partie | null>(() => departDe(depart));
   const [briques, setBriques] = useState(joueur.briques + (depart === "fin" ? 8 : 0));
@@ -46,11 +60,11 @@ export function Monde({ joueur, mission, depart = "carte", integre }: Props) {
         <CielCarte />
         <Entete className={css.entete}>
           <div className={css.joueur}>
-            <PortraitJoueur etiquette={t("avatar", { prenom: joueur.prenom })} />
+            {reel ? <Portrait taille={56} personnage={reel.personnage} etiquette={t("avatar", { prenom: joueur.prenom })} /> : <PortraitJoueur etiquette={t("avatar", { prenom: joueur.prenom })} />}
             <div className={css.niveau}>
               <strong className={css.nomJoueur}>{t("niveau", { prenom: joueur.prenom, niveau: joueur.niveau })}</strong>
               <div className={css.jauge}>
-                <div className={css.jaugePleine} style={{ width: `${Math.min(100, (briques - 200) / 2)}%` }} />
+                <div className={css.jaugePleine} style={{ width: `${reel ? reel.avance : Math.min(100, (briques - 200) / 2)}%` }} />
               </div>
             </div>
           </div>
@@ -70,35 +84,53 @@ export function Monde({ joueur, mission, depart = "carte", integre }: Props) {
         </Entete>
         <Contenu className={css.carte}>
           <div className={css.haut}>
-            <Titre className={css.titre}>{t("ouJouer")}</Titre>
+            <Titre className={css.titre} data-lire="">{t("ouJouer")}</Titre>
             <Aller href={route("Arcade")} className={css.archipel}>
               {t("archipel")}
             </Aller>
           </div>
           <div className={css.iles}>
-            {ILES_JOUABLES.map((id) => (
-              <button key={id} type="button" onClick={() => setPartie(commencer(id))} className={css.ile}>
-                <Ile nom={id} />
-                <strong className={css.nomIle}>{t(`iles.${id}.nom`)}</strong>
-                {t(`iles.${id}.detail`, { classe: mission.classe })}
-              </button>
-            ))}
+            {ILES_JOUABLES.map((id) => {
+              const classe = reel ? reel.classe : (mission?.classe ?? "");
+              if (id === "eau" && classe === null) return null;
+              const dedans = (
+                <>
+                  <Ile nom={id} />
+                  <strong className={css.nomIle}>{t(`iles.${id}.nom`)}</strong>
+                  {reel && id === "eau" ? t("defisDe", { classe: classe ?? "" }) : t(`iles.${id}.detail`, { classe: classe ?? "" })}
+                </>
+              );
+              return reel ? (
+                <Aller key={id} href={route(VERS[id])} className={`${css.ile} ${css.ileLien}`}>
+                  {dedans}
+                </Aller>
+              ) : (
+                <button key={id} type="button" onClick={() => setPartie(commencer(id))} className={css.ile}>
+                  {dedans}
+                </button>
+              );
+            })}
             <button type="button" disabled className={css.ile}>
               <Ile nom="observatoire" />
               <strong className={css.nomIle}>{t("iles.observatoire.nom")}</strong>
               {t("iles.observatoire.detail")}
             </button>
           </div>
-          <div className={css.mission}>
-            <p className={css.missionTexte}>
-              <strong className={css.missionTitre}>{t("mission", { classe: mission.classe })}</strong>
-              <br />
-              {mission.texte}
-            </p>
-            <button type="button" onClick={() => setPartie(commencer(mission.jeu))} className={css.partir}>
-              {t("partir")}
-            </button>
-          </div>
+          {reel ? (
+            reel.mission ? (
+              <Mission classe={reel.mission.classe} texte={reel.mission.texte}>
+                <Aller href={reel.mission.lien} className={`${css.partir} ${css.partirLien}`}>
+                  {t("partir")}
+                </Aller>
+              </Mission>
+            ) : null
+          ) : mission ? (
+            <Mission classe={mission.classe} texte={mission.texte}>
+              <button type="button" onClick={() => setPartie(commencer(mission.jeu))} className={css.partir}>
+                {t("partir")}
+              </button>
+            </Mission>
+          ) : null}
         </Contenu>
       </div>
     );
@@ -121,7 +153,7 @@ export function Monde({ joueur, mission, depart = "carte", integre }: Props) {
       </Entete>
       <div className={css.guide}>
         <Briko etiquette={t("briko")} />
-        <p aria-live="polite" className={css.bulle}>
+        <p aria-live="polite" className={css.bulle} data-lire="">
           {cle === "consigne" ? t(`jeux.${partie.id}.consigne`) : t(`guide.${cle}`, valeurs)}
         </p>
       </div>
@@ -146,6 +178,20 @@ export function Monde({ joueur, mission, depart = "carte", integre }: Props) {
           </Fragment>
         )}
       </Contenu>
+    </div>
+  );
+}
+
+function Mission({ classe, texte, children }: { classe: string; texte: string; children: ReactNode }) {
+  const t = useTranslations("jeux.Monde");
+  return (
+    <div className={css.mission}>
+      <p className={css.missionTexte} data-lire="">
+        <strong className={css.missionTitre}>{t("mission", { classe })}</strong>
+        <br />
+        {texte}
+      </p>
+      {children}
     </div>
   );
 }
