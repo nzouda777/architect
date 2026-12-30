@@ -81,8 +81,10 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 
 - `design` : sur PrfFiche et d'autres, un clic fait avant que la page soit prête se perd sans message. À régler une fois pour toutes.
 
+- `acces` : création du premier compte d'administration en production (rien ne le permet aujourd'hui), à faire et à documenter sans porte dérobée.
+
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.
 
 ## Suite
-Élève (en cours, ports 3150 et 54335), administration, puis phases 4 à 8.
+Élève (ports 3150 et 54335) et administration (ports 3160 et 54336) en cours, puis phases 4 à 8.
