@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, min, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, inArray, isNotNull, isNull, min, or, sql, type SQL } from "drizzle-orm";
 import type { Contenu, Rangee, Statut, Vue } from "@/ecrans/admin/Admin/vues";
 import { peutFaire, peutVoir } from "@/ecrans/admin/roles";
 import { ecrireDollars, PROVINCES_NOMS } from "@/ecrans/site/licence";
@@ -11,14 +11,14 @@ import type { Adulte } from "@/server/acces/identite";
 import { t, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
 import { momentLocal } from "@/server/temps-de-jeu";
-import { motifRecherche, nomAction, nomRole, nomsDe, rolesTries } from "./commun";
+import { motifRecherche, nomAction, nomRole, nomsDe, rolesTries, texte } from "./commun";
 import { chiffre, detailDe, ecrireListe as l, ecrireNombre, lireMesures, type Mesures } from "./mesures";
 
 // Les listes de l'administration. La base ne rend que ce que le rôle peut lire ; ici, on ne prépare que ce que l'écran montre.
 
 export const LIGNES = 50;
 /** Les listes qui ont leur recherche dans toute la base. */
-export const VUES_LISTES = ["users", "schools", "pay", "log"] as const satisfies readonly Vue[];
+export const VUES_LISTES = ["users", "schools", "games", "review", "chal", "pay", "log"] as const satisfies readonly Vue[];
 export type VueListe = (typeof VUES_LISTES)[number];
 type Page = { rangees: Rangee[]; suite: boolean };
 const midi = (jour: string) => new Date(`${jour}T17:00:00Z`);
@@ -92,6 +92,78 @@ async function paiements(tx: Tx, _qui: Adulte, q: string): Promise<Page> {
   }));
 }
 
+/** Une mesure rangée par modèle. Un modèle absent d'une nuit bien mesurée vaut zéro ; sans mesure, on ne dit rien. */
+async function modeles(tx: Tx, _qui: Adulte, q: string): Promise<Page> {
+  const m = t.gameTemplates;
+  const [trouves, mesures] = [await tx.select({ slug: m.slug, nom: m.name, matieres: m.subjectsLabel, etat: m.status }).from(m).where(contient([sql`${m.name}`, sql`${m.islandName}`, sql`${m.subjectsLabel}`], q)).orderBy(asc(m.archipelago), asc(m.position), asc(m.slug)).limit(LIGNES + 1), await lireMesures(tx)];
+  const mesure = mesures.lire("eleves_actifs_7j") !== null;
+  return page(trouves, (x) => {
+    const [crees, finies] = [mesures.lire("jeux_crees", x.slug) ?? (mesure ? 0 : null), mesures.lire("parties_terminees_pourcent", x.slug)];
+    const actif = x.etat === "actif";
+    return {
+      id: x.slug,
+      cellules: [{ texte: actif ? x.nom : l("modeleArrete", { nom: x.nom }) }, { texte: x.matieres }, { texte: crees === null ? "–" : ecrireNombre(crees) }, { texte: finies === null ? "–" : l("pourcent", { n: ecrireNombre(finies) }) }],
+      action: l(actif ? "desactiver" : "reactiver"),
+    };
+  });
+}
+
+/** Ce qui attend une décision : d'abord un contenu déjà publié que quelqu'un a signalé, puis les demandes, la plus ancienne en tête. */
+export const signale = (tx: Tx) =>
+  exists(tx.select({ n: sql`1` }).from(t.reports).where(and(eq(t.reports.status, "ouvert"), or(and(eq(t.reports.targetKind, "bibliotheque"), sql`${t.reports.targetId} = "library_items"."id"`), and(eq(t.reports.targetKind, "jeu"), sql`${t.reports.targetId} = "library_items"."game_id"`)))));
+async function contenus(tx: Tx, _qui: Adulte, q: string): Promise<Page> {
+  const [b, g, u] = [t.libraryItems, t.games, t.users];
+  const alerte = signale(tx);
+  const trouves = await tx
+    .select({ id: b.id, titre: g.title, auteur: u.name, signature: b.authorLabel, origine: g.origin, verifier: b.toCheck, etat: b.status, alerte: sql<boolean>`${alerte}` })
+    .from(b)
+    .innerJoin(g, eq(g.id, b.gameId))
+    .leftJoin(u, eq(u.id, b.sharedBy))
+    .where(and(or(eq(b.status, "en_attente"), and(eq(b.status, "publie"), alerte)), contient([sql`${g.title}`, sql`coalesce(${u.name}, '')`, sql`${b.authorLabel}`], q)))
+    .orderBy(sql`(${alerte}) desc`, asc(b.submittedAt), asc(b.id))
+    .limit(LIGNES + 1);
+  return page(trouves, (x) => ({
+    id: x.id,
+    cellules: [{ texte: x.titre }, { texte: x.auteur || x.signature }, { texte: l(`origines.${x.origine}`) }, x.alerte ? { texte: l("signale"), statut: "alerte" } : { texte: l(`aVerifier.${x.verifier ?? "tout"}`) }],
+    action: l("relire"),
+  }));
+}
+
+const ORDRE_TOURNOI = sql`case ${t.tournaments.status} when 'ouvert' then 0 when 'programme' then 1 when 'brouillon' then 2 else 3 end`;
+async function tournois(tx: Tx, _qui: Adulte, q: string): Promise<Page> {
+  const x = t.tournaments;
+  const trouves = await tx.select({ id: x.id, nom: x.name, etat: x.status, fin: x.endsAt }).from(x).where(and(isNull(x.classId), contient([sql`${x.name}`], q))).orderBy(ORDRE_TOURNOI, desc(x.endsAt), asc(x.id)).limit(LIGNES + 1);
+  const ids = trouves.map((y) => y.id);
+  if (!ids.length) return { rangees: [], suite: false };
+  const [g, e] = [t.leagues, t.tournamentEntries];
+  const ligues = await tx.select({ tournoi: g.tournamentId, annee: g.grade }).from(g).where(inArray(g.tournamentId, ids)).orderBy(asc(g.grade));
+  const scores = await tx
+    .select({ tournoi: g.tournamentId, etat: e.checkStatus, raison: e.checkReason, n: count() })
+    .from(e)
+    .innerJoin(g, eq(g.id, e.leagueId))
+    .where(and(inArray(g.tournamentId, ids), or(eq(e.checkStatus, "a_verifier"), and(eq(e.checkStatus, "ok"), eq(e.finalist, true)))))
+    .groupBy(g.tournamentId, e.checkStatus, e.checkReason);
+  const ici = maintenant();
+  return page(trouves, (y) => {
+    const siens = scores.filter((s) => s.tournoi === y.id);
+    const douteux = siens.filter((s) => s.etat === "a_verifier");
+    // Après la fin, chaque finaliste est vu par une personne avant qu'un titre soit donné.
+    const finalistes = y.etat === "termine" ? siens.filter((s) => s.etat === "ok").reduce((n, s) => n + s.n, 0) : 0;
+    const controle: Rangee["cellules"][number] = douteux.length
+      ? { texte: douteux.map((s) => l(s.raison ? `controle.${s.raison}` : "controle.a_verifier", { n: s.n })).join(", "), statut: "alerte" }
+      : finalistes
+        ? { texte: l("controle.finalistes", { n: finalistes }), statut: "attente" }
+        : y.etat === "programme" || y.etat === "brouillon"
+          ? { texte: l(`controle.${y.etat}`) }
+          : { texte: l("controle.rien"), statut: "bon" };
+    return {
+      id: y.id,
+      cellules: [{ texte: y.nom }, { texte: ligues.filter((z) => z.tournoi === y.id).map((z) => l("annee", { n: z.annee })).join(", ") || "–" }, { texte: jourMois(y.fin, ici) }, controle],
+      action: l(douteux.length || finalistes ? "verifier" : "ouvrir"),
+    };
+  });
+}
+
 /** Les codes d'actions dont le nom écrit contient ce texte : on cherche ce qu'on lit à l'écran. */
 const simple = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const actionsNommees = (q: string): string[] => Object.entries(messages.admin.operations).filter(([, nom]) => simple(nom).includes(simple(q))).map(([code]) => code);
@@ -109,15 +181,15 @@ async function journal(tx: Tx, _qui: Adulte, q: string): Promise<Page> {
   return page(trouvees, (x) => ({ id: x.id, cellules: [{ texte: `${jourCourt(x.le)}, ${heure(x.le)}` }, { texte: x.genre === "systeme" ? l("systeme") : (x.acteur && noms.get(x.acteur)) || l("efface") }, { texte: nomAction(x.action) }, { texte: x.motif ?? "–" }] }));
 }
 
-const RANGEES: Record<VueListe, (tx: Tx, qui: Adulte, q: string) => Promise<Page>> = { users: comptes, schools: ecoles, pay: paiements, log: journal };
+const RANGEES: Record<VueListe, (tx: Tx, qui: Adulte, q: string) => Promise<Page>> = { users: comptes, schools: ecoles, games: modeles, review: contenus, chal: tournois, pay: paiements, log: journal };
 export const lireRangees = (tx: Tx, qui: Adulte, vue: VueListe, q = ""): Promise<Page> => RANGEES[vue](tx, qui, q.trim());
 
-const ECRANS = { users: "AdminUsers", schools: "AdminEcoles", pay: "AdminPaiements", log: "AdminJournal" } as const;
+const ECRANS = { users: "AdminUsers", schools: "AdminEcoles", games: "AdminJeux", review: "AdminContenus", chal: "AdminTournois", pay: "AdminPaiements", log: "AdminJournal" } as const;
 export const peutLister = (qui: Adulte, vue: VueListe): boolean => peutVoir(qui.roles, ECRANS[vue]);
 /** « Chercher partout » : seulement dans les listes que ce rôle peut ouvrir. Le journal a sa propre recherche. */
 export async function chercherPartout(tx: Tx, qui: Adulte, q: string): Promise<Rangee[]> {
   const trouvees: Rangee[] = [];
-  for (const vue of ["users", "schools", "pay"] as const) {
+  for (const vue of ["users", "schools", "games", "review", "chal", "pay"] as const) {
     if (!peutLister(qui, vue)) continue;
     trouvees.push(...(await lireRangees(tx, qui, vue, q)).rangees.slice(0, 10).map((r) => ({ ...r, vue })));
   }
@@ -151,6 +223,33 @@ async function chiffres(tx: Tx, vue: VueListe, m: Mesures, a: ATraiter): Promise
       return [chiffre(m, "eleves", detailDe(m, "eleves_accord_pourcent", "accords")), chiffre(m, "enseignants", detailDe(m, "enseignants_actifs_7j", "actifsSemaine")), chiffre(m, "parents", detailDe(m, "familles_abonnees", "abonnes"))];
     case "schools":
       return [chiffre(m, "ecoles_abonnees", l("auQuebec", { n: ecrireNombre(m.lire("ecoles_abonnees", "QC") ?? 0) })), chiffre(m, "classes_ouvertes", detailDe(m, "eleves_par_classe", "parClasse")), chiffre(m, "licences_a_renouveler", l("trenteJours"))];
+    case "games": {
+      const g = t.gameTemplates;
+      const [n] = await tx.select({ actifs: sql<number>`(count(*) filter (where ${g.status} = 'actif'))::int`, arretes: sql<number>`(count(*) filter (where ${g.status} = 'desactive'))::int` }).from(g);
+      return [
+        { valeur: ecrireNombre(n?.actifs ?? 0), detail: n?.arretes ? l("arretes", { n: n.arretes }) : l("tousEnService") },
+        chiffre(m, "jeux_architect", detailDe(m, "jeux_architect_ajoutes_mois", "ajoutesMois")),
+        chiffre(m, "jeux_enseignants", detailDe(m, "jeux_enseignants_ia_pourcent", "faitsIA")),
+      ];
+    }
+    case "review": {
+      const [n] = await tx.select({ n: count() }).from(t.reports).where(and(eq(t.reports.status, "ouvert"), inArray(t.reports.targetKind, ["jeu", "bibliotheque"])));
+      const jours = a.relire?.depuis ? Math.floor((maintenant().getTime() - a.relire.depuis.getTime()) / 86_400_000) : 0;
+      return [
+        { valeur: ecrireNombre(a.relire?.nombre ?? 0), detail: a.relire?.depuis ? l("plusAncien", { n: Math.max(0, jours) }) : l("rienEnAttente") },
+        chiffre(m, "relecture_delai_jours", l("objectif"), (j) => l("jours", { n: j })),
+        { valeur: ecrireNombre(n?.n ?? 0), detail: l(n?.n ? "aLirePremier" : "aucunSignalement") },
+      ];
+    }
+    case "chal": {
+      const x = t.tournaments;
+      const [n] = await tx.select({ n: count(), finale: sql<Date | null>`min(coalesce(${x.finalAt}, ${x.endsAt}))`.mapWith(x.endsAt) }).from(x).where(and(isNull(x.classId), eq(x.status, "ouvert")));
+      return [
+        { valeur: ecrireNombre(n?.n ?? 0), detail: n?.finale ? l("finaleLe", { date: jourMois(n.finale, maintenant()) }) : l("aucunTournoi") },
+        chiffre(m, "tournois_participants", l("avecAccord")),
+        { valeur: ecrireNombre(a.scores?.nombre ?? 0), detail: l(a.scores?.nombre ? "avantFinale" : "rienAVerifier") },
+      ];
+    }
     case "pay":
       return [
         chiffre(m, "familles_abonnees", detailDe(m, "revenu_familles_cents", "parMois", ecrireDollars)),
@@ -173,7 +272,9 @@ async function chiffres(tx: Tx, vue: VueListe, m: Mesures, a: ATraiter): Promise
 export async function lireListe(tx: Tx, qui: Adulte, vue: VueListe) {
   const a = await lireATraiter(tx, qui);
   const { rangees, suite } = await lireRangees(tx, qui, vue);
-  return { vue, contenu: { chiffres: await chiffres(tx, vue, await lireMesures(tx), a), rangees }, suite, pastilles: pastilles(a) };
+  // Aucune colonne ne réserve encore un modèle à un niveau : la phrase de la maquette le promettrait.
+  const phrases = vue === "games" ? { titre: texte("Admin.vues.games.titre"), sousTitre: l("sousTitreJeux") } : undefined;
+  return { vue, phrases, contenu: { chiffres: await chiffres(tx, vue, await lireMesures(tx), a), rangees }, suite, pastilles: pastilles(a) };
 }
 
 /** Licences en service qui finissent dans les trente jours, sans la suivante déjà active. */

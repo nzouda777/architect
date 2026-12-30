@@ -144,6 +144,7 @@ export const garderJeu = definirAction({
     const classe = entree.classe && (await enseigne(tx, entree.classe, qui)) ? entree.classe : null;
     const [c] = classe ? await tx.select({ annee: t.classes.grade }).from(t.classes).where(eq(t.classes.id, classe)) : [];
     const jeu = await garder(tx, qui, { ...entree, annee: c?.annee ?? null });
+    if (!jeu) return { jeu: null, titre: entree.titre };
     return classe ? versPage(`${route("PrfDefi")}?jeu=${jeu}&classe=${classe}`) : { jeu, titre: entree.titre };
   },
 });

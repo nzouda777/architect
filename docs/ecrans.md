@@ -186,27 +186,27 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | Fait | Écran | Titre | Route | Accès |
 |---|---|---|---|---|
 | [x] | Admin | Vue d'ensemble, neuf sections | `/admin` | admin |
-| [ ] | AdminContenus | Contenus à valider | `/admin/contenus` | admin |
+| [x] | AdminContenus | Contenus à valider | `/admin/contenus` | admin |
 | [ ] | AdminIA | Moteur IA : propositions par type de jeu | `/admin/moteur-ia` | admin |
 | [ ] | AdminIAAjout | Moteur IA : déposer un cours | `/admin/moteur-ia/ajouter` | admin |
 | [ ] | AdminIATypes | Moteur IA : les douze types de jeux | `/admin/moteur-ia/types` | admin |
 | [ ] | AdminIAReglages | Moteur IA : réglages du modèle | `/admin/moteur-ia/reglages` | admin |
 | [x] | AdmFiche | Admin : fiche d’un utilisateur | `/admin/utilisateurs/[id]` | admin |
 | [x] | AdmEcole | Admin : fiche d’une école | `/admin/ecoles/[id]` | admin |
-| [ ] | AdmRelecture | Admin : relire un contenu | `/admin/contenus/[id]` | admin |
-| [ ] | AdmTournoi | Admin : créer un tournoi | `/admin/tournois/nouveau` | admin |
+| [x] | AdmRelecture | Admin : relire un contenu | `/admin/contenus/[id]` | admin |
+| [x] | AdmTournoi | Admin : créer un tournoi | `/admin/tournois/nouveau` | admin |
 | [ ] | AdmPaiement | Admin : détail d’un paiement | `/admin/paiements/[id]` | admin |
 | [ ] | AdmRembourse | Admin : remboursement confirmé | `/admin/paiements/[id]/rembourse` | admin |
-| [ ] | AdmModele | Admin : régler un modèle de jeu | `/admin/jeux/[id]` | admin |
-| [ ] | AdmSupport | Admin : support | `/admin/support` | admin |
-| [ ] | AdmAnnonces | Admin : annonces et bandeaux | `/admin/annonces` | admin |
+| [x] | AdmModele | Admin : régler un modèle de jeu | `/admin/jeux/[id]` | admin |
+| [x] | AdmSupport | Admin : support | `/admin/support` | admin |
+| [x] | AdmAnnonces | Admin : annonces et bandeaux | `/admin/annonces` | admin |
 | [x] | AdmEquipe | Admin : équipe et droits | `/admin/equipe` | admin |
 | [x] | AdmSecurite | Admin : tentatives de connexion | `/admin/journal/connexions` | admin |
 | [x] | AdmDomaines | Admin : domaines de courriel refusés | `/admin/journal/domaines` | admin |
 | [x] | AdminUsers | Admin : utilisateurs | `/admin/utilisateurs` | admin |
 | [x] | AdminEcoles | Admin : écoles | `/admin/ecoles` | admin |
-| [ ] | AdminJeux | Admin : jeux et modèles | `/admin/jeux` | admin |
-| [ ] | AdminTournois | Admin : tournois | `/admin/tournois` | admin |
+| [x] | AdminJeux | Admin : jeux et modèles | `/admin/jeux` | admin |
+| [x] | AdminTournois | Admin : tournois | `/admin/tournois` | admin |
 | [x] | AdminPaiements | Admin : abonnements et paiements | `/admin/paiements` | admin |
 | [x] | AdminJournal | Admin : sécurité et journal | `/admin/journal` | admin |
 

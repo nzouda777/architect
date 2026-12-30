@@ -1,9 +1,11 @@
 import "server-only";
-import { and, asc, between, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, between, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Accueil } from "@/ecrans/prof-a/PrfAccueil/PrfAccueil";
 import type { Blocs } from "@/ecrans/prof-a/PrfOrganiser/PrfOrganiser";
 import { ajouterJours, jourComplet, jourIso, jourNommeIso } from "@/i18n/dates-prof";
 import { t, type Tx } from "@/server/db";
+import { modeleActif } from "@/server/modeles";
+import { montrable } from "@/server/prof-b/biblio";
 import { avancements, blocages, courte, etatReel, travauxEnAttente, type MaClasse, type Qui } from "./commun";
 import { nombreSansAccord } from "./eleves";
 
@@ -28,10 +30,10 @@ export async function tableauPropose(tx: Tx, qui: Qui, classes: readonly MaClass
   if (s) return s.id;
   const ids = classes.map((c) => c.id);
   if (ids.length) {
-    const [a] = await tx.select({ id: t.assignments.id }).from(t.assignments).where(and(inArray(t.assignments.classId, ids), eq(t.assignments.status, "ouvert"), isNotNull(t.assignments.gameId), isNull(t.assignments.deletedAt))).orderBy(desc(t.assignments.opensAt)).limit(1);
+    const [a] = await tx.select({ id: t.assignments.id }).from(t.assignments).where(and(inArray(t.assignments.classId, ids), eq(t.assignments.status, "ouvert"), inArray(t.assignments.gameId, tx.select({ id: t.games.id }).from(t.games).where(modeleActif(tx))), isNull(t.assignments.deletedAt))).orderBy(desc(t.assignments.opensAt)).limit(1);
     if (a) return a.id;
   }
-  const [g] = await tx.select({ id: t.games.id }).from(t.games).where(and(eq(t.games.status, "pret"), isNull(t.games.deletedAt), sql`(${t.games.ownerId} = ${qui.userId} or ${t.games.ownerId} is null)`, sql`exists (select 1 from ${t.gameItems} i join ${t.gameVersions} v on v.id = i.game_version_id where v.game_id = ${t.games.id} and i.choices is not null)`)).orderBy(sql`${t.games.ownerId} is null`, desc(t.games.updatedAt)).limit(1);
+  const [g] = await tx.select({ id: t.games.id }).from(t.games).where(and(eq(t.games.status, "pret"), isNull(t.games.deletedAt), modeleActif(tx), sql`(${t.games.ownerId} = ${qui.userId} or ${t.games.ownerId} is null)`, sql`exists (select 1 from ${t.gameItems} i join ${t.gameVersions} v on v.id = i.game_version_id where v.game_id = ${t.games.id} and i.choices is not null)`)).orderBy(sql`${t.games.ownerId} is null`, desc(t.games.updatedAt)).limit(1);
   return g?.id ?? null;
 }
 
@@ -47,7 +49,7 @@ export async function accueil(tx: Tx, qui: Qui, classes: readonly MaClasse[], ma
     classes: blocs.classes ? classes.map((c) => ({ ...courte(c), eleves: c.eleves })) : undefined,
     planification: blocs.planification ? await planification(tx, ids, nom, maintenant) : undefined,
     nouveautes: blocs.nouveautes
-      ? await tx.select({ id: t.libraryItems.id, titre: t.games.title, auteur: t.libraryItems.authorLabel }).from(t.libraryItems).innerJoin(t.games, eq(t.games.id, t.libraryItems.gameId)).where(and(eq(t.libraryItems.status, "publie"), sql`${t.libraryItems.sharedBy} is distinct from ${qui.userId}`)).orderBy(desc(t.libraryItems.publishedAt)).limit(3)
+      ? await tx.select({ id: t.libraryItems.id, titre: t.games.title, auteur: t.libraryItems.authorLabel }).from(t.libraryItems).innerJoin(t.games, eq(t.games.id, t.libraryItems.gameId)).where(and(eq(t.libraryItems.status, "publie"), eq(t.games.status, "pret"), isNull(t.games.deletedAt), montrable(tx), sql`${t.libraryItems.sharedBy} is distinct from ${qui.userId}`)).orderBy(desc(t.libraryItems.publishedAt)).limit(3)
       : undefined,
     tableau: await tableauPropose(tx, qui, classes, maintenant),
   };

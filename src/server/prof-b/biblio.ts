@@ -6,6 +6,7 @@ import type { Biblio, BiblioVue, Filtre } from "@/ecrans/prof-b/PrfBiblio/PrfBib
 import type { PartageVue } from "@/ecrans/prof-b/PrfPartage/PrfPartage";
 import { messages } from "@/messages";
 import { t, type Tx } from "@/server/db";
+import { modeleActif } from "@/server/modeles";
 import { complet, type MaClasse, type Qui } from "@/server/prof-a/commun";
 import { motsCherches } from "./mots";
 
@@ -14,6 +15,9 @@ export const PAR_PAGE = 24;
 
 /** Une version relue par une personne. Sans elle, un jeu ne se montre à personne d'autre. */
 export const versionRelue = (tx: Tx) => exists(tx.select({ n: sql`1` }).from(t.gameVersions).where(and(eq(t.gameVersions.gameId, t.games.id), isNotNull(t.gameVersions.validatedAt))));
+
+/** Relu par une personne, et d'un modèle en service : le seul jeu qu'on propose. */
+export const montrable = (tx: Tx) => and(versionRelue(tx), modeleActif(tx));
 
 /** Ce qu'on cherche dans un jeu : titre, modèle, notion et matière. Mots entiers ou débuts de mots, sans accents. */
 export const jeuContient = (demandes: readonly (readonly string[])[], plus?: SQL): SQL | undefined => {
@@ -28,7 +32,7 @@ export async function chercherJeux(tx: Tx, f: Filtre & { depuis?: number }): Pro
     eq(b.status, "publie"),
     eq(t.games.status, "pret"),
     isNull(t.games.deletedAt),
-    versionRelue(tx),
+    montrable(tx),
     f.annee ? eq(t.games.grade, Number(f.annee)) : undefined,
     f.matiere ? eq(t.games.subject, f.matiere) : undefined,
     f.mots.trim() ? jeuContient(motsCherches(f.mots), sql`${complet(b.subjectLabel)}, ${complet(b.authorLabel)}`) : undefined,
@@ -77,7 +81,7 @@ export async function formulairePartage(tx: Tx, qui: Qui, voulu: string | undefi
     })
     .from(t.games)
     .leftJoin(b, eq(b.gameId, t.games.id))
-    .where(and(eq(t.games.ownerId, qui.userId), eq(t.games.status, "pret"), isNull(t.games.deletedAt), versionRelue(tx), or(isNull(b.id), inArray(b.status, [...REPART]))))
+    .where(and(eq(t.games.ownerId, qui.userId), eq(t.games.status, "pret"), isNull(t.games.deletedAt), montrable(tx), or(isNull(b.id), inArray(b.status, [...REPART]))))
     .orderBy(desc(t.games.updatedAt), asc(t.games.title))
     .limit(150);
   const jeu = jeux.find((j) => j.id === voulu) ?? jeux[0];
@@ -90,7 +94,7 @@ export async function formulairePartage(tx: Tx, qui: Qui, voulu: string | undefi
 }
 
 export async function partager(tx: Tx, qui: Qui, d: { jeu: string; but: string; signature: "nom" | "anonyme" }): Promise<"envoye" | "deja"> {
-  const [g] = await tx.select({ matiere: t.games.subject, annee: t.games.grade }).from(t.games).where(and(eq(t.games.id, d.jeu), eq(t.games.ownerId, qui.userId), eq(t.games.status, "pret"), versionRelue(tx)));
+  const [g] = await tx.select({ matiere: t.games.subject, annee: t.games.grade }).from(t.games).where(and(eq(t.games.id, d.jeu), eq(t.games.ownerId, qui.userId), eq(t.games.status, "pret"), montrable(tx)));
   if (!g) throw new Error("Jeu à partager introuvable");
   const b = t.libraryItems;
   const matiere = texte("commun.matiere", { m: g.matiere });

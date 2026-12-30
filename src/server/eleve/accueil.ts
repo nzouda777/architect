@@ -7,6 +7,7 @@ import { heureCourte, jourNomme, joursEntre } from "@/i18n/dates-prof";
 import { route } from "@/routes";
 import { t, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
+import { modelesActifs } from "@/server/modeles";
 import { etatReel } from "@/server/prof-a/commun";
 import { estFinDeSemaine, lireLimites, momentLocal, peutJouer, type DroitDeJouer } from "@/server/temps-de-jeu";
 import { lireClasses, lireEleve, mesDefis, texteEleve as texte, type Qui } from "./commun";
@@ -51,6 +52,8 @@ export async function lirePauseParent(tx: Tx, enfant: { id: string; prenom: stri
   return { decors: await lireDecors(tx, enfant.id), motif: { cle: "fini", minutes, retour: "demain" }, parent: { prenom: enfant.prenom, bilan: route("FamBilan", { id: enfant.id }), temps } };
 }
 
+/** Les modèles qui ont leur île. L'île du quiz s'appelle « phare ». */
+const ILES = ["mots", "calcul", "paires", "tri", "phrase", "quiz"] as const;
 export interface DonneesMonde {
   joueur: { prenom: string; niveau: number; briques: number };
   reel: ReelMonde;
@@ -58,6 +61,7 @@ export interface DonneesMonde {
 export async function lireMonde(tx: Tx, qui: Qui): Promise<DonneesMonde> {
   const ici = maintenant();
   const [eleve, briques, { classes, defi }] = [await lireEleve(tx, qui), await lireBriques(tx, qui.eleveId), await devoirOuvert(tx, qui, ici)];
+  const actifs = await modelesActifs(tx);
   const nom = (id: string) => classes.find((c) => c.id === id)?.nom ?? "";
   return {
     joueur: { prenom: eleve.prenom, niveau: eleve.niveau, briques: briques.solde },
@@ -66,6 +70,7 @@ export async function lireMonde(tx: Tx, qui: Qui): Promise<DonneesMonde> {
       avance: briques.avance,
       classe: classes[0]?.nom ?? null,
       mission: defi ? { classe: nom(defi.classe), texte: defi.dueAt ? texte("Monde.avant", { titre: defi.titre, quand: avant(defi.dueAt, ici) }) : defi.titre, lien: route("ElvDefi", { id: defi.id }) } : null,
+      fermees: ILES.filter((m) => !actifs.includes(m)).map((m) => (m === "quiz" ? "phare" : m)),
     },
   };
 }

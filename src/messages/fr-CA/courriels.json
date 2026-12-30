@@ -86,5 +86,21 @@
   "bilan": {
     "sujet": "Le bilan de la semaine est prêt",
     "corps": "Bonjour,\n\nUn progrès, une difficulté et une activité à faire ensemble : le bilan de la semaine vous attend dans votre espace.\n{adresse}\n\nVous recevez ce message le dimanche, si votre enfant a joué. Pour l'arrêter :\n{compte}"
+  },
+  "contenuPublie": {
+    "sujet": "Votre jeu est dans la bibliothèque",
+    "corps": "Bonjour,\n\nVotre jeu « {titre} » a été relu. Il est maintenant dans la bibliothèque :\n{adresse}\n\n{commentaire}"
+  },
+  "contenuCorrection": {
+    "sujet": "Un petit changement à faire dans votre jeu",
+    "corps": "Bonjour,\n\nVotre jeu « {titre} » a été relu. Il reste quelque chose à revoir avant de le publier :\n{commentaire}\n\nVous pouvez le corriger, puis le renvoyer ici :\n{adresse}"
+  },
+  "contenuRefuse": {
+    "sujet": "Votre jeu ne peut pas être publié",
+    "corps": "Bonjour,\n\nVotre jeu « {titre} » a été relu. Il n''entre pas dans la bibliothèque, pour cette raison :\n{commentaire}\n\nIl reste dans vos jeux. Vous pouvez le changer et le proposer de nouveau :\n{adresse}"
+  },
+  "reponseSupport": {
+    "sujet": "Réponse à votre demande",
+    "corps": "{texte}\n\nPour nous répondre, passez par la page Contact :\n{adresse}"
   }
 }

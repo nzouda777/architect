@@ -137,3 +137,8 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | Vue d'ensemble : « tout fonctionne » seulement si chaque service a un relevé de moins de vingt minutes | La maquette le dit toujours. Ce serait parfois faux | `bonjourBon` dans `admin.json` |
 | 2026-12-30 | La relecture ne reçoit pas le revenu mensuel. La case est retirée, pas masquée | Chacun voit seulement ce dont il a besoin | `src/server/admin/accueil.ts` |
 | 2026-12-30 | La recherche de l'équipe passe par une action, jamais par l'adresse | On y tape des noms et des courriels | `chercher` |
+| 2026-12-30 | Écran ajouté, sans maquette : AdmScores, `/admin/tournois/[id]`. Un refus se lève pendant le tournoi ; après la fin, la décision est définitive | Un score suspect attend une personne, et un titre peut déjà être donné | `src/ecrans/admin/AdmScores` |
+| 2026-12-30 | Relecture : une ligne fausse ou un point non coché empêche de publier. Commentaire obligatoire pour une correction ou un refus. Personne ne relit son propre partage | L'auteur sait toujours pourquoi. Le journal garde « Relecture », jamais le commentaire | `src/server/admin/contenus.ts` |
+| 2026-12-30 | AdmTournoi a une liste « Jeu », AdmAnnonces a la case « annonce commerciale » et la liste avec « Retirer », en plus des maquettes | La base exige un jeu, et une vente ne peut pas viser les élèves | Les deux écrans |
+| 2026-12-30 | Désactiver un modèle n'efface rien. Un défi déjà donné montre une pause à l'élève. Une partie au tableau commencée peut finir | Réactiver doit suffire | `src/server/modeles.ts` |
+| 2026-12-30 | Le support répond à l'adresse actuelle du compte, sinon à celle laissée sur le site | La personne a pu changer d'adresse | `src/server/admin/support.ts` |
