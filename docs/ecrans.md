@@ -112,11 +112,11 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 |---|---|---|---|---|
 | [x] | Classe | Ma classe | `/enseignant/classes/[id]` | enseignant |
 | [x] | Suivi | Suivi des élèves | `/enseignant/suivi` | enseignant |
-| [ ] | Ressource | Fiche modifiable | `/enseignant/ressources/[id]` | enseignant |
+| [x] | Ressource | Fiche modifiable | `/enseignant/ressources/[id]` | enseignant |
 | [ ] | StudioIA | Cours vers jeu, étape 1 : la leçon | `/enseignant/cours/nouveau#lecon` | enseignant |
 | [ ] | IAJeux | Étape 3 : les jeux proposés | `/enseignant/cours/nouveau#jeux` | enseignant |
 | [ ] | IARelecture | Étape 4 : la relecture | `/enseignant/cours/nouveau#relecture` | enseignant |
-| [ ] | Studio | Créer un jeu sans IA | `/enseignant/studio` | enseignant |
+| [x] | Studio | Créer un jeu sans IA | `/enseignant/studio` | enseignant |
 | [ ] | CoursIA | Mes cours et l’IA : propositions | `/enseignant/cours` | enseignant |
 | [ ] | CoursIAAjout | Mes cours et l’IA : déposer un cours | `/enseignant/cours/ajouter` | enseignant |
 | [x] | PrfAccueil | Enseignant : accueil | `/enseignant` | enseignant |
@@ -133,21 +133,21 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [x] | PrfDirectOk | Enseignant : réponse au tableau | `/enseignant/tableau/[id]#reponse` | enseignant |
 | [x] | PrfResultats | Enseignant : résultats d’un défi | `/enseignant/defis/[id]` | enseignant |
 | [x] | PrfCorrection | Enseignant : corriger un travail écrit | `/enseignant/travaux/[id]` | enseignant |
-| [ ] | PrfBiblio | Enseignant : bibliothèque partagée | `/enseignant/bibliotheque` | enseignant |
-| [ ] | PrfPartage | Enseignant : partager un jeu | `/enseignant/bibliotheque/partager` | enseignant |
+| [x] | PrfBiblio | Enseignant : bibliothèque partagée | `/enseignant/bibliotheque` | enseignant |
+| [x] | PrfPartage | Enseignant : partager un jeu | `/enseignant/bibliotheque/partager` | enseignant |
 | [ ] | PrfExport | Enseignant : exporter une fiche | `/enseignant/exporter/[id]` | enseignant |
 | [ ] | PrfExportOk | Enseignant : fichier prêt | `/enseignant/exporter/[id]/pret` | enseignant |
-| [ ] | PrfPlan | Enseignant : planification | `/enseignant/planification` | enseignant |
-| [ ] | PrfMateriel | Enseignant : matériel à imprimer | `/enseignant/materiel` | enseignant |
-| [ ] | PrfMessages | Enseignant : messages aux parents | `/enseignant/messages` | enseignant |
+| [x] | PrfPlan | Enseignant : planification | `/enseignant/planification` | enseignant |
+| [x] | PrfMateriel | Enseignant : matériel à imprimer | `/enseignant/materiel` | enseignant |
+| [x] | PrfMessages | Enseignant : messages aux parents | `/enseignant/messages` | enseignant |
 | [x] | PrfTournoi | Enseignant : tournoi de classe | `/enseignant/tournois/nouveau` | enseignant |
-| [ ] | PrfRecherche | Enseignant : recherche | `/enseignant/recherche` | enseignant |
-| [ ] | PrfCompte | Enseignant : mon compte | `/enseignant/compte` | enseignant |
+| [x] | PrfRecherche | Enseignant : recherche | `/enseignant/recherche` | enseignant |
+| [x] | PrfCompte | Enseignant : mon compte | `/enseignant/compte` | enseignant |
 | [ ] | PrfAbonnement | Enseignant : abonnement Pro | `/enseignant/abonnement` | enseignant |
 | [ ] | PrfCarte | Enseignant : changer de carte | `/enseignant/abonnement/carte` | enseignant |
 | [ ] | PrfArret | Enseignant : arrêter l’offre Pro | `/enseignant/abonnement/arreter` | enseignant |
 | [ ] | PrfArrete | Enseignant : offre Pro arrêtée | `/enseignant/abonnement/arreter/confirme` | enseignant |
-| [ ] | PrfLimite | Enseignant : limite de l’offre gratuite | `/enseignant/cours#limite` | enseignant |
+| [x] | PrfLimite | Enseignant : limite de l’offre gratuite | `/enseignant/cours#limite` | enseignant |
 
 ## Famille (8)
 
