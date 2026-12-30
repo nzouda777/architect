@@ -44,7 +44,9 @@ describe("rien de la maison, rien sans l'accord de partage", () => {
       const ana = s.eleves.find((e) => e.id === m.ana)!;
       expect(ana.notes).toEqual([46]);
       expect(ana.jeux).toHaveLength(1);
-      expect(JSON.stringify(s)).not.toContain("90");
+      // Sans les identifiants, tirés au hasard : l'un d'eux peut contenir « 90 ».
+      const propre = JSON.stringify(s).replace(/[0-9a-f]{8}-[0-9a-f-]{27}|notion-[0-9a-f]+/g, "");
+      expect(propre).not.toContain("90");
       const cleo = s.eleves.find((e) => e.id === m.cleo)!;
       expect(cleo).toMatchObject({ partage: false, jeux: [], notes: [null], activite: null });
       expect((await fiche(tx, q("anne"), m.ana, classes, new Date()))!.notions).toMatchObject([{ score: 46 }]);
@@ -69,6 +71,7 @@ describe("défis", () => {
     expect((await anne.action(donnerDefi, voulu({ rendre: jour(-2) }))).reponse).toMatchObject({ etat: "invalide", champs: { rendre: "erreurPasse" } });
     expect((await anne.action(donnerDefi, voulu({ ouvre: jour(6) }))).reponse).toMatchObject({ etat: "invalide", champs: { rendre: "erreurOrdre" } });
     expect((await anne.action(donnerDefi, voulu({ ouvre: "bientôt" }))).reponse).toMatchObject({ etat: "invalide", champs: { ouvre: "erreurOuvre" } });
+    expect((await anne.action(donnerDefi, voulu({ rendre: "bientôt" }))).reponse).toMatchObject({ etat: "invalide", champs: { rendre: "erreurRendre" } });
   });
   it("programme, ouvre à l'heure, prévient une seule fois, et garde les essais choisis", async () => {
     const r = await anne.action(donnerDefi, voulu());

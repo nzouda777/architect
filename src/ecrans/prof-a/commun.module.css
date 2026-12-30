@@ -19,6 +19,6 @@
 /* Ce qui s'imprime : caché à l'écran, seul sur la feuille. */
 .papier { display: none; }
 @media print {
-  .papier { display: block; color: #141B3D; }
+  .papier { display: block; color: #141B3D; font-family: var(--texte); }
   body:has(.papier) .imprimable { display: none; }
 }

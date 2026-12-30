@@ -78,7 +78,7 @@ export function PrfFiche({ prof, fiche: f }: { prof: Prof; fiche: Fiche }) {
         etroite={
           <>
             <Carte>
-              <form onSubmit={soumettre(envoyer)} className={commun.form}>
+              <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
                 <input type="hidden" name="eleve" value={f.id} />
                 <Titre niveau={2}>{t("notePrivee")}</Titre>
                 <ZoneTexte etiquette={t("visibleParVous", { genre: f.genre })} hauteur={90} name="note" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />

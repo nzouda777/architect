@@ -145,7 +145,7 @@ function Groupe({ classe, freine }: { classe: string; freine: NonNullable<SuiviV
             {t("leurDonner")}
           </Aller>
         ) : (
-          <form onSubmit={soumettre(envoyer)}>
+          <form method="post" noValidate onSubmit={soumettre(envoyer)}>
             <input type="hidden" name="classe" value={classe} />
             <input type="hidden" name="notion" value={freine.notion.slug} />
             <button type="submit" className={css.creer} disabled={enCours} aria-busy={enCours || undefined}>
@@ -210,7 +210,7 @@ function Panneau({ classe, eleve: e }: { classe: string; eleve: EleveSuivi }) {
       )}
       <div className={css.actions}>
         {e.partage && e.aTravailler ? (
-          <form onSubmit={soumettre(envoyer)} className={commun.form}>
+          <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
             <input type="hidden" name="classe" value={classe} />
             <input type="hidden" name="eleve" value={e.id} />
             <input type="hidden" name="notion" value={e.aTravailler.slug} />

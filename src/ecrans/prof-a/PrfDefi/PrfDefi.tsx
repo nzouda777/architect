@@ -52,7 +52,7 @@ export function PrfDefi({ prof, vue: v }: { prof: Prof; vue: DefiVue }) {
     <CoqueProf prof={prof} actif="PrfDefis">
       <EntetePage retour={<Lien href={route("PrfDefis")}>{c("retourLesDefis")}</Lien>} titre={v.defi ? t("modifier") : t("donner")} />
       {v.defi ? null : <ChoixClasse classes={v.classes} actuelle={v.classe.id} vers={(id) => `${route("PrfDefi")}?classe=${id}`} />}
-      <form onSubmit={soumettre(envoyer)} className={commun.form}>
+      <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
         <input type="hidden" name="classe" value={v.classe.id} />
         {v.defi ? <input type="hidden" name="defi" value={v.defi.id} /> : null}
         <input type="hidden" name="jeu" value={d.jeu} />
@@ -139,7 +139,7 @@ export function PrfDefi({ prof, vue: v }: { prof: Prof; vue: DefiVue }) {
               {jeu ? (
                 <>
                   <p className={css.apercu}>{jeu.titre}</p>
-                  <Texte taille={16}>{rendre ? t("resumeCourt", { minutes: jeu.minutes, quand: echeancePhrase(rendre, ouvre && ouvre > maintenant ? ouvre : maintenant) }) : t("sansDate")}</Texte>
+                  <Texte taille={16}>{rendre ? t("resumeCourt", { minutes: jeu.minutes, quand: echeancePhrase(rendre, ouvre && ouvre > maintenant ? ouvre : maintenant) }) : d.rendre.trim() ? "" : t("sansDate")}</Texte>
                   <BoutonLien variante="s" bloc href={route("PrfDirect", { id: jeu.id })}>
                     {t("essayer")}
                   </BoutonLien>
@@ -154,7 +154,7 @@ export function PrfDefi({ prof, vue: v }: { prof: Prof; vue: DefiVue }) {
         />
       </form>
       {v.defi ? (
-        <form onSubmit={soumettre(suppression.envoyer)}>
+        <form method="post" noValidate onSubmit={soumettre(suppression.envoyer)}>
           <input type="hidden" name="defi" value={v.defi.id} />
           <Bouton type="submit" variante="r" enCours={suppression.enCours}>
             {t("supprimer")}

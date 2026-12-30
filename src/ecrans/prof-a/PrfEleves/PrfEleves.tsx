@@ -67,7 +67,7 @@ export function PrfEleves({ prof, classe, accords, liste = "" }: { prof: Prof; c
                   ))}
                 </Tableau>
                 {lu.some((l) => l.etat === "doublon") ? <Texte taille={16}>{t("doublonAide")}</Texte> : null}
-                <form onSubmit={soumettre(ajout.envoyer)} className={commun.form}>
+                <form method="post" noValidate onSubmit={soumettre(ajout.envoyer)} className={commun.form}>
                   <input type="hidden" name="classe" value={classe.id} />
                   <input type="hidden" name="eleves" value={JSON.stringify(prets.map((l) => ({ prenom: l.prenom, initiale: l.initiale, annee: l.annee })))} />
                   <Bouton type="submit" variante="y" grand enCours={ajout.enCours} disabled={prets.length === 0}>
@@ -82,7 +82,7 @@ export function PrfEleves({ prof, classe, accords, liste = "" }: { prof: Prof; c
             ) : (
               <Carte>
                 <ChoixSegmente etiquette={t("methode")} options={METHODES.map((valeur) => ({ valeur, texte: t(valeur) }))} valeur={methode} onChange={setMethode} />
-                <form
+                <form method="post" noValidate
                   onSubmit={soumettre((d) => {
                     setCorrige(false);
                     lecture.envoyer(d);
@@ -185,7 +185,7 @@ function AccordsParents({ classe, accords: a }: { classe: { id: string; nom: str
       ) : null}
       {a.lignes.length ? (
         <>
-          <form onSubmit={soumettre(relance.envoyer)} className={commun.form}>
+          <form method="post" noValidate onSubmit={soumettre(relance.envoyer)} className={commun.form}>
             <input type="hidden" name="classe" value={classe.id} />
             <Bouton type="submit" enCours={relance.enCours} disabled={a.relancables === 0}>
               {t("relancer", { n: a.relancables })}
@@ -198,7 +198,7 @@ function AccordsParents({ classe, accords: a }: { classe: { id: string; nom: str
             <Souci>{message(relance.reponse)}</Souci>
           </form>
           {demander ? (
-            <form onSubmit={soumettre(papier.envoyer)} className={commun.form}>
+            <form method="post" noValidate onSubmit={soumettre(papier.envoyer)} className={commun.form}>
               <input type="hidden" name="classe" value={classe.id} />
               <Note ton="attente">{t("imprimerAvis")}</Note>
               <Bouton type="submit" variante="s" enCours={papier.enCours}>
@@ -230,7 +230,7 @@ function DemandeCourriel({ classe, eleve }: { classe: string; eleve: Attente }) 
       </Note>
     );
   return (
-    <form onSubmit={soumettre(envoyer)} className={css.demande}>
+    <form method="post" noValidate onSubmit={soumettre(envoyer)} className={css.demande}>
       <input type="hidden" name="classe" value={classe} />
       <input type="hidden" name="eleve" value={eleve.id} />
       <Champ etiquette={t("courriel")} type="email" name="courriel" autoComplete="off" maxLength={254} required autoFocus erreur={erreur} />

@@ -24,7 +24,7 @@ export function PrfOrganiser({ prof, depart }: { prof: Prof; depart: Blocs }) {
   return (
     <CoqueProf prof={prof} actif="PrfAccueil">
       <EntetePage retour={<Lien href={route("PrfAccueil")}>{c("retourLAccueil")}</Lien>} titre={t("titre")} sousTitre={t("sousTitre")} />
-      <form onSubmit={soumettre(envoyer)} className={css.etroit}>
+      <form method="post" noValidate onSubmit={soumettre(envoyer)} className={css.etroit}>
         <Carte ecart={4}>
           {BLOCS.map((b) => (
             <Interrupteur key={b} nom={b} titre={t(b)} detail={t(`${b}Detail`)} actif={blocs[b]} onChange={(oui) => setBlocs({ ...blocs, [b]: oui })} />

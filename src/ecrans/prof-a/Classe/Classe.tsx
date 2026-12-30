@@ -77,7 +77,7 @@ export function Classe({ prof, classes = [], classe: c }: { prof: Prof; classes?
   return (
     <CoqueProf prof={prof} actif="Classe" className={css.coque} classeContenu={css.contenu}>
       <div className={css.outils}>
-        <form role="search" onSubmit={chercher} className={css.formulaire}>
+        <form method="post" role="search" onSubmit={chercher} className={css.formulaire}>
           <label className={css.recherche}>
             <Icone nom="loupe" couleur="#2340C8" className={css.loupe} />
             <input type="search" name="q" maxLength={100} autoComplete="off" aria-label={t("rechercher")} placeholder={t("chercher")} className={css.saisie} />
@@ -234,7 +234,7 @@ function Blocage({ classe, blocage: b, titre }: { classe: string; blocage: NonNu
           <strong>{titre}</strong> {pret ? t("jeuPret", { n: b.eleves }) : t("sansJeu")}
         </Texte>
         {pret ? (
-          <form onSubmit={soumettre(envoyer)}>
+          <form method="post" noValidate onSubmit={soumettre(envoyer)}>
             <input type="hidden" name="classe" value={classe} />
             <input type="hidden" name="notion" value={b.notion.slug} />
             <button type="submit" className={css.envoyer} disabled={enCours} aria-busy={enCours || undefined}>

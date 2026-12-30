@@ -214,9 +214,16 @@ export const donnerAdapte = definirAction({
   operation: async ({ tx, qui, entree }) => adapter(tx, qui, await laClasse(tx, entree.classe), entree.notion, entree.eleve ?? null, maintenant()),
 });
 
-const dateTapee = (erreur: string, h: number) =>
-  z.string().max(60).transform((v, ctx) => {
+const dateOuVide = (erreur: string, h: number) =>
+  z.string().max(60, erreur).transform((v, ctx) => {
+    if (!v.trim()) return null;
     const d = lireDate(v, maintenant(), { h });
+    if (d) return d;
+    ctx.addIssue({ code: "custom", message: erreur });
+    return z.NEVER;
+  });
+const dateTapee = (erreur: string, h: number) =>
+  dateOuVide(erreur, h).transform((d, ctx) => {
     if (d) return d;
     ctx.addIssue({ code: "custom", message: erreur });
     return z.NEVER;
@@ -236,7 +243,7 @@ export const donnerDefi = definirAction({
       groupe: ouVide,
       eleves: liste(uuid, 200),
       ouvre: dateTapee("erreurOuvre", 8),
-      rendre: z.union([z.literal("").transform(() => null), dateTapee("erreurRendre", 16)]),
+      rendre: dateOuVide("erreurRendre", 16),
       troisEssais: oui,
       lecon: ouVide,
       rappel: oui,

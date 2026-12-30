@@ -123,7 +123,7 @@ export function PrfResultats({ prof, resultats: r }: { prof: Prof; resultats: Re
               </BoutonLien>
             ) : null}
             {r.retard > 0 ? (
-              <form onSubmit={soumettre(envoyer)} className={commun.form}>
+              <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
                 <input type="hidden" name="defi" value={r.id} />
                 <Bouton type="submit" variante="s" bloc enCours={enCours} disabled={donnees !== null}>
                   {r.retard === 1 ? t("relancerUn") : t("relancer", { n: r.retard })}

@@ -38,7 +38,7 @@ export function PrfNouvelle({ prof, depart = { nom: "", annee: "" } }: { prof: P
   return (
     <CoqueProf prof={prof} actif="Classe">
       <EntetePage retour={<Lien href={prof.classe ? route("Classe", { id: prof.classe }) : route("PrfAccueil")}>{t("retour")}</Lien>} titre={t("titre")} />
-      <form onSubmit={soumettre(envoyer)} className={css.etroit}>
+      <form method="post" noValidate onSubmit={soumettre(envoyer)} className={css.etroit}>
         <Carte marge={28}>
           <Champ etiquette={t("nom")} name="nom" autoComplete="off" maxLength={60} required value={nom} onChange={(e) => setNom(e.target.value)} erreur={champs.nom ? t("erreurNom") : undefined} />
           <Titre niveau={3}>{t("annee")}</Titre>

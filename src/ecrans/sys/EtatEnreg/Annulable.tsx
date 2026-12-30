@@ -29,7 +29,7 @@ export function Annulable({ defi, titre }: { defi?: string; titre: string }) {
       <div role="status" className={css.message} onMouseEnter={() => setRetenu(true)} onMouseLeave={() => setRetenu(false)} onFocus={() => setRetenu(true)} onBlur={() => setRetenu(false)}>
         <strong>{t(fini ? "remis" : "supprime", { titre })}</strong>
         {fini ? null : (
-          <form onSubmit={soumettre(envoyer)}>
+          <form method="post" noValidate onSubmit={soumettre(envoyer)}>
             <input type="hidden" name="defi" value={defi ?? ""} />
             <Bouton type="submit" variante="y" enCours={enCours}>
               {t("annuler")}

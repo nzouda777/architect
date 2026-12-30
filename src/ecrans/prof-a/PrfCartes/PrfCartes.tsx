@@ -70,7 +70,7 @@ export function PrfCartes({ prof, vue: v }: { prof: Prof; vue: CartesVue }) {
             {libelle}
           </Bouton>
         ) : (
-          <form onSubmit={soumettre(envoyer)} className={commun.form}>
+          <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
             {champs}
             <Bouton type="submit" enCours={enCours} disabled={!possible}>
               {libelle}
@@ -93,7 +93,7 @@ export function PrfCartes({ prof, vue: v }: { prof: Prof; vue: CartesVue }) {
           {t("neuves")}
         </Note>
       ) : confirmer ? (
-        <form onSubmit={soumettre(envoyer)}>
+        <form method="post" noValidate onSubmit={soumettre(envoyer)}>
           {champs}
           <Note ton="attente" annonce>
             {t("remplace", { n: v.dejaImprimees })}

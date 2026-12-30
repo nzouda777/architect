@@ -53,7 +53,7 @@ export function PrfCorrection({ prof, travail: w }: { prof: Prof; travail: Trava
         }
         etroite={
           <Carte>
-            <form onSubmit={soumettre(envoyer)} className={commun.form}>
+            <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
               <input type="hidden" name="travail" value={w.id} />
               <input type="hidden" name="idees" value={idees} />
               <input type="hidden" name="phrases" value={phrases} />

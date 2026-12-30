@@ -44,7 +44,7 @@ export function PrfTournoi({ prof, vue: v }: { prof: Prof; vue: TournoiVue }) {
       <Colonnes
         large={
           <Carte>
-            <form onSubmit={soumettre(envoyer)} className={commun.form}>
+            <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
               <input type="hidden" name="classe" value={v.classe.id} />
               <input type="hidden" name="affichage" value={affichage} />
               {v.jeux.length ? (
