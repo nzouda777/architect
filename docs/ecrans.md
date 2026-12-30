@@ -113,12 +113,12 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [x] | Classe | Ma classe | `/enseignant/classes/[id]` | enseignant |
 | [x] | Suivi | Suivi des élèves | `/enseignant/suivi` | enseignant |
 | [x] | Ressource | Fiche modifiable | `/enseignant/ressources/[id]` | enseignant |
-| [ ] | StudioIA | Cours vers jeu, étape 1 : la leçon | `/enseignant/cours/nouveau#lecon` | enseignant |
-| [ ] | IAJeux | Étape 3 : les jeux proposés | `/enseignant/cours/nouveau#jeux` | enseignant |
-| [ ] | IARelecture | Étape 4 : la relecture | `/enseignant/cours/nouveau#relecture` | enseignant |
+| [x] | StudioIA | Cours vers jeu, étape 1 : la leçon | `/enseignant/cours/nouveau#lecon` | enseignant |
+| [x] | IAJeux | Étape 3 : les jeux proposés | `/enseignant/cours/nouveau#jeux` | enseignant |
+| [x] | IARelecture | Étape 4 : la relecture | `/enseignant/cours/nouveau#relecture` | enseignant |
 | [x] | Studio | Créer un jeu sans IA | `/enseignant/studio` | enseignant |
-| [ ] | CoursIA | Mes cours et l’IA : propositions | `/enseignant/cours` | enseignant |
-| [ ] | CoursIAAjout | Mes cours et l’IA : déposer un cours | `/enseignant/cours/ajouter` | enseignant |
+| [x] | CoursIA | Mes cours et l’IA : propositions | `/enseignant/cours` | enseignant |
+| [x] | CoursIAAjout | Mes cours et l’IA : déposer un cours | `/enseignant/cours/ajouter` | enseignant |
 | [x] | PrfAccueil | Enseignant : accueil | `/enseignant` | enseignant |
 | [x] | PrfOrganiser | Enseignant : organiser son accueil | `/enseignant/organiser` | enseignant |
 | [x] | PrfVide | Enseignant : première visite | `/enseignant#premiere-visite` | enseignant |
@@ -187,10 +187,10 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 |---|---|---|---|---|
 | [x] | Admin | Vue d'ensemble, neuf sections | `/admin` | admin |
 | [x] | AdminContenus | Contenus à valider | `/admin/contenus` | admin |
-| [ ] | AdminIA | Moteur IA : propositions par type de jeu | `/admin/moteur-ia` | admin |
-| [ ] | AdminIAAjout | Moteur IA : déposer un cours | `/admin/moteur-ia/ajouter` | admin |
-| [ ] | AdminIATypes | Moteur IA : les douze types de jeux | `/admin/moteur-ia/types` | admin |
-| [ ] | AdminIAReglages | Moteur IA : réglages du modèle | `/admin/moteur-ia/reglages` | admin |
+| [x] | AdminIA | Moteur IA : propositions par type de jeu | `/admin/moteur-ia` | admin |
+| [x] | AdminIAAjout | Moteur IA : déposer un cours | `/admin/moteur-ia/ajouter` | admin |
+| [x] | AdminIATypes | Moteur IA : les douze types de jeux | `/admin/moteur-ia/types` | admin |
+| [x] | AdminIAReglages | Moteur IA : réglages du modèle | `/admin/moteur-ia/reglages` | admin |
 | [x] | AdmFiche | Admin : fiche d’un utilisateur | `/admin/utilisateurs/[id]` | admin |
 | [x] | AdmEcole | Admin : fiche d’une école | `/admin/ecoles/[id]` | admin |
 | [x] | AdmRelecture | Admin : relire un contenu | `/admin/contenus/[id]` | admin |
