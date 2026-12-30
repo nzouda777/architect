@@ -54,4 +54,8 @@ export const cas: CasDuLot = {
   "admin.envoyerLienConnexion": { valide: (m) => ({ compte: m.parentAna, motif }), autre: () => ({ compte: uuidV7(), motif }) },
   "admin.ouvrirDossier": { valide: (m) => ({ compte: m.parentAna, enfant: m.ana, motif }), autre: (m) => ({ compte: m.parentAna, enfant: uuidV7(), motif }) },
   "admin.AdmPaiement": { valide: async () => ({ id: (await ecole()).facture }), autre: () => ({ id: uuidV7() }) },
+  "admin.AdmEcole": { valide: (m) => ({ id: m.ecole }), autre: () => ({ id: uuidV7() }) },
+  "admin.envoyerFacture": { valide: async () => ({ ecole: (await ecole()).ecole }), autre: () => ({ ecole: uuidV7() }) },
+  "admin.prolongerLicence": { valide: async () => ({ ecole: (await ecole()).ecole, motif }), autre: () => ({ ecole: uuidV7(), motif }) },
+  "admin.noterAppel": { valide: (m) => ({ ecole: m.ecole, resume: "Rappeler en janvier." }), autre: () => ({ ecole: uuidV7(), resume: "Rappeler en janvier." }) },
 };

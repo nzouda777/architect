@@ -3,6 +3,8 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { ROLES, ROLES_PAR_GESTE } from "@/ecrans/admin/roles";
+import { dateLongue } from "@/i18n/echeance";
+import { route } from "@/routes";
 import { definirAction } from "@/server/acces/cadre";
 import { creerLien } from "@/server/acces/auth";
 import { CHEMINS } from "@/server/acces/chemins";
@@ -10,6 +12,7 @@ import { adressePage, ecrire } from "@/server/acces/courriels";
 import { reinitialiserDouble } from "@/server/acces/double";
 import { existe } from "@/server/admin/commun";
 import { aUnParent, estEnfantDe, lireDossier } from "@/server/admin/comptes";
+import { adresseEcole, factureAPayer, noter, prolonger } from "@/server/admin/ecoles";
 import { annulerInvitation, changerRoles, estCollegue, estInvitationEquipe, inviter } from "@/server/admin/equipe";
 import { avecDossier, t, uuidV7 } from "@/server/db";
 import { masquerCourriel, verifierCourriel } from "@/server/securite/courriel";
@@ -123,4 +126,50 @@ export const ouvrirDossier = definirAction({
     const dossier = await avecDossier({ userId: qui.userId, eleveId: entree.enfant, motif: entree.motif }, (d) => lireDossier(d, entree.enfant));
     return dossier ? { etat: "ouvert" as const, dossier } : { etat: "absent" as const };
   },
+});
+
+// ---------------------------------------------------------------- AdmEcole
+
+const ligneEcole = { champ: "ecole", droit: existe.ecole };
+/** Le lien de la facture part à l'école : elle l'ouvre avec le compte de sa direction. */
+export const envoyerFacture = definirAction({
+  nom: "admin.envoyerFacture",
+  acces: { genre: "equipe", roles: ROLES_PAR_GESTE.envoyerFacture },
+  ligne: ligneEcole,
+  entree: z.object({ ecole: z.uuid() }),
+  limite: sensible,
+  operation: async ({ tx, entree, ensuite }) => {
+    const facture = await factureAPayer(tx, entree.ecole);
+    if (!facture) return { etat: "sans_facture" as const };
+    const { nom, courriel } = await adresseEcole(tx, entree.ecole);
+    if (!courriel) return { etat: "sans_adresse" as const };
+    ensuite(async () => void (await ecrire("factureEcole", courriel, { ecole: nom, numero: facture.numero, adresse: adressePage(route("EcoFacture", { numero: facture.numero })) })));
+    return { etat: "envoyee" as const, courriel: masquerCourriel(courriel), numero: facture.numero };
+  },
+  journal: ({ entree }, r) => (r.etat === "envoyee" ? { action: "facture_envoyee", cible: { genre: "ecole", id: entree.ecole }, apres: { numero: r.numero } } : null),
+});
+
+export const prolongerLicence = definirAction({
+  nom: "admin.prolongerLicence",
+  acces: { genre: "equipe", roles: ROLES_PAR_GESTE.prolonger, recente: true },
+  ligne: ligneEcole,
+  entree: z.object({ ecole: z.uuid(), motif }),
+  limite: sensible,
+  operation: async ({ tx, qui, entree }) => {
+    const r = await prolonger(tx, qui.userId, entree.ecole, entree.motif);
+    return r.etat === "prolongee" ? { ...r, date: dateLongue(r.apres) } : r;
+  },
+  journal: ({ entree }, r) => (r.etat === "prolongee" ? { action: "licence_prolongee", motif: entree.motif, cible: { genre: "ecole", id: entree.ecole }, avant: { fin: r.avant }, apres: { fin: r.apres } } : null),
+});
+
+export const noterAppel = definirAction({
+  nom: "admin.noterAppel",
+  acces: { genre: "equipe", roles: ROLES_PAR_GESTE.noterAppel },
+  ligne: ligneEcole,
+  entree: z.object({ ecole: z.uuid(), resume: z.string().trim().min(3).max(1000) }),
+  operation: async ({ tx, qui, entree }) => {
+    await noter(tx, qui.userId, entree.ecole, "appel", entree.resume);
+    return { etat: "note" as const };
+  },
+  journal: ({ entree }) => ({ action: "appel_note", cible: { genre: "ecole", id: entree.ecole } }),
 });

@@ -524,5 +524,54 @@
       "panne": "Panne du service"
     },
     "prevenu": "L'accès s'arrête aussitôt pour un remboursement total. Le parent est prévenu."
+  },
+  "AdmEcole": {
+    "ongletTitre": "Fiche d'une école",
+    "retour": "Retour : les écoles",
+    "resume": "{province}, licence de {places, plural, one {# élève} other {# élèves}}",
+    "sansLicence": "{province}, sans licence active",
+    "enseignants": "Enseignants actifs",
+    "actifsSur": "{actifs} sur {total}",
+    "fin": "Fin de licence",
+    "finie": "Terminée",
+    "aucune": "Aucune",
+    "renouvellement": "Renouvellement",
+    "aucun": "Aucun",
+    "suivi": "Suivi",
+    "rien": "Aucun suivi pour cette école.",
+    "soumission": "Soumission envoyée",
+    "facture": "Facture {numero}",
+    "payerAvant": "À payer avant le {date}",
+    "payee": "Payée le {date}",
+    "signee": "Signée en {date}",
+    "genres": {
+      "appel": "Appel",
+      "evaluation_vie_privee": "Évaluation de la vie privée",
+      "prolongation": "Licence prolongée",
+      "note": "Note"
+    },
+    "jusquau": "Jusqu'au {date}.",
+    "etats": {
+      "fait": "Fait",
+      "attente": "En attente",
+      "refuse": "Refusée",
+      "rembourse": "Remboursée"
+    },
+    "actions": "Actions",
+    "envoyer": "Envoyer la facture",
+    "envoyerDetail": "L'école reçoit un lien vers sa facture.",
+    "envoyee": "Facture envoyée à {courriel}.",
+    "sansFacture": "Aucune facture à payer.",
+    "sansAdresse": "Cette école n'a pas d'adresse de courriel.",
+    "prolonger": "Prolonger de 30 jours",
+    "prolongerDetail": "La licence dure trente jours de plus, sans frais. La facture du renouvellement ne change pas.",
+    "prolongee": "Licence prolongée jusqu'au {date}.",
+    "sansLicenceActive": "Cette école n'a pas de licence à prolonger.",
+    "appel": "Noter un appel",
+    "resumeAppel": "Résumé de l'appel",
+    "resumeFaux": "Écrivez un court résumé.",
+    "sansEleve": "N'écrivez aucun nom d'élève.",
+    "enregistrer": "Enregistrer",
+    "note": "Appel noté."
   }
 }

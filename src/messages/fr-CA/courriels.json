@@ -75,6 +75,10 @@
     "sujet": "{ecole} vous invite sur Architect",
     "corps": "Bonjour,\n\n{ecole} vous invite à rejoindre Architect{role, select, direction {, avec la vue de direction} other {}}. Votre compte est inclus dans la licence de l'école.\n\nOuvrez l'invitation :\n{adresse}\n\nElle est valable {jours} jours, pour cette adresse seulement. Vous ne connaissez pas cette école ? Ignorez ce message."
   },
+  "factureEcole": {
+    "sujet": "Votre facture Architect est prête",
+    "corps": "Bonjour,\n\nLa facture {numero} de {ecole} est prête. Connectez-vous avec le compte de la direction pour la lire et la télécharger :\n{adresse}"
+  },
   "invitationEquipe": {
     "sujet": "On vous invite dans l'équipe Architect",
     "corps": "Bonjour,\n\nUne personne de l'équipe Architect vous invite à la rejoindre.\n\nOuvrez l'invitation :\n{adresse}\n\nElle est valable {jours} jours, pour cette adresse seulement. Vous installerez ensuite la double vérification, obligatoire pour toute l'équipe.\n\nVous n'attendiez rien ? Ignorez ce message."
