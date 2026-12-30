@@ -75,6 +75,10 @@
     "sujet": "{ecole} vous invite sur Architect",
     "corps": "Bonjour,\n\n{ecole} vous invite à rejoindre Architect{role, select, direction {, avec la vue de direction} other {}}. Votre compte est inclus dans la licence de l'école.\n\nOuvrez l'invitation :\n{adresse}\n\nElle est valable {jours} jours, pour cette adresse seulement. Vous ne connaissez pas cette école ? Ignorez ce message."
   },
+  "invitationEquipe": {
+    "sujet": "On vous invite dans l'équipe Architect",
+    "corps": "Bonjour,\n\nUne personne de l'équipe Architect vous invite à la rejoindre.\n\nOuvrez l'invitation :\n{adresse}\n\nElle est valable {jours} jours, pour cette adresse seulement. Vous installerez ensuite la double vérification, obligatoire pour toute l'équipe.\n\nVous n'attendiez rien ? Ignorez ce message."
+  },
   "bilan": {
     "sujet": "Le bilan de la semaine est prêt",
     "corps": "Bonjour,\n\nUn progrès, une difficulté et une activité à faire ensemble : le bilan de la semaine vous attend dans votre espace.\n{adresse}\n\nVous recevez ce message le dimanche, si votre enfant a joué. Pour l'arrêter :\n{compte}"

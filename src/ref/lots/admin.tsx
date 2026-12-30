@@ -42,4 +42,20 @@ export const admin: Registre = {
       </Textes>
     );
   },
+  AdmEquipe: async () => {
+    const [{ AdmEquipe }, f] = await Promise.all([import("@/ecrans/admin/AdmEquipe/AdmEquipe"), import("@/fixtures/AdmEquipe")]);
+    return (
+      <Textes lots={["admin", "cpt"]}>
+        <AdmEquipe {...f.AdmEquipe} />
+      </Textes>
+    );
+  },
+  AdmFiche: async () => {
+    const [{ AdmFiche }, f] = await Promise.all([import("@/ecrans/admin/AdmFiche/AdmFiche"), import("@/fixtures/AdmFiche")]);
+    return (
+      <Textes lots={["admin", "cpt"]}>
+        <AdmFiche {...f.AdmFiche} />
+      </Textes>
+    );
+  },
 };

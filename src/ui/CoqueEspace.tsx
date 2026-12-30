@@ -26,7 +26,8 @@ type Espace =
   /** Sans `enfant`, les trois entrées qui parlent de l'enfant sont retirées. */
   | { espace: "famille"; actif?: EntreeFamille; enfant?: { id: string; prenom: string } }
   | { espace: "ecole"; actif?: EntreeEcole }
-  | { espace: "administration"; actif?: EntreeAdministration };
+  /** `visibles` : entrées permises à ce rôle. Sans elle, tout le menu. */
+  | { espace: "administration"; actif?: EntreeAdministration; visibles?: readonly EntreeAdministration[] };
 
 type Entree = { cle: string; href: string; icone: NomIcone; texte: string };
 
@@ -69,8 +70,9 @@ function useEntrees(p: Espace): Entree[] {
         { cle: "EcoLicence", href: route("EcoLicence"), icone: "carteBancaire", texte: t("licence") },
         { cle: "EcoDonnees", href: route("EcoDonnees"), icone: "bouclier", texte: t("renseignements") },
       ];
-    case "administration":
-      return [
+    case "administration": {
+      const { visibles } = p;
+      const tout: (Entree & { cle: EntreeAdministration })[] = [
         { cle: "Admin", href: route("Admin"), icone: "maison", texte: t("vueEnsemble") },
         { cle: "AdminUsers", href: route("AdminUsers"), icone: "groupe", texte: t("utilisateurs") },
         { cle: "AdminEcoles", href: route("AdminEcoles"), icone: "ecole", texte: t("ecoles") },
@@ -84,6 +86,8 @@ function useEntrees(p: Espace): Entree[] {
         { cle: "AdmEquipe", href: route("AdmEquipe"), icone: "engrenage", texte: t("equipe") },
         { cle: "AdminJournal", href: route("AdminJournal"), icone: "bouclier", texte: t("journal") },
       ];
+      return visibles ? tout.filter((e) => visibles.includes(e.cle)) : tout;
+    }
   }
 }
 

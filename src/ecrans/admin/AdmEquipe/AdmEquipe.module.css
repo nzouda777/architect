@@ -1,0 +1,2 @@
+/* La maquette donne 680 px à ce tableau. */
+.tableau table { min-width: 680px; }
