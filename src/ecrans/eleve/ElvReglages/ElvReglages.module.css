@@ -1,0 +1,5 @@
+.moitie { flex: 1 1 360px; min-width: 0; }
+
+@media (max-width: 440px) {
+  .moitie { flex-basis: 100%; }
+}

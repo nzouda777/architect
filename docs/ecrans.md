@@ -72,7 +72,7 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 
 | Fait | Écran | Titre | Route | Accès |
 |---|---|---|---|---|
-| [ ] | Monde | L'archipel des jeux, jouable | `/eleve` | eleve |
+| [x] | Monde | L'archipel des jeux, jouable | `/eleve` | eleve |
 | [ ] | JeuMots | La forêt des mots | `/eleve/jeux/foret-des-mots` | eleve |
 | [ ] | JeuPhare | Le phare du savoir | `/eleve/jeux/phare-du-savoir` | eleve |
 | [ ] | JeuCalcul | La tour de calcul | `/eleve/jeux/tour-de-calcul` | eleve |
@@ -89,21 +89,21 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [ ] | JeuGeo | La baie des cartes | `/eleve/jeux/baie-des-cartes` | eleve |
 | [ ] | JeuEnquete | Le musée des énigmes | `/eleve/jeux/musee-des-enigmes` | eleve |
 | [ ] | JeuFin | Fin de partie | `/eleve/jeux/[jeu]#fin` | eleve |
-| [ ] | ElvBienvenue | Élève : créer son avatar | `/eleve/bienvenue` | eleve |
+| [x] | ElvBienvenue | Élève : créer son avatar | `/eleve/bienvenue` | eleve |
 | [ ] | ElvMaison | Élève : ma maison à construire | `/eleve/maison` | eleve |
-| [ ] | ElvClasses | Élève : mes classes | `/eleve/classes` | eleve |
-| [ ] | ElvDefi | Élève : avant un défi | `/eleve/defis/[id]` | eleve |
-| [ ] | ElvLecon | Élève : lire une leçon | `/eleve/lecons/[id]` | eleve |
-| [ ] | ElvRendu | Élève : travail corrigé | `/eleve/travaux/[id]` | eleve |
+| [x] | ElvClasses | Élève : mes classes | `/eleve/classes` | eleve |
+| [x] | ElvDefi | Élève : avant un défi | `/eleve/defis/[id]` | eleve |
+| [x] | ElvLecon | Élève : lire une leçon | `/eleve/lecons/[id]` | eleve |
+| [x] | ElvRendu | Élève : travail corrigé | `/eleve/travaux/[id]` | eleve |
 | [ ] | ElvEquipe | Élève : jouer en équipe | `/eleve/equipes/[id]` | eleve |
-| [ ] | ElvProfil | Élève : mes progrès et mes badges | `/eleve/profil` | eleve |
+| [x] | ElvProfil | Élève : mes progrès et mes badges | `/eleve/profil` | eleve |
 | [ ] | ElvTournoi | Élève : tournoi et classement | `/eleve/tournoi` | eleve |
 | [ ] | ElvFinale | Élève : finale en direct | `/eleve/tournoi/finale` | eleve |
 | [ ] | ElvTitre | Élève : titre remporté | `/eleve/tournoi/titre` | eleve |
-| [ ] | ElvRecherche | Élève : recherche | `/eleve/recherche` | eleve |
-| [ ] | ElvMessages | Élève : mes nouvelles | `/eleve/nouvelles` | eleve |
-| [ ] | ElvReglages | Élève : réglages et accessibilité | `/eleve/reglages` | eleve |
-| [ ] | ElvPause | Élève : temps de jeu terminé | `/eleve/pause` | eleve |
+| [x] | ElvRecherche | Élève : recherche | `/eleve/recherche` | eleve |
+| [x] | ElvMessages | Élève : mes nouvelles | `/eleve/nouvelles` | eleve |
+| [x] | ElvReglages | Élève : réglages et accessibilité | `/eleve/reglages` | eleve |
+| [x] | ElvPause | Élève : temps de jeu terminé | `/eleve/pause` | eleve |
 | [ ] | ElvHors | Élève : sans connexion | `/eleve/hors-ligne` | eleve |
 
 ## Enseignant (38)

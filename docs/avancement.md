@@ -66,6 +66,7 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - Sept aperçus redessinés dans `src/ecrans/site/apercus/index.tsx`, à remplacer par les vrais écrans. FamBilan, FamTemps et EcoRapport le sont déjà.
 - FamBilan et les moyennes de l'école lisent `weekly_reports` et `skill_progress` : sans le moteur de jeux, un vrai parent voit « Le premier bilan se prépare ».
 - `eleve` : appeler `peutJouer` (`src/server/temps-de-jeu.ts`) avant chaque partie, et construire ElvPause, ouvert aussi au parent depuis « Voir l'écran ».
+- FamBilan et les moyennes de l'école lisent `weekly_reports` et `skill_progress` : sans les tâches de nuit et le moteur de jeux, un vrai parent voit « Le premier bilan se prépare ».
 - `ia` : brancher Word, PowerPoint et PDF dans `FABRIQUES` (`src/server/exports/fabrique.ts`), compléter `/enseignant/cours`, qui montre PrfLimite au quota atteint et sinon « page introuvable », et relier « Proposer une semaine » de PrfPlan.
 - `donnees` : `exports` ne vise qu'un jeu. Il manque un défi, un élève et une leçon pour exporter résultats, bilan et fiche en fichier. `messages` n'a pas de pièce jointe.
 - Un clic avant que la page soit prête n'enregistre rien et ne le dit pas (reproduit sur PrfFiche). Rien ne va dans l'adresse.
@@ -75,16 +76,20 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - Propriétaire : le document « Cookies » cite Google Fonts et un mot de passe, ce qui est faux. Taux de taxes à confirmer.
 
 - `acces` : parcours vérifié pour changer de courriel (FamCompte renvoie à Contact pour l'instant).
-- Élève : appeler `peutJouer` (`src/server/temps-de-jeu.ts`) avant chaque partie ; ElvPause s'ouvre aussi au parent.
 - `paiement` : partir de la facture créée par `demanderFacture` ; EcoCarte, virement, activation de la licence.
 - Import d'école : pas de blocage au-delà des places de la licence ; un élève qui change de classe est recréé.
 
 - `design` : sur PrfFiche et d'autres, un clic fait avant que la page soit prête se perd sans message. À régler une fois pour toutes.
 
 - `acces` : création du premier compte d'administration en production (rien ne le permet aujourd'hui), à faire et à documenter sans porte dérobée.
+- `jeux` : chaque page sous `/eleve` passe par `PageEleve`, qui applique les réglages ; `useReglages()` donne `temps`, `sons`, `calme` et `voix`. Un texte à lire porte `data-lire`. Un devoir arrive par `?defi=`, un jeu précis par `?jeu=` (`src/ecrans/eleve/jeux.ts`). Appeler `peutJouer`, et envoyer vers `/eleve/pause` sans devoir.
+- `jeux` : `Monde` dit « S'ouvre au niveau 6 » pour l'observatoire, sans rien derrière.
+- `donnees` : un élève ne peut écrire ni `play_time` (minutes de leçon), ni `student_badges` (« 10 leçons lues »).
+- Premier texte d'un devoir écrit : aucun écran des maquettes ne permet de l'écrire. ElvDefi montre la consigne et renvoie en classe.
 
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.
 
 ## Suite
 Élève (ports 3150 et 54335) et administration (ports 3160 et 54336) en cours, puis phases 4 à 8.
+Administration, puis phases 4 à 8.

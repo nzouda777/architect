@@ -1,0 +1,9 @@
+.fait { flex: 1 1 150px; }
+
+.titre {
+  display: block;
+  font: 800 27px var(--titre);
+}
+
+/* Les retours à la ligne de l'enseignant sont gardés. */
+.libre { white-space: pre-line; overflow-wrap: anywhere; }

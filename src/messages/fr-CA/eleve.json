@@ -28,5 +28,252 @@
         "prix": "60 briques"
       }
     }
+  },
+  "commun": {
+    "attente": "Ça arrive"
+  },
+  "Monde": {
+    "ongletTitre": "Les îles",
+    "avant": "{titre} avant {quand}",
+    "sansDate": "{titre}"
+  },
+  "ElvBienvenue": {
+    "ongletTitre": "Mon personnage",
+    "titre": "Bienvenue {prenom} !",
+    "changer": "Change ton personnage",
+    "texte": "Choisis à quoi tu ressembles. Pas de photo, seulement un personnage.",
+    "personnage": "Mon personnage",
+    "personnageCourt": "Personnage",
+    "style": "Style {numero}",
+    "casque": "Mon casque",
+    "casqueCourt": "Casque",
+    "casques": {
+      "blanc": "Blanc",
+      "jaune": "Jaune",
+      "bleu": "Bleu",
+      "sans": "Sans"
+    },
+    "nom": "Mon nom de jeu",
+    "pseudo": "Pseudo",
+    "secret": "Les autres voient ce nom, jamais le tien.",
+    "entrer": "Entrer dans l'archipel",
+    "garder": "Garder ce personnage"
+  },
+  "ElvClasses": {
+    "ongletTitre": "Mes classes",
+    "titre": "Mes classes",
+    "aFaire": "À faire cette semaine",
+    "defis": "{nombre, plural, =0 {Tout est fait} one {# défi} other {# défis}}",
+    "actions": {
+      "defi": "Commencer",
+      "lecon": "Lire",
+      "travail": "Voir"
+    },
+    "vers": "{action} : {titre}",
+    "rien": "Rien à faire pour l'instant. Tu peux aller jouer.",
+    "rienSansClasse": "Tu n'as pas encore de classe. Entre le code donné par ton enseignant.",
+    "equipe": "Mon équipe",
+    "nouvelle": "Une nouvelle classe ?",
+    "code": "Le code donné par ton enseignant",
+    "entrer": "Entrer",
+    "inconnu": "Ce code n'existe pas. Vérifie-le avec ton enseignant.",
+    "attends": "Trop d'essais. Attends {minutes, plural, one {# minute} other {# minutes}}, puis réessaie.",
+    "bienvenue": "C'est fait. Tu es dans cette classe.",
+    "detail": "{de}, {nombre, plural, one {# élève} other {# élèves}}",
+    "detailSansNom": "{nombre, plural, one {# élève} other {# élèves}}",
+    "defiDe": "Défi de {de}, avant {quand}",
+    "defi": "Défi, avant {quand}",
+    "defiDeSansDate": "Défi de {de}",
+    "defiSansDate": "Défi",
+    "leconMinutes": "Leçon, {minutes, plural, one {# minute} other {# minutes}}",
+    "lecon": "Leçon",
+    "rendu": "Rendu {quand}. Ton enseignant va le lire.",
+    "repondu": "Rendu {quand}. {de} a répondu.",
+    "reponduSansNom": "Rendu {quand}. Tu as une réponse.",
+    "reprendre": "{de} te propose de l'améliorer.",
+    "reprendreSansNom": "Tu peux encore l'améliorer."
+  },
+  "ElvDefi": {
+    "ongletTitre": "Mon défi",
+    "de": "Défi de {de} pour {classe}",
+    "deClasse": "Défi pour {classe}",
+    "avant": "avant {heure}",
+    "sansDate": "Pas de date",
+    "aTonRythme": "à ton rythme",
+    "minutes": "{minutes, plural, one {# minute} other {# minutes}}",
+    "environ": "environ",
+    "essais": "{nombre, plural, =0 {0 essai} one {# essai} other {# essais}}",
+    "sansLimite": "Autant d'essais",
+    "encore": "encore possibles",
+    "meilleur": "le meilleur compte",
+    "consigne": "Ce qu'on te demande",
+    "avantDeJouer": "Avant de jouer",
+    "resultat": "C'est fait. Ton meilleur résultat : {points} points sur {sur}.",
+    "ferme": "Ce défi est fini.",
+    "epuise": "Tu as fait tous tes essais.",
+    "ecrire": "{de} te dira en classe où écrire ton texte.",
+    "ecrireSansNom": "Demande en classe où écrire ton texte.",
+    "relire": "Relire la leçon",
+    "monTravail": "Voir mon travail",
+    "jouer": "Jouer maintenant",
+    "revenir": "Revenir à mes classes"
+  },
+  "ElvLecon": {
+    "ongletTitre": "Ma leçon",
+    "ecouter": "Écouter la leçon",
+    "arreter": "Arrêter la lecture",
+    "sansVoix": "Cet appareil n'a pas de voix en français. Demande à quelqu'un de lire avec toi.",
+    "page": "Page {numero} sur {total}",
+    "arbre": "Un arbre avec ses racines, son tronc et ses feuilles",
+    "vide": "Cette leçon n'a pas encore de texte.",
+    "suivante": "Page suivante",
+    "precedente": "Page précédente",
+    "finir": "J'ai tout lu",
+    "finie": "C'est noté : tu as lu cette leçon.",
+    "jouer": "Jouer sur cette leçon"
+  },
+  "ElvRendu": {
+    "ongletTitre": "Mon travail",
+    "rendu": "Tu l'as rendu {quand}",
+    "tonTexte": "Ton texte",
+    "citation": "« {texte} »",
+    "repondu": "{de} t'a répondu",
+    "reponduSansNom": "Ton enseignant t'a répondu",
+    "idees": "Idées : {avis}",
+    "phrases": "Phrases : {avis}",
+    "avis": {
+      "tres_bien": "très bien",
+      "bien": "bien",
+      "a_revoir": "à revoir"
+    },
+    "avant": "Cette réponse parle de ton texte d'avant. Ton nouveau texte n'est pas encore lu.",
+    "ameliorer": "Améliorer mon texte",
+    "nouveau": "Change ce que tu veux",
+    "envoyer": "Envoyer mon texte",
+    "annuler": "Annuler",
+    "pareil": "Ton texte n'a pas changé. Ajoute quelque chose, puis envoie-le.",
+    "deja": "Ton nouveau texte est déjà parti. Reviens à tes classes pour le voir.",
+    "vide": "Écris au moins un mot. Ton texte peut avoir 5 000 lettres.",
+    "attente": "Ton texte est bien arrivé",
+    "attenteDetail": "{de} va le lire. La réponse sera ici.",
+    "attenteSansNom": "Ton enseignant va le lire. La réponse sera ici."
+  },
+  "ElvProfil": {
+    "ongletTitre": "Moi",
+    "qui": "{prenom}, {classe}",
+    "avatar": "Changer mon avatar",
+    "reglages": "Mes réglages",
+    "vers": "Vers le niveau {niveau}",
+    "encore": "Encore {nombre, plural, one {# brique} other {# briques}}",
+    "sais": "Ce que je sais faire",
+    "etapes": {
+      "maitrise": "Je maîtrise",
+      "avance": "J'avance bien",
+      "entraine": "Je m'entraîne"
+    },
+    "pasEncore": "Joue un peu : tes progrès s'afficheront ici.",
+    "entrainer": {
+      "vocabulaire": "M'entraîner au vocabulaire",
+      "phrases": "M'entraîner aux phrases",
+      "calcul": "M'entraîner au calcul",
+      "fractions": "M'entraîner aux fractions",
+      "sciences": "M'entraîner en sciences",
+      "lecture": "M'entraîner à la lecture",
+      "accord_verbe": "M'entraîner à l'accord du verbe",
+      "autre": "M'entraîner"
+    },
+    "badges": "Mes badges",
+    "noms": {
+      "premiere-maison": "Première maison",
+      "dix-lecons": "10 leçons lues",
+      "bon-coequipier": "Bon coéquipier",
+      "champion-mots": "Champion des mots",
+      "cinq-defis": "5 défis de suite",
+      "un-mois": "Un mois entier"
+    },
+    "aGagner": "{nom}, pas encore gagné"
+  },
+  "ElvRecherche": {
+    "ongletTitre": "Chercher",
+    "titre": "Que cherches-tu ?",
+    "champ": "Un jeu, une leçon, un mot",
+    "aide": "Écris un mot, par exemple « fraction » ou « forêt ».",
+    "compris": "On a compris « {mot} ».",
+    "trouve": "{nombre, plural, one {# réponse} other {# réponses}}",
+    "rien": "On n'a rien trouvé. Essaie un autre mot.",
+    "jouer": "Jouer",
+    "lire": "Lire",
+    "jeu": "Jeu",
+    "lecon": "Leçon",
+    "leconDe": "Leçon de {classe}",
+    "vers": "{action} : {titre}"
+  },
+  "ElvMessages": {
+    "ongletTitre": "Mes nouvelles",
+    "titre": "Mes nouvelles",
+    "voir": "Voir",
+    "vers": "Voir : {titre}",
+    "vide": "Rien de neuf pour l'instant."
+  },
+  "ElvReglages": {
+    "ongletTitre": "Mes réglages",
+    "titre": "Mes réglages",
+    "voir": "Voir et entendre",
+    "choix": {
+      "voix": "Lire les consignes à voix haute",
+      "lettres": "Lettres plus faciles à lire",
+      "contraste": "Couleurs très contrastées",
+      "calme": "Moins de mouvements",
+      "temps": "Plus de temps pour répondre",
+      "sons": "Sons des jeux"
+    },
+    "lettresDetail": "Plus d'espace entre les lettres et les lignes",
+    "calmeDetail": "Les îles ne bougent plus",
+    "jouer": "Jouer",
+    "taille": "Taille du texte",
+    "tailleCourte": "Taille",
+    "tailles": {
+      "normale": "Normale",
+      "grande": "Grande",
+      "tres_grande": "Très grande"
+    },
+    "deconnecter": "Me déconnecter",
+    "enregistre": "C'est enregistré.",
+    "echec": "Ce choix n'est pas enregistré. Réessaie dans un moment."
+  },
+  "ElvPause": {
+    "ongletTitre": "Pause",
+    "dessin": "Ma maison et mes décors",
+    "titre": "Ta maison va dormir",
+    "titreTot": "Ta maison dort encore",
+    "fini": "Tu as joué {minutes, plural, one {# minute} other {# minutes}}. Tout est enregistré. À {retour} !",
+    "tard": "C'est l'heure de se reposer. Tout est enregistré. À {retour} !",
+    "tot": "Tu pourras jouer à partir de {heure}.",
+    "appris": "Voir ce que j’ai appris",
+    "changer": "Changer de joueur",
+    "devoir": "Un devoir à finir ? Demande à un parent d’ajouter 10 minutes.",
+    "devoirOuvert": "Un devoir à finir ? Tu peux encore le faire.",
+    "faireDevoir": "Faire mon devoir",
+    "parent": "C'est l'écran que verra {prenom}.",
+    "revenir": "Revenir au temps de jeu"
+  },
+  "ElvPanne": {
+    "titre": "Oups, ça n'a pas marché",
+    "texte": "Ce n'est pas ta faute. Rien n'est perdu.",
+    "reessayer": "Réessayer",
+    "iles": "Retourner aux îles"
+  },
+  "ElvAbsente": {
+    "titre": "Cette page n'existe pas",
+    "texte": "Le lien est peut-être ancien. Les îles t'attendent.",
+    "reessayer": "Réessayer",
+    "iles": "Retourner aux îles",
+    "ongletTitre": "Page absente"
+  },
+  "ElvBientot": {
+    "titre": "Cet endroit n'est pas encore ouvert",
+    "texte": "On le construit, brique par brique.",
+    "reessayer": "Réessayer",
+    "iles": "Retourner aux îles"
   }
 }

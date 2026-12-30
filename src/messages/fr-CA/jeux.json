@@ -44,6 +44,7 @@
         "detail": "S'ouvre au niveau 6"
       }
     },
+    "defisDe": "Les défis de {classe}",
     "mission": "Mission de {classe}",
     "partir": "Partir en mission",
     "retour": "Retour aux îles",

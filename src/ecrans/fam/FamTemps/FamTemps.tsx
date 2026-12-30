@@ -23,6 +23,9 @@ export interface DonneesTemps extends Required<CadreFamille> {
 /** « 19:30 » : « 19 h 30 ». */
 const heure = (h: string) => `${Number(h.slice(0, 2))} h${h.endsWith("00") ? "" : ` ${h.slice(3)}`}`;
 
+/** « Voir l'écran » : ElvPause, dans l'espace du parent et pour cet enfant. */
+export const ecranPause = (id: string) => `${route("FamTemps", { id })}/ecran`;
+
 export function FamTemps({ utilisateur, enfant, reglages, nouveau }: DonneesTemps) {
   const t = useTranslations("fam.FamTemps");
   const message = useMessage();
@@ -76,7 +79,7 @@ export function FamTemps({ utilisateur, enfant, reglages, nouveau }: DonneesTemp
           <Carte fond="lac">
             <Titre niveau={2}>{t("verra", { prenom: enfant.prenom })}</Titre>
             <Texte taille={19}>{t("dormir")}</Texte>
-            <BoutonLien variante="s" href={route("ElvPause")}>
+            <BoutonLien variante="s" href={ecranPause(enfant.id)}>
               {t("voir")}
             </BoutonLien>
             <Titre niveau={3}>{t("aujourdhui")}</Titre>
