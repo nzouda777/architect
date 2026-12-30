@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { lireBriques } from "@/server/eleve/niveau";
 import * as t from "@/server/db/schema";
 import { DEMO_MAINTENANT, semer } from "@/server/db/demo";
 import { c, e, ec, u } from "@/server/db/demo/personnes";
@@ -56,7 +57,14 @@ describe("démonstration", () => {
 
   it("école : 18 enseignants dont 2 invités, 41 minutes par élève", async () => {
     expect(await une("select count(*)::int as total, count(*) filter (where status = 'invite')::int as invites from memberships where school_id = $1 and role = 'enseignant'", [ec("erables")])).toEqual({ total: 18, invites: 2 });
-    expect(await une("select sum(p.minutes)::int as minutes from play_time p join classes k on k.id = p.class_id where k.school_id = $1 and p.day between '2026-12-21' and '2026-12-27'", [ec("erables")])).toEqual({ minutes: 41 * 340 });
+    const [direction] = await toutes("select user_id from memberships where school_id = $1 and role = 'direction' and status = 'actif' limit 1", [ec("erables")]);
+    await client.query("begin");
+    await client.query("select set_config('app.acteur', 'adulte', true), set_config('app.espace', 'ecole', true), set_config('app.identite', $1, true)", [direction!.user_id]);
+    expect(await une("select minutes_par_eleve as minutes, eleves::int, accords_recus::int as recus from app.ecole_synthese($1, '2026-12-21', '2026-12-29T15:00:00Z')", [ec("erables")])).toEqual({ minutes: 41, eleves: 340, recus: 312 });
+    // EcoRapport et EcoAccueil, comme l'école les lit : sans les élèves qui ne partagent pas.
+    const r = await toutes("select notion, pourcentage as n from app.ecole_rapport($1) where annee = 4 and notion in ('vocabulaire','lecture','calcul','accord_verbe','fractions')", [ec("erables")]);
+    await client.query("rollback");
+    expect(Object.fromEntries(r.map((x) => [x.notion, x.n]))).toEqual({ vocabulaire: 81, lecture: 74, calcul: 72, accord_verbe: 58, fractions: 52 });
   });
 
   it("moyennes de 4e année : 81, 74, 72, 58, 52", async () => {
@@ -80,6 +88,8 @@ describe("démonstration", () => {
 
   it("Naomi : 340 briques, 6 défis sur 7, 110 minutes de jeu dont 40 en classe", async () => {
     expect(await une("select sum(delta)::int as n from brick_ledger where student_id = $1", [e("naomi")])).toEqual({ n: 340 });
+    // Niveau 4, encore 60 briques : le niveau se compte sur les briques gagnées.
+    expect(await lireBriques(drizzle(client, { schema: t }) as never, e("naomi"))).toMatchObject({ solde: 340, gagnees: 340, niveau: 4, encore: 60 });
     expect(await une("select sum(minutes)::int as total, sum(minutes) filter (where class_id is not null)::int as classe from play_time where student_id = $1 and activity = 'jeu'", [e("naomi")])).toEqual({ total: 110, classe: 40 });
     expect(await une("select count(x.completed_at)::int as finis, count(*)::int as total from assignment_targets x join assignments a on a.id = x.assignment_id where x.student_id = $1 and a.status <> 'programme'", [e("naomi")])).toEqual({ finis: 6, total: 7 });
   });

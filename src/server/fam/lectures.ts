@@ -13,6 +13,7 @@ import { messages } from "@/messages";
 import type { QuiAdulte } from "@/server/acces/cadre";
 import { t, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
+import { titresJoues } from "@/server/eleve/titres";
 import { dernierRecu, lireConversations, lireMessages } from "@/server/messages";
 import { decalerJour, instantLocal, lireLimites, lundiDe } from "@/server/temps-de-jeu";
 
@@ -107,14 +108,14 @@ const phraseNotion = (cle: string | null, nom: string): string => {
 export async function lireBilan(tx: Tx, eleveId: string): Promise<DonneesBilan["bilan"] & { activite: string | null } | null> {
   const s = await lireSemaine(tx, eleveId);
   const notions = await lireNotions(tx, eleveId);
-  const [a, g] = [t.attempts, t.games];
+  const a = t.attempts;
   const parties = await tx
-    .select({ id: a.id, titre: g.title, bonnes: a.firstTryCorrect, total: a.itemCount })
+    .select({ id: a.id, jeu: a.gameId, bonnes: a.firstTryCorrect, total: a.itemCount })
     .from(a)
-    .leftJoin(g, eq(g.id, a.gameId))
     .where(and(eq(a.studentId, eleveId), eq(a.status, "terminee"), ne(a.context, "tournoi"), gte(a.finishedAt, instantLocal(s.debut, 0)), lt(a.finishedAt, instantLocal(s.fin, 0))))
     .orderBy(desc(a.finishedAt))
     .limit(5);
+  const titres = await titresJoues(tx, eleveId);
   if (!s.rapport && !s.jours.size && !parties.length) return null;
   const cote = (cle: string | null | undefined, detail: string | undefined, secours: (typeof notions)[number] | undefined) => {
     const n = notions.find((x) => x.cle === cle) ?? (s.rapport ? undefined : secours);
@@ -131,7 +132,7 @@ export async function lireBilan(tx: Tx, eleveId: string): Promise<DonneesBilan["
     activite: s.rapport?.familyActivity ?? null,
     // La fin de semaine n'apparaît que si l'enfant a joué.
     jours: jours.filter((j, i) => i < 5 || jours[5]!.minutes + jours[6]!.minutes > 0),
-    jeux: parties.map((p) => ({ id: p.id, titre: p.titre ?? texte("FamBilan.unJeu"), bonnes: p.bonnes, total: p.total, reussi: p.total > 0 && (p.bonnes / p.total) * 100 >= ACQUIS })),
+    jeux: parties.map((p) => ({ id: p.id, titre: titres.get(p.jeu) ?? texte("FamBilan.unJeu"), bonnes: p.bonnes, total: p.total, reussi: p.total > 0 && (p.bonnes / p.total) * 100 >= ACQUIS })),
   };
 }
 

@@ -4,11 +4,12 @@ import type { EtatService, NomService, Statut } from "@/ecrans/site/SitStatut/Si
 import { sansIdentite, t } from "@/server/db";
 import { reseauBloque } from "@/server/securite/limiter";
 
-// L'état du service. « En service » veut dire mesuré : soit à l'instant par cette page, soit par une tâche, il y a moins de quinze minutes.
+// L'état du service. « En service » veut dire mesuré : soit à l'instant par cette page, soit par la tâche `service`, qui passe toutes les quinze minutes.
 // Sans mesure récente, la page le dit. Elle ne suppose jamais que tout va bien.
 
 export const SERVICES: readonly NomService[] = ["jeux", "ia", "connexion", "paiements", "exports"];
-export const FRAICHEUR_MS = 15 * 60_000;
+/** Un passage de la tâche, plus son retard possible. Avec quinze minutes tout juste, l'état clignoterait entre deux passages. */
+export const FRAICHEUR_MS = 20 * 60_000;
 const LENT_MS = 1500;
 const ATTENTE_MS = 4000;
 

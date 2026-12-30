@@ -376,6 +376,7 @@ export const imports = pgTable(
   (t) => [...indexe(t.schoolId, t.createdBy, t.eraseAt), parmi(t.status, ["a_verifier", "importe", "annule"])],
 );
 
+export const PROBLEMES_IMPORT = ["classe_inconnue", "doublon", "prenom_manquant", "enseignant_inconnu", "eleve_connu"] as const;
 export const importRows = pgTable(
   "import_rows",
   {
@@ -386,12 +387,12 @@ export const importRows = pgTable(
     lastInitial: text("last_initial").notNull(),
     className: text("class_name").notNull(),
     teacherName: text("teacher_name"),
-    problem: choix("problem", ["classe_inconnue", "doublon", "prenom_manquant", "enseignant_inconnu"]),
-    correction: jsonb("correction").$type<{ classe?: string; initiale?: string; prenom?: string }>(),
+    problem: choix("problem", PROBLEMES_IMPORT),
+    correction: jsonb("correction").$type<{ classe?: string; initiale?: string; prenom?: string; /** « nouveau », la classe actuelle de l'élève reconnu, ou « aucune ». */ connu?: string }>(),
   },
   (t) => [
     ...indexe(t.importId),
     uniqueIndex("import_rows_uq").on(t.importId, t.lineNumber),
-    parmi(t.problem, ["classe_inconnue", "doublon", "prenom_manquant", "enseignant_inconnu"]),
+    parmi(t.problem, PROBLEMES_IMPORT),
   ],
 );

@@ -20,13 +20,15 @@ export const billingCustomers = pgTable(
     cardLast4: char("card_last4", { length: 4 }),
     cardExpMonth: smallint("card_exp_month"),
     cardExpYear: smallint("card_exp_year"),
+    /** Compte effacé : il reste un client sans nom ni courriel, pour garder ses factures le temps demandé par la loi. */
+    anonymizedAt: moment("anonymized_at"),
     createdAt: creeLe(),
     updatedAt: majLe(),
   },
   (t) => [
     parmi(t.province, PROVINCES),
     parmi(t.paymentMethod, ["carte", "debit", "facture"]),
-    regle("billing_customers_titulaire_ck", sql`num_nonnulls(${t.userId}, ${t.schoolId}) = 1`),
+    regle("billing_customers_titulaire_ck", sql`num_nonnulls(${t.userId}, ${t.schoolId}) = case when ${t.anonymizedAt} is null then 1 else 0 end`),
     regle("billing_customers_last4_ck", sql`${t.cardLast4} ~ '^\\d{4}$'`),
     regle("billing_customers_mois_ck", sql`${t.cardExpMonth} between 1 and 12`),
   ],

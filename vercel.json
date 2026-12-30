@@ -1,4 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{ "path": "/api/taches/defis", "schedule": "5 * * * *" }, { "path": "/api/taches/nuit", "schedule": "0 8 * * *" }]
+  "crons": [
+    { "path": "/api/taches/defis", "schedule": "5 * * * *" },
+    { "path": "/api/taches/ligues", "schedule": "10 * * * *" },
+    { "path": "/api/taches/service", "schedule": "*/15 * * * *" },
+    { "path": "/api/taches/nuit", "schedule": "0 8 * * *" },
+    { "path": "/api/taches/effacement", "schedule": "15 8 * * *" },
+    { "path": "/api/taches/mesures", "schedule": "30 8 * * *" },
+    { "path": "/api/taches/analyses", "schedule": "45 8 * * *" },
+    { "path": "/api/taches/accords", "schedule": "0 14 * * *" },
+    { "path": "/api/taches/bilans", "schedule": "0 22,23 * * 0" },
+    { "path": "/api/taches/bilans", "schedule": "0,30 0-3 * * 1" }
+  ]
 }

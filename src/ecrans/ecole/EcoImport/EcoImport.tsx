@@ -12,7 +12,7 @@ import { annulerImport, confirmerImport, corrigerLigne } from "@/server/actions/
 import { Bouton, BoutonLien, Carte, Champ, CoqueEspace, EntetePage, Etapes, Etiquette, Grille, Lien, Liste, Note, Rang, Statistique, Tableau, Texte } from "@/ui";
 import type { CadreEcole } from "../types";
 
-type Probleme = "prenom_manquant" | "classe_inconnue" | "enseignant_inconnu" | "doublon";
+type Probleme = "prenom_manquant" | "classe_inconnue" | "enseignant_inconnu" | "doublon" | "eleve_connu";
 export interface LigneMontree {
   numero: number;
   /** `null` : la correction suffit. */
@@ -21,6 +21,8 @@ export interface LigneMontree {
   montre: string;
   /** Valeur de départ du champ de correction. Vide dans l'application : la personne choisit. */
   depart: string;
+  /** `eleve_connu` : le même élève dans une autre classe, ou un autre élève. */
+  choix?: { valeur: string; nom: string }[];
 }
 export interface DonneesImport extends CadreEcole {
   id: string;
@@ -34,7 +36,7 @@ export interface DonneesImport extends CadreEcole {
   classes: string[];
   enseignants: string[];
 }
-const CHAMP = { prenom_manquant: "prenom", classe_inconnue: "classe", enseignant_inconnu: "enseignant", doublon: "initiale" } as const;
+const CHAMP = { prenom_manquant: "prenom", classe_inconnue: "classe", enseignant_inconnu: "enseignant", doublon: "initiale", eleve_connu: "connu" } as const;
 
 export function EcoImport({ utilisateur, id, fichier, ouvert, pretes, aCorriger, lignes, autres, classes, enseignants }: DonneesImport) {
   const t = useTranslations("ecole.EcoImport");
@@ -52,6 +54,7 @@ export function EcoImport({ utilisateur, id, fichier, ouvert, pretes, aCorriger,
           {fait ? (
             <Grille min={190}>
               <Statistique nom={t("ajoutes")} valeur={ecrireNombre(fait.ajoutes)} />
+              {fait.deplaces ? <Statistique nom={t("deplaces")} valeur={ecrireNombre(fait.deplaces)} /> : null}
               <Statistique nom={t("deja")} valeur={ecrireNombre(fait.deja)} />
               {fait.ignores ? <Statistique nom={t("ignores")} valeur={ecrireNombre(fait.ignores)} attention /> : null}
             </Grille>
@@ -130,7 +133,7 @@ function Rangee({ id, ligne: l, classes, enseignants }: { id: string; ligne: Lig
       setReponse(r);
       if (r.etat === "ok") router.refresh();
     });
-  const choix = champ === "classe" ? classes : champ === "enseignant" ? enseignants : null;
+  const choix = l.choix ?? (champ === "classe" ? classes : champ === "enseignant" ? enseignants : null)?.map((c) => ({ valeur: c, nom: c }));
   const encore = reponse?.etat === "ok" && reponse.donnees.etat === "encore" ? t("encore") : undefined;
   return (
     <tr>
@@ -142,7 +145,9 @@ function Rangee({ id, ligne: l, classes, enseignants }: { id: string; ligne: Lig
             {l.depart ? null : <option value="">{t("choisir")}</option>}
             {champ === "enseignant" ? <option value={SANS}>{t("sansEnseignant")}</option> : null}
             {choix.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c.valeur} value={c.valeur}>
+                {c.nom}
+              </option>
             ))}
           </Liste>
         ) : (

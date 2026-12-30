@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { mkdir, rename, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { access, mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { modeLocal, reglages } from "@/server/securite/env";
 
@@ -43,3 +44,20 @@ async function envoyerParResend(c: Courriel): Promise<void> {
 
 /** Envoie un courriel. L'erreur ne contient ni adresse ni texte. */
 export const envoyer = (c: Courriel): Promise<void> => (modeLocal() && !reglages().RESEND_API_KEY ? ecrireEnLocal(c) : envoyerParResend(c));
+
+/**
+ * Le service d'envoi répond-il ? Sans envoyer de courriel. Une clé limitée à l'envoi n'a pas le droit de lire les domaines :
+ * Resend la reconnaît alors avec le code `restricted_api_key`, ce qui prouve aussi qu'il répond et que la clé est bonne.
+ */
+export async function verifierCourrier(): Promise<void> {
+  const { RESEND_API_KEY } = reglages();
+  if (modeLocal() && !RESEND_API_KEY) {
+    await mkdir(join(/*turbopackIgnore: true*/ process.cwd(), DOSSIER_LOCAL), { recursive: true, mode: 0o700 });
+    return access(join(/*turbopackIgnore: true*/ process.cwd(), DOSSIER_LOCAL), constants.W_OK);
+  }
+  const r = await fetch("https://api.resend.com/domains", { headers: { authorization: `Bearer ${RESEND_API_KEY}` }, signal: AbortSignal.timeout(4_000), cache: "no-store" });
+  if (r.ok) return;
+  const corps: unknown = await r.json().catch(() => null);
+  if (r.status === 401 && corps && typeof corps === "object" && "name" in corps && corps.name === "restricted_api_key") return;
+  throw new Error(`Service de courriel en panne (${r.status})`);
+}

@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST as lireFichier } from "@/app/ecole/classes/import/route";
 import { GET as registre } from "@/app/ecole/renseignements/registre/route";
@@ -8,6 +8,9 @@ import { avecAdulte, t, uuidV7, type Tx } from "@/server/db";
 import { lireImport } from "@/server/ecole/importer";
 import { lireAccueilEcole, lireEquipe, lireMembre, lireRapportEcole, lireVie } from "@/server/ecole/lectures";
 import { lireFacture, lireLicence } from "@/server/ecole/licences";
+import { maintenant } from "@/server/horloge";
+import { decalerJour, lundiDe } from "@/server/temps-de-jeu";
+import { codeActuel } from "@/server/prof-a/classes";
 import { ecrireXlsx } from "@/server/fichiers/tableur";
 import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from "./monde";
 import { adulteConnecte } from "./sessions";
@@ -63,11 +66,20 @@ describe("import de l'école", () => {
     // Deux clics en même temps : un seul importe. La ligne 6 reste de côté.
     const [a, b] = await Promise.all([v.action(confirmerImport, { import: id }), v.copie().action(confirmerImport, { import: id })]);
     const donnees = [a, b].map((r) => reponse(r).donnees!);
-    expect(donnees.filter((d) => d.etat === "importe")).toEqual([{ etat: "importe", ajoutes: 4, deja: 1, ignores: 1, classes: 1 }]);
+    expect(donnees.filter((d) => d.etat === "importe")).toEqual([{ etat: "importe", ajoutes: 4, deplaces: 0, deja: 1, ignores: 1, classes: 1 }]);
     expect(donnees.filter((d) => d.etat === "fini")).toHaveLength(1);
     expect(await eleves()).toBe(avant + 4);
     const [c] = await p.db.select().from(t.classes).where(and(eq(t.classes.schoolId, m.ecole), eq(t.classes.name, "5e C")));
     expect(c).toMatchObject({ grade: 5, createdBy: null });
+    // Un code valide, comme une classe créée par son enseignant. La direction l'ouvre sans pouvoir le lire.
+    const codes = await p.db.select().from(t.classCodes).where(eq(t.classCodes.classId, c!.id));
+    expect(codes).toHaveLength(1);
+    expect(codes[0]!.code).toMatch(/^[A-Z]{3,12}-\d{4}$/);
+    expect(codes[0]!.expiresAt.getTime()).toBeGreaterThan(Date.now());
+    expect(await avecAdulte({ userId: m.bruno, espace: "enseignant" }, (tx) => codeActuel(tx, c!.id))).toBe(codes[0]!.code);
+    expect(await lire((tx) => tx.select().from(t.classCodes))).toEqual([]);
+    // Une classe qui avait déjà un bon code le garde.
+    expect((await p.db.select().from(t.classCodes).where(eq(t.classCodes.classId, m.classeA))).map((x) => x.code)).toEqual([m.codeA]);
     expect((await p.db.select().from(t.classTeachers).where(eq(t.classTeachers.classId, c!.id))).map((x) => x.userId)).toEqual([m.bruno]);
     expect(await p.db.select().from(t.importRows).where(eq(t.importRows.importId, id))).toEqual([]);
   });
@@ -85,18 +97,109 @@ describe("import de l'école", () => {
   });
 });
 
+describe("rentrée : un élève change de classe", () => {
+  const tete = ["Prénom", "Initiale", "Classe", "Enseignant"];
+  const classe = async (nom: string, annee: number, archivee = false) => {
+    const id = uuidV7();
+    await p.db.insert(t.classes).values({ id, schoolId: m.ecole, name: nom, grade: annee, schoolYear: "2025-2026", archivedAt: archivee ? new Date() : null });
+    return id;
+  };
+  const eleve = async (prenom: string, annee: number, classId: string, depuis = dans(-400), ecole = m.ecole) => {
+    const id = uuidV7();
+    await p.db.insert(t.students).values({ id, firstName: prenom, lastInitial: "Z.", grade: annee, schoolId: ecole, origin: "import" });
+    await p.db.insert(t.enrollments).values({ classId, studentId: id, createdAt: depuis });
+    return id;
+  };
+  const actives = async (id: string) => (await p.db.select({ classe: t.enrollments.classId }).from(t.enrollments).where(and(eq(t.enrollments.studentId, id), isNull(t.enrollments.leftAt)))).map((x) => x.classe);
+  const nommes = async (prenom: string) => (await p.db.select({ id: t.students.id }).from(t.students).where(and(eq(t.students.schoolId, m.ecole), eq(t.students.firstName, prenom)))).length;
+  let ancienne: string;
+  let troisB: string;
+  beforeAll(async () => {
+    ancienne = await classe("3e Z", 3);
+    troisB = await classe("3e Y", 3, true);
+  });
+
+  it("la direction choisit ; l'élève garde son compte et quitte l'ancienne classe", async () => {
+    const jade = await eleve("Jade", 3, ancienne);
+    const r = await envoyer(v, [tete, ["Jade", "Z.", "4e Z", ""], ["Nouvelle", "Z.", "4e Z", ""]]);
+    const d = await lire((tx, q) => lireImport(tx, q, r.id));
+    expect([d.pretes, d.aCorriger]).toEqual([1, 1]);
+    expect(d.lignes).toEqual([{ numero: 2, probleme: "eleve_connu", montre: "Jade Z., 4e Z", depart: "", choix: [{ valeur: ancienne, nom: "Le même élève, en 3e Z avant" }, { valeur: "nouveau", nom: "Un autre élève" }] }]);
+    // L'identifiant de l'élève ne sort jamais.
+    expect(JSON.stringify(d)).not.toContain(jade);
+    // Une classe qui n'était pas proposée ne désigne personne.
+    expect(reponse(await v.action(corrigerLigne, { import: r.id, ligne: 2, connu: m.classeB })).donnees).toEqual({ etat: "encore" });
+    expect(reponse(await v.action(corrigerLigne, { import: r.id, ligne: 2, connu: ancienne })).donnees).toEqual({ etat: "corrigee" });
+    expect(reponse(await v.action(confirmerImport, { import: r.id })).donnees).toMatchObject({ ajoutes: 1, deplaces: 1, deja: 0 });
+    expect(await nommes("Jade")).toBe(1);
+    const [apres] = await actives(jade);
+    expect((await p.db.select().from(t.classes).where(eq(t.classes.id, apres!)))[0]!.name).toBe("4e Z");
+    expect((await p.db.select().from(t.students).where(eq(t.students.id, jade)))[0]!.grade).toBe(4);
+    // Le même fichier, relancé, ne demande plus rien.
+    const encore = await envoyer(v, [tete, ["Jade", "Z.", "4e Z", ""], ["Nouvelle", "Z.", "4e Z", ""]]);
+    expect(reponse(await v.action(confirmerImport, { import: encore.id })).donnees).toMatchObject({ ajoutes: 0, deplaces: 0, deja: 2, ignores: 0 });
+  });
+  it("sans réponse, la ligne reste de côté : personne n'est fusionné ni recréé", async () => {
+    const id = await eleve("Milan", 3, troisB);
+    const r = await envoyer(v, [tete, ["Milan", "Z.", "4e Z", ""]]);
+    expect(reponse(await v.action(confirmerImport, { import: r.id })).donnees).toMatchObject({ ajoutes: 0, deplaces: 0, ignores: 1 });
+    expect([await nommes("Milan"), await actives(id)]).toEqual([1, [troisB]]);
+  });
+  it("« un autre élève » crée un compte neuf et ne touche pas au premier", async () => {
+    const r = await envoyer(v, [tete, ["Milan", "Z.", "4e Z", ""]]);
+    expect(reponse(await v.action(corrigerLigne, { import: r.id, ligne: 2, connu: "nouveau" })).donnees).toEqual({ etat: "corrigee" });
+    expect(reponse(await v.action(confirmerImport, { import: r.id })).donnees).toMatchObject({ ajoutes: 1, deplaces: 0 });
+    expect(await nommes("Milan")).toBe(2);
+  });
+  it("la classe de l'an dernier, au même nom, demande aussi : un homonyme n'hérite pas du compte", async () => {
+    await eleve("Olive", 4, m.classeB);
+    const r = await envoyer(v, [tete, ["Olive", "Z.", "4e B", ""]]);
+    expect((await lire((tx, q) => lireImport(tx, q, r.id))).lignes.map((l) => l.probleme)).toEqual(["eleve_connu"]);
+  });
+  it("deux lignes ne prennent pas le même élève, et deux élèves pareils ne sont pas proposés", async () => {
+    await eleve("Rose", 3, ancienne);
+    const r = await envoyer(v, [tete, ["Rose", "Z.", "4e Z", ""], ["Rose", "Z.", "4e B", ""]]);
+    expect(reponse(await v.action(corrigerLigne, { import: r.id, ligne: 2, connu: ancienne })).donnees).toEqual({ etat: "corrigee" });
+    // Rose est prise : la deuxième ligne est forcément une autre enfant.
+    const d = await lire((tx, q) => lireImport(tx, q, r.id));
+    expect([d.pretes, d.aCorriger]).toEqual([2, 0]);
+    await eleve("Rose", 3, ancienne);
+    const s = await envoyer(v, [tete, ["Rose", "Z.", "4e Z", ""]]);
+    expect((await lire((tx, q) => lireImport(tx, q, s.id))).lignes[0]!.choix).toEqual([{ valeur: "nouveau", nom: "Un autre élève" }]);
+  });
+  it("ne rapproche jamais d'un élève d'une autre école, et la base refuse de le déplacer", async () => {
+    const la = uuidV7();
+    await p.db.insert(t.classes).values({ id: la, schoolId: m.autreEcole, name: "3e X", grade: 3, schoolYear: "2025-2026" });
+    const ailleurs = await eleve("Sacha", 3, la, dans(-400), m.autreEcole);
+    const r = await envoyer(v, [tete, ["Sacha", "Z.", "4e Z", ""]]);
+    expect((await lire((tx, q) => lireImport(tx, q, r.id))).aCorriger).toBe(0);
+    const deplacer = (userId: string, espace: "ecole" | "enseignant", classId: string) => avecAdulte({ userId, espace }, async (tx) => (await tx.execute<{ ok: boolean }>(sql`select app.changer_de_classe(${ailleurs}::uuid, ${classId}::uuid, 4::smallint) as ok`)).rows[0]!.ok);
+    expect(await deplacer(m.direction, "ecole", m.classeB)).toBe(false);
+    expect(await deplacer(m.direction, "ecole", la)).toBe(false);
+    expect(await deplacer(m.anne, "enseignant", m.classeA)).toBe(false);
+    expect(await actives(ailleurs)).toEqual([la]);
+    const code = (userId: string, classId: string) => avecAdulte({ userId, espace: "ecole" }, async (tx) => (await tx.execute<{ ok: boolean }>(sql`select app.ouvrir_code_classe(${classId}::uuid, 'SAPIN-0001', now() + interval '1 day') as ok`)).rows[0]!.ok);
+    expect(await code(m.direction, la)).toBe(false);
+  });
+});
+
 describe("rapport", () => {
   /** Dix élèves de 5e, trois de 3e et deux de 2e. */
-  const ajouter = async (annee: number, nombre: number, percent: number, notion = m.notion) => {
+  const ajouter = async (annee: number, nombre: number, percent: number, notion = m.notion, partage: boolean | null = true, minutes = 0) => {
     const classe = uuidV7();
+    const [version] = await p.db.select({ id: t.consentVersions.id }).from(t.consentVersions).limit(1);
     await p.db.insert(t.classes).values({ id: classe, schoolId: m.ecole, name: `${annee}e R${uuidV7().slice(-3)}`, grade: annee, schoolYear: "2026-2027" });
     for (let i = 0; i < nombre; i++) {
       const id = uuidV7();
       await p.db.insert(t.students).values({ id, firstName: "Lou", grade: annee, schoolId: m.ecole, origin: "import" });
       await p.db.insert(t.enrollments).values({ classId: classe, studentId: id });
       await p.db.insert(t.skillProgress).values({ studentId: id, skillSlug: notion, classId: classe, percent });
+      if (partage !== null) await p.db.insert(t.consents).values({ studentId: id, versionId: version!.id, scope: "partage", granted: partage, signerName: "Parent" });
+      if (minutes) await p.db.insert(t.playTime).values({ studentId: id, day: semaine, classId: classe, activity: "jeu", minutes });
     }
   };
+  const semaine = decalerJour(lundiDe(maintenant()), -7);
+  const minutes = async () => (await lire(lireAccueilEcole)).minutes;
   it("sous dix élèves, un niveau se tait, puis se regroupe sans qu'on puisse le retrouver", async () => {
     await ajouter(5, 10, 80);
     await ajouter(3, 3, 20);
@@ -115,6 +218,42 @@ describe("rapport", () => {
     await p.db.insert(t.skills).values({ slug: rare, name: "Rare", subject: "mathematique", position: 2 });
     await ajouter(5, 3, 10, rare);
     expect(JSON.stringify(await lire(lireRapportEcole))).not.toContain("Rare");
+  });
+  it("un élève dont le parent a refusé le partage, ou n'a rien répondu, ne compte dans aucune moyenne", async () => {
+    const avant = (await lire(lireRapportEcole)).niveaux;
+    await ajouter(5, 10, 0, m.notion, false);
+    await ajouter(5, 10, 0, m.notion, null);
+    expect((await lire(lireRapportEcole)).niveaux).toEqual(avant);
+  });
+  it("le seuil de dix se compte sans eux", async () => {
+    await ajouter(6, 9, 70);
+    await ajouter(6, 5, 70, m.notion, false);
+    expect((await lire(lireRapportEcole)).niveaux.map((n) => n.cle)).not.toContain("6");
+    await ajouter(6, 1, 70);
+    expect((await lire(lireRapportEcole)).niveaux.find((n) => n.cle === "6")!.notions.map((x) => x.taux)).toEqual([70]);
+  });
+  it("un parent qui change d'avis retire son enfant du rapport tout de suite", async () => {
+    const [un] = await p.db.select({ id: t.students.id, version: t.consents.versionId }).from(t.students).innerJoin(t.consents, eq(t.consents.studentId, t.students.id)).where(and(eq(t.students.schoolId, m.ecole), eq(t.students.grade, 6), eq(t.consents.granted, true))).limit(1);
+    await p.db.insert(t.consents).values({ studentId: un!.id, versionId: un!.version, scope: "partage", granted: false, signerName: "Parent" });
+    expect((await lire(lireRapportEcole)).niveaux.map((n) => n.cle)).not.toContain("6");
+  });
+  it("le temps par élève ignore aussi ceux qui ne partagent pas", async () => {
+    await ajouter(1, 12, 50, m.notion, true, 200);
+    const avant = await minutes();
+    expect(avant).toBeGreaterThan(0);
+    await ajouter(1, 12, 50, m.notion, false, 600);
+    expect(await minutes()).toBe(avant);
+    // Moins de dix élèves partagent : aucune moyenne, même dans une grande école.
+    const seule = await creerMonde(p);
+    const garde = m;
+    m = seule;
+    await ajouter(4, 7, 50, m.notion, true, 30);
+    await ajouter(4, 20, 50, m.notion, false, 30);
+    expect((await lire(lireAccueilEcole, seule.direction)).minutes).toBeNull();
+    await ajouter(4, 1, 50, m.notion, true, 30);
+    // Ana et Ben partagent aussi, sans jeu cette semaine-là : 8 x 30 minutes pour 10 élèves.
+    expect((await lire(lireAccueilEcole, seule.direction)).minutes).toBe(24);
+    m = garde;
   });
   it("une école de moins de dix élèves n'a pas de moyenne de temps", async () => {
     expect((await lire(lireAccueilEcole, m.autreDirection)).minutes).toBeNull();

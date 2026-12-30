@@ -1,0 +1,29 @@
+{
+  "bilans": {
+    "detail": "{total, plural, one {# question} other {# questions}}, {justes, plural, =0 {aucune réussie} one {# réussie} other {# réussies}} du premier coup.",
+    "rienDAcquis": "Aucune notion acquise cette semaine. Cela vient avec le temps.",
+    "rienNeResiste": "Rien ne résiste cette semaine.",
+    "tropPeu": "Pas assez de réponses cette semaine pour le dire.",
+    "activites": {
+      "vocabulaire": "Choisissez trois mots nouveaux dans un livre. Inventez ensemble une phrase avec chacun.",
+      "phrases": "Écrivez une phrase sur des bouts de papier, un mot par papier. Mélangez, puis remettez-la en ordre ensemble.",
+      "calcul": "Lancez deux dés. Additionnez, puis multipliez les deux nombres. Le premier à 50 gagne.",
+      "fractions": "Coupez une pomme en huit. Demandez trois huitièmes, puis la moitié.",
+      "sciences": "Faites fondre un glaçon dans une assiette. Demandez ce qui se passe, et pourquoi.",
+      "lecture": "Lisez une page chacun, à voix haute. Racontez-vous ensuite la page de l'autre.",
+      "accord_verbe": "Dites une phrase avec « je ». Refaites-la ensemble avec « nous », puis avec « elles ».",
+      "autre": "Demandez à votre enfant de vous expliquer un jeu de la semaine. Expliquer aide à retenir."
+    }
+  },
+  "analyses": {
+    "bloque": "{notion} : {justes} sur {total} du premier coup.",
+    "fragile": "{notion} : {justes} sur {total} du premier coup, presque acquis.",
+    "erreur": "Question souvent ratée : « {question} ».",
+    "rien": "Rien de bloquant : au moins 75 % du premier coup partout où il y a assez de réponses."
+  },
+  "ligues": {
+    "titre": "Médaille d'or : {tournoi}",
+    "mois": "{mois} {annee}",
+    "finaliste": "Tu es en finale : {tournoi}"
+  }
+}

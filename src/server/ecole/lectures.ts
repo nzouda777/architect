@@ -61,17 +61,16 @@ export interface Synthese {
   enseignants: number;
   actifs: number;
   invites: number;
+  /** Par semaine, parmi les élèves dont le parent accepte le partage. `null` : ils sont moins de dix, ou personne n'a joué. */
   minutes: number | null;
 }
-/** Comme le rapport : sous dix élèves, une moyenne parlerait d'un enfant. */
-const GROUPE_MIN = 10;
 export async function lireSynthese(tx: Tx, ecole: string): Promise<Synthese> {
   const ici = maintenant();
   const semaine = decalerJour(lundiDe(ici), -7);
   const r = await tx.execute<Record<"classes" | "eleves" | "accords_recus" | "accords_attente" | "accords_refus" | "enseignants" | "enseignants_actifs" | "invitations_ouvertes", string> & { minutes_par_eleve: number | null }>(sql`select * from app.ecole_synthese(${ecole}::uuid, ${semaine}::date, ${ici.toISOString()}::timestamptz)`);
   const l = r.rows[0];
   if (!l) throw new Error("École illisible");
-  return { classes: Number(l.classes), eleves: Number(l.eleves), recus: Number(l.accords_recus), attente: Number(l.accords_attente), refus: Number(l.accords_refus), enseignants: Number(l.enseignants), actifs: Number(l.enseignants_actifs), invites: Number(l.invitations_ouvertes), minutes: Number(l.eleves) < GROUPE_MIN ? null : l.minutes_par_eleve };
+  return { classes: Number(l.classes), eleves: Number(l.eleves), recus: Number(l.accords_recus), attente: Number(l.accords_attente), refus: Number(l.accords_refus), enseignants: Number(l.enseignants), actifs: Number(l.enseignants_actifs), invites: Number(l.invitations_ouvertes), minutes: l.minutes_par_eleve };
 }
 export async function licenceActuelle(tx: Tx, ecole: string) {
   const l = t.licences;
@@ -82,7 +81,7 @@ export async function licenceActuelle(tx: Tx, ecole: string) {
 export const BIENTOT = 60;
 
 /**
- * Moyennes par niveau et par notion. La base regroupe les niveaux de moins de 10 élèves et retire ce qui reste trop petit.
+ * Moyennes par niveau et par notion, sans les élèves dont le parent refuse le partage. La base regroupe les niveaux de moins de 10 élèves et retire ce qui reste trop petit.
  * Le nombre d'élèves de chaque moyenne ne sort jamais d'ici : avec lui, on pourrait retrouver un petit groupe en soustrayant deux chiffres.
  */
 export async function lireRapport(tx: Tx, ecole: string): Promise<DonneesRapport["niveaux"]> {

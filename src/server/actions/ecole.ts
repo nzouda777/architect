@@ -9,6 +9,7 @@ import { adressePage, ecrire } from "@/server/acces/courriels";
 import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { relancerParents } from "@/server/ecole/accords";
 import { annuler, confirmer, corriger } from "@/server/ecole/importer";
+import { NOUVEAU, SANS_CLASSE } from "@/server/ecole/import";
 import { classesDe, ecoleCourante, estImportIci, estInvitationIci, estMembreIci, type Ecole } from "@/server/ecole/lectures";
 import { demanderFacture } from "@/server/ecole/licences";
 import { nettoyerCourriel, verifierCourriel } from "@/server/securite/courriel";
@@ -162,7 +163,7 @@ export const corrigerLigne = definirAction({
   nom: "ecole.corrigerLigne",
   acces: direction,
   ligne: ligneImport,
-  entree: z.object({ import: z.uuid(), ligne: z.coerce.number().int().positive(), prenom: court(40), initiale: court(60), classe: court(60), enseignant: court(120) }),
+  entree: z.object({ import: z.uuid(), ligne: z.coerce.number().int().positive(), prenom: court(40), initiale: court(60), classe: court(60), enseignant: court(120), connu: z.union([z.uuid(), z.literal(NOUVEAU), z.literal(SANS_CLASSE)]).optional() }),
   operation: async ({ tx, entree, qui }) => ({ etat: await corriger(tx, qui, entree) }),
 });
 export const confirmerImport = definirAction({
@@ -172,7 +173,7 @@ export const confirmerImport = definirAction({
   entree: z.object({ import: z.uuid() }),
   limite: sensible,
   operation: ({ tx, entree, qui }) => confirmer(tx, qui, entree.import),
-  journal: ({ entree }, r) => (r.etat === "importe" ? { action: "import_confirme", cible: { genre: "import", id: entree.import }, apres: { ajoutes: r.ajoutes, classes: r.classes } } : null),
+  journal: ({ entree }, r) => (r.etat === "importe" ? { action: "import_confirme", cible: { genre: "import", id: entree.import }, apres: { ajoutes: r.ajoutes, deplaces: r.deplaces, classes: r.classes } } : null),
 });
 export const annulerImport = definirAction({
   nom: "ecole.annulerImport",
@@ -206,7 +207,7 @@ export const relancerAccords = definirAction({
   limite: sensible,
   operation: async ({ tx, qui, ensuite }) => {
     const r = await relancerParents((await ecoleCourante(tx, qui)).id);
-    ensuite(r.envoyer);
+    ensuite(async () => void (await r.envoyer()));
     return { etat: "relances" as const, nombre: r.nombre };
   },
   journal: (_, r) => (r.nombre ? { action: "accords_relances", apres: { nombre: r.nombre } } : null),
