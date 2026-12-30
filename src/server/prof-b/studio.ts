@@ -8,6 +8,7 @@ import { construire, relire } from "@/jeux/contenu/studio";
 import { t, uuidV7, type Tx } from "@/server/db";
 import { estActif, modelesActifs } from "@/server/modeles";
 import { courte, type MaClasse, type Qui } from "@/server/prof-a/commun";
+import { reponseLue } from "@/server/reponses";
 import { estPartage } from "./biblio";
 
 const estStudio = (m: string): m is ModeleStudio => (MODELES_STUDIO as readonly string[]).includes(m);
@@ -23,7 +24,7 @@ export async function ouvrirStudio(tx: Tx, qui: Qui, classe: MaClasse | undefine
   const [g] = await tx.select({ titre: t.games.title, modele: t.games.templateSlug, matiere: t.games.subject }).from(t.games).where(and(eq(t.games.id, jeu), eq(t.games.ownerId, qui.userId), isNull(t.games.deletedAt)));
   if (!g || !estStudio(g.modele)) return null;
   const [v] = await tx.select({ id: t.gameVersions.id }).from(t.gameVersions).where(eq(t.gameVersions.gameId, jeu)).orderBy(desc(t.gameVersions.version)).limit(1);
-  const l = v ? await tx.select({ prompt: t.gameItems.prompt, answer: t.gameItems.answer }).from(t.gameItems).where(eq(t.gameItems.gameVersionId, v.id)).orderBy(asc(t.gameItems.position)) : [];
+  const l = v ? await tx.select({ prompt: t.gameItems.prompt, answer: reponseLue }).from(t.gameItems).where(eq(t.gameItems.gameVersionId, v.id)).orderBy(asc(t.gameItems.position)) : [];
   const lignes = relire(g.modele, l.map((x) => ({ prompt: x.prompt, answer: typeof x.answer === "string" ? x.answer : "" })));
   return { ...base, jeu, modele: g.modele, titre: g.titre, matiere: MATIERES.includes(g.matiere) ? g.matiere : "francais", lignes };
 }

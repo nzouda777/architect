@@ -10,6 +10,7 @@ import { initiales } from "@/i18n/initiales";
 import { messages } from "@/messages";
 import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { modeleActif } from "@/server/modeles";
+import { gesteEnTexte } from "@/server/reponses";
 import { elevesSousMoitie } from "./classes";
 import { avancements, choisir, complet, courte, elevesDe, etatReel, travauxEnAttente, type EtatDefi, type MaClasse, type Qui } from "./commun";
 
@@ -398,7 +399,8 @@ export async function resultats(tx: Tx, qui: Qui, id: string, maintenant: Date):
   };
 }
 
-const texteReponse = (v: unknown): string => (typeof v === "string" ? v : Array.isArray(v) ? v.map(texteReponse).join(", ") : typeof v === "number" ? String(v) : v && typeof v === "object" ? Object.values(v).map(texteReponse).filter(Boolean).join(", ") : "").slice(0, 80);
+/** Réponse d'un élève, courte assez pour une ligne. */
+const texteReponse = (v: unknown): string => gesteEnTexte(v).slice(0, 80);
 
 /** Première partie de chaque élève : les deux questions les plus ratées, et la mieux comprise. */
 async function questionsRatees(tx: Tx, parties: readonly string[]): Promise<Pick<Resultats, "questions" | "idee">> {

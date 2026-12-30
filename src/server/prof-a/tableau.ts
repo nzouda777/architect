@@ -3,6 +3,7 @@ import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Estimation, Question, Tableau } from "@/ecrans/prof-a/PrfDirect/PrfDirect";
 import { t, uuidV7, type Tx } from "@/server/db";
 import { modeleActif } from "@/server/modeles";
+import { reponseLue } from "@/server/reponses";
 import { monDefi, type Qui } from "./commun";
 
 // Le jeu au tableau : aucun appareil, aucun nom d'élève. On garde seulement l'estimation de l'enseignant.
@@ -46,7 +47,7 @@ const rang = (s: string, graine: string) => [...`${graine}${s}`].reduce((n, c) =
 async function questions(tx: Tx, jeu: string): Promise<Question[]> {
   const [v] = await tx.select({ id: t.gameVersions.id }).from(t.gameVersions).where(and(eq(t.gameVersions.gameId, jeu), isNotNull(t.gameVersions.validatedAt))).orderBy(desc(t.gameVersions.version)).limit(1);
   if (!v) return [];
-  const l = await tx.select().from(t.gameItems).where(eq(t.gameItems.gameVersionId, v.id)).orderBy(asc(t.gameItems.position));
+  const l = await tx.select({ id: t.gameItems.id, prompt: t.gameItems.prompt, answer: reponseLue, choices: t.gameItems.choices, explanation: t.gameItems.explanation }).from(t.gameItems).where(eq(t.gameItems.gameVersionId, v.id)).orderBy(asc(t.gameItems.position));
   // Au tableau, une question a un énoncé et une seule réponse courte. Un mot à retrouver tel quel n'en est pas une.
   const bonnes = l.flatMap((i) => (typeof i.answer === "string" && i.answer.length <= 60 && !memes(i.answer, i.prompt) ? [{ ...i, reponse: i.answer }] : []));
   return bonnes.map((i) => {

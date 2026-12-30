@@ -8,6 +8,7 @@ import { avecAdulte, avecEleve, t, uuidV7 } from "@/server/db";
 import { lireBriques } from "@/server/eleve/niveau";
 import { lireDefi, lireMesClasses } from "@/server/eleve/lectures";
 import { jouerGeste, lireIntro, ouvrirPartie } from "@/server/jeux/parties";
+import { gesteEnTexte } from "@/server/reponses";
 import { JOUEURS, type Geste } from "../aide/joueurs";
 import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from "./monde";
 import { eleveConnecte } from "./sessions";
@@ -309,4 +310,9 @@ describe("tournoi", () => {
 
 it("ouvrir depuis le serveur sans élève connu ne donne rien", async () => {
   await expect(avecEleve(uuidV7(), (tx) => ouvrirPartie(tx, { eleveId: uuidV7() }, { modele: "tri" }))).rejects.toThrow();
+});
+
+it("dit à l'enseignant ce que l'élève a répondu, jamais un numéro de carte ou de case", () => {
+  expect([{ choix: "10" }, { etal: "Fruits" }, { mots: ["Le", "chat", "dort"] }, "le sapin", 7].map(gesteEnTexte)).toEqual(["10", "Fruits", "Le chat dort", "le sapin", "7"]);
+  for (const g of [{ carte: 5 }, { de: 3, a: 9 }, { passer: true }, null, true]) expect(gesteEnTexte(g)).toBe("");
 });
