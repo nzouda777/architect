@@ -7,6 +7,7 @@ import { changerAccord } from "@/server/acces/accords";
 import { adressePage, ecrire } from "@/server/acces/courriels";
 import type { Adulte } from "@/server/acces/identite";
 import { titresJoues } from "@/server/eleve/titres";
+import { texteAccord } from "@/server/acces/textes-accord";
 import { effacerFichiersEleve } from "@/server/fichiers/eleve";
 import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import type { Feuille } from "@/server/fichiers/tableur";
@@ -24,7 +25,7 @@ export async function lireAccords(tx: Tx, eleveId: string) {
   return {
     accords: Object.fromEntries(PORTEES.map((p) => [p, l.find((x) => x.portee === p)?.oui ?? false])) as Record<(typeof PORTEES)[number], boolean>,
     derniere: dernier ? { donne: compte?.oui ?? false, date: dateLongue(dernier.le), nom: dernier.nom } : null,
-    exact: v ? { version: v.version, textes: Object.fromEntries(PORTEES.map((p) => [p, v.textes[p] ?? ""])) as Record<(typeof PORTEES)[number], string> } : undefined,
+    exact: v ? { version: v.version, textes: Object.fromEntries(PORTEES.map((p) => [p, texteAccord(v.textes[p], null)])) as Record<(typeof PORTEES)[number], string> } : undefined,
   };
 }
 
@@ -80,7 +81,7 @@ export async function rassemblerDonnees(tx: Tx, eleveId: string): Promise<Feuill
   const notions = await tx.select({ nom: t.skills.name, taux: t.skillProgress.percent, classe: t.skillProgress.classId, erreur: t.skillProgress.frequentError, exemple: t.skillProgress.errorExample, le: t.skillProgress.updatedAt }).from(t.skillProgress).innerJoin(t.skills, eq(t.skills.slug, t.skillProgress.skillSlug)).where(eq(t.skillProgress.studentId, eleveId)).orderBy(asc(t.skills.position));
   const temps = await tx.select().from(t.playTime).where(eq(t.playTime.studentId, eleveId)).orderBy(asc(t.playTime.day));
   const textes = await tx.select({ titre: t.assignments.title, version: t.submissions.version, texte: t.submissions.body, le: t.submissions.submittedAt, reponse: t.feedback.message }).from(t.submissions).leftJoin(t.assignments, eq(t.assignments.id, t.submissions.assignmentId)).leftJoin(t.feedback, eq(t.feedback.submissionId, t.submissions.id)).where(eq(t.submissions.studentId, eleveId)).orderBy(asc(t.submissions.submittedAt));
-  const accords = await tx.select({ portee: t.consents.scope, oui: t.consents.granted, nom: t.consents.signerName, le: t.consents.signedAt, version: t.consentVersions.version, textes: t.consentVersions.texts }).from(t.consents).innerJoin(t.consentVersions, eq(t.consentVersions.id, t.consents.versionId)).where(eq(t.consents.studentId, eleveId)).orderBy(asc(t.consents.signedAt), asc(t.consents.id));
+  const accords = await tx.select({ portee: t.consents.scope, oui: t.consents.granted, nom: t.consents.signerName, le: t.consents.signedAt, version: t.consentVersions.version, textes: t.consentVersions.texts, classe: t.classes.name }).from(t.consents).innerJoin(t.consentVersions, eq(t.consentVersions.id, t.consents.versionId)).leftJoin(t.consentRequests, eq(t.consentRequests.id, t.consents.requestId)).leftJoin(t.classes, eq(t.classes.id, t.consentRequests.classId)).where(eq(t.consents.studentId, eleveId)).orderBy(asc(t.consents.signedAt), asc(t.consents.id));
   const bilans = await tx.select().from(t.weeklyReports).where(eq(t.weeklyReports.studentId, eleveId)).orderBy(asc(t.weeklyReports.weekStart));
   const badges = await tx.select({ cle: t.studentBadges.badgeSlug, le: t.studentBadges.earnedAt }).from(t.studentBadges).where(eq(t.studentBadges.studentId, eleveId));
   const [briques] = await tx.select({ n: sql<number>`coalesce(sum(${t.brickLedger.delta}), 0)::int` }).from(t.brickLedger).where(eq(t.brickLedger.studentId, eleveId));
@@ -108,7 +109,7 @@ export async function rassemblerDonnees(tx: Tx, eleveId: string): Promise<Feuill
     { nom: nomFeuille("temps"), lignes: [["Jour", "Où", "Activité", "Minutes"], ...temps.map((x) => [x.day, x.classId ? "classe" : "maison", x.activity === "jeu" ? "jeu" : "leçon", x.minutes])] },
     { nom: nomFeuille("textes"), lignes: [["Rendu le", "Titre", "Version", "Texte", "Réponse de l'enseignant"], ...textes.map((x) => [instant(x.le), x.titre, x.version, x.texte, x.reponse])] },
     { nom: nomFeuille("bilans"), lignes: [["Semaine du", "Ce qui va bien", "Ce qui résiste", "À faire ensemble", "Défis faits", "Défis donnés"], ...bilans.map((b) => [b.weekStart, b.goodDetail, b.hardDetail, b.familyActivity, b.challengesDone, b.challengesTotal])] },
-    { nom: nomFeuille("accords"), lignes: [["Date", "Point", "Réponse", "Signé par", "Version du texte", "Texte exact"], ...accords.map((a) => [instant(a.le), a.portee, a.oui ? "accepté" : "refusé", a.nom, a.version, a.textes[a.portee] ?? ""])] },
+    { nom: nomFeuille("accords"), lignes: [["Date", "Point", "Réponse", "Signé par", "Version du texte", "Texte exact"], ...accords.map((a) => [instant(a.le), a.portee, a.oui ? "accepté" : "refusé", a.nom, a.version, texteAccord(a.textes[a.portee], a.classe)])] },
   ];
 }
 

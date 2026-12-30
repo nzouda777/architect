@@ -1,4 +1,5 @@
 // Un petit monde inventé, écrit par le rôle de migration. Chaque fichier de test crée le sien : aucun ordre à respecter.
+import { desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Client } from "pg";
 import * as t from "@/server/db/schema";
@@ -45,8 +46,9 @@ export async function creerMonde(p: Proprietaire) {
     partieMaison: id(),
     partieCleo: id(),
     codeA: "",
-    modele: `quiz-${marque}`,
-    notion: `notion-${marque}`,
+    /** Viennent du socle, comme en production. */
+    modele: "quiz",
+    notion: "fractions",
     courriel: (nom: string) => `${nom}.${marque}@exemple.ca`,
   };
   // Trois à douze lettres : on dérive un mot unique de la marque.
@@ -95,7 +97,7 @@ export async function creerMonde(p: Proprietaire) {
     { userId: m.parentBen, studentId: m.ben },
     { userId: m.anne, studentId: m.zoe },
   ]);
-  const [v] = await db.insert(t.consentVersions).values({ version: Math.floor(Math.random() * 2_000_000_000), texts: { compte: "a", tournois: "b", partage: "c" }, publishedAt: new Date() }).returning();
+  const [v] = await db.select().from(t.consentVersions).orderBy(desc(t.consentVersions.version)).limit(1);
   const versionAccord = v!.id;
   const accord = (studentId: string, scope: "compte" | "tournois" | "partage", granted: boolean) => ({ studentId, scope, granted, versionId: versionAccord, signerName: "Parent" });
   await db.insert(t.consents).values([
@@ -105,8 +107,6 @@ export async function creerMonde(p: Proprietaire) {
     accord(m.zoe, "compte", true),
   ]);
 
-  await db.insert(t.skills).values({ slug: m.notion, name: "Fractions", subject: "mathematique", position: 1 });
-  await db.insert(t.gameTemplates).values({ slug: m.modele, name: "Quiz", islandName: "Phare", subjectsLabel: "Toutes", archipelago: 1, position: 1 });
   await db.insert(t.games).values({ id: m.jeu, ownerId: m.anne, templateSlug: m.modele, title: "Les états de l'eau", subject: "sciences", status: "pret" });
   await db.insert(t.gameVersions).values({ id: m.version, gameId: m.jeu, version: 1, validatedBy: m.anne, validatedAt: new Date() });
   await db.insert(t.assignments).values({ id: m.defi, classId: m.classeA, createdBy: m.anne, title: "Trier", gameId: m.jeu, status: "ouvert", opensAt: dans(-1), dueAt: dans(3), maxAttempts: 3 });

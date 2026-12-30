@@ -1,4 +1,5 @@
 import * as t from "../schema";
+import { VERSIONS_ACCORD, versionAccord } from "../socle";
 import { ajouter, demoId, hasard, le, type BaseDemo } from "./outils";
 
 export const u = (nom: string) => demoId(`adulte:${nom}`);
@@ -139,7 +140,6 @@ export async function semerPersonnes(db: BaseDemo, eleves: EleveDemo[]) {
     { userId: u("melanie.gagnon"), emailPreferences: { message: true, jeu_ia: true, resume_lundi: false }, homeBlocks: { a_voir: true, defis: true, classes: true, planification: false, nouveautes: false } },
     { userId: u("nadia"), emailPreferences: { bilan: true, message: true, nouvelles: false } },
   ]);
-  await ajouter(db, t.integrations, [{ id: demoId("integration:melanie:drive"), userId: u("melanie.gagnon"), provider: "google_drive", connectedAt: le("2026-11-04") }]);
 
   // --- Classes
   await ajouter(db, t.classes, [
@@ -180,13 +180,11 @@ export async function semerPersonnes(db: BaseDemo, eleves: EleveDemo[]) {
   await ajouter(db, t.playLimits, [{ studentId: e("naomi"), schoolDayMinutes: 30, weekendMinutes: 60, notBefore: "07:00", notAfter: "19:30", updatedBy: u("nadia") }]);
 
   // --- Accords
-  const v1 = demoId("accord:v1");
-  const v2 = demoId("accord:v2");
-  const textes = { compte: "Créer son compte. Prénom, classe, réponses aux jeux et progrès", tournois: "Jouer dans les tournois. Sous un pseudo, avec sa ligue seulement", partage: "Partager ses progrès avec son enseignante. Uniquement pour sa classe" };
-  await ajouter(db, t.consentVersions, [
-    { id: v1, version: 1, texts: textes, publishedAt: le("2025-08-18") },
-    { id: v2, version: 2, texts: textes, publishedAt: le("2026-12-01") },
-  ]);
+  // Un accord de l'an dernier, au même texte que la version en cours : il montre un renouvellement.
+  const { version, textes } = VERSIONS_ACCORD.at(-1)!;
+  const v1 = demoId("accord:ancien");
+  const v2 = versionAccord(version);
+  await ajouter(db, t.consentVersions, [{ id: v1, version: 0, texts: textes, publishedAt: le("2025-08-18") }]);
   const signe = (studentId: string, signerName: string, signerUserId: string | null, versionId: string, signedAt: Date, oui: { compte: boolean; tournois: boolean; partage: boolean }) =>
     t.PORTEES_ACCORD.map((scope) => ({ id: demoId(`accord:${studentId}:${versionId}:${scope}`), studentId, versionId, scope, granted: oui[scope], signerName, signerUserId, signedAt }));
   const parents: Record<string, [string, string]> = {

@@ -141,7 +141,7 @@ describe("accord parental", () => {
     const jeton = await demande(c);
     const v = new Visiteur();
     expect((await v.action(presenterAccord, { jeton })).vers).toBe("/accord/demande");
-    expect(await v.lire(async () => lireDemande(await visiteCourante()))).toMatchObject({ prenom: "Ana", statut: "envoyee", textes: { compte: "a", tournois: "b", partage: "c" } });
+    expect(await v.lire(async () => lireDemande(await visiteCourante()))).toMatchObject({ prenom: "Ana", statut: "envoyee", textes: { compte: "Créer son compte. Prénom, classe, réponses aux jeux et progrès", tournois: "Jouer dans les tournois. Sous un pseudo, avec sa ligue seulement", partage: "Partager ses progrès avec son enseignante. Uniquement pour la classe 4e A" } });
     // Rien n'est coché d'avance : sans geste, pas d'accord.
     expect((await v.action(accorder, { compte: "non", tournois: "non", partage: "non", signataire: "Maman Essai" })).reponse).toMatchObject({ donnees: { etat: "compte_requis" } });
     const envoi = { compte: "oui", tournois: "non", partage: "oui", signataire: "Maman Essai" };
@@ -150,7 +150,7 @@ describe("accord parental", () => {
     expect(await p.db.select().from(t.consents).where(and(eq(t.consents.studentId, m.ana), eq(t.consents.signerName, "Maman Essai")))).toHaveLength(3);
     const copie = courrielsDe(c).filter((x) => x.texte.includes("Maman Essai"));
     expect(copie).toHaveLength(1);
-    expect(copie[0]!.texte).toContain("Accepté : a\nRefusé : b\nAccepté : c");
+    expect(copie[0]!.texte).toContain("Accepté : Créer son compte. Prénom, classe, réponses aux jeux et progrès\nRefusé : Jouer dans les tournois. Sous un pseudo, avec sa ligue seulement\nAccepté : Partager ses progrès avec son enseignante. Uniquement pour la classe 4e A");
     expect(copie[0]!.texte).not.toContain("Ana");
     // Compte neuf : entre directement, et l'enfant est rattaché.
     expect((await v.action(ouvrirEspace, { but: "espace" })).vers).toBe("/famille");

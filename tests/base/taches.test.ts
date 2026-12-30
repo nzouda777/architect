@@ -219,11 +219,7 @@ describe("bilans du dimanche", () => {
 
   it("écrit un bilan par enfant qui a joué, un courriel par parent qui le veut, et rien la deuxième fois", async () => {
     const n = await creerMonde(p);
-    const [forte, faible] = [`forte-${n.marque}`, `faible-${n.marque}`];
-    await p.db.insert(t.skills).values([
-      { slug: forte, name: "Calcul", subject: "mathematique", position: 2 },
-      { slug: faible, name: "Lecture", subject: "francais", position: 3 },
-    ]);
+    const [forte, faible] = ["calcul", "lecture"];
     const soir = new Date("2026-12-20T23:30:00Z");
     const jeudi = new Date("2026-12-17T21:00:00Z");
     const [a, b] = [await jeuDe(n, forte, ["1", "2"]), await jeuDe(n, faible, ["3", "4"])];

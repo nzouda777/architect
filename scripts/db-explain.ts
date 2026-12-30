@@ -27,10 +27,8 @@ insert into students (id, first_name, last_initial, grade, school_id, origin, ps
   select s.id, (array['Ana','Ben','Cléo','Dan','Éva','Finn','Gina'])[1 + s.n % 7], 'K.', 1 + k.n % 6, pg_temp.i('ecole', k.ecole), 'import', 'Pseudo-' || s.n from s join k on k.n = s.classe;
 insert into enrollments (class_id, student_id) select pg_temp.i('classe', classe), id from s;
 insert into guardianships (user_id, student_id) select pg_temp.i('parent', n / 2), id from s;
-insert into consent_versions (id, version, texts, published_at) values (pg_temp.i('version', 1), 1, '{}', now() - interval '90 days');
-insert into consents (student_id, version_id, scope, granted, signer_name, signed_at) select id, pg_temp.i('version', 1), p, true, 'Parent', now() - interval '60 days' from s, unnest(array['compte','tournois','partage']) p;
+insert into consents (student_id, version_id, scope, granted, signer_name, signed_at) select id, (select id from consent_versions order by version desc limit 1), p, true, 'Parent', now() - interval '60 days' from s, unnest(array['compte','tournois','partage']) p;
 insert into skills (slug, name, subject, position) select 'notion' || n, 'Notion ' || n, 'francais', n from generate_series(1, 7) n;
-insert into game_templates (slug, name, island_name, subjects_label, archipelago, position) values ('quiz', 'Quiz', 'Phare', 'Toutes', 1, 0);
 insert into games (id, owner_id, template_slug, title, subject, grade, skill_slug, status) select pg_temp.i('jeu', n), pg_temp.i('prof', n % 400), 'quiz', 'Jeu ' || n || case when n % 50 = 0 then ' de la forêt' else ' des nombres' end, 'francais', 4, 'notion' || (1 + n % 7), 'pret' from generate_series(0, 7999) n;
 insert into game_versions (id, game_id, version) select pg_temp.i('gv', n), pg_temp.i('jeu', n), 1 from generate_series(0, 7999) n;
 insert into library_items (game_id, author_label, subject_label, status, submitted_at, published_at)

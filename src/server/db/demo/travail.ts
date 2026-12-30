@@ -211,7 +211,6 @@ export async function semerTravail(db: BaseDemo, eleves: EleveDemo[]) {
   await ajouter(db, t.teams, [{ id: demoId("equipe-jeu:1"), classId: classeA, gameId: j("archi-enquete") }]);
   const indices = ["Son numéro est un multiple de 3.", "Son numéro est pair.", "Son numéro est plus petit que 30.", "La somme de ses deux chiffres est 9."];
   await ajouter(db, t.teamMembers, ["Naomi", "Samuel", "Aïcha", "Félix"].map((p, i) => ({ id: demoId(`equipier:${p}`), teamId: demoId("equipe-jeu:1"), classId: classeA, studentId: connu(p), readyAt: i < 3 ? le("2026-12-29", "13:00") : null, clue: indices[i] })));
-  await ajouter(db, t.teamPhrases, ["On y va !", "Bien joué !", "Attends-moi", "J'ai une idée"].map((body, position) => ({ slug: ["on-y-va", "bien-joue", "attends-moi", "idee"][position]!, body, position })));
   await ajouter(db, t.boardSessions, [{ id: demoId("tableau:1"), classId: classeA, hostId: u("melanie.gagnon"), gameId: j("quiz-foret"), currentQuestion: 3, estimates: { "1": "presque_tous", "2": "moitie" }, createdAt: le("2026-12-22", "09:00") }]);
   await ajouter(db, t.planItems, ([
     ["2027-01-04", "Fractions", "Leçon"], ["2027-01-04", "Tour de calcul", "Défi ouvert"], ["2027-01-05", "États de l’eau", "Au tableau"], ["2027-01-06", "Dictée", "Hors plateforme"],
@@ -223,13 +222,11 @@ export async function semerTravail(db: BaseDemo, eleves: EleveDemo[]) {
   }]);
 
   // --- Maison de Naomi : trois décors offerts à son arrivée, 340 briques gagnées et 340 à dépenser, niveau 4. Un achat baisserait le solde, pas le niveau.
-  await ajouter(db, t.houseCatalog, ([["erable", "Un érable", 20], ["cloture", "Une clôture", 15], ["drapeau", "Un drapeau", 10], ["chat", "Un chat", 30], ["serre", "Une serre", 60]] as const).map(([slug, name, bricks], position) => ({ slug, name, bricks, position })));
   const poses = ["erable", "cloture", "chat"] as const;
   await ajouter(db, t.houseItems, poses.map((itemSlug) => ({ id: demoId(`decor:${itemSlug}`), studentId: e("naomi"), itemSlug, createdAt: le("2026-12-20") })));
   // Les parties ont déjà écrit leurs briques. Cette ligne, une seule fois, complète ce que Naomi avait avant.
   await db.execute(sql`insert into brick_ledger (id, student_id, delta, reason, created_at)
     select ${demoId("briques:depart")}::uuid, ${e("naomi")}::uuid, 340 - coalesce(sum(delta), 0), 'depart', ${le("2026-09-01")} from brick_ledger where student_id = ${e("naomi")}::uuid on conflict (id) do nothing`);
-  await ajouter(db, t.badges, ["Première maison", "10 leçons lues", "Bon coéquipier", "Champion des mots", "5 défis de suite", "Un mois entier"].map((name, position) => ({ slug: ["premiere-maison", "dix-lecons", "bon-coequipier", "champion-mots", "cinq-defis", "un-mois"][position]!, name, position })));
   await ajouter(db, t.studentBadges, ["premiere-maison", "dix-lecons", "bon-coequipier", "champion-mots"].map((badgeSlug, i) => ({ id: demoId(`badge:${badgeSlug}`), studentId: e("naomi"), badgeSlug, earnedAt: badgeSlug === "bon-coequipier" ? le("2026-12-28", "14:00") : le(`2026-1${i ? 1 : 0}-15`) })));
   await ajouter(db, t.notifications, [
     { id: demoId("nouvelle:defi"), studentId: e("naomi"), kind: "defi" as const, title: "Un nouveau défi de Mme Gagnon", screen: "ElvDefi", targetId: d("eau"), createdAt: le("2026-12-29", "08:00") },

@@ -6,6 +6,8 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { fileURLToPath } from "node:url";
 import { Client, escapeIdentifier, escapeLiteral } from "pg";
 import type { NomAdresse } from "../src/server/db/adresses";
+import * as schema from "../src/server/db/schema";
+import { semerSocle } from "../src/server/db/socle";
 
 export type Adresses = Record<NomAdresse, string>;
 export const motDePasse = () => randomBytes(24).toString("base64url");
@@ -35,13 +37,14 @@ export async function preparerGrappe(admin: string, base: string, passe: string)
   }
 }
 
-/** Applique les migrations manquantes. Un verrou empêche deux migrations en même temps. */
+/** Applique les migrations manquantes, puis ajoute au socle ce qui manque. Un verrou empêche deux migrations en même temps. */
 export async function migrer(direct: string): Promise<void> {
   const c = new Client({ connectionString: direct });
   await c.connect();
   try {
     await c.query("select pg_advisory_lock(727001)");
     await migrate(drizzle(c), { migrationsFolder: DOSSIER_MIGRATIONS });
+    await drizzle(c, { schema }).transaction((tx) => semerSocle(tx));
   } finally {
     await c.end();
   }

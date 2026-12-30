@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
+import { and, eq, isNull } from "drizzle-orm";
 import * as t from "../schema";
+import { MODELES, REGLAGES } from "../socle";
 import { ajouter, demoId, hasard, le, type BaseDemo } from "./outils";
 import { c, e, ec, u, type EleveDemo } from "./personnes";
-import { MODELES } from "./contenu";
 
 export async function semerService(db: BaseDemo, eleves: EleveDemo[]) {
   // --- Messages
@@ -144,13 +145,10 @@ export async function semerService(db: BaseDemo, eleves: EleveDemo[]) {
   ]);
 
   // --- Réglages et état du service
-  const reglage = (key: string, value: unknown, jour: string) => ({ key, value, updatedBy: u("camille.tremblay"), updatedAt: le(jour) });
-  await ajouter(db, t.platformSettings, [
-    reglage("ia.liberte", "fidele", "2026-11-10"), reglage("ia.programme", "QC", "2026-11-10"), reglage("ia.quota_gratuit", 5, "2026-12-01"), reglage("ia.quota_pro", 60, "2026-12-01"),
-    reglage("ia.alerte_budget", 80, "2026-11-10"), reglage("ia.relecture_obligatoire", true, "2026-11-10"), reglage("ia.source_affichee", true, "2026-11-10"), reglage("ia.noms_bloques", true, "2026-11-10"), reglage("ia.photos", true, "2026-12-03"),
-    reglage("courriel.refuser_temporaires", true, "2026-11-10"), reglage("courriel.refuser_sans_serveur", true, "2026-11-10"), reglage("courriel.unifier_etiquettes", true, "2026-11-10"),
-    ...["inscription", "ia", "paiement", "tournois"].map((x) => reglage(`arret.${x}`, false, "2026-11-10")),
-  ]);
+  // Les valeurs viennent du socle. Ici : qui les a réglées et quand, si personne ne l'a fait depuis.
+  const regles: [string, string[]][] = [["2026-11-10", Object.keys(REGLAGES)], ["2026-12-01", ["ia.quota_gratuit", "ia.quota_pro"]], ["2026-12-03", ["ia.photos"]]];
+  const quand = new Map(regles.flatMap(([jour, cles]) => cles.map((cle) => [cle, jour] as const)));
+  for (const [cle, jour] of quand) await db.update(t.platformSettings).set({ updatedBy: u("camille.tremblay"), updatedAt: le(jour) }).where(and(eq(t.platformSettings.key, cle), isNull(t.platformSettings.updatedBy)));
   await ajouter(db, t.serviceChecks, ([
     ["jeux", "Jeux et classes", null, true], ["ia", "Moteur IA", "18 s par jeu", true], ["connexion", "Connexion et courriels", null, true], ["paiements", "Paiements (Stripe)", "4 échecs à vérifier", true], ["exports", "Exports Word et PowerPoint", null, true], ["sauvegarde", "Sauvegarde", "Réussie à 3 h", false],
   ] as const).map(([service, name, detail, estPublic], position) => ({ service, name, detail, public: estPublic, position, status: "en_service" as const, checkedAt: le("2026-12-29", "20:30") })));

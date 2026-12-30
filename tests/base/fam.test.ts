@@ -102,7 +102,7 @@ describe("bilan", () => {
     await p.db.insert(t.weeklyReports).values({ studentId: m.ana, weekStart: lundi, goodDetail: "Elle lit bien.", hardSkill: m.notion, hardDetail: "Elle additionne le bas.", familyActivity: "Coupez une pomme.", challengesDone: 0, challengesTotal: 0, sentAt: new Date() });
     const b = await avecAdulte(parent(m.parentAna), (tx) => lireBilan(tx, m.ana));
     expect(b!.jours.map((j) => j.minutes)).toEqual([20, 0, 0, 0, 0, 9, 0]);
-    expect(b!.resiste).toMatchObject({ texte: "Fractions. Elle additionne le bas.", taux: 68 });
+    expect(b!.resiste).toMatchObject({ texte: "Les fractions. Elle additionne le bas.", taux: 68 });
     const r = await v.route(bilanPdf, { params: { id: m.ana } });
     expect(r.status).toBe(200);
     expect(r.headers.get("cache-control")).toContain("no-store");

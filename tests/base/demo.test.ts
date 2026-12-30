@@ -44,14 +44,14 @@ describe("démonstration", () => {
       `with s as (select id from students where school_id = $1),
             dernier as (select distinct on (c.student_id) c.student_id, c.granted, v.version from consents c join consent_versions v on v.id = c.version_id
                         where c.scope = 'compte' and c.student_id in (select id from s) order by c.student_id, c.signed_at desc)
-       select (select count(*)::int from s) as eleves, count(*) filter (where granted and version = 2)::int as recus, count(*) filter (where not granted)::int as refus,
+       select (select count(*)::int from s) as eleves, count(*) filter (where granted and version > 0)::int as recus, count(*) filter (where not granted)::int as refus,
               (select count(*)::int from consent_requests where status = 'envoyee' and student_id in (select id from s)) as attente from dernier`, [ec("erables")],
     )).toEqual({ eleves: 340, recus: 312, attente: 21, refus: 7 });
   });
 
   it("4e A : 28 élèves, 25 accords, 6 élèves sous 50 % en fractions", async () => {
     expect(await une("select count(*)::int as n from enrollments where class_id = $1 and left_at is null", [c("4e A")])).toEqual({ n: 28 });
-    expect(await une("select count(distinct x.student_id)::int as n from consents x join enrollments i on i.student_id = x.student_id join consent_versions v on v.id = x.version_id where i.class_id = $1 and x.scope = 'compte' and x.granted and v.version = 2", [c("4e A")])).toEqual({ n: 25 });
+    expect(await une("select count(distinct x.student_id)::int as n from consents x join enrollments i on i.student_id = x.student_id join consent_versions v on v.id = x.version_id where i.class_id = $1 and x.scope = 'compte' and x.granted and v.version > 0", [c("4e A")])).toEqual({ n: 25 });
     expect(await une("select count(*)::int as n from skill_progress where class_id = $1 and skill_slug = 'fractions' and percent < 50", [c("4e A")])).toEqual({ n: 6 });
   });
 

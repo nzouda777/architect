@@ -1,10 +1,6 @@
-import { createHash } from "node:crypto";
-import { getTableColumns, type InferInsertModel } from "drizzle-orm";
-import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { PgTable } from "drizzle-orm/pg-core";
-import type * as schema from "../schema";
+import { idStable } from "../semis";
 
-export type BaseDemo = Pick<NodePgDatabase<typeof schema>, "insert" | "select" | "execute">;
+export { ajouter, type BaseSemis as BaseDemo } from "../semis";
 
 /** Le monde des maquettes est figé le mardi 29 décembre 2026 à 23 h, heure de Québec. */
 export const DEMO_MAINTENANT = new Date("2026-12-29T23:00:00-05:00");
@@ -12,18 +8,7 @@ export const DEMO_MAINTENANT = new Date("2026-12-29T23:00:00-05:00");
 /** Heure de Québec en hiver. */
 export const le = (jour: string, heure = "12:00") => new Date(`${jour}T${heure}:00-05:00`);
 
-/** Identifiant stable tiré d'un nom : relancer le script retrouve les mêmes lignes. Forme UUID v7. */
-export function demoId(nom: string): string {
-  const h = createHash("sha256").update(`architect-demo:${nom}`).digest("hex");
-  const variante = ((parseInt(h.slice(16, 18), 16) & 0x3f) | 0x80).toString(16);
-  return `019b0000-${h.slice(8, 12)}-7${h.slice(13, 16)}-${variante}${h.slice(18, 20)}-${h.slice(20, 32)}`;
-}
-
-/** Ajoute ce qui manque, ne touche pas à ce qui existe. */
-export async function ajouter<T extends PgTable>(db: BaseDemo, table: T, lignes: InferInsertModel<T>[]): Promise<void> {
-  const parLot = Math.floor(60_000 / Object.keys(getTableColumns(table)).length);
-  for (let i = 0; i < lignes.length; i += parLot) await db.insert(table).values(lignes.slice(i, i + parLot)).onConflictDoNothing();
-}
+export const demoId = (nom: string): string => idStable("architect-demo", nom);
 
 /** Suite de nombres toujours pareille. */
 export function hasard(graine: number): () => number {

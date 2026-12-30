@@ -36,7 +36,6 @@ beforeAll(async () => {
   m = await creerMonde(p);
   await p.db.update(t.users).set({ spaces: ["enseignant"], name: "Bruno Côté" }).where(eq(t.users.id, m.bruno));
   await p.db.update(t.users).set({ name: "Anne Tremblay" }).where(eq(t.users.id, m.anne));
-  for (const slug of ["paires", "mots", "quiz", "cartes"]) await p.db.insert(t.gameTemplates).values({ slug, name: slug, islandName: slug, subjectsLabel: "Toutes", archipelago: 1, position: 90 }).onConflictDoNothing();
   anne = await adulteConnecte(m.courriel("anne"));
   bruno = await adulteConnecte(m.courriel("bruno"));
 });

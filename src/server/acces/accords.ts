@@ -6,6 +6,7 @@ import { limiter } from "@/server/securite/limiter";
 import { adressePage, ecrire } from "./courriels";
 import { lireAdulte, type Adulte } from "./identite";
 import { entrerParPreuve, refuserEssai, type Bloque, type LienOuvert } from "./liens";
+import { texteAccord } from "./textes-accord";
 import type { Visite } from "./visite";
 
 export interface DemandeAccord {
@@ -15,7 +16,7 @@ export interface DemandeAccord {
   enseignant: string | null;
   version: number;
   statut: "envoyee" | "acceptee" | "refusee";
-  /** Texte exact de la version signée, tel que gardé dans `consent_versions`. */
+  /** Texte exact de la version signée, tel que gardé dans `consent_versions`, avec le nom de sa classe. */
   textes: { compte: string; tournois: string; partage: string };
 }
 
@@ -42,7 +43,7 @@ export async function lireDemande(v: Visite): Promise<DemandeAccord | null> {
   const d = r.rows[0];
   if (!d) return null;
   const [version] = await sansIdentite((tx) => tx.select({ textes: t.consentVersions.texts }).from(t.consentVersions).where(eq(t.consentVersions.version, d.version)));
-  return version ? { ...d, textes: { compte: version.textes.compte ?? "", tournois: version.textes.tournois ?? "", partage: version.textes.partage ?? "" } } : null;
+  return version ? { ...d, textes: { compte: texteAccord(version.textes.compte, d.classe), tournois: texteAccord(version.textes.tournois, d.classe), partage: texteAccord(version.textes.partage, d.classe) } } : null;
 }
 
 export interface ReponseAccord {
