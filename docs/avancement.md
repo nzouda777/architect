@@ -64,11 +64,13 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - SitPanne jamais déclenchée par une vraie erreur de page : à prouver par un test.
 - Propriétaire : le document « Cookies » cite Google Fonts et un mot de passe, ce qui est faux. Taux de taxes à confirmer.
 
+- `acces` : parcours vérifié pour changer de courriel (FamCompte renvoie à Contact pour l'instant).
+- Élève : appeler `peutJouer` (`src/server/temps-de-jeu.ts`) avant chaque partie ; ElvPause s'ouvre aussi au parent.
+- `paiement` : partir de la facture créée par `demanderFacture` ; EcoCarte, virement, activation de la licence.
+- Import d'école : pas de blocage au-delà des places de la licence ; un élève qui change de classe est recréé.
+
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.
 
-## Pause du 30 décembre 2026 (limite d'utilisation atteinte)
-Un lot est interrompu, dans sa copie isolée et sur sa branche. Le reprendre avant d'en lancer d'autres, selon `docs/lots.md` :
-- Enseignant B : `.claude/worktrees/agent-a1dc970e7ea89e9cf`, branche `worktree-agent-a1dc970e7ea89e9cf` (ports 3140 et 54334). La messagerie attendue par PrfMessages est dans `src/server/messages.ts`.
-
-Ensuite : élève, administration, puis phases 4 à 8.
+## Reprise
+Enseignant B est en cours dans `.claude/worktrees/agent-a1dc970e7ea89e9cf` (ports 3140 et 54334). PrfMessages utilise `src/server/messages.ts`.
