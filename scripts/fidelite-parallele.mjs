@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const prendre = (n) => { const i = args.indexOf('--' + n); return i < 0 ? undefined : args.splice(i, 2)[1]; };
+if (!args.includes("--app")) args.push("--app", process.env.APP_URL ?? "http://localhost:3100");
 const parts = Number(prendre('parts') ?? 3);
 const choix = (prendre('ecran') ?? '').split(',').filter(Boolean), groupe = prendre('groupe');
 let liste = JSON.parse(await readFile(join(RACINE, 'reference/ecrans.json'), 'utf8'));

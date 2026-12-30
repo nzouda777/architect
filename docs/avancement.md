@@ -5,7 +5,7 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 ## Phases
 - [x] 0. Mise en place : projet, intégration continue, images de référence
 - [x] 1. Socle visuel (agent `design`) : pilotes Accueil, AboGestion, ElvMaison, CptConnexion, Admin
-- [ ] 2. Données et accès (agents `donnees`, puis `acces`, puis `controle-securite`)
+- [x] 2. Données et accès : 241 tests, 27 parcours, 75 contrôles de fidélité. Attaque indépendante (`controle-securite`) en cours
 - [ ] 3. Écrans (agents `ecrans`, huit lots)
 - [ ] 4. Jeux (agent `jeux`)
 - [ ] 5. IA et exports (agent `ia`)
@@ -31,3 +31,13 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 
 ## Clés manquantes
 Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, compte Vercel. Un double de test remplace chaque service en attendant.
+
+## Reste à faire, à ne pas oublier
+- `paiement` : la fermeture d'un compte doit arrêter l'abonnement (EtatSuppr le promet, rien ne le fait encore).
+- `jeux` : le niveau de l'élève ne doit pas baisser après un achat de décor.
+- Tâches de nuit à écrire : `metrics_daily`, `student_insights`, `weekly_reports`, purge et effacement.
+- AdmEquipe : bouton de remise à zéro de la double vérification.
+- Jamais essayés : Google, Microsoft, BotID, Resend, Neon, Vercel, CI sur GitHub.
+
+## Ports
+L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.

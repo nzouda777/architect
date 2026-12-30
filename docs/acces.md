@@ -106,7 +106,7 @@ test.use({ storageState: session("enseignant") }); // famille, ecole, eleve, adm
 
 ```
 pnpm db:local && pnpm db:migrate && pnpm db:seed && pnpm build
-FIDELITE=1 BASE_LOCALE=1 APP_URL=http://localhost:3100 pnpm start -p 3100
+FIDELITE=1 BASE_LOCALE=1 APP_URL=http://localhost:3100 pnpm start
 APP_URL=http://localhost:3100 pnpm e2e
 ```
 `BASE_LOCALE=1` ouvre les doubles (courriels dans `.courriels/`). Le serveur refuse de démarrer si cette variable existe en ligne.
