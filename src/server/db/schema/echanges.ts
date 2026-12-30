@@ -183,6 +183,8 @@ export const emailLog = pgTable(
     status: choix("status", ["a_envoyer", "envoye", "echec"]).notNull().default("a_envoyer"),
     tries: smallint("tries").notNull().default(0),
     providerId: text("provider_id"),
+    /** L'objet du courriel, par exemple un bilan. Le texte se fabrique à l'envoi : rien n'est copié ici. */
+    targetId: uuid("target_id"),
     sentAt: moment("sent_at"),
     createdAt: creeLe(),
   },

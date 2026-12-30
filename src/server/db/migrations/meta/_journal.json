@@ -43,6 +43,13 @@
       "when": 1798625104258,
       "tag": "0005_partage_import",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798625608113,
+      "tag": "0006_taches",
+      "breakpoints": true
     }
   ]
 }

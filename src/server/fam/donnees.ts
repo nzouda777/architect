@@ -138,7 +138,8 @@ export async function apresSuppression(parent: Adulte, eleveId: string, fin: Dat
 /** Chaque nuit : les effacements promis, les lignes d'import, et les copies qu'un arrêt aurait laissées en route. */
 export async function effacerEcheances(): Promise<{ eleves: number; imports: number; copies: number }> {
   const r = await avecSysteme("effacements promis", async (tx) => {
-    const dus = await tx.select({ id: t.students.id }).from(t.students).where(lte(t.students.eraseBy, sql`now()`)).limit(500);
+    // La date promise est passée, ou douze mois sans activité.
+    const dus = (await tx.execute<{ id: string }>(sql`select x as id from app.eleves_a_effacer(500) x`)).rows;
     let eleves = 0;
     for (const { id } of dus) {
       await tx.execute(sql`update data_requests set status = 'faite', done_at = now() where student_id = ${id}::uuid and kind = 'suppression' and status in ('recue', 'en_cours')`);
