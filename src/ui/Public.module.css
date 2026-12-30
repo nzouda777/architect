@@ -54,6 +54,14 @@
     .repli { display: block; }
   }
 
+  /* Sous 390 px, tout se resserre pour garder l'essai et le menu dans l'écran, avec des cibles de 44 px. */
+  @media (max-width: 389px) {
+    .enteteLigne { padding: 14px 12px; gap: 8px; }
+    .enteteLigne > a { gap: 6px; font-size: 20px; }
+    .acces { gap: 8px; }
+    .essai { padding: 0 10px; font-size: 15px; }
+  }
+
   .pied { background: #0A1440; color: #FFFFFF; font-family: var(--texte); font-size: 16px; line-height: 1.5; }
 
   .colonnes {
@@ -97,5 +105,12 @@
     .site { --k: .272; }
     .heros { --k: .26; }
     .grand { --k: .252; }
+  }
+
+  /* Sous 390 px, le plus petit format des maquettes : 280 px de contenu à 320, moins le cadre blanc ou noir de l'accueil. */
+  @media (max-width: 389px) {
+    .site { --k: .218; }
+    .heros { --k: .206; }
+    .grand { --k: .196; }
   }
 }

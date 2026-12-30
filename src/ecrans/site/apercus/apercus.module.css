@@ -179,8 +179,6 @@
 .trier { margin: 0; font-size: 20px; font-weight: 700; }
 .jours { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; height: 190px; align-items: end; text-align: center; }
 .jour { margin: 4px 0 6px; border-radius: 10px 10px 0 0; background: #0F6E7C; }
-/* La barre du socle fait 12 px de haut ; ces deux écrans la montrent à 16 px. */
-.epaisse > span, .epaisse > span > span { height: 16px; border-radius: 8px; }
 .notion { display: flex; justify-content: space-between; }
 
 /* Mode tableau */

@@ -29,3 +29,8 @@
   background: #141B3D;
   object-fit: cover;
 }
+
+/* Sous 390 px, quatre portraits de front se chevauchent. */
+@media (max-width: 389px) {
+  .eleves { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

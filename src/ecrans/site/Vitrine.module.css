@@ -61,11 +61,6 @@
   .recit .apercu nav[aria-label^="Nav"] > * { margin: 0 0 4px; white-space: normal; }
 }
 
-/* Sous 390 px, le plus petit format des maquettes, l'aperçu rétrécit encore pour tenir dans la page. */
-@media (max-width: 389px) {
-  .apercu { --k: .218; }
-}
-
 .fin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
 .finTitre { max-width: 15em; }
 

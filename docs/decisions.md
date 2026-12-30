@@ -85,3 +85,4 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | Sans l'accord de partage, l'élève reste dans la liste, ses résultats non, et l'écran dit pourquoi | Le parent décide | Classe, Suivi, PrfFiche |
 | 2026-12-30 | Tournoi de classe : pseudo jamais tiré du prénom, badge seulement, deux participants avec accord au moins | Protéger l'enfant | `src/server/prof-a/tournoi.ts` |
 | 2026-12-30 | La leçon écrite avant l'inscription est montrée à l'enseignant, et effacée du navigateur sur sa demande ou après 24 heures | L'effacer dès la lecture la perdrait au premier rechargement | `src/ecrans/prof-a/Lecon.tsx`, à envoyer au moteur en phase 5 |
+| 2026-12-30 | Sous 390 px : en-tête public resserré, aperçus réduits, menu de `Monde` et portraits de `CptEleve` sur trois colonnes | Les maquettes s'arrêtent à 390 px et certains éléments sortaient de l'écran à 320 | Règles `max-width: 389px` |

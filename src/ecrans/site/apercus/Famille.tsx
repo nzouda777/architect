@@ -18,15 +18,15 @@ export function FamBilan() {
         <Carte fond="vert">
           <Titre niveau={2}>{a.bien}</Titre>
           <Texte taille={18}>{a.bienTexte}</Texte>
-          <div className={css.epaisse}>
-            <Barre valeur={84} couleur="vert" />
+          <div>
+            <Barre epaisse valeur={84} couleur="vert" />
           </div>
         </Carte>
         <Carte fond="creme">
           <Titre niveau={2}>{a.resiste}</Titre>
           <Texte taille={18}>{a.resisteTexte}</Texte>
-          <div className={css.epaisse}>
-            <Barre valeur={46} couleur="ambre" />
+          <div>
+            <Barre epaisse valeur={46} couleur="ambre" />
           </div>
         </Carte>
       </Grille>

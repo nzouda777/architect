@@ -242,12 +242,30 @@ test("à 320 px, le contenu et le pied ne débordent pas, et chaque page a un se
   }
 });
 
-// Défaut connu, à corriger dans src/ui (EntetePublic) : à 320 px le bouton du menu finit à 362 px, hors de l'écran. Retirer « fixme » après la correction.
-test.fixme("à 320 px, le bouton du menu est dans l'écran", async ({ page }) => {
+test("sous 390 px, l'en-tête tient dans l'écran avec des cibles de 44 px", async ({ page }) => {
+  for (const width of [320, 360, 389]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/aide");
+    for (const cible of [page.locator("header summary"), page.locator("header").getByRole("link", { name: "Essai gratuit" })]) {
+      const cadre = (await cible.boundingBox())!;
+      expect(cadre.x + cadre.width).toBeLessThanOrEqual(width);
+      expect(Math.min(cadre.width, cadre.height)).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
+test("à 320 px, un écran montré en réduction tient dans la page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.goto("/aide");
-  const cadre = await page.locator("header summary").boundingBox();
-  expect(cadre!.x + cadre!.width).toBeLessThanOrEqual(320);
+  for (const chemin of ["/", "/fonctionnalites", "/a-propos", "/inscription", "/enseignants", "/familles", "/ecoles"]) {
+    await page.goto(chemin);
+    // Le cadre de l'aperçu compte aussi, d'où le parent.
+    const cadres = await page.locator("[data-apercu]").evaluateAll((l) => l.flatMap((e) => [e, e.parentElement!]).map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right]));
+    expect(cadres.length, chemin).toBeGreaterThan(0);
+    for (const [gauche, droite] of cadres) {
+      expect(gauche, chemin).toBeGreaterThanOrEqual(0);
+      expect(droite, chemin).toBeLessThanOrEqual(320);
+    }
+  }
 });
 
 test("aucun lien public ne mène à une page absente", async ({ page, request }) => {
