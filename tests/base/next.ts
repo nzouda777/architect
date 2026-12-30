@@ -25,5 +25,6 @@ vi.mock("@/server/securite/reseau", async (original) => {
 });
 vi.mock("@/server/courrier", async () => {
   const { boite } = await import("./visiteur");
-  return { envoyer: async (c: (typeof boite)[number]) => void boite.push(c) };
+  const vrai = await vi.importActual<typeof import("@/server/courrier")>("@/server/courrier");
+  return { ...vrai, envoyer: async (c: (typeof boite)[number]) => void boite.push(c) };
 });

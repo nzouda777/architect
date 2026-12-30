@@ -207,7 +207,7 @@ export const relancerAccords = definirAction({
   limite: sensible,
   operation: async ({ tx, qui, ensuite }) => {
     const r = await relancerParents((await ecoleCourante(tx, qui)).id);
-    ensuite(r.envoyer);
+    ensuite(async () => void (await r.envoyer()));
     return { etat: "relances" as const, nombre: r.nombre };
   },
   journal: (_, r) => (r.nombre ? { action: "accords_relances", apres: { nombre: r.nombre } } : null),
