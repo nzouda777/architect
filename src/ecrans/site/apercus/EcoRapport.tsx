@@ -17,12 +17,12 @@ export function EcoRapport() {
       <Carte>
         <Titre niveau={2}>{a.reussite}</Titre>
         {a.notions.map((n) => (
-          <div key={n.nom} className={css.epaisse}>
+          <div key={n.nom}>
             <div className={css.notion}>
               <strong>{n.nom}</strong>
               <span>{`${n.taux} %`}</span>
             </div>
-            <Barre valeur={n.taux} couleur={n.taux < 60 ? "ambre" : "bleu"} />
+            <Barre epaisse valeur={n.taux} couleur={n.taux < 60 ? "ambre" : "bleu"} />
           </div>
         ))}
       </Carte>

@@ -8,6 +8,8 @@
 
   .barre { display: block; width: 100%; height: 12px; border-radius: 6px; background: #E4E8F7; }
   .plein { display: block; height: 12px; border-radius: 6px; }
+  .epaisse,
+  .epaisse .plein { height: 16px; border-radius: 8px; }
   .bleu { background: #2340C8; }
   .vert { background: #1B6B3C; }
   .ambre { background: #E5A200; }

@@ -13,12 +13,12 @@ export function Statistique({ nom, valeur, detail, attention }: { nom: ReactNode
   );
 }
 
-/** Barre de progrès, de 0 à 100. Sans `etiquette`, elle est décorative : le chiffre est écrit à côté. */
-export function Barre({ valeur, couleur = "bleu", etiquette }: { valeur: number; couleur?: "bleu" | "vert" | "ambre"; etiquette?: string }) {
+/** Barre de progrès, de 0 à 100. `epaisse` : 16 px au lieu de 12 (FamBilan, EcoRapport). Sans `etiquette`, elle est décorative : le chiffre est écrit à côté. */
+export function Barre({ valeur, couleur = "bleu", epaisse, etiquette }: { valeur: number; couleur?: "bleu" | "vert" | "ambre"; epaisse?: boolean; etiquette?: string }) {
   const v = Math.min(100, Math.max(0, valeur));
   const role = etiquette ? { role: "progressbar", "aria-label": etiquette, "aria-valuenow": v, "aria-valuemin": 0, "aria-valuemax": 100 } : { "aria-hidden": true };
   return (
-    <span className={s.barre} {...role}>
+    <span className={cx(s.barre, epaisse && s.epaisse)} {...role}>
       <span className={cx(s.plein, s[couleur])} style={{ width: `${v}%` }} />
     </span>
   );
