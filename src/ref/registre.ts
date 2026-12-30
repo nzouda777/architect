@@ -12,9 +12,10 @@ import { admin } from "./lots/admin";
 import { pay } from "./lots/pay";
 import { mel } from "./lots/mel";
 import { jeux } from "./lots/jeux";
+import { ia } from "./lots/ia";
 
 /** Un fichier par lot d'écrans. Ajoute ton écran dans src/ref/lots/<lot>.tsx, jamais ici. */
-export const LOTS = { site, cpt, sys, eleve, profA, profB, fam, ecole, admin, pay, mel, jeux };
+export const LOTS = { site, cpt, sys, eleve, profA, profB, fam, ecole, admin, pay, mel, jeux, ia };
 
 const registre: Registre = Object.assign(Object.create(null), ...Object.values(LOTS));
 

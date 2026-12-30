@@ -496,6 +496,10 @@
     "dernier": "Il doit toujours rester une personne à l'administration. Vos propres droits ont changé : rechargez la page."
   },
   "operations": {
+    "ia_jeu_valide": "Jeu de l'IA validé",
+    "ia_envoi_relecture": "Jeux de l'IA envoyés en relecture",
+    "ia_type": "Type de jeu proposé ou mis en pause",
+    "ia_reglages": "Réglages de l'IA modifiés",
     "jeu_approuve": "Jeu approuvé",
     "dossier_eleve_consulte": "Dossier élève consulté",
     "quota_ia_modifie": "Quota IA modifié",

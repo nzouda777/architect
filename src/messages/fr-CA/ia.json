@@ -1,0 +1,196 @@
+{
+  "coursDu": "Cours du {jour}",
+  "titreDuJeu": "{jeu} : {cours}",
+  "equipe": "l'équipe Architect",
+  "sujet": "{matiere}, {annee}e année",
+  "matieres": { "francais": "Français", "mathematique": "Mathématique", "sciences": "Sciences", "univers_social": "Univers social", "anglais": "Anglais", "logique": "Logique" },
+  "annee": "{n, select, 1 {1re année} other {{n}e année}}",
+  "etat": {
+    "essai": "Mode d'essai : un faux modèle recopie des morceaux du cours. Il montre le parcours, pas la qualité d'une vraie IA.",
+    "cle": "L'IA est fermée pour l'instant.",
+    "arret": "L'IA est en pause pour l'instant.",
+    "budget": "L'IA a atteint son budget du mois.",
+    "suite": "Vos cours et vos jeux restent là. Vous pouvez créer un jeu vous-même.",
+    "studio": "Créer sans l'IA"
+  },
+  "erreurs": {
+    "court": "Ce texte est trop court. Il faut au moins deux phrases.",
+    "limite": "Tous vos jeux IA du mois sont créés. Le compteur repart le {date}.",
+    "manque": "Le cours ne donne pas assez d'informations pour ce jeu. Rien n'a été inventé et ce jeu n'est pas compté.",
+    "retire": "Ce type de jeu est en pause.",
+    "deja": "Cette demande est déjà en cours ou déjà faite.",
+    "change": "Ce jeu a changé ailleurs. Rechargez la page.",
+    "vide": "Gardez au moins une notion.",
+    "budget": "L'IA a atteint son budget du mois. Ce jeu n'est pas compté.",
+    "ferme": "L'IA est fermée. Ce jeu n'est pas compté.",
+    "nom": "Un nom d'élève est dans ce cours. Rien n'a été envoyé. Retirez-le et déposez le cours de nouveau.",
+    "cours": "Ce cours n'est plus là.",
+    "panne": "L'IA n'a pas pu répondre. Ce jeu n'est pas compté."
+  },
+  "noms": {
+    "titre": "Le dépôt est arrêté : un nom ou une adresse est dans le texte",
+    "texte": "Rien n'a été envoyé ni enregistré. Remplacez ces mots, puis recommencez.",
+    "titreCours": "Titre",
+    "phrase": "Phrase {n}",
+    "eleve": "« {mot} » est le prénom d'un élève de votre école.",
+    "forme": "« {mot} » ressemble à un nom d'élève.",
+    "courriel": "Une adresse courriel.",
+    "telephone": "Un numéro de téléphone."
+  },
+  "fichier": {
+    "lecture": "Lecture du fichier…",
+    "lu": "Le texte du fichier est prêt. Relisez-le avant de continuer. Le fichier n'est pas gardé.",
+    "coupe": "Le fichier est très long : seul le début a été lu. Le fichier n'est pas gardé.",
+    "format": "Ce fichier n'est ni un Word, ni un PowerPoint, ni un PDF.",
+    "ancien": "Ce Word est trop ancien. Enregistrez-le en .docx, puis recommencez.",
+    "trop_gros": "Ce fichier est trop gros. La limite est de 20 Mo.",
+    "trop_long": "Ce PDF a trop de pages. Gardez 60 pages au plus.",
+    "macros": "Ce fichier contient des macros. Enregistrez-le sans macros.",
+    "illisible": "Ce fichier ne se lit pas. Collez plutôt le texte.",
+    "protege": "Ce fichier a un mot de passe. Enlevez-le, puis recommencez.",
+    "vide": "Aucun texte dans ce fichier. C'est peut-être une image : collez plutôt le texte.",
+    "photo": "Les photos ne sont pas encore ouvertes : un nom d'élève écrit sur la page partirait sans être vu. Collez plutôt le texte.",
+    "photoEteinte": "La lecture des photos est éteinte. Collez plutôt le texte.",
+    "drive": "Google Drive n'est pas encore ouvert. Téléchargez le fichier, puis importez-le.",
+    "panne": "Le fichier n'est pas passé. Essayez un fichier plus petit, ou collez le texte."
+  },
+  "doutes": {
+    "titre": "À vérifier",
+    "horsCours": "ces mots ne sont pas tous dans le cours.",
+    "calcul": "ce nombre n'a pas pu être recalculé.",
+    "choixProche": "un autre choix est aussi dans la phrase source. Il pourrait être juste.",
+    "deduction": "c'est une déduction. Le cours ne le dit pas mot pour mot.",
+    "liberte": "la situation est inventée à partir du cours.",
+    "corrigee": "vous avez changé cette ligne."
+  },
+  "fautes": {
+    "source": "Cette ligne ne correspond plus à la phrase du cours.",
+    "vide": "Un champ est vide.",
+    "reponse": "La bonne réponse doit être un des choix, avec une explication.",
+    "choix": "Il faut trois choix différents, et un seul juste.",
+    "calcul": "Le calcul est faux.",
+    "mot": "Il faut un seul mot, de 3 à {max} lettres.",
+    "motAbsent": "Ce mot n'est pas dans la phrase source.",
+    "long": "C'est trop long pour cette année.",
+    "interdit": "Un mot n'a pas sa place devant un enfant.",
+    "nom": "Un nom d'élève est dans cette ligne.",
+    "double": "Une autre ligne dit la même chose.",
+    "indiceDouble": "Une autre ligne a le même indice.",
+    "devoile": "L'indice donne la réponse.",
+    "categorie": "Choisissez un des étals.",
+    "date": "Il faut une année différente à chaque ligne, écrite dans le cours.",
+    "lieu": "Il faut une province ou un territoire du Canada.",
+    "trou": "Il faut un seul trou, écrit ______.",
+    "phrase": "Il faut une phrase du cours, sans rien changer.",
+    "solution": "La solution doit être la même à chaque ligne.",
+    "peu": "Gardez au moins {n} lignes.",
+    "etal": "Il faut au moins deux étals remplis.",
+    "jeu": "Le jeu ne tient pas ensemble. Changez une ligne, puis recommencez."
+  },
+  "MoteurIA": {
+    "onglets": { "nom": "Moteur IA", "cours": "Cours et propositions", "modeles": "Types de jeux", "reglages": "Réglages du modèle" },
+    "ajouter": "Ajouter un cours",
+    "carte": { "sous": "{matiere}, {plus}", "envoye": "Envoyé en relecture", "donne": "Donné à {classe}", "valides": "{n, plural, one {# jeu validé} other {# jeux validés}}", "aRelire": "À relire" },
+    "form": {
+      "titre": "Déposer un cours", "nom": "Titre", "matiere": "Matière", "niveau": "Niveau", "texte": "Texte du cours",
+      "importer": "Importer un Word ou un PDF", "photo": "Photographier une page", "drive": "Choisir dans Google Drive",
+      "vaFaire": "Ce que l’IA va faire", "lit": "L’IA lit votre cours",
+      "etapes": [["Lecture du cours", "Texte, titres et dates"], ["Notions importantes", "Chacune garde sa phrase source"], ["Tri des types de jeux", "Les douze sont essayés"], ["Contenu proposé", "Rien n’est publié sans vous"]],
+      "noms": "N'écrivez aucun nom d'élève dans le cours. Le texte n'entraîne aucun modèle.",
+      "proposer": "Proposer des jeux", "enCours": "Analyse en cours…"
+    },
+    "cours": {
+      "detail": "{matiere}, {annee}{par}. {n, plural, one {# phrase lue} other {# phrases lues}}.", "par": ". Déposé par {nom}",
+      "voir": "Voir le cours", "masquer": "Masquer le cours", "possibles": "{n, plural, one {# jeu possible sur {total}} other {# jeux possibles sur {total}}}",
+      "valide": "Validé", "fit": ["Il manque des informations", "Adapté", "Très adapté"],
+      "ecartee": "Laissée de côté : cette phrase ressemble à une consigne donnée à l'IA.",
+      "ecartees": "{n, plural, one {# phrase laissée de côté} other {# phrases laissées de côté}} : elle ressemble à une consigne donnée à l'IA.",
+      "horsSujet": "Ce texte ne ressemble pas à une leçon. L'IA ne propose rien plutôt que d'inventer.",
+      "attente": "L'IA lit votre cours. Vous pouvez quitter la page : le travail continue.",
+      "echec": "L'analyse n'a pas abouti.", "refaire": "Refaire l'analyse",
+      "lectureSeule": "Cours d'un enseignant. Vous pouvez le lire, pas le changer.",
+      "effacer": "Supprimer ce cours", "effacerQuestion": "Supprimer ce cours ? Les jeux déjà validés restent dans vos jeux.", "oui": "Oui, supprimer", "non": "Garder le cours"
+    },
+    "jeu": {
+      "nonConvient": "Ce type de jeu ne convient pas encore.",
+      "contenu": "Contenu proposé", "retirer": "Retirer", "remettre": "Remettre", "source": "(phrase {n})", "sansSource": "(sans phrase source)",
+      "modifier": "Modifier la réponse", "fermer": "Fermer", "choix": "Choix {n}", "explication": "Explication", "bonne": "Bonne réponse",
+      "plus": "Proposer une autre ligne", "fini": "Tout le cours est utilisé",
+      "refusees": "{n, plural, one {# ligne refusée par nos contrôles.} other {# lignes refusées par nos contrôles.}}",
+      "apercu": "Aperçu élève", "gardez": "Gardez au moins {n} lignes", "valider": "Valider ce jeu", "valide": "Jeu validé",
+      "rien": "L'IA n'a rien inventé", "completer": "Compléter le cours",
+      "preparer": "Préparer ce jeu", "preparerTexte": "L'IA écrit le contenu à partir de ce cours. Vous relisez ensuite chaque ligne.", "compte": "Compte pour 1 jeu IA.",
+      "enCours": "L'IA prépare ce jeu", "enCoursTexte": "Quelques secondes. Vous pouvez quitter la page : le travail continue.",
+      "echec": "Ce jeu n'a pas pu être préparé", "reessayer": "Réessayer"
+    },
+    "bar": {
+      "envoye": "Envoyé. Vous retrouverez ces jeux dans « À valider ».", "donne": "Donné à {classe}. Les résultats arriveront dans le suivi.",
+      "valides": "{n, plural, one {# jeu validé} other {# jeux validés}} à partir de ce cours", "aucun": "Validez au moins un jeu pour continuer",
+      "fait": "C’est fait", "envoyer": "Envoyer en relecture", "donner": "Donner à {classe}", "creerClasse": "Créer ma classe"
+    },
+    "types": {
+      "mots": { "nom": "Trouver le mot", "besoin": "des mots courts du thème.", "bornes": "4 à 8 mots, 10 lettres au plus", "pourquoi": "Pour revoir le vocabulaire du cours.", "detail": "Mot à chercher" },
+      "quiz": { "nom": "Tour de quiz", "besoin": "des faits à vérifier.", "bornes": "3 à 10 questions, 3 choix, une explication", "pourquoi": "Pour vérifier chaque fait important.", "detail": "Réponse : {b}" },
+      "paires": { "nom": "Paires", "besoin": "des mots et leur définition.", "bornes": "4 à 8 paires", "pourquoi": "Pour relier un mot à son sens.", "detail": "Va avec : {b}" },
+      "tri": { "nom": "Marché du tri", "besoin": "des catégories et des exemples.", "bornes": "2 ou 3 étals, 5 à 12 éléments", "pourquoi": "Le cours range des éléments en catégories.", "detail": "Étal : {b}" },
+      "phrase": { "nom": "Pont des phrases", "besoin": "des phrases à retenir.", "bornes": "3 à 5 phrases, 14 mots au plus", "pourquoi": "Pour reconstruire les phrases à retenir.", "detail": "À remettre en ordre" },
+      "lettres": { "nom": "Lettres mélangées", "besoin": "des mots à bien écrire.", "bornes": "4 à 6 mots avec un indice", "pourquoi": "Pour écrire les mots du cours sans faute.", "detail": "Indice : {b}" },
+      "bingo": { "nom": "Bingo", "besoin": "des réponses courtes.", "bornes": "4 indices au moins, 16 cases", "pourquoi": "Pour réviser à voix haute, toute la classe ensemble.", "detail": "Boule : {b}" },
+      "cartes": { "nom": "Cartes mémoire", "besoin": "ce qu’il faut savoir par cœur.", "bornes": "4 à 20 cartes", "pourquoi": "Pour revoir chaque mot au bon moment.", "detail": "Au dos : {b}" },
+      "trous": { "nom": "Texte à trous", "besoin": "un texte et ses mots importants.", "bornes": "3 à 8 trous", "pourquoi": "Pour relire le cours en cherchant ses mots importants.", "detail": "Mot caché : {b}" },
+      "frise": { "nom": "Frise du temps", "besoin": "des dates ou des étapes.", "bornes": "4 à 6 événements", "pourquoi": "Le cours donne des dates dans l’ordre.", "detail": "Date : {b}" },
+      "carte": { "nom": "Carte à explorer", "besoin": "des lieux réels.", "bornes": "4 à 8 lieux", "pourquoi": "Le cours nomme des lieux précis.", "detail": "Indice : {b}" },
+      "enquete": { "nom": "Enquête en équipe", "besoin": "des indices qui mènent à une réponse.", "bornes": "3 ou 4 indices, une solution", "pourquoi": "Pour raisonner à plusieurs à partir d’indices.", "detail": "Solution : {b}" }
+    },
+    "manque": {
+      "frise": "Ce cours ne contient ni date ni étape. Ajoutez-en au moins quatre pour créer une frise.",
+      "carte": "Ce cours ne nomme pas assez de lieux. Ajoutez-en au moins quatre pour créer une carte.",
+      "enquete": "Ce cours ne donne pas d’indices qui mènent à une seule réponse.",
+      "autre": "Le cours est trop court pour ce jeu."
+    },
+    "apercus": {
+      "aucune": "Gardez au moins une ligne", "mots": "Trouve les mots", "quiz": "Monte d’un étage", "paires": "Retrouve les paires", "tri": "Range au bon étal", "phrase": "Remets en ordre", "bingo": "Écoute et coche", "cartes": "T’en souviens-tu ?",
+      "trous": "Complète le texte", "frise": "Du plus ancien au plus récent", "carte": "Touche le bon lieu", "enquete": "Chacun son indice", "cache": "Indice caché", "oublie": "Oublié", "hesite": "Hésité", "trouve": "Trouvé"
+    },
+    "reglesTypes": { "cherche": "L'IA cherche :", "proposer": "Proposer {nom}", "on": "Proposé aux enseignants", "off": "En pause" },
+    "reglages": {
+      "titre": "Comment l'IA propose", "liberte": "Liberté par rapport au cours", "libertes": { "fidele": "Fidèle", "equilibre": "Équilibré", "creatif": "Créatif" }, "exemple": "Exemple :",
+      "exemples": {
+        "fidele": "« Que devient l’eau quand elle gèle ? » Les mots viennent du cours.",
+        "equilibre": "« Ton jus est au congélateur. Que devient l’eau qu’il contient ? » L’idée vient du cours, la situation est nouvelle.",
+        "creatif": "« Tu es une goutte d’eau et l’hiver arrive. Que t’arrive-t-il ? » L’enseignant doit relire avec plus d’attention."
+      },
+      "programme": "Programme d'études", "programmes": { "QC": "Québec", "ON": "Ontario", "NB": "Nouveau-Brunswick" },
+      "quotaGratuit": "Quota gratuit par mois", "quotaPro": "Quota Pro par mois", "alerte": "Alerte de budget (%)", "budget": "Budget du mois ($)",
+      "securite": "Règles de sécurité",
+      "gardes": { "relecture": ["Relecture humaine obligatoire", "Ne peut pas être désactivée"], "source": ["Phrase source affichée", "Une ligne sans source est refusée"], "noms": ["Noms d’élèves bloqués", "Le dépôt s’arrête si un nom est détecté"], "photos": ["Lecture des photos de cours", "Offres Pro et École"] },
+      "photosFermees": "La lecture des photos n'est pas encore branchée. Ce réglage servira à son ouverture.",
+      "qualite": "Lignes gardées sans correction", "qualiteTexte": "Les enseignants corrigent surtout l'enquête et la frise. Données d'exemple, décembre.", "qualiteVraie": "Sur les jeux validés depuis 90 jours. Un type apparaît à partir de 20 lignes relues.", "qualiteVide": "Pas encore assez de jeux validés pour donner un chiffre.",
+      "garder": "Enregistrer les réglages", "garde": "Réglages enregistrés. Ils servent dès la prochaine demande.", "nombre": "Entrez un nombre entier dans les limites permises."
+    }
+  },
+  "CoursIA": {
+    "ongletTitre": "Mes cours et leurs jeux", "titre": "Mes cours deviennent des jeux", "texte": "Déposez un cours : l'IA propose du contenu pour chaque type de jeu, et vous validez.",
+    "quota": "{n} jeux IA sur {max} ce mois", "ouvrirRelecture": "Relire ligne par ligne"
+  },
+  "CoursIAAjout": { "ongletTitre": "Déposer un cours" },
+  "StudioIA": {
+    "ongletTitre": "Transformer un cours en jeux", "titre": "Transformer un cours en jeux", "mesCours": "Mes cours et leurs jeux", "sansIA": "Créer sans l'IA",
+    "etapes": ["Le cours", "Les notions", "Le jeu", "La relecture"],
+    "cours": "Votre cours", "importer": "Importer un Word ou un PDF", "photo": "Photographier une page", "lecon": "Prendre une leçon d'Architect", "choisirLecon": "Choisissez une leçon", "aucuneLecon": "Aucune leçon à prendre pour l'instant.", "quiz": "Quiz de la tour", "retirer": "Retirer", "remettre": "Remettre", "changer": "Changer de cours recommence l'analyse.",
+    "classe": "Classe", "duree": "Durée de jeu", "dureeN": "{n} minutes", "difficulte": "Difficulté", "adaptee": "Adaptée à chaque élève", "meme": "La même pour tous", "adapteeBientot": "L'adaptation à chaque élève n'est pas encore ouverte.",
+    "confiance": "L'IA lit seulement ce cours. Aucun nom ni résultat d'élève ne lui est transmis.",
+    "notionsTitre": "Que doivent retenir vos élèves ?", "notionsTexte": "L'IA a repéré ces notions. Décochez celles que vous ne voulez pas travailler.", "dansLeCours": "Dans le cours : « {source} »", "aucuneNotion": "L'IA n'a trouvé aucune notion sûre. Vous pouvez continuer ou compléter le cours.",
+    "jeuTitre": "Quel jeu pour ce cours ?", "jeuTexte": "L'IA choisit parmi les modèles d'Architect et explique pourquoi.", "fit": ["Peu adapté", "Convient bien", "Convient très bien"],
+    "relire": "Relisez avant de publier", "relireTexte": "Corrigez un mot ou une réponse, puis validez chaque ligne.", "element": "Élément à trier", "contenu": "Contenu", "reponse": "Réponse", "valider": "Valider", "valide": "Validé",
+    "voit": "Ce que voit l'élève", "sansClasse": "Aucune classe", "archipel": "Ouvrir l'archipel de l'élève", "source": "Source, phrase {n} : « {texte} »",
+    "precedente": "Étape précédente", "suite": ["Analyser le cours", "Proposer des jeux", "Préparer le jeu"], "publier": "Publier pour {classe}", "revoir": "Relire le jeu", "publie": "Publié", "creerClasse": "Créer ma classe",
+    "messagePublie": "Jeu publié sur l’île de {classe}. Les résultats arriveront dans le suivi.", "reste": "Encore {n, plural, one {# ligne à valider} other {# lignes à valider}} avant la publication.", "pret": "Tout est validé. Vous pouvez publier.",
+    "analyse": "Analyse en cours…", "prepare": "Préparation en cours…", "leconPrete": "Votre leçon écrite avant l'inscription est ici."
+  },
+  "chargement": { "page": "Vos cours", "studio": "Votre cours" },
+  "AdminIA": { "ongletTitre": "Moteur IA", "secondes": "{n} secondes par jeu", "abandonnes": "{n} % abandonnés", "alerte": "alerte à {n} %" },
+  "AdminIAAjout": { "ongletTitre": "Moteur IA : ajouter un cours" },
+  "AdminIATypes": { "ongletTitre": "Moteur IA : types de jeux" },
+  "AdminIAReglages": { "ongletTitre": "Moteur IA : réglages du modèle" }
+}

@@ -1,0 +1,48 @@
+.bon,
+.souci {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #EDF0FF;
+}
+
+.souci {
+  background: #FFF0C2;
+}
+
+.noms {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #FFE6DE;
+  color: #141B3D;
+}
+
+.nomsTitre {
+  display: block;
+  font: 700 18px var(--titre);
+}
+
+.nomsTexte {
+  margin: 4px 0 8px;
+}
+
+.nomsListe {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.avis {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #FFF0C2;
+  color: #141B3D;
+  font: 400 15px/1.45 var(--texte);
+}
+
+.avis a {
+  font-weight: 700;
+}

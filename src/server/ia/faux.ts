@@ -4,7 +4,7 @@ import { sansAccents } from "@/jeux/contenu/modeles";
 import { impossible, motsMax, type Contexte } from "./controles";
 import { nombreDeLignes, type DemandeJeu } from "./consignes";
 import { nomProvince, provincesDans } from "./lieux";
-import { compterMot, estVide, memeMot, motsPleins, racine, TROU, trouer } from "./mots";
+import { compterMot, estVide, memeMot, motsPleins, racine, trouer } from "./mots";
 import type { LigneBrute, SortieAnalyse, SortieJeu } from "./schemas";
 
 // Le faux modèle : des règles simples et toujours la même réponse pour le même cours. Aucun réseau, aucun coût.

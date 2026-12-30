@@ -9,6 +9,7 @@ import { lireRegles } from "./budget";
 import { chercherNoms, prenomsAutour } from "./noms";
 import { consignes, decouper, titreDe } from "./phrases";
 import { jeuVersResultat, lireJeu, RESULTAT_ANALYSE, type ResultatAnalyse, type ResultatJeu } from "./resultats";
+import { jourMoisIso } from "@/i18n/dates-prof";
 import type { OptionsTache } from "./taches";
 
 // Déposer un cours, demander un jeu, relire, valider. Le navigateur n'envoie que des corrections : le contenu vient toujours de la base.
@@ -94,7 +95,7 @@ export async function preparer(tx: Tx, a: Acteur, d: { cours: string; type: Type
   const [m] = await tx.select({ etat: t.gameTemplates.status, offert: t.gameTemplates.offeredToTeachers }).from(t.gameTemplates).where(eq(t.gameTemplates.slug, d.type));
   if (m?.etat !== "actif" || !m.offert) return { etat: "retire" };
   const offre = a.equipe ? null : await offreDe(tx, a);
-  const repart = offre?.repart ?? "";
+  const repart = offre ? jourMoisIso(offre.repart) : "";
   return ecrire(a, tx, async (x) => {
     const [c] = await x.select({ etat: t.courses.status, annee: t.courses.grade }).from(t.courses).where(aMoi(a, d.cours)).for("update");
     if (!c || c.etat === "analyse") return { etat: "deja" };
