@@ -97,7 +97,8 @@
       "dejaTrouve": "{mot} est déjà trouvé.",
       "pasDeMot": "Pas de mot ici. Essaie encore !",
       "motTrouve": "Bravo, {mot} !",
-      "motBonus": "Mot bonus : {mot} !"
+      "motBonus": "Mot bonus : {mot} !",
+      "assezDeBonus": "{mot} : bien vu ! Tu as déjà tes cinq mots bonus."
     },
     "continuer": "Continuer",
     "tour": "La tour monte d'un étage à chaque bonne réponse",

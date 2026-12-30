@@ -36,4 +36,25 @@ export const SCHEMAS = {
     .refine((j) => j.contenu.grille.length % j.contenu.colonnes === 0 && j.lignes.every((l) => trouverMot(j.contenu, l.answer)), "Un mot manque dans la grille"),
   /** `prompt` : le recto. `answer` : le verso. */
   cartes: z.object({ contenu: vide, lignes: lignes("cartes", ligne) }),
-} as const satisfies Record<ModeleStudio, z.ZodType>;
+  /** Comme `quiz`, mais deux calculs peuvent avoir le même résultat. Sans `choices`, le jeu écrit deux erreurs plausibles. */
+  calcul: z.object({
+    contenu: vide,
+    lignes: z
+      .array(ligne.extend({ choices: z.array(texte(80)).min(2).max(4).refine((l) => new Set(l).size === l.length).optional(), explanation: texte(400) }).refine((x) => !x.choices || x.choices.includes(x.answer), "La réponse n'est pas dans les choix"))
+      .min(1)
+      .max(20)
+      .refine((l) => uniques(l.map((x) => x.prompt)), "Deux calculs sont pareils"),
+  }),
+  /** `prompt` : le produit. `answer` : le nom de son étal, un de `etals`. */
+  tri: z
+    .object({
+      contenu: z.object({ etals: z.array(texte(24)).min(2).max(4).refine(uniques, "Deux étals sont pareils") }),
+      lignes: z.array(ligne.extend({ prompt: texte(40) })).min(4).max(20).refine((l) => uniques(l.map((x) => x.prompt)), "Deux produits sont pareils"),
+    })
+    .refine((j) => j.lignes.every((l) => j.contenu.etals.includes(l.answer)), "Un étal n'existe pas"),
+  /** `answer` : la phrase, mots séparés par une espace. `prompt` : les mêmes mots dans le désordre. Le moteur refait le mélange. */
+  phrase: z.object({
+    contenu: vide,
+    lignes: z.array(ligne.extend({ answer: texte(INDICE_MAX).regex(/^\S+(?: \S+){2,11}$/, "De trois à douze mots") })).min(1).max(12).refine((l) => uniques(l.map((x) => x.answer)), "Deux phrases sont pareilles"),
+  }),
+} as const satisfies Record<ModeleStudio, z.ZodType> & Record<string, z.ZodType>;
