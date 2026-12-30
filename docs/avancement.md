@@ -9,7 +9,9 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 - [ ] 3. Écrans (agents `ecrans`), un lot à la fois dans `main`
   - [x] Site public et pages 404 et panne : 54 contrôles sur 54
   - [x] Compte et accès (fait en phase 2)
-  - [ ] Enseignant A, enseignant B, élève, famille, école, administration
+  - [x] Enseignant A : 21 écrans. PrfEleves attend Google Classroom (drapeau), PrfDefi attend sa tâche planifiée en ligne
+  - [ ] Famille et école (en cours), enseignant B (en cours), élève, administration
+  - Écrans confiés à d'autres phases : moteur IA côté enseignant et AdminIA à `ia` ; abonnements, EcoCarte et EcoPaye à `paiement`
 - [ ] 4. Jeux (agent `jeux`)
 - [ ] 5. IA et exports (agent `ia`)
 - [ ] 6. Paiement et courriels (agent `paiement`)
@@ -45,7 +47,10 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `jeux` : `max_points` et `points` sont écrits ensemble dans `attempts`. Les calculer tous les deux au serveur depuis la définition du jeu et les gestes validés, jamais depuis le navigateur.
 - `controle-securite` (phase 7) : mesurer l'écart de durée entre compte connu et inconnu, jamais mesuré. Attaquer Google, Microsoft, fichiers, IA, paiement, injections dans les noms de classe et messages.
 
-- Enseignant A : reprendre la leçon préparée avant l'inscription (`lirePreparation`, `oublierPreparation`).
+- `ia` : la leçon préparée avant l'inscription est montrée sur PrfVide et PrfAccueil. L'envoyer au moteur, puis `oublierPreparation()` seulement après l'enregistrement.
+- `vercel.json` : `/api/taches/defis` toutes les heures. Une offre Vercel gratuite limite les tâches à une par jour : à vérifier avant la phase 8.
+- Lecteur .xlsx maison : l'essayer avec un vrai fichier sorti d'Excel.
+- Clavier : seuls PrfDefi, PrfDirect et l'inscription ont un vrai essai.
 - `jeux` : essai public direct dans un jeu, sans menu privé, et 7 essais sur 13 manquants dans `/jeux`.
 - Tâche planifiée : écrire `service_checks` toutes les 15 minutes, sinon `/statut` dit « Non mesuré ».
 - `paiement` : soumission d'école en PDF jointe au courriel, exemple de facture public (lien caché dans EcoDevisOk).
