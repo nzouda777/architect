@@ -49,7 +49,6 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `ia` : `ia_budget_pourcent` et `ia_lignes_gardees_pourcent` n'ont pas de source : aucun budget en base, les lignes refusées ne sont pas gardées.
 - Courriels en série : deux par seconde en ligne (`cadenceCourrier`), soit environ 800 bilans un dimanche soir. À relever avec la vraie limite de Resend, ou par un envoi groupé.
 - `paiement` : le gabarit HTML du bilan (MelBilan). Le texte simple part déjà.
-- Contenus de démonstration qui ne suivent pas les schémas de jeu (bingo sans carte, quiz sans choix) : à corriger dans `src/server/db/demo/contenu.ts` quand `src/jeux/contenu/` sera dans `main`.
 - Rentrée : EcoImport demande un choix pour chaque élève déjà connu. Pour des centaines d'élèves, il faudrait une confirmation par classe, relue par une personne.
 - Effacement après douze mois sans activité : aucun courriel ne prévient le parent avant. À décider.
 - AdmEquipe : bouton de remise à zéro de la double vérification.

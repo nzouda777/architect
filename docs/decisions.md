@@ -120,3 +120,7 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | « Joindre une fiche » explique qu'un message ne porte pas de fichier et propose d'imprimer le bilan | La table des messages n'a pas de pièce jointe | PrfMessages |
 | 2026-12-30 | Planification : les défis donnés y paraissent et mènent à leurs résultats | Une seule vérité, pas de double saisie | `src/server/prof-b/plan.ts` |
 | 2026-12-30 | Aperçus publics Studio et Ressource : les vrais écrans, inertes | Un seul dessin à tenir | `src/ecrans/site/apercus/ProfB.tsx` |
+| 2026-12-30 | Données du socle séparées de la démonstration, appliquées par `pnpm db:migrate` | Une base de production était sans modèle, sans notion et sans texte d'accord | `src/server/db/socle/` |
+| 2026-12-30 | Texte d'accord « partage » avec le nom de la classe | La maquette dit « Uniquement pour la classe 4e A ». Le parent lit, signe et reçoit le même texte | `src/server/acces/textes-accord.ts` |
+| 2026-12-30 | Schémas élargis : 12 mots dans une grille, 3 ou 4 choix au quiz. Le Studio produit toujours 8 mots et 3 choix au plus | AdmRelecture montre 12 mots, PrfDirect 4 choix | `src/jeux/contenu/schemas.ts` |
+| 2026-12-30 | Google Drive n'est pas relié dans la démonstration. `/ref/PrfCompte` garde l'image de la maquette | Le service n'est pas offert | `src/server/db/demo/personnes.ts` |

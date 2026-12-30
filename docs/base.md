@@ -7,11 +7,30 @@ Guide pour les agents qui lisent ou écrivent des données. Règles d'origine : 
 | Commande | Effet |
 |---|---|
 | `pnpm db:local` | Démarre la base locale dans `.pgdata` (port 54329). `arret` l'arrête, `neuf` l'efface et la recrée |
-| `pnpm db:migrate` | Applique les migrations manquantes |
+| `pnpm db:migrate` | Applique les migrations manquantes, puis ajoute les données du socle qui manquent. En production aussi |
 | `pnpm db:seed` | Crée le monde des maquettes. Relançable. Refuse la production |
 | `pnpm test` | Démarre une base jetable et joue les tests d'accès. `pnpm test --project unit` va sans base |
 | `pnpm db:explain` | 10 000 élèves inventés, puis mesure des listes. Environ une minute |
 | `pnpm db:generate` | Écrit une migration après un changement du schéma. À relire à la main |
+
+## Le socle : ce qu'il faut pour marcher sans démonstration
+
+`src/server/db/socle/`, appliqué par `pnpm db:migrate` dans une transaction. Il ajoute ce qui manque et ne change jamais une ligne présente : un réglage de l'équipe reste. Pour changer une ligne déjà livrée, écris une migration.
+
+| Table | Contenu livré |
+|---|---|
+| `game_templates`, `game_template_versions` | 13 modèles, chacun avec une version 1 en service |
+| `skills` | 7 notions |
+| `consent_versions` | Version 1, textes de CptAccord |
+| `house_catalog`, `badges`, `team_phrases` | 5 décors, 6 badges, 4 phrases d'équipe |
+| `platform_settings` | Réglages de l'IA, règles de courriel, arrêts d'urgence (tous éteints) |
+| `games`, `game_versions`, `game_items` | 13 jeux d'Architect, un par modèle, sans propriétaire ni validateur |
+
+Restent vides, et c'est voulu : `tournaments` et `leagues` (l'équipe les crée), `email_domain_rules` (la liste livrée avec le paquet sert déjà), `service_checks`, `service_incidents` et `metrics_daily` (mesures), `staff_roles` (aucune personne n'est livrée).
+
+**Textes d'accord.** `socle/accords.ts` est la seule source. Une version publiée ne change jamais : ajoute une version au bout de la liste. `pnpm db:migrate` s'arrête si un texte publié a bougé, et `tests/base/socle.test.ts` garde une empreinte de chacun. `{classe}` devient « la classe 4e A » ou « sa classe » avec `texteAccord()`, à l'écran, dans la copie par courriel et dans le registre.
+
+Une base locale créée avant le socle a d'autres textes en version 1 : `pnpm db:local neuf`.
 
 En local, aucun fichier `.env` n'est nécessaire : les adresses viennent de `.pgdata/acces.json`, créé avec des mots de passe au hasard.
 `DATE_DEMO=2026-12-29T23:00:00-05:00` fige l'heure des écrans. Lis l'heure avec `maintenant()` de `@/server/horloge`, jamais pour la sécurité.
