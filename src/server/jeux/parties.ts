@@ -217,7 +217,6 @@ async function relire(tx: Tx, regles: Regles, p: Partie): Promise<{ j: unknown; 
 /** Ce qui part au navigateur. En tournoi, ni explication ni « À retenir » : ils diraient les réponses aux autres. */
 function montrer(regles: Regles, j: unknown, p: Pick<Partie, "id" | "status" | "context">, partie: Rejeu<unknown>, retour: Retour | null): EtatPartie {
   const tournoi = p.context === "tournoi";
-  const accueil = retour ?? (regles.accueil?.(j, partie.etat) ? { ton: "neutre" as const, message: regles.accueil(j, partie.etat)! } : null);
   const finie = p.status === "terminee";
   return {
     etat: finie ? "finie" : "en_cours",
@@ -226,7 +225,8 @@ function montrer(regles: Regles, j: unknown, p: Pick<Partie, "id" | "status" | "
     seq: partie.gestes,
     points: partie.points,
     vue: regles.vue(j, partie.etat),
-    retour: accueil && tournoi ? { ton: accueil.ton, message: accueil.message } : accueil,
+    retour: retour && tournoi ? { ton: retour.ton, message: retour.message } : retour,
+    accueil: regles.accueil?.(j, partie.etat) ?? null,
     fin: finie ? { max: regles.max(j), briques: briquesDe(partie.points), retenir: tournoi ? null : (regles.retenir?.(j, partie.etat) ?? null) } : null,
   };
 }

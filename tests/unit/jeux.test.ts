@@ -99,6 +99,25 @@ describe("les points", () => {
     }
     expect([p.points, mots.max(j)]).toEqual([25, 65]);
   });
+  it("mots : avec des indices, le mot reste caché ; le montrer vaut un indice, 5 points", () => {
+    const x = JEUX.find((y) => y.cle === "boreale-mots")!;
+    const j = mots.lire(sourceDe(x), "g")!;
+    const [premier, , castor] = j.mots;
+    expect(JSON.stringify(mots.vue(j, mots.debut(j)))).not.toContain(premier!.mot);
+    const montre = avancer(mots, j, depart(mots, j), { montrer: 0 })!;
+    expect(montre.coup).toMatchObject({ trace: { genre: "indice", points: 0 }, retour: { message: { cle: "motMontre", valeurs: { mot: "MELEZE" } } } });
+    expect(mots.vue(j, montre.partie.etat).mots.map((m) => m.mot).filter(Boolean)).toEqual(["MELEZE"]);
+    expect(avancer(mots, j, montre.partie, { montrer: 0 })).toBeNull();
+    const trouver = (p: typeof montre.partie, mot: string) => {
+      const c = trouverPartout(j, mot)!;
+      return avancer(mots, j, p, { de: c[0], a: c.at(-1) })!.partie;
+    };
+    const p = trouver(trouver(montre.partie, "MELEZE"), castor!.mot);
+    expect([p.points, p.justes]).toEqual([15, 1]);
+    // Un mot déjà écrit à l'écran n'a rien à montrer.
+    const k = mots.lire(archi("mots"), "g")!;
+    expect(avancer(mots, k, depart(mots, k), { montrer: 0 })).toBeNull();
+  });
   it("paires : se tromper sur une carte connue compte, sur une carte inconnue non", () => {
     const j = paires.lire(archi("paires"), "g")!;
     const soeur = (n: number) => j.cartes.findIndex((c, i) => i !== n && c.paire === j.cartes[n]!.paire);

@@ -54,7 +54,7 @@ async function solution(partie: string) {
   const [g] = await p.db.select().from(t.games).where(eq(t.games.id, a.gameId));
   const regles = reglesDe(g!.templateSlug)!;
   const source = { contenu: v!.content, lignes: lignes.map((l) => ({ id: l.id, prompt: l.prompt, answer: String(l.answer), ...(l.choices ? { choices: l.choices } : {}), ...(l.explanation ? { explanation: l.explanation } : {}) })) } as Source;
-  return { regles, j: regles.lire(source, partie)!, ...JOUEURS[g!.templateSlug]! };
+  return { ...JOUEURS[g!.templateSlug]!, regles, j: regles.lire(source, partie)! };
 }
 async function finir(v: Visiteur, e: Etat, faux = 0): Promise<{ fin: Etat; attendu: number }> {
   const s = await solution(e.partie);
@@ -236,7 +236,7 @@ describe("ce qui ne s'ouvre pas", () => {
     expect(await refus(ana, { modele: "phrase" })).toBe("en_cours");
   });
   it("temps de jeu fini : la pause, sauf pour un devoir", async () => {
-    await p.db.insert(t.playLimits).values({ studentId: m.ana, setBy: m.parentAna, schoolDayMinutes: 15, weekendMinutes: 15 });
+    await p.db.insert(t.playLimits).values({ studentId: m.ana, updatedBy: m.parentAna, schoolDayMinutes: 15, weekendMinutes: 15 });
     try {
       expect((await ana.action(ouvrir, { modele: "tri" })).vers).toBe("/eleve/pause");
       const { defi } = await devoir("tri");

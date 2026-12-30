@@ -98,7 +98,9 @@
       "pasDeMot": "Pas de mot ici. Essaie encore !",
       "motTrouve": "Bravo, {mot} !",
       "motBonus": "Mot bonus : {mot} !",
-      "assezDeBonus": "{mot} : bien vu ! Tu as déjà tes cinq mots bonus."
+      "assezDeBonus": "{mot} : bien vu ! Tu as déjà tes cinq mots bonus.",
+      "motMontre": "Le mot est {mot}. Cherche-le dans la grille.",
+      "themeFait": "Tu as trouvé tous les mots ! Cherche les mots bonus, ou termine."
     },
     "continuer": "Continuer",
     "tour": "La tour monte d'un étage à chaque bonne réponse",
@@ -111,5 +113,130 @@
     "bilan": "Tu as marqué {score} points sur {max}.",
     "rejouer": "Rejouer",
     "autreIle": "Choisir une autre île"
+  },
+  "Partie": {
+    "ongletTitre": "Jouer",
+    "ecouter": "Écouter la consigne",
+    "sansVoix": "Cet appareil n'a pas de voix en français. Demande à quelqu'un de lire avec toi.",
+    "facon": "Façon de jouer",
+    "modes": {
+      "seul": "Seul",
+      "equipe": "En équipe",
+      "tableau": "Au tableau"
+    },
+    "modesInfo": {
+      "equipe": "Ce jeu ne se joue pas encore en équipe. Choisis « Seul » pour jouer maintenant.",
+      "tableau": "Au tableau, c'est ton enseignant qui lance le jeu. Choisis « Seul » pour jouer maintenant."
+    },
+    "commencer": "Commencer",
+    "reprendre": "Reprendre",
+    "recommencer": "Recommencer",
+    "enCours": "Ta partie t'attend, là où tu l'as laissée.",
+    "essais": "{reste, plural, =0 {C'est ton dernier essai.} =1 {Il te reste 1 essai.} other {Il te reste # essais.}}",
+    "matieres": {
+      "francais": "Français",
+      "mathematique": "Mathématique",
+      "sciences": "Sciences",
+      "univers_social": "Univers social",
+      "anglais": "Anglais",
+      "logique": "Logique",
+      "histoire": "Histoire"
+    },
+    "info": "{matiere}. Environ {minutes, plural, =1 {1 minute} other {# minutes}}.",
+    "infoSansTemps": "{matiere}.",
+    "bilan": "{points} points sur {max}",
+    "retenir": "À retenir :",
+    "gainRien": "Partie terminée !",
+    "attente": "Un instant…",
+    "encore": "Essaie encore, ou continue.",
+    "essaye": "{choix}, déjà essayé",
+    "juste": "{choix}, bonne réponse",
+    "tour": "{etages, plural, =0 {La tour attend son premier étage} =1 {La tour a 1 étage} other {La tour a # étages}} sur {total}",
+    "etal": "{etal}, {nombre, plural, =0 {vide} =1 {1 produit} other {# produits}}",
+    "phrase": "Phrase {rang} sur {total}",
+    "posee": "Ta phrase",
+    "pose": "Retirer {mot}",
+    "gagnee": "{nom}, famille réunie",
+    "grille": "Grille de lettres",
+    "case": "{lettre}, ligne {ligne}, colonne {colonne}{etat, select, depart {, première lettre choisie} theme {, déjà trouvée} bonus {, mot bonus} other {}}",
+    "mots": "Mots à trouver",
+    "motsBonus": "{nombre, plural, =1 {Un autre mot se cache} =2 {Deux autres mots se cachent} =3 {Trois autres mots se cachent} =4 {Quatre autres mots se cachent} other {Cinq autres mots se cachent}} dans la grille. {nombre, plural, =1 {Il} other {Chacun}} rapporte 5 points bonus.",
+    "lettres": "{nombre} lettres",
+    "montrer": "Montrer le mot",
+    "terminer": "Terminer",
+    "souci": {
+      "reseau": "Pas de réseau. Ton geste n'est pas perdu.",
+      "attends": "Tu as beaucoup joué ! Fais une pause de {minutes, plural, =1 {1 minute} other {# minutes}}.",
+      "fermee": "Cette partie est fermée. Tu peux en ouvrir une autre.",
+      "session": "Ta connexion est terminée. Entre de nouveau avec ton image.",
+      "panne": "Le jeu s'est arrêté un instant. Tes points sont gardés.",
+      "entretien": "Le jeu fait une petite pause. Reviens dans quelques minutes."
+    },
+    "reessayer": "Réessayer",
+    "refus": {
+      "absent": {
+        "titre": "Ce jeu n'est pas ici",
+        "texte": "Il a changé de place, ou il n'est plus offert. Choisis une autre île."
+      },
+      "ferme": {
+        "titre": "Ce défi est fermé",
+        "texte": "Tu ne peux plus y jouer. Tes points sont gardés."
+      },
+      "epuise": {
+        "titre": "Tu as fait tous tes essais",
+        "texte": "Ton meilleur résultat est gardé. Bravo pour ton travail !"
+      }
+    },
+    "versClasses": "Voir mes classes",
+    "jeux": {
+      "mots": {
+        "titre": "Forêt des mots",
+        "regle": "Trouve les mots cachés dans la grille. Touche la première puis la dernière lettre.",
+        "consigne": "Touche la première puis la dernière lettre d’un mot."
+      },
+      "quiz": {
+        "titre": "Phare du savoir",
+        "regle": "Choisis la bonne réponse. Chaque réponse juste élève le phare.",
+        "consigne": "Réponds juste pour élever le phare."
+      },
+      "calcul": {
+        "titre": "La tour de calcul",
+        "regle": "Calcule, puis touche le bon résultat. Chaque bonne réponse ajoute un étage.",
+        "consigne": "Chaque bonne réponse ajoute un étage."
+      },
+      "tri": {
+        "titre": "Marché du tri",
+        "regle": "Range chaque produit au bon étal.",
+        "consigne": "Touche le bon étal pour chaque produit."
+      },
+      "paires": {
+        "titre": "Ferme des paires",
+        "regle": "Retourne deux cartes à la fois et retrouve celles qui vont ensemble.",
+        "consigne": "Retrouve les cartes qui vont ensemble."
+      },
+      "phrase": {
+        "titre": "Pont des phrases",
+        "regle": "Remets les mots en ordre pour traverser le pont.",
+        "consigne": "Pose les mots dans l’ordre. Touche un mot posé pour le retirer."
+      },
+      "frise": {
+        "titre": "La gare du temps",
+        "regle": "Place chaque événement dans un wagon, du plus ancien au plus récent.",
+        "consigne": "Place chaque événement dans un wagon, du plus ancien au plus récent."
+      },
+      "carte": {
+        "titre": "La baie des cartes",
+        "regle": "Lis le nom et l’indice, puis touche la bonne province ou le bon territoire.",
+        "consigne": "Lis le nom et l’indice, puis touche la bonne province ou le bon territoire."
+      }
+    },
+    "retour": "Retour aux îles",
+    "points": "{nombre} points",
+    "briko": "Briko, ton guide",
+    "maisonAgrandie": "Maison agrandie",
+    "gain": "Ta maison gagne {nombre, plural, =1 {1 brique} other {# briques}}",
+    "rejouer": "Rejouer",
+    "autreIle": "Choisir une autre île",
+    "entrer": "Entrer"
   }
 }

@@ -1,4 +1,4 @@
-import type { Retour } from "./moteur";
+import type { Message, Retour } from "./moteur";
 
 // Ce que le serveur dit d'une partie. Le navigateur l'affiche et n'y change rien.
 
@@ -15,6 +15,8 @@ export interface EtatPartie {
   vue: unknown;
   /** Réponse au dernier geste. `null` à l'ouverture, ou quand ce geste était déjà compté. */
   retour: Retour | null;
+  /** Ce que dit le guide quand il n'y a pas de réponse à commenter. `null` : la consigne du jeu. */
+  accueil: Message | null;
   fin: { max: number; briques: number; retenir: string | null } | null;
 }
 /** Pourquoi une partie ne s'ouvre pas. `absent` : jeu inconnu, retiré, pas relu, ou donné à quelqu'un d'autre. */
@@ -33,4 +35,11 @@ export interface DonneesIntro {
   enCours: boolean;
   /** Devoir seulement. `reste` : essais, ou `null` sans limite. */
   defi: { reste: number | null } | null;
+}
+
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+/** Ce que demande une adresse. `null` : elle est mal formée. */
+export function lieuDe(modele: string, { defi, jeu }: Record<string, string | undefined>): Lieu | null {
+  if ((defi && jeu) || [defi, jeu].some((x) => x !== undefined && !UUID.test(x))) return null;
+  return defi ? { modele, defi } : jeu ? { modele, jeu } : { modele };
 }
