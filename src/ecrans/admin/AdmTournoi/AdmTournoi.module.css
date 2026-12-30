@@ -1,0 +1,2 @@
+.form { display: flex; flex-direction: column; gap: 14px; }
+.date { flex: 1 1 160px; min-width: 0; }

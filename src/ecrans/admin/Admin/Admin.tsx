@@ -9,7 +9,7 @@ import type { Reponse } from "@/server/acces/cadre";
 import { chercher } from "@/server/actions/admin-listes";
 import { Aller, BoutonLien, cx, Formulaire, Icone, MaisonLogo, type EntreeAdministration, type Utilisateur } from "@/ui";
 import { CourbeParties, CourbeReelle, DecorAdmin } from "./dessins";
-import { ENTREES, VUES, type Accueil, type Contenu, type Rangee, type Vue } from "./vues";
+import { cheminScores, ENTREES, VUES, type Accueil, type Contenu, type Rangee, type Vue } from "./vues";
 import css from "./Admin.module.css";
 
 type Props = {
@@ -47,6 +47,8 @@ function fiche(vue: Vue, id: string): string | null {
       return route("AdmRelecture", { id });
     case "pay":
       return route("AdmPaiement", { id });
+    case "chal":
+      return cheminScores(id);
     default:
       return null;
   }
@@ -74,7 +76,8 @@ function Liste({ vue, rangees, total, exemple }: { vue: Vue; rangees: Rangee[]; 
             {rangees.map((r) => (
               <tr key={r.id}>
                 {r.cellules.map((c, i) => {
-                  const lien = i === 0 ? fiche(vue, r.id) : null;
+                  // La maquette des tournois n'a pas de fiche : la sienne est un écran ajouté.
+                  const lien = i === 0 && !(exemple && vue === "chal") ? fiche(vue, r.id) : null;
                   return (
                     <td key={i} className={i === 0 || c.statut ? css.premiere : undefined}>
                       {lien ? <Aller href={lien}>{c.texte}</Aller> : <span className={cx(css.cellule, i === 0 && css.premiere, c.statut && css[c.statut])}>{c.texte}</span>}
@@ -198,7 +201,7 @@ export function Admin({ vue = "home", utilisateur, visibles, phrases, suite, pas
   const reste = deLaBase ? deLaBase.suite : suite;
   const envoyer = () => {
     const q = filtre.trim();
-    if (exemple || q.length < 2 || (vue !== "home" && vue !== "users" && vue !== "schools" && vue !== "pay" && vue !== "log")) return;
+    if (exemple || q.length < 2 || vue === "ai") return;
     demarrer(async () => setReponse({ q, r: await chercher({ vue, q }) }));
   };
   const voit = (e: EntreeAdministration) => !visibles || visibles.includes(e);

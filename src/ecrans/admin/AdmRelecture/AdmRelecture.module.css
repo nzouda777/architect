@@ -1,0 +1,7 @@
+.form { display: flex; flex-direction: column; gap: 14px; }
+.plus { margin-top: 4px; font-size: 15px; color: #4A5275; }
+.commentaire { white-space: pre-line; overflow-wrap: anywhere; }
+/* La liste est posée, invisible, sur l'étiquette : même dessin que la maquette, même geste au doigt et au clavier. */
+.avis { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0; border-radius: 10px; }
+.avis:focus-within { outline: 3px solid #2340C8; outline-offset: 2px; }
+.choix { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }

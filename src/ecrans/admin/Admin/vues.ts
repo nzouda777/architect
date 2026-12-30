@@ -1,3 +1,4 @@
+import { route } from "@/routes";
 import type { NomIcone } from "@/ui";
 
 export const VUES = ["home", "users", "schools", "games", "review", "ai", "chal", "pay", "log"] as const;
@@ -15,6 +16,9 @@ export const ENTREES = {
   pay: { ecran: "AdminPaiements", icone: "carteBancaire" },
   log: { ecran: "AdminJournal", icone: "bouclier" },
 } as const satisfies Record<Vue, { ecran: string; icone: NomIcone }>;
+
+/** Les scores d'un tournoi. Écran absent des maquettes : voir docs/decisions.md. */
+export const cheminScores = (tournoi: string): string => `${route("AdminTournois")}/${tournoi}`;
 
 export type Statut = "bon" | "attente" | "alerte";
 export type Rangee = {
