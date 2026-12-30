@@ -137,6 +137,7 @@ const TRICHES: Record<string, Geste[]> = {
   cartes: [{ note: "trouve" }, { note: "oublie" }, { retourner: true, note: "trouve" }, { retourner: false }, { note: "parfait" }, { verso: true }],
   trous: [{ trou: 0, mot: "inventé" }, { trou: 9, mot: "mammifère" }, { trou: -1, mot: "mammifère" }, { trou: 0.5, mot: "mammifère" }, { trou: 0 }, { trou: 0, mot: "Saint-Laurent", juste: true }],
   frise: [{ train: [] }, { train: Array(5).fill("Fondation de Québec") }, { train: ["1608", "1642", "1867", "1885", "1965"] }, { train: ["Fondation de Québec", "Fondation de Montréal", "Naissance de la Confédération", "Fin du chemin de fer vers le Pacifique"] }, { train: null }],
+  carte: [{ lieu: "XX" }, { lieu: "bc" }, { lieu: "toString" }, { lieu: ["BC", "AB"] }, { lieu: "BC", rang: 5 }],
 };
 
 describe("triche", () => {

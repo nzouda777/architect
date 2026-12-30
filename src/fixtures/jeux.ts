@@ -1,6 +1,7 @@
 import type { PropsJeu } from "@/ecrans/jeux/Jeu/Jeu";
 import { JEUX } from "@/ecrans/jeux/Monde/demonstration";
 import type { VueBingo } from "@/jeux/bingo/regles";
+import type { VueCarte } from "@/jeux/carte/regles";
 import type { VueCartes } from "@/jeux/cartes/regles";
 import type { DepartFrise } from "@/jeux/frise/Plateau";
 import type { VueFrise } from "@/jeux/frise/regles";
@@ -79,3 +80,4 @@ export const JeuTrous = partie(
 );
 const [conf, quebec, drapeau, montreal, train] = ["Naissance de la Confédération", "Fondation de Québec", "Nouveau drapeau du Canada", "Fondation de Montréal", "Fin du chemin de fer vers le Pacifique"];
 export const JeuFrise = partie("frise", "La gare du temps", 0, { fait: 0, total: 5, evenements: [conf!, quebec!, drapeau!, montreal!, train!], wagons: [null, null, null, null, null] } satisfies VueFrise, dit("Où va la naissance de la Confédération ?"), { train: [quebec!, montreal!, null, null, null], choisi: conf! } satisfies DepartFrise);
+export const JeuGeo = partie("carte", "La baie des cartes", 25, { fait: 3, total: 6, cible: "Alberta", indice: "Entre les Rocheuses et la Saskatchewan.", trouves: ["BC", "QC", "NU"], petits: false } satisfies VueCarte, { accueil: { cle: "lieuPas", valeurs: { lieu: "le Manitoba", vers: "ouest" } } }, { faux: "MB" });

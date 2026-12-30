@@ -25,5 +25,6 @@ const PLATEAUX: Record<string, Entree> = {
   cartes: { Plateau: dynamic(() => import("./cartes/Plateau")), arcade: true },
   trous: { Plateau: dynamic(() => import("./trous/Plateau")), arcade: true },
   frise: { Plateau: dynamic(() => import("./frise/Plateau")), arcade: true },
+  carte: { Plateau: dynamic(() => import("./carte/Plateau")), arcade: true },
 };
 export const plateauDe = (modele: string): Entree | null => (Object.hasOwn(PLATEAUX, modele) ? PLATEAUX[modele]! : null);

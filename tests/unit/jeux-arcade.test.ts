@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { direction, LIEUX } from "@/jeux/carte/lieux";
 import { aRevoir } from "@/jeux/cartes/regles";
 import { SCHEMAS } from "@/jeux/contenu/schemas";
 import { melangerFrise } from "@/jeux/frise/regles";
@@ -116,5 +117,16 @@ describe("Gare du temps", () => {
     for (let i = 0; i < 300; i++) expect(melangerFrise(["a", "b", "c", "d"], `g${i}`).join("")).not.toBe("abcd");
     const f = (d: string[]) => SCHEMAS.frise.safeParse({ contenu: {}, lignes: d.map((answer, i) => ({ prompt: `e${i}`, answer })) }).success;
     expect([f(["1", "2", "3", "4"]), f(["1", "3", "2", "4"]), f(["1", "2", "2", "4"]), f(["matin", "midi", "soir", "nuit"])]).toEqual([true, false, false, true]);
+  });
+});
+
+describe("Baie des cartes", () => {
+  it("une erreur dit où l'on est et de quel côté chercher", () => {
+    expect(jouer("carte", [{ lieu: "MB" }])).toMatchObject({ points: 0, retour: { message: { cle: "lieuPas", valeurs: { lieu: "le Manitoba", vers: "ouest" } } } });
+    const p = jouer("carte", [{ lieu: "MB" }, { lieu: "BC" }]);
+    expect(p).toMatchObject({ points: 5, vue: { trouves: ["BC"], cible: "Québec" } });
+    expect(p.essayer({ lieu: "BC" })).toBeNull();
+    expect([direction("QC", "NU"), direction("BC", "QC"), direction("NU", "ON")]).toEqual(["ouest", "est", "sud"]);
+    expect(Object.keys(LIEUX)).toHaveLength(13);
   });
 });
