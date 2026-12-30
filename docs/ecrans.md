@@ -153,33 +153,33 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 
 | Fait | Écran | Titre | Route | Accès |
 |---|---|---|---|---|
-| [ ] | FamAccueil | Famille : accueil | `/famille` | famille |
-| [ ] | FamBilan | Famille : bilan de l’enfant | `/famille/enfants/[id]/bilan` | famille |
-| [ ] | FamTemps | Famille : temps de jeu | `/famille/enfants/[id]/temps` | famille |
-| [ ] | FamMessages | Famille : messages avec l’enseignante | `/famille/messages` | famille |
-| [ ] | FamDonnees | Famille : accord et données | `/famille/enfants/[id]/donnees` | famille |
-| [ ] | FamCopie | Famille : copie des données demandée | `/famille/enfants/[id]/donnees/copie` | famille |
-| [ ] | FamEnfant | Famille : ajouter ou modifier un enfant | `/famille/enfants/nouveau` | famille |
-| [ ] | FamCompte | Famille : mon compte | `/famille/compte` | famille |
+| [x] | FamAccueil | Famille : accueil | `/famille` | famille |
+| [x] | FamBilan | Famille : bilan de l’enfant | `/famille/enfants/[id]/bilan` | famille |
+| [x] | FamTemps | Famille : temps de jeu | `/famille/enfants/[id]/temps` | famille |
+| [x] | FamMessages | Famille : messages avec l’enseignante | `/famille/messages` | famille |
+| [x] | FamDonnees | Famille : accord et données | `/famille/enfants/[id]/donnees` | famille |
+| [x] | FamCopie | Famille : copie des données demandée | `/famille/enfants/[id]/donnees/copie` | famille |
+| [x] | FamEnfant | Famille : ajouter ou modifier un enfant | `/famille/enfants/nouveau` | famille |
+| [x] | FamCompte | Famille : mon compte | `/famille/compte` | famille |
 
 ## École (14)
 
 | Fait | Écran | Titre | Route | Accès |
 |---|---|---|---|---|
-| [ ] | EcoAccueil | École : vue d’ensemble | `/ecole` | ecole |
-| [ ] | EcoEnseignants | École : enseignants | `/ecole/enseignants` | ecole |
-| [ ] | EcoInviter | École : inviter des enseignants | `/ecole/enseignants/inviter` | ecole |
-| [ ] | EcoClasses | École : classes et import | `/ecole/classes` | ecole |
-| [ ] | EcoImport | École : vérifier un import | `/ecole/classes/import/[id]` | ecole |
-| [ ] | EcoRapport | École : rapport par niveau | `/ecole/rapport` | ecole |
-| [ ] | EcoLicence | École : licence et factures | `/ecole/licence` | ecole |
+| [x] | EcoAccueil | École : vue d’ensemble | `/ecole` | ecole |
+| [x] | EcoEnseignants | École : enseignants | `/ecole/enseignants` | ecole |
+| [x] | EcoInviter | École : inviter des enseignants | `/ecole/enseignants/inviter` | ecole |
+| [x] | EcoClasses | École : classes et import | `/ecole/classes` | ecole |
+| [x] | EcoImport | École : vérifier un import | `/ecole/classes/import/[id]` | ecole |
+| [x] | EcoRapport | École : rapport par niveau | `/ecole/rapport` | ecole |
+| [x] | EcoLicence | École : licence et factures | `/ecole/licence` | ecole |
 | [ ] | EcoCarte | École : payer la licence par carte | `/ecole/licence/paiement` | ecole |
 | [ ] | EcoPaye | École : licence renouvelée | `/ecole/licence/merci` | ecole |
-| [ ] | EcoDonnees | École : renseignements personnels | `/ecole/renseignements` | ecole |
-| [ ] | EcoCompte | École : mon compte | `/ecole/compte` | ecole |
+| [x] | EcoDonnees | École : renseignements personnels | `/ecole/renseignements` | ecole |
+| [x] | EcoCompte | École : mon compte | `/ecole/compte` | ecole |
 | [x] | EcoDevis | École : demander une soumission | `/ecoles/soumission` | public |
 | [ ] | EcoDevisOk | École : soumission envoyée | `/ecoles/soumission/envoyee` | public |
-| [ ] | EcoFacture | École : facture | `/factures/[numero]` | ecole |
+| [x] | EcoFacture | École : facture | `/factures/[numero]` | ecole |
 
 ## Administration (24)
 
