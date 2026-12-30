@@ -1293,17 +1293,7 @@
       "enseignant": {
         "nom": "Mélanie Gagnon",
         "initiales": "MG"
-      },
-      "famille": {
-        "nom": "Nadia Keïta",
-        "initiales": "NK"
-      },
-      "ecole": {
-        "nom": "Karim Haddad",
-        "initiales": "KH",
-        "detail": "Directeur"
-      },
-      "enfant": "Naomi"
+      }
     },
     "StudioIA": {
       "titre": "Transformer un cours en jeux",
@@ -1785,119 +1775,6 @@
       "consigne": "Chaque élève lève le carton de sa forme. Comptez, puis touchez la réponse de la classe.",
       "cartons": "Cartons à imprimer",
       "montrer": "Montrer la réponse"
-    },
-    "FamBilan": {
-      "titre": "Bilan de Naomi",
-      "semaine": "Semaine du 21 décembre 2026",
-      "pdf": "Télécharger en PDF",
-      "bien": "Ce qui va bien",
-      "bienTexte": "Le vocabulaire. Elle a retenu 10 mots sur 12.",
-      "resiste": "Ce qui résiste",
-      "resisteTexte": "Les fractions. Elle additionne le chiffre du bas.",
-      "temps": "Temps de jeu par jour, en minutes",
-      "tempsTexte": "Temps de jeu : lundi 20, mardi 25, mercredi 15, jeudi 30, vendredi 20 minutes",
-      "jours": [
-        {
-          "jour": "Lun.",
-          "minutes": 20
-        },
-        {
-          "jour": "Mar.",
-          "minutes": 25
-        },
-        {
-          "jour": "Mer.",
-          "minutes": 15
-        },
-        {
-          "jour": "Jeu.",
-          "minutes": 30
-        },
-        {
-          "jour": "Ven.",
-          "minutes": 20
-        }
-      ],
-      "derniers": "Ses derniers jeux",
-      "reussi": "Réussi",
-      "foret": "Forêt des mots",
-      "foretTexte": "Tous les mots trouvés",
-      "reprendre": "À reprendre",
-      "tour": "Tour de calcul : fractions",
-      "tourTexte": "6 sur 13"
-    },
-    "FamTemps": {
-      "titre": "Temps de jeu de Naomi",
-      "texte": "Les devoirs donnés par l'école ne sont jamais bloqués.",
-      "parJour": "Par jour d'école",
-      "ecole": "École",
-      "durees": [
-        "15 min",
-        "30 min",
-        "45 min",
-        "1 h"
-      ],
-      "fin": "Fin de semaine",
-      "dureesFin": [
-        "30 min",
-        "1 h",
-        "1 h 30",
-        "Sans limite"
-      ],
-      "avant": "Pas avant",
-      "heuresAvant": [
-        "7 h",
-        "8 h",
-        "9 h"
-      ],
-      "apres": "Pas après",
-      "heuresApres": [
-        "19 h 30",
-        "20 h",
-        "21 h"
-      ],
-      "enregistrer": "Enregistrer",
-      "verra": "Ce que verra Naomi",
-      "dormir": "« Ta maison va dormir. Tout est enregistré. À demain ! »",
-      "voir": "Voir l'écran",
-      "aujourdhui": "Aujourd'hui seulement",
-      "ajouter": "Ajouter 10 minutes"
-    },
-    "EcoRapport": {
-      "titre": "Rapport par niveau",
-      "texte": "Automne 2026. Aucun enseignant ni élève n'est nommé.",
-      "pdf": "Exporter en PDF",
-      "niveau": "Niveau",
-      "niveaux": [
-        "3e année",
-        "4e année",
-        "5e année",
-        "6e année"
-      ],
-      "reussite": "Réussite par notion",
-      "notions": [
-        {
-          "nom": "Vocabulaire",
-          "taux": 81
-        },
-        {
-          "nom": "Lecture",
-          "taux": 74
-        },
-        {
-          "nom": "Calcul",
-          "taux": 72
-        },
-        {
-          "nom": "Accord du verbe",
-          "taux": 58
-        },
-        {
-          "nom": "Fractions",
-          "taux": 52
-        }
-      ],
-      "note": "Les classes de moins de 10 élèves sont regroupées, pour ne reconnaître personne."
     }
   },
   "Fonctionnalites": {
