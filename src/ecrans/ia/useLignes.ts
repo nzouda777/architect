@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { CoursVue, LigneVue, TypeVue } from "./contrats";
 import { useLancer, type FauteVue, type GestesIA } from "./gestes";
 
@@ -39,12 +39,19 @@ export function useLignes(v: TypeVue, gestes: GestesIA | undefined, dire: (cle: 
     if (!("validee" in avec)) setValide(false);
     return n;
   };
-  const enregistrer = (l: readonly LigneVue[] = lignes) => lancer(async () => void (await garder(l)));
+  // Quitter un champ enregistre sans rien bloquer : le clic qui a fait quitter le champ doit compter. Les envois se suivent, dans l'ordre.
+  const file = useRef<Promise<unknown>>(Promise.resolve());
+  const suivre = useCallback(<T,>(f: () => Promise<T>): Promise<T> => {
+    const p = file.current.then(f, f);
+    file.current = p.catch(() => undefined);
+    return p;
+  }, []);
+  const enregistrer = (l: readonly LigneVue[] = lignes) => void suivre(() => garder(l));
   const valider = (ensuite?: (jeu: string) => void) => {
     if (!gestes || !v.tache) return setValide(true);
     const tache = v.tache;
     lancer(async () => {
-      if (!(await garder(lignes))) return;
+      if (!(await suivre(() => garder(lignes)))) return;
       const r = await demander(gestes.valider, { tache });
       if (r?.etat === "fautes") setFautes(r.fautes);
       else if (r && r.etat !== "valide") setSouci(dire(r.etat));
@@ -69,7 +76,7 @@ export function useLignes(v: TypeVue, gestes: GestesIA | undefined, dire: (cle: 
     if (!gestes || !v.tache) return;
     const tache = v.tache;
     lancer(async () => {
-      if (!(await garder(lignes))) return;
+      if (!(await suivre(() => garder(lignes)))) return;
       if (await demander(gestes.autre, { tache })) router.refresh();
     });
   };

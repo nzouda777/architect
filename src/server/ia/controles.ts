@@ -112,7 +112,7 @@ export function controlerLigne(type: TypeJeu, l: Essai, commun: Commun, ctx: Con
       const choix = (l.choix ?? []).map(propre);
       if (choix.length !== 3 || choix.some((c) => !c) || new Set(choix.map(cle)).size !== 3) return non("choix");
       const bonne = choix.find((c) => cle(c) === cle(b));
-      if (!bonne || (!explication && !humain)) return non("reponse");
+      if (!bonne || !explication) return non("reponse");
       b = bonne;
       const valeur = nombreDe(b);
       const autres = choix.filter((c) => c !== b);
