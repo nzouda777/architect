@@ -12,6 +12,14 @@ async function partie(nom: Partie) {
 }
 
 export const jeux: Registre = {
+  Arcade: async () => {
+    const { Arcade } = await import("@/ecrans/jeux/Arcade/Arcade");
+    return (
+      <Textes lots={["jeux"]}>
+        <Arcade briques={340} />
+      </Textes>
+    );
+  },
   Monde: async () => {
     const [{ Monde }, d] = await Promise.all([import("@/ecrans/jeux/Monde/Monde"), import("@/ecrans/jeux/Monde/demonstration")]);
     return (

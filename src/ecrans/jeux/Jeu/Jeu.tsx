@@ -73,10 +73,12 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
   useEffect(() => {
     if (avant.current !== phase) {
       titre.current?.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
+      // Dans une page publique, le haut du jeu n'est pas le haut de la page.
+      if (essai) titre.current?.scrollIntoView({ block: "center" });
+      else window.scrollTo(0, 0);
     }
     avant.current = phase;
-  }, [phase]);
+  }, [phase, essai]);
 
   /** Envoie, et garde de quoi recommencer. Une coupure ne perd rien : le geste porte son numéro, le serveur ne le compte qu'une fois. */
   async function envoyer<R extends { etat: string }>(demander: () => Promise<{ etat: string; donnees?: R; attendreSecondes?: number }>, recevoir: (r: R) => void) {
@@ -160,7 +162,7 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
   const enteteMonde = phase === "jeu" && !arcade;
   // Dans une page publique, la page a déjà son titre et sa zone principale.
   const [Entete, Contenu, Titre, SousTitre] = essai ? (["div", "div", "h2", "h3"] as const) : (["header", "main", "h1", "h2"] as const);
-  const sortie = essai?.sortie ?? route("Monde");
+  const sortie = essai?.sortie ?? route(entree?.arcade ? "Arcade" : "Monde");
   const versIles = t(essai ? "tousLesJeux" : "retour");
   const enTete = (
     <Entete className={enteteMonde ? base.enteteJeu : css.entete}>
@@ -170,7 +172,7 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
       <Titre ref={phase === "jeu" ? titre : undefined} tabIndex={-1} className={cx(enteteMonde ? base.titreJeu : css.titre, css.cible)}>
         {intro.titre}
       </Titre>
-      {arcade && partie ? <Pas {...(partie.vue as Etapes)} tenu={suivante !== null} sombre={h.encre === "#FFFFFF"} /> : null}
+      {arcade && partie ? <Pas {...(partie.vue as Etapes)} tenu={suivante !== null} clair={h.encre === "#141B3D"} /> : null}
       {enteteMonde ? null : <Ecouter texte={partie ? null : regleDe(t, intro)} />}
       <div className={enteteMonde ? base.points : css.points}>{t("points", { nombre: points })}</div>
     </Entete>
@@ -307,11 +309,11 @@ function Bulle({ retour, accueil, intro, passer, dire: phrase }: { retour: Retou
 }
 
 /** Les étapes réussies d'un jeu de l'archipel du savoir. */
-function Pas({ fait, total, tenu, sombre }: Etapes & { tenu: boolean; sombre: boolean }) {
+function Pas({ fait, total, tenu, clair }: Etapes & { tenu: boolean; clair: boolean }) {
   const t = useTranslations("jeux.Partie");
   const n = Math.min(total, fait + (tenu ? 1 : 0));
   return (
-    <div role="img" aria-label={t("pas", { fait: n, total })} className={css.pas} data-clair={!sombre || undefined} data-serre={total > 8 || undefined}>
+    <div role="img" aria-label={t("pas", { fait: n, total })} className={css.pas} data-clair={clair || undefined} data-serre={total > 8 || undefined}>
       {Array.from({ length: total }, (_, k) => (
         <span key={k} data-fait={k < n || undefined} />
       ))}

@@ -27,5 +27,6 @@ export const cas: CasDuLot = {
   "jeux.ouvrir": { valide: async (m) => ({ modele: "tri", defi: await devoir(m, "ana") }), sansObjet: "Le devoir d'un autre élève répond « absent », vérifié dans tests/base/jeux.test.ts ; la partie ouverte est toujours celle de la session" },
   "jeux.jouer": { valide: async (m) => ({ partie: await partie(m, "ana"), seq: 0, geste: { etal: "Fruits" } }), autre: async (m) => ({ partie: await partie(m, "ben"), seq: 0, geste: { etal: "Fruits" } }) },
   "jeux.abandonner": { valide: async (m) => ({ partie: await partie(m, "ana") }), autre: async (m) => ({ partie: await partie(m, "ben") }) },
+  "jeux.Arcade": { valide: () => ({}), sansObjet: "Page sans adresse à deviner : elle montre les jeux ouverts à tous et les briques de l'élève de la session" },
   "jeux.Jeu": { valide: () => ({ jeu: "marche-du-tri" }), sansObjet: "Un devoir ou un jeu interdit montre « Ce jeu n'est pas ici », sans rien dire de lui" },
 };

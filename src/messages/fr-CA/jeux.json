@@ -115,7 +115,7 @@
       "bouleCocheeMot": "{valeur} : bien coché !",
       "bouleAbsente": "{boule} = {valeur} : il n’était pas sur ta carte.",
       "bouleAbsenteMot": "« {valeur} » : ce n’était pas sur ta carte.",
-      "souvenir": "Est-ce que tu t’en souvenais ?",
+      "souvenir": "Est-ce que tu t’en souvenais ?",
       "carteOubliee": "On la reverra tout à l’heure.",
       "carteHesitee": "Elle reviendra dans 2 jours.",
       "carteTrouvee": "Bravo ! Elle reviendra dans une semaine.",
@@ -193,6 +193,8 @@
     "pose": "Retirer {mot}",
     "gagnee": "{nom}, famille réunie",
     "grille": "Grille de lettres",
+    "agrandir": "Agrandir la grille",
+    "toute": "Voir toute la grille",
     "case": "{lettre}, ligne {ligne}, colonne {colonne}{etat, select, depart {, première lettre choisie} theme {, déjà trouvée} bonus {, mot bonus} other {}}",
     "mots": "Mots à trouver",
     "motsBonus": "{nombre, plural, =1 {Un autre mot se cache} =2 {Deux autres mots se cachent} =3 {Trois autres mots se cachent} =4 {Quatre autres mots se cachent} other {Cinq autres mots se cachent}} dans la grille. {nombre, plural, =1 {Il} other {Chacun}} rapporte 5 points bonus.",
@@ -378,11 +380,34 @@
       "ouvrir": "Ouvrir son indice",
       "ouvrirSeul": "Ouvrir l’indice",
       "ecarter": "Écarte ceux que les indices excluent",
+      "suspectSeul": "{nom}{ecarte, select, oui {, écarté} other {}}",
       "suspect": "{nom}, numéro {numero}{ecarte, select, oui {, écarté} other {}}",
       "ouvrez": "Ouvrez les quatre indices",
       "ouvre": "Ouvre tous les indices",
       "encore": "{nombre, plural, =0 {Tous les suspects sont écartés} other {Encore # suspects}}",
       "accuser": "Accuser {nom}"
     }
+  },
+  "Arcade": {
+    "ongletTitre": "L'archipel du savoir",
+    "titre": "L'archipel du savoir",
+    "briques": "{nombre} briques",
+    "iles": {
+      "lettres": { "nom": "Atelier des lettres", "detail": "Reconstruis le mot" },
+      "bingo": { "nom": "Fête du bingo", "detail": "Coche une ligne" },
+      "cartes": { "nom": "Serre des souvenirs", "detail": "Fais pousser ta mémoire" },
+      "trous": { "nom": "Grand livre de la mer", "detail": "Complète le texte" },
+      "frise": { "nom": "Gare du temps", "detail": "Range les dates" },
+      "carte": { "nom": "Baie des cartes", "detail": "Trouve la province" },
+      "enquete": { "nom": "Musée des énigmes", "detail": "Enquête en équipe", "detailSeul": "Mène l'enquête" }
+    },
+    "premier": "Premier archipel",
+    "premierDetail": "Mots, nombres et tri",
+    "missionEquipe": "Mission d'équipe",
+    "missionEquipeTexte": "Résoudre l'énigme du musée à quatre",
+    "rejoindre": "Rejoindre mon équipe",
+    "mission": "Mission du musée",
+    "missionTexte": "Résoudre l'énigme du musée",
+    "enqueter": "Mener l'enquête"
   }
 }
