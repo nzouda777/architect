@@ -1,0 +1,24 @@
+.classes { display: flex; flex-wrap: wrap; gap: 8px; }
+.classe {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: #EDF0FF;
+  color: #141B3D;
+  font-weight: 700;
+  text-decoration: none;
+}
+.classe:hover { background: #DDE1F3; }
+.classeActive, .classeActive:hover { background: #141B3D; color: #FFFFFF; }
+
+/* Nom à gauche, chiffre à droite, au-dessus d'une barre. */
+.mesure { display: flex; justify-content: space-between; gap: 12px; }
+
+/* Ce qui s'imprime : caché à l'écran, seul sur la feuille. */
+.papier { display: none; }
+@media print {
+  .papier { display: block; color: #141B3D; font-family: var(--texte); }
+  body:has(.papier) .imprimable { display: none; }
+}

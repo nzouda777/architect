@@ -1,0 +1,40 @@
+.carte {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  border: 2px dashed #AEB8E6;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nom { font: 700 24px var(--titre); }
+
+.aVenir {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 10px;
+  background: #EDF0FF;
+  color: #2340C8;
+}
+
+.choix { margin-top: 10px; }
+
+/* Huit cartes par feuille : deux colonnes, quatre rangées. */
+.feuille { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.papier {
+  box-sizing: border-box;
+  height: 58mm;
+  padding: 5mm;
+  border: 1px dashed #4A5275;
+  break-inside: avoid;
+  overflow: hidden;
+}
+.papier:nth-child(8n) { break-after: page; }
+.papier:last-child { break-after: auto; }

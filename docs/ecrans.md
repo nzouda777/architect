@@ -110,8 +110,8 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 
 | Fait | Écran | Titre | Route | Accès |
 |---|---|---|---|---|
-| [ ] | Classe | Ma classe | `/enseignant/classes/[id]` | enseignant |
-| [ ] | Suivi | Suivi des élèves | `/enseignant/suivi` | enseignant |
+| [x] | Classe | Ma classe | `/enseignant/classes/[id]` | enseignant |
+| [x] | Suivi | Suivi des élèves | `/enseignant/suivi` | enseignant |
 | [ ] | Ressource | Fiche modifiable | `/enseignant/ressources/[id]` | enseignant |
 | [ ] | StudioIA | Cours vers jeu, étape 1 : la leçon | `/enseignant/cours/nouveau#lecon` | enseignant |
 | [ ] | IAJeux | Étape 3 : les jeux proposés | `/enseignant/cours/nouveau#jeux` | enseignant |
@@ -119,20 +119,20 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [ ] | Studio | Créer un jeu sans IA | `/enseignant/studio` | enseignant |
 | [ ] | CoursIA | Mes cours et l’IA : propositions | `/enseignant/cours` | enseignant |
 | [ ] | CoursIAAjout | Mes cours et l’IA : déposer un cours | `/enseignant/cours/ajouter` | enseignant |
-| [ ] | PrfAccueil | Enseignant : accueil | `/enseignant` | enseignant |
-| [ ] | PrfOrganiser | Enseignant : organiser son accueil | `/enseignant/organiser` | enseignant |
-| [ ] | PrfVide | Enseignant : première visite | `/enseignant#premiere-visite` | enseignant |
-| [ ] | PrfNouvelle | Enseignant : créer une classe | `/enseignant/classes/nouvelle` | enseignant |
+| [x] | PrfAccueil | Enseignant : accueil | `/enseignant` | enseignant |
+| [x] | PrfOrganiser | Enseignant : organiser son accueil | `/enseignant/organiser` | enseignant |
+| [x] | PrfVide | Enseignant : première visite | `/enseignant#premiere-visite` | enseignant |
+| [x] | PrfNouvelle | Enseignant : créer une classe | `/enseignant/classes/nouvelle` | enseignant |
 | [ ] | PrfEleves | Enseignant : ajouter des élèves et suivre les accords | `/enseignant/classes/[id]/eleves` | enseignant |
-| [ ] | PrfCartes | Enseignant : cartes d’accès à imprimer | `/enseignant/classes/[id]/cartes` | enseignant |
-| [ ] | PrfFiche | Enseignant : fiche d’un élève | `/enseignant/eleves/[id]` | enseignant |
-| [ ] | PrfDefis | Enseignant : tous les défis | `/enseignant/defis` | enseignant |
+| [x] | PrfCartes | Enseignant : cartes d’accès à imprimer | `/enseignant/classes/[id]/cartes` | enseignant |
+| [x] | PrfFiche | Enseignant : fiche d’un élève | `/enseignant/eleves/[id]` | enseignant |
+| [x] | PrfDefis | Enseignant : tous les défis | `/enseignant/defis` | enseignant |
 | [ ] | PrfDefi | Enseignant : donner un défi | `/enseignant/defis/nouveau` | enseignant |
-| [ ] | PrfDefiOk | Enseignant : défi donné | `/enseignant/defis/[id]/donne` | enseignant |
-| [ ] | PrfDirect | Enseignant : jouer au tableau, sans appareil | `/enseignant/tableau/[id]` | enseignant |
-| [ ] | PrfDirectOk | Enseignant : réponse au tableau | `/enseignant/tableau/[id]#reponse` | enseignant |
-| [ ] | PrfResultats | Enseignant : résultats d’un défi | `/enseignant/defis/[id]` | enseignant |
-| [ ] | PrfCorrection | Enseignant : corriger un travail écrit | `/enseignant/travaux/[id]` | enseignant |
+| [x] | PrfDefiOk | Enseignant : défi donné | `/enseignant/defis/[id]/donne` | enseignant |
+| [x] | PrfDirect | Enseignant : jouer au tableau, sans appareil | `/enseignant/tableau/[id]` | enseignant |
+| [x] | PrfDirectOk | Enseignant : réponse au tableau | `/enseignant/tableau/[id]#reponse` | enseignant |
+| [x] | PrfResultats | Enseignant : résultats d’un défi | `/enseignant/defis/[id]` | enseignant |
+| [x] | PrfCorrection | Enseignant : corriger un travail écrit | `/enseignant/travaux/[id]` | enseignant |
 | [ ] | PrfBiblio | Enseignant : bibliothèque partagée | `/enseignant/bibliotheque` | enseignant |
 | [ ] | PrfPartage | Enseignant : partager un jeu | `/enseignant/bibliotheque/partager` | enseignant |
 | [ ] | PrfExport | Enseignant : exporter une fiche | `/enseignant/exporter/[id]` | enseignant |
@@ -140,7 +140,7 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [ ] | PrfPlan | Enseignant : planification | `/enseignant/planification` | enseignant |
 | [ ] | PrfMateriel | Enseignant : matériel à imprimer | `/enseignant/materiel` | enseignant |
 | [ ] | PrfMessages | Enseignant : messages aux parents | `/enseignant/messages` | enseignant |
-| [ ] | PrfTournoi | Enseignant : tournoi de classe | `/enseignant/tournois/nouveau` | enseignant |
+| [x] | PrfTournoi | Enseignant : tournoi de classe | `/enseignant/tournois/nouveau` | enseignant |
 | [ ] | PrfRecherche | Enseignant : recherche | `/enseignant/recherche` | enseignant |
 | [ ] | PrfCompte | Enseignant : mon compte | `/enseignant/compte` | enseignant |
 | [ ] | PrfAbonnement | Enseignant : abonnement Pro | `/enseignant/abonnement` | enseignant |
@@ -232,10 +232,10 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 |---|---|---|---|---|
 | [x] | Sit404 | Page introuvable (404) | `/not-found` | systeme |
 | [ ] | SitPanne | Service en pause (erreur 500 ou entretien) | `/error` | systeme |
-| [ ] | EtatCharge | État : chargement | `/enseignant/defis#chargement` | systeme |
-| [ ] | EtatVide | État : aucune donnée | `/enseignant/defis#vide` | systeme |
-| [ ] | EtatErreur | État : erreur de chargement | `/enseignant/defis#erreur` | systeme |
-| [ ] | EtatEnreg | État : enregistré et annuler | `/enseignant/defis#annuler` | systeme |
+| [x] | EtatCharge | État : chargement | `/enseignant/defis#chargement` | systeme |
+| [x] | EtatVide | État : aucune donnée | `/enseignant/defis#vide` | systeme |
+| [x] | EtatErreur | État : erreur de chargement | `/enseignant/defis#erreur` | systeme |
+| [x] | EtatEnreg | État : enregistré et annuler | `/enseignant/defis#annuler` | systeme |
 | [x] | EtatSuppr | État : confirmer une suppression | `/compte/supprimer` | systeme |
 | [x] | EtatSupprOk | État : compte supprimé | `/compte/supprimer/confirme` | systeme |
 | [x] | EtatSession | État : session expirée | `/connexion/session-fermee` | systeme |

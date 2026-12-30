@@ -35,5 +35,38 @@
     "titre": "Le compte est fermé",
     "texte": "Les données seront effacées au plus tard le {date}. Une confirmation part par courriel.",
     "accueil": "Retour à l'accueil"
+  },
+  "Introuvable": {
+    "titre": "Cette page n'existe pas",
+    "texte": "Le lien est peut-être ancien, ou l'adresse a une faute.",
+    "accueil": "Retour à l'accueil"
+  },
+  "EtatCharge": {
+    "defis": "Défis",
+    "chargementDesDefis": "Chargement des défis",
+    "chargement": "Chargement"
+  },
+  "EtatVide": {
+    "titre": "Défis",
+    "aucun": "Aucun défi pour l'instant",
+    "choisissez": "Choisissez un jeu prêt : vos élèves peuvent commencer aujourd'hui.",
+    "donner": "Donner un défi",
+    "bibliotheque": "Voir la bibliothèque"
+  },
+  "EtatErreur": {
+    "titre": "Défis",
+    "defis": "Les défis n'ont pas pu être chargés.",
+    "rienPerdu": "Rien n'est perdu.",
+    "reessayer": "Réessayer",
+    "service": "Voir l'état du service"
+  },
+  "EtatEnreg": {
+    "titre": "Défis",
+    "defi": "Défi",
+    "classe": "Classe",
+    "aRendre": "À rendre",
+    "supprime": "Défi « {titre} » supprimé",
+    "annuler": "Annuler",
+    "remis": "Défi « {titre} » remis en place"
   }
 }
