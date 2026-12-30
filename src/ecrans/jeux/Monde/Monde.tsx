@@ -18,6 +18,8 @@ export interface ReelMonde {
   /** Sa classe, pour l'île de la classe. */
   classe: string | null;
   mission: { classe: string; texte: string; lien: string } | null;
+  /** Îles dont le modèle est retiré par l'équipe : elles ne sont pas montrées. */
+  fermees?: readonly string[];
 }
 /** Où mène chaque île. « eau » est l'île de la classe. */
 const VERS = { mots: "JeuMots", calcul: "JeuCalcul", paires: "JeuPaires", tri: "JeuTri", phrase: "JeuPhrase", phare: "JeuPhare", eau: "ElvClasses" } as const;
@@ -92,7 +94,7 @@ export function Monde({ joueur, mission, reel, depart = "carte", integre }: Prop
           <div className={css.iles}>
             {ILES_JOUABLES.map((id) => {
               const classe = reel ? reel.classe : (mission?.classe ?? "");
-              if (id === "eau" && classe === null) return null;
+              if ((id === "eau" && classe === null) || reel?.fermees?.includes(id)) return null;
               const dedans = (
                 <>
                   <Ile nom={id} />

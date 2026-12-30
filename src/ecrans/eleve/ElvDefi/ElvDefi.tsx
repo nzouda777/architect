@@ -25,9 +25,11 @@ export interface DonneesDefi {
   ecrit: { travail: string | null } | null;
   lecon: string | null;
   jeu: string | null;
+  /** Le modèle du jeu est retiré par l'équipe : rien à jouer pour le moment. */
+  enPause?: boolean;
 }
 
-export function ElvDefi({ eleve, titre, de, classe, quand, minutes, essais, resume, consigne, resultat, ferme, ecrit, lecon, jeu }: DonneesDefi) {
+export function ElvDefi({ eleve, titre, de, classe, quand, minutes, essais, resume, consigne, resultat, ferme, ecrit, lecon, jeu, enPause }: DonneesDefi) {
   const t = useTranslations("eleve.ElvDefi");
   const epuise = essais?.reste === 0;
   return (
@@ -63,7 +65,7 @@ export function ElvDefi({ eleve, titre, de, classe, quand, minutes, essais, resu
           </Note>
         ) : null}
         {resultat ? <Note ton="reussite">{t("resultat", { points: resultat.points, sur: resultat.sur })}</Note> : null}
-        {ferme ? <Texte taille={18}>{t("ferme")}</Texte> : epuise ? <Texte taille={18}>{t("epuise")}</Texte> : null}
+        {ferme ? <Texte taille={18}>{t("ferme")}</Texte> : epuise ? <Texte taille={18}>{t("epuise")}</Texte> : enPause ? <Texte taille={18}>{t("enPause")}</Texte> : null}
         {ecrit && !ecrit.travail && !ferme ? <Texte taille={18}>{de ? t("ecrire", { de }) : t("ecrireSansNom")}</Texte> : null}
         <Rang>
           {lecon ? (

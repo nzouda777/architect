@@ -28,6 +28,8 @@ export type StudioVue = {
   lignes: LigneStudio[];
   /** Vraie route : la bibliothèque et la recherche en ont besoin. */
   matiere?: Matiere;
+  /** Modèles en service. Absent : tous, comme dans la maquette. */
+  modeles?: readonly ModeleStudio[];
 };
 type Saisie = LigneStudio & { cle: number };
 
@@ -74,7 +76,7 @@ export function Studio({ prof, vue: v }: { prof: Prof; vue: StudioVue }) {
     const { grille, colonnes, carte } = j.contenu as { grille?: string; colonnes?: number; carte?: string[] };
     setPapier({ fiche: { titre: titre.trim(), modele, lignes: j.lignes.map((l) => ({ question: l.prompt, reponse: l.answer, choix: l.choices, explication: l.explanation })), grille: grille && colonnes ? { grille, colonnes } : undefined, cases: carte } });
   };
-  const retour = montrer && premiere ? premiere : !change && donnees ? t("enregistre", { titre: donnees.titre }) : (message(reponse) ?? "");
+  const retour = montrer && premiere ? premiere : !change && donnees ? t(donnees.jeu ? "enregistre" : "retire", { titre: donnees.titre }) : (message(reponse) ?? "");
   return (
     <CoqueProf prof={prof} actif="Studio" className={cx(css.fond, impression.imprimable)} classeContenu={css.contenu}>
       <Rang repartir="entre">
@@ -87,7 +89,7 @@ export function Studio({ prof, vue: v }: { prof: Prof; vue: StudioVue }) {
         </Aller>
       </Rang>
       <div role="group" aria-label={t("modele")} className={css.modeles}>
-        {MODELES_STUDIO.map((m) => (
+        {MODELES_STUDIO.filter((m) => !v.modeles || v.modeles.includes(m)).map((m) => (
           <button
             key={m}
             type="button"

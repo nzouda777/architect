@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Estimation, Question, Tableau } from "@/ecrans/prof-a/PrfDirect/PrfDirect";
 import { t, uuidV7, type Tx } from "@/server/db";
+import { modeleActif } from "@/server/modeles";
 import { monDefi, type Qui } from "./commun";
 
 // Le jeu au tableau : aucun appareil, aucun nom d'élève. On garde seulement l'estimation de l'enseignant.
@@ -24,12 +25,15 @@ async function trouver(tx: Tx, qui: Qui, id: string): Promise<Partie | null> {
     const [a] = await tx.select({ jeu: t.assignments.gameId, classe: t.assignments.classId }).from(t.assignments).where(eq(t.assignments.id, id));
     if (!a?.jeu) return null;
     const [o] = await ouverte(t.boardSessions.assignmentId);
-    return o ? enPartie(o) : { session: null, jeu: a.jeu, defi: { id, classe: a.classe } };
+    // Une partie commencée en classe se finit ; une nouvelle ne part pas sur un modèle retiré.
+    if (o) return enPartie(o);
+    const [permis] = await tx.select({ id: t.games.id }).from(t.games).where(and(eq(t.games.id, a.jeu), modeleActif(tx)));
+    return permis ? { session: null, jeu: a.jeu, defi: { id, classe: a.classe } } : null;
   }
-  const [g] = await tx.select({ id: t.games.id }).from(t.games).where(and(eq(t.games.id, id), isNull(t.games.deletedAt), eq(t.games.status, "pret")));
+  const [g] = await tx.select({ id: t.games.id, permis: sql<boolean>`${modeleActif(tx)}` }).from(t.games).where(and(eq(t.games.id, id), isNull(t.games.deletedAt), eq(t.games.status, "pret")));
   if (!g) return null;
   const [o] = await ouverte(t.boardSessions.gameId);
-  return o ? enPartie(o) : { session: null, jeu: g.id, defi: null };
+  return o ? enPartie(o) : g.permis ? { session: null, jeu: g.id, defi: null } : null;
 }
 export const partieOuverte = async (tx: Tx, id: string, qui: Qui): Promise<boolean> => (await trouver(tx, qui, id)) !== null;
 

@@ -9,7 +9,7 @@ import { messages } from "@/messages";
 import { route } from "@/routes";
 import { t, type Tx } from "@/server/db";
 import { complet, elevesDe, type MaClasse, type Qui } from "@/server/prof-a/commun";
-import { jeuContient, versionRelue } from "./biblio";
+import { jeuContient, montrable } from "./biblio";
 import { contient, decouper, motsCherches } from "./mots";
 
 const texte = createTranslator({ locale: "fr-CA", messages, namespace: "prof-b" });
@@ -22,7 +22,7 @@ async function jeux(tx: Tx, qui: Qui, demandes: string[][]): Promise<Resultat[]>
   const l = await tx
     .select({ id: t.games.id, titre: t.games.title, annee: t.games.grade, deMoi: sql<boolean>`${complet(t.games.ownerId)} is not distinct from ${qui.userId}::uuid`, publie })
     .from(t.games)
-    .where(and(eq(t.games.status, "pret"), isNull(t.games.deletedAt), versionRelue(tx), or(eq(t.games.ownerId, qui.userId), isNull(t.games.ownerId), publie), jeuContient(demandes)))
+    .where(and(eq(t.games.status, "pret"), isNull(t.games.deletedAt), montrable(tx), or(eq(t.games.ownerId, qui.userId), isNull(t.games.ownerId), publie), jeuContient(demandes)))
     .orderBy(sql`${complet(t.games.ownerId)} is distinct from ${qui.userId}::uuid`, desc(t.games.updatedAt), asc(t.games.title))
     .limit(PAR_TYPE);
   return l.map((j) => {

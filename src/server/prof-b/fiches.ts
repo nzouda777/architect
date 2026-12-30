@@ -2,9 +2,10 @@ import "server-only";
 import { and, asc, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { FicheVue, Modele } from "@/ecrans/prof-b/contrats";
 import { t, type Tx } from "@/server/db";
+import { modeleActif } from "@/server/modeles";
 
-/** Jeu que je peux ouvrir : le mien, un jeu d'Architect, ou un jeu publié. La base décide ; ici on écarte ce qui n'est pas prêt. */
-export const jeuLisible = async (tx: Tx, id: string): Promise<boolean> => (await tx.select({ id: t.games.id }).from(t.games).where(and(eq(t.games.id, id), eq(t.games.status, "pret"), isNull(t.games.deletedAt)))).length > 0;
+/** Jeu que je peux ouvrir : le mien, un jeu d'Architect, ou un jeu publié. La base décide ; ici on écarte ce qui n'est pas prêt, et les modèles retirés. */
+export const jeuLisible = async (tx: Tx, id: string): Promise<boolean> => (await tx.select({ id: t.games.id }).from(t.games).where(and(eq(t.games.id, id), eq(t.games.status, "pret"), isNull(t.games.deletedAt), modeleActif(tx)))).length > 0;
 
 const enTexte = (v: unknown): string => (typeof v === "string" ? v : typeof v === "number" ? String(v) : Array.isArray(v) ? v.map(enTexte).join(" ") : "");
 const textes = (v: unknown): string[] | undefined => (Array.isArray(v) && v.length ? v.map(enTexte) : undefined);
