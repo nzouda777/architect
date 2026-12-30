@@ -12,7 +12,8 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - [x] Enseignant A : 21 écrans. PrfEleves attend Google Classroom (drapeau), PrfDefi attend sa tâche planifiée en ligne
   - [x] Famille et école : 18 écrans. EcoCarte et EcoPaye restent à `paiement`
   - [x] Enseignant B : 12 écrans, fidèles à toutes les largeurs. PrfExport et PrfExportOk attendent la fabrique de fichiers de `ia`
-  - [ ] Élève, administration
+  - [x] Élève : 10 écrans et la vraie route de Monde. Les jeux, la maison, l'équipe et les tournois restent à `jeux`
+  - [ ] Administration, en deux moitiés : A (listes, fiches, équipe, journal), puis B (relecture, modèles, tournois, support, annonces, paiement)
   - Écrans confiés à d'autres phases : moteur IA côté enseignant et AdminIA à `ia` ; abonnements, EcoCarte et EcoPaye à `paiement`
 - [ ] 4. Jeux (agent `jeux`)
 - [ ] 5. IA et exports (agent `ia`)
@@ -87,9 +88,12 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `donnees` : un élève ne peut écrire ni `play_time` (minutes de leçon), ni `student_badges` (« 10 leçons lues »).
 - Premier texte d'un devoir écrit : aucun écran des maquettes ne permet de l'écrire. ElvDefi montre la consigne et renvoie en classe.
 
+- Écran sans maquette à construire : où l'élève écrit le premier texte d'un devoir (ElvDefi montre la consigne et renvoie en classe). Reprendre la zone d'écriture d'ElvRendu.
+- `donnees` : l'élève ne peut écrire ni `play_time` (minutes de leçon) ni `student_badges`. À régler avec `jeux`.
+- `jeux` : `PageEleve`, `useReglages()`, `?defi=` et `?jeu=`, `peutJouer` avant chaque partie.
+
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.
 
 ## Suite
-Élève (ports 3150 et 54335) et administration (ports 3160 et 54336) en cours, puis phases 4 à 8.
 Administration, puis phases 4 à 8.
