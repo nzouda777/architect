@@ -79,7 +79,7 @@ export default function PlateauEnquete({ vue, envoyer, dire, retour, depart }: P
                   dire(message(ecarte ? "suspectRevient" : "suspectEcarte", { nom }));
                 }}
                 aria-pressed={ecarte}
-                aria-label={t("suspect", { nom, numero, ecarte: ecarte ? "oui" : "non" })}
+                aria-label={t(numero === null ? "suspectSeul" : "suspect", { nom, numero: numero ?? 0, ecarte: ecarte ? "oui" : "non" })}
                 className={css.suspect}
               >
                 <svg viewBox="0 0 120 112" aria-hidden="true">
@@ -91,7 +91,7 @@ export default function PlateauEnquete({ vue, envoyer, dire, retour, depart }: P
                   <path d="M51 65q9 6 18 0" fill="none" stroke="#141B3D" strokeWidth="3" strokeLinecap="round" />
                 </svg>
                 {nom}
-                <span className={css.numero}>{numero}</span>
+                {numero === null ? null : <span className={css.numero}>{numero}</span>}
               </button>
             );
           })}

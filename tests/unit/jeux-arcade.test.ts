@@ -2,13 +2,15 @@ import { describe, expect, it } from "vitest";
 import { direction, LIEUX } from "@/jeux/carte/lieux";
 import { aRevoir } from "@/jeux/cartes/regles";
 import { SCHEMAS } from "@/jeux/contenu/schemas";
+import { creerEssai, MODELES_ESSAI } from "@/jeux/essai";
 import { lireIndice, solutionUnique, SUSPECTS } from "@/jeux/enquete/indices";
 import { melangerFrise } from "@/jeux/frise/regles";
 import { avancer, depart, type Rejeu, type Source } from "@/jeux/moteur";
 import { atelier, melangerLettres } from "@/jeux/lettres/regles";
-import { reglesDe } from "@/jeux/regles";
+import type { EtatPartie } from "@/jeux/partie";
+import { MODELES_JOUABLES, reglesDe } from "@/jeux/regles";
 import { JEUX_ARCHITECT } from "@/server/db/socle";
-import { sourceDe } from "../aide/joueurs";
+import { JOUEURS, jouerTout, sourceDe } from "../aide/joueurs";
 
 // L'archipel du savoir : les règles propres à chaque jeu, reprises de reference/source/Arcade.dc.html.
 
@@ -150,5 +152,50 @@ describe("Musée des énigmes", () => {
     expect(solutionUnique(SUSPECTS, l, "Théo")).toBe(true);
     expect(solutionUnique(SUSPECTS, l, "Hugo")).toBe(false);
     expect(solutionUnique(SUSPECTS, l.slice(0, 2), "Théo")).toBe(false);
+  });
+});
+
+describe("essai public", () => {
+  it("les treize jeux ont leur essai", () => expect([...MODELES_ESSAI].sort()).toEqual([...MODELES_JOUABLES].sort()));
+  it.each(MODELES_ESSAI)("%s : se joue en entier dans la page, avec les mêmes points", async (modele) => {
+    const source = archi(modele);
+    const e = creerEssai(modele, source);
+    let p = (await e.ouvrir({ modele })).donnees;
+    const { regles, juste } = JOUEURS[modele]!;
+    const j = regles.lire(source, p.partie)!;
+    let q = depart(regles, j);
+    expect((await e.jouer({ partie: p.partie, seq: 5, geste: {} })).donnees.etat).toBe("impossible");
+    while (p.etat === "en_cours") {
+      const geste = juste(j as never, q.etat as never);
+      q = avancer(regles, j, q, geste)!.partie;
+      p = (await e.jouer({ partie: p.partie, seq: p.seq, geste })).donnees as EtatPartie;
+      expect(p).toMatchObject({ points: q.points, seq: q.gestes });
+    }
+    expect(p.fin).toMatchObject({ max: p.points, libre: true });
+  });
+});
+
+describe("jeux écrits par le moteur IA (src/server/ia/schemas.ts)", () => {
+  const source = (contenu: object, lignes: [string, string][]): Source => ({ contenu, lignes: lignes.map(([prompt, answer], i) => ({ id: `l${i}`, prompt, answer })) });
+  const long = (s: string, n: number) => s.padEnd(n, "e");
+  const nom = long("Jacques-", 40);
+  const FORMES: [string, Source][] = [
+    ["trous", source({ intrus: [] }, [["Le ______ a un tronc.", "chêne"], [long("Il boit par ses ______ et _ ", 160), "racines"], ["L’hiver, il perd ses ______.", "feuilles"]])],
+    ["trous", source({ intrus: ["sel", "roche", long("mot", 40)] }, Array.from({ length: 8 }, (_, i) => [`Phrase ${i} : ______.`, `mot${i}`]))],
+    ["frise", source({}, [["Arrivée des Vikings", "985"], [long("Fondation de Québec ", 120), "1608"], ["Fondation de Montréal", "1642"], ["Confédération", "1867"]])],
+    ["carte", source({}, ["BC", "NB", "PE", "NT", "YT", "NU", "NL", "SK"].map((c, i) => [`Indice ${i}`, c]))],
+    ["enquete", source({ suspects: { Castor: 1, [nom]: 2, Loutre: 3 } }, [["Cet animal est impair.", nom], ["Il vit près de l’eau.", nom], ["Il est plus petit que 3 pommes.", nom]])],
+    ["enquete", source({ suspects: { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6 } }, ["un", "deux", "trois", "quatre"].map((x) => [x, "F"]))],
+  ];
+  it.each(FORMES)("%s : s'ouvre et se joue en entier", (modele, s) => {
+    const { partie, j } = jouerTout(modele, s, "ia");
+    const r = reglesDe(modele)!;
+    expect(r.finie(j, partie.etat)).toBe(true);
+    expect(partie.points).toBe(r.max(j));
+  });
+  it("enquête : un rang n'est ni montré ni opposé à un indice", () => {
+    const p = jouer("enquete", [{ indice: 0 }, { indice: 1 }, { indice: 2 }, { accuser: "Castor" }], FORMES[4]![1]);
+    expect(p.retour?.message.cle).toBe("accuseNon");
+    expect(p.vue.suspects).toEqual(["Castor", nom, "Loutre"].map((x) => ({ nom: x, numero: null })));
   });
 });

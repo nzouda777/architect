@@ -55,8 +55,8 @@ export const SCHEMAS = {
   /** `prompt` : le produit. `answer` : le nom de son étal, un de `etals`. */
   tri: z
     .object({
-      contenu: z.object({ etals: z.array(texte(24)).min(2).max(4).refine(uniques, "Deux étals sont pareils") }),
-      lignes: z.array(ligne.extend({ prompt: texte(40) })).min(4).max(20).refine((l) => uniques(l.map((x) => x.prompt)), "Deux produits sont pareils"),
+      contenu: z.object({ etals: z.array(texte(40)).min(2).max(4).refine(uniques, "Deux étals sont pareils") }),
+      lignes: z.array(ligne.extend({ prompt: texte(60) })).min(4).max(20).refine((l) => uniques(l.map((x) => x.prompt)), "Deux produits sont pareils"),
     })
     .refine((j) => j.lignes.every((l) => j.contenu.etals.includes(l.answer)), "Un étal n'existe pas"),
   /** `answer` : la phrase, mots séparés par une espace. `prompt` : les mêmes mots dans le désordre. Le moteur refait le mélange. */
@@ -68,14 +68,14 @@ export const SCHEMAS = {
   trous: z
     .object({
       contenu: z.object({ intrus: z.array(texte(40)).max(6).optional() }),
-      lignes: z.array(ligne.extend({ prompt: texte(INDICE_MAX).regex(/^[^_]*_{3,}[^_]*$/, "Un trou par phrase"), answer: texte(40) })).min(3).max(8),
+      lignes: z.array(ligne.extend({ prompt: texte(INDICE_MAX).refine((s) => s.split(/_{3,}/).length === 2, "Un trou par phrase"), answer: texte(40) })).min(3).max(8),
     })
     .refine((j) => uniques([...j.lignes.map((l) => l.answer), ...(j.contenu.intrus ?? [])]), "Deux mots de la banque sont pareils"),
   /** Dans l'ordre, du plus ancien au plus récent. `prompt` : l'événement. `answer` : sa date, ou le numéro de l'étape. */
   frise: z.object({
     contenu: vide,
     lignes: z
-      .array(ligne.extend({ prompt: texte(80), answer: texte(24) }))
+      .array(ligne.extend({ prompt: texte(120), answer: texte(24) }))
       .min(4)
       .max(6)
       .refine((l) => uniques(l.map((x) => x.prompt)), "Deux événements sont pareils")
@@ -84,10 +84,10 @@ export const SCHEMAS = {
   }),
   /** `prompt` : l'indice. `answer` : le code du lieu, un des treize de `src/jeux/carte/lieux.ts`. */
   carte: z.object({ contenu: vide, lignes: z.array(ligne.extend({ answer: z.enum(CODES) })).min(4).max(8).refine((l) => uniques(l.map((x) => x.answer)), "Deux fois le même lieu") }),
-  /** `prompt` : un indice. `answer` : la même personne partout. `suspects` : le nombre de chacun ; sans eux, ceux de la maquette. */
+  /** `prompt` : un indice. `answer` : la même personne partout. `suspects` : le nombre de chacun, dont parlent les indices, ou son simple rang (1, 2, 3…) quand ils n'en parlent pas. Sans eux, ceux de la maquette. */
   enquete: z
     .object({
-      contenu: z.object({ suspects: z.record(texte(24), z.int().min(0).max(999)).refine((s) => Object.keys(s).length >= 3 && Object.keys(s).length <= 6 && new Set(Object.values(s)).size === Object.keys(s).length, "De trois à six suspects, chacun son nombre").default({ ...SUSPECTS }) }),
+      contenu: z.object({ suspects: z.record(texte(40), z.int().min(0).max(999)).refine((s) => Object.keys(s).length >= 3 && Object.keys(s).length <= 6 && new Set(Object.values(s)).size === Object.keys(s).length, "De trois à six suspects, chacun son nombre").default({ ...SUSPECTS }) }),
       lignes: z.array(ligne).min(3).max(4).refine((l) => uniques(l.map((x) => x.prompt)), "Deux indices sont pareils").refine((l) => new Set(l.map((x) => x.answer)).size === 1, "Une seule solution"),
     })
     .refine((j) => solutionUnique(j.contenu.suspects, j.lignes.map((l) => l.prompt), j.lignes[0]?.answer ?? ""), "Les indices ne mènent pas à une seule personne"),

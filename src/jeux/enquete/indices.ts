@@ -24,10 +24,14 @@ export function lireIndice(texte: string): Test | null {
   return lus.length === 1 ? lus[0]! : null;
 }
 
+/** Des suspects numérotés 1, 2, 3… : c'est leur rang dans la liste, pas un indice. Les jeux écrits par l'IA sont ainsi. */
+export const simplesRangs = (suspects: Readonly<Record<string, number>>): boolean => Object.values(suspects).sort((a, b) => a - b).every((n, i) => n === i + 1);
+
 /** Vrai si rien de lisible ne contredit la solution, et si, tous les indices étant lisibles, elle est la seule. */
 export function solutionUnique(suspects: Readonly<Record<string, number>>, indices: readonly string[], solution: string): boolean {
   const n = suspects[solution];
   if (n === undefined) return false;
+  if (simplesRangs(suspects)) return true;
   const lus = indices.map(lireIndice);
   if (lus.some((f) => f && !f(n))) return false;
   return lus.includes(null) || Object.values(suspects).filter((x) => lus.every((f) => f!(x))).length === 1;

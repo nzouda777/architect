@@ -27,7 +27,7 @@ export interface VueFrise {
   wagons: ({ texte: string; date: string } | null)[];
 }
 /** `train` : les événements, wagon par wagon. */
-const geste = z.strictObject({ train: z.array(z.string().min(1).max(80)).min(4).max(6) });
+const geste = z.strictObject({ train: z.array(z.string().min(1).max(120)).min(4).max(6) });
 
 /** Les événements mélangés, jamais déjà dans l'ordre du temps. */
 export function melangerFrise(l: readonly string[], graine: string): string[] {
