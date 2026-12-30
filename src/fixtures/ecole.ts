@@ -68,7 +68,7 @@ export const EcoRapport: DonneesRapport = {
   ...cadre,
   saison: "Automne 2026",
   depart: "4",
-  pdf: "/ref/EcoRapport",
+  pdf: "#",
   niveaux: NIVEAUX.map((n) => ({
     cle: String(n),
     nom: `${n}e année`,
@@ -82,7 +82,7 @@ export const EcoRapport: DonneesRapport = {
   })),
 };
 export const EcoLicence: DonneesLicence = { ...cadre, province: "QC", eleves: 340, licence: { fin: "15 janvier 2027", etat: "bientot" }, factures: [{ numero: "ARC-E-0112", date: "15 janvier 2026", statut: "payee" }] };
-export const EcoDonnees: DonneesVie = { ...cadre, recus: 312, attente: 21, sansDemande: 0, refus: 7, relances: 21, maquette: true, liens: { evaluation: "/ref/EcoDonnees", contrat: "/ref/EcoDonnees", registre: "/ref/EcoDonnees" } };
+export const EcoDonnees: DonneesVie = { ...cadre, recus: 312, attente: 21, sansDemande: 0, refus: 7, relances: 21, maquette: true, liens: { evaluation: "#", contrat: "#", registre: "#" } };
 export const EcoCompte: DonneesCompteEcole = { ...cadre, ecole: { nom: "École des Érables", adresse: "120, rue des Érables, Québec", courriel: "direction@erables.ca", annee: "aout_juin" } };
 export const EcoFacture: DonneesFacture = {
   numero: "ARC-E-0148",
@@ -98,6 +98,6 @@ export const EcoFacture: DonneesFacture = {
     { nom: "TVQ (9,975 %)", montant: "169,58 $" },
   ],
   total: "1 954,58 $",
-  pdf: "/ref/EcoFacture",
+  pdf: "#",
   maquette: true,
 };

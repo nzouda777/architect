@@ -139,12 +139,15 @@ describe("équipe", () => {
     expect((await v.action(changerMembre, { membre: id, role: "enseignant", classes: [m.classeA, m.classeB] })).vers).toBe("/ecole/enseignants");
     const siennes = async () => (await p.db.select({ c: t.classTeachers.classId }).from(t.classTeachers).where(eq(t.classTeachers.userId, m.bruno))).map((x) => x.c).sort();
     expect(await siennes()).toEqual([m.classeA, m.classeB].sort());
+    const groupe = uuidV7();
+    await p.db.insert(t.classes).values({ id: groupe, schoolId: m.ecole, name: "Soutien", grade: 4, schoolYear: "2026-2027", kind: "soutien", createdBy: m.bruno });
+    await p.db.insert(t.classTeachers).values({ classId: groupe, userId: m.bruno });
     const r = reponse(await v.action(retirerMembre, { membre: id }));
     expect(r.donnees!.etat).toBe("retire");
     expect(await siennes()).toEqual([]);
     expect(await lire((tx, q) => lireMembre(tx, q, id))).toBeNull();
     expect(reponse(await v.action(remettreMembre, { membre: id, classes: r.donnees!.classes })).donnees).toEqual({ etat: "remis" });
-    expect(await siennes()).toEqual([m.classeA, m.classeB].sort());
+    expect(await siennes()).toEqual([m.classeA, m.classeB, groupe].sort());
   });
   it("ne se retire pas soi-même", async () => {
     const [moi] = await p.db.select({ id: t.memberships.id }).from(t.memberships).where(eq(t.memberships.userId, m.direction));

@@ -128,7 +128,8 @@ export const retirerMembre = definirAction({
     const m = t.memberships;
     const [x] = await tx.update(m).set({ status: "retire", updatedAt: new Date() }).where(and(eq(m.id, entree.membre), ne(m.status, "retire"))).returning({ userId: m.userId });
     if (!x) return { etat: "absent" as const };
-    const ici = (await classesDe(tx, ecole.id)).map((c) => c.id);
+    // Ses groupes de soutien aussi : une personne partie ne garde aucun élève de l'école.
+    const ici = (await tx.select({ id: t.classes.id }).from(t.classes).where(eq(t.classes.schoolId, ecole.id))).map((c) => c.id);
     const classes = ici.length ? await tx.delete(t.classTeachers).where(and(eq(t.classTeachers.userId, x.userId), inArray(t.classTeachers.classId, ici))).returning({ id: t.classTeachers.classId }) : [];
     return { etat: "retire" as const, classes: classes.map((c) => c.id) };
   },
@@ -146,7 +147,8 @@ export const remettreMembre = definirAction({
     const m = t.memberships;
     const [x] = await tx.update(m).set({ status: "actif", updatedAt: new Date() }).where(and(eq(m.id, entree.membre), eq(m.status, "retire"), sql`${m.updatedAt} > now() - interval '1 minute'`)).returning({ userId: m.userId });
     if (!x) return { etat: "absent" as const };
-    await poserClasses(tx, ecole.id, x.userId, entree.classes);
+    const siennes = entree.classes.length ? await tx.select({ id: t.classes.id }).from(t.classes).where(and(eq(t.classes.schoolId, ecole.id), inArray(t.classes.id, entree.classes))) : [];
+    if (siennes.length) await tx.insert(t.classTeachers).values(siennes.map((c) => ({ classId: c.id, userId: x.userId }))).onConflictDoNothing();
     return { etat: "remis" as const };
   },
   journal: ({ entree }) => ({ action: "membre_remis", cible: { genre: "membre", id: entree.membre } }),

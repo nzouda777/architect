@@ -28,7 +28,7 @@ export const FamAccueil: DonneesAccueil = {
 };
 export const FamBilan: DonneesBilan = {
   ...cadre,
-  pdf: "/ref/FamBilan",
+  pdf: "#",
   bilan: {
     semaine: "21 décembre 2026",
     bien: { texte: "Le vocabulaire. Elle a retenu 10 mots sur 12.", taux: 84 },

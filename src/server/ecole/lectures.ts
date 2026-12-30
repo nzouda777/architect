@@ -152,7 +152,7 @@ export async function lireEquipe(tx: Tx, qui: QuiAdulte): Promise<DonneesEnseign
   const [m, u, i] = [t.memberships, t.users, t.invitations];
   const ici = maintenant();
   const membres = await tx.select({ id: m.id, userId: m.userId, role: m.role, statut: m.status, nom: u.name, affiche: u.displayName, vu: u.lastSeenAt, courriel: u.email }).from(m).innerJoin(u, eq(u.id, m.userId)).where(and(eq(m.schoolId, ecole.id), ne(m.status, "retire"), ne(m.userId, qui.userId))).orderBy(sql`${m.role} = 'direction'`, sql`${m.status} = 'invite'`, asc(u.name));
-  const classes = await tx.select({ userId: t.classTeachers.userId, nom: t.classes.name }).from(t.classTeachers).innerJoin(t.classes, eq(t.classes.id, t.classTeachers.classId)).where(and(eq(t.classes.schoolId, ecole.id), isNull(t.classes.archivedAt))).orderBy(asc(t.classes.name));
+  const classes = await tx.select({ userId: t.classTeachers.userId, nom: t.classes.name }).from(t.classTeachers).innerJoin(t.classes, eq(t.classes.id, t.classTeachers.classId)).where(and(eq(t.classes.schoolId, ecole.id), isNull(t.classes.archivedAt), eq(t.classes.kind, "classe"))).orderBy(asc(t.classes.name));
   const invitations = await tx.select({ id: i.id, courriel: i.email, role: i.kind }).from(i).where(and(eq(i.schoolId, ecole.id), eq(i.status, "envoyee"), inArray(i.kind, ["enseignant", "direction"]))).orderBy(asc(i.email));
   const connus = new Set(membres.map((x) => x.courriel));
   const s = await lireSynthese(tx, ecole.id);

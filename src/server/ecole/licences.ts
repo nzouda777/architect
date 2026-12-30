@@ -73,7 +73,7 @@ export async function demanderFacture(ecole: Ecole, courriel: string, eleves: nu
     const numero = `ARC-E-${String(suite!.n).padStart(4, "0")}`;
     const emise = new Date();
     await tx.insert(f).values({
-      number: numero, customerId: client!.id, licenceId, description: `Licence école, ${eleves} élèves à 5 $`, periodStart: debut, periodEnd: fin,
+      number: numero, customerId: client!.id, licenceId, description: `Licence école, ${eleves} élèves à 5\u00a0$`, periodStart: debut, periodEnd: fin,
       // La base a trois colonnes de taxe : une taxe provinciale hors Québec va dans la même que la TVQ, et l'écran la nomme d'après la province.
       subtotalCents: sousTotal, gstCents: cents("TPS"), qstCents: cents("TVQ", "TVP"), hstCents: cents("TVH"), totalCents: sousTotal + taxes.reduce((n, x) => n + x.cents, 0),
       province: ecole.province, issuedAt: emise, dueAt: new Date(emise.getTime() + JOURS_FACTURE * 86_400_000),

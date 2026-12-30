@@ -1,1 +1,2 @@
 .ligne { display: flex; justify-content: space-between; gap: 10px; }
+.ligne span { white-space: nowrap; }
