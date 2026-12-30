@@ -12,7 +12,7 @@ import { Papier } from "@/ecrans/prof-a/Impression";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { garderCase, supprimerCase } from "@/server/actions/prof-b";
-import { Aller, Bouton, BoutonLien, Carte, Champ, cx, EntetePage, Icone, Liste, Note, Pile, Rang, Texte, Titre } from "@/ui";
+import { Aller, Bouton, BoutonLien, Carte, Champ, cx, EntetePage, Formulaire as Envoi, Icone, Liste, Note, Pile, Rang, Texte, Titre } from "@/ui";
 import { GENRES_PLAN, type GenrePlan } from "../contrats";
 import { SemainePapier } from "../SemainePapier";
 import css from "./PrfPlan.module.css";
@@ -168,7 +168,7 @@ function Formulaire({ choix, classe, jours, fermer }: { choix: Choix; classe: st
     <div ref={boite}>
       <Carte>
         <Titre niveau={2}>{choix.case ? t("modifier") : t("nouveau")}</Titre>
-        <form method="post" noValidate onSubmit={soumettre(garder.envoyer)} className={form.form}>
+        <Envoi noValidate onSubmit={soumettre(garder.envoyer)} className={form.form}>
           <input type="hidden" name="classe" value={classe} />
           {choix.case ? <input type="hidden" name="case" value={choix.case.id} /> : null}
           <div className={css.champs}>
@@ -201,9 +201,9 @@ function Formulaire({ choix, classe, jours, fermer }: { choix: Choix; classe: st
               {c("annuler")}
             </Bouton>
           </Rang>
-        </form>
+        </Envoi>
         {choix.case ? (
-          <form method="post" noValidate onSubmit={soumettre(enlever.envoyer)} className={form.form}>
+          <Envoi noValidate onSubmit={soumettre(enlever.envoyer)} className={form.form}>
             <input type="hidden" name="classe" value={classe} />
             <input type="hidden" name="case" value={choix.case.id} />
             <Rang>
@@ -211,7 +211,7 @@ function Formulaire({ choix, classe, jours, fermer }: { choix: Choix; classe: st
                 {t("supprimer")}
               </Bouton>
             </Rang>
-          </form>
+          </Envoi>
         ) : null}
         <Souci>{etat === "plein" ? t("plein") : faux ? null : (message(garder.reponse) ?? message(enlever.reponse))}</Souci>
       </Carte>

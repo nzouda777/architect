@@ -11,7 +11,7 @@ import { route } from "@/routes";
 import type { Reponse } from "@/server/acces/cadre";
 import { quitter } from "@/server/actions/cpt";
 import { inviterParent, modifierAvis, modifierCompte } from "@/server/actions/fam";
-import { Bouton, Carte, Champ, Colonnes, CoqueEspace, EntetePage, Interrupteur, Lien, Liste, Note, Rang, Texte, Titre } from "@/ui";
+import { Bouton, Carte, Champ, Colonnes, CoqueEspace, EntetePage, Formulaire, Interrupteur, Lien, Liste, Note, Rang, Texte, Titre } from "@/ui";
 import type { CadreFamille } from "../types";
 
 const AVIS = ["bilan", "message", "nouvelles"] as const;
@@ -41,7 +41,7 @@ export function FamCompte({ utilisateur, enfant, courriel: actuel, langue: l, av
         large={
           <Carte>
             <Titre niveau={2}>{t("vous")}</Titre>
-            <form method="post" onSubmit={soumettre(compte.envoyer)} className={commun.form} noValidate>
+            <Formulaire onSubmit={soumettre(compte.envoyer)} className={commun.form} noValidate>
               <Champ etiquette={t("nom")} name="nom" autoComplete="name" maxLength={80} value={nom} onChange={(e) => setNom(e.target.value)} erreur={champs.nom ? t("nomFaux") : undefined} />
               <Champ etiquette={t("courriel")} type="email" name="courriel" autoComplete="email" maxLength={254} value={courriel} onChange={(e) => setCourriel(e.target.value)} erreur={courrielFaux} />
               <Liste etiquette={t("langue")} name="langue" value={langue} onChange={(e) => setLangue(e.target.value as typeof langue)}>
@@ -64,7 +64,7 @@ export function FamCompte({ utilisateur, enfant, courriel: actuel, langue: l, av
                 </Note>
               ) : null}
               <Souci>{champs.nom || champs.courriel ? null : message(compte.reponse)}</Souci>
-            </form>
+            </Formulaire>
           </Carte>
         }
         etroite={
@@ -124,7 +124,7 @@ function AutreParent({ enfants }: { enfants: DonneesCompte["enfants"] }) {
       <Texte taille={16}>{t("autreTexte")}</Texte>
       {ouvert && !enfants.length ? <Note icone="groupe">{t("ajouterDabord")}</Note> : null}
       {ouvert && enfants.length && donnees?.etat !== "invite" ? (
-        <form method="post" onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
+        <Formulaire onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
           <Champ autoFocus etiquette={t("sonCourriel")} type="email" name="courriel" autoComplete="off" value={courriel} onChange={(e) => setCourriel(e.target.value)} erreur={faux} />
           {enfants.length > 1 ? (
             <Liste etiquette={t("enfant")} name="eleve" value={eleve} onChange={(e) => setEleve(e.target.value)}>
@@ -146,7 +146,7 @@ function AutreParent({ enfants }: { enfants: DonneesCompte["enfants"] }) {
             </Bouton>
           </Rang>
           <Souci>{faux ? null : message(reponse)}</Souci>
-        </form>
+        </Formulaire>
       ) : null}
       {donnees?.etat === "invite" ? (
         <Note ton="reussite" icone="coche" annonce>

@@ -10,6 +10,10 @@
   "etats": {
     "enCours": "Un instant…"
   },
+  "gestes": {
+    "attente": "Un instant, la page finit de se charger. L'envoi part tout seul.",
+    "tard": "La page n'a pas fini de se charger. Rien n'est parti : il faut la recharger."
+  },
   "menu": {
     "navigation": {
       "enseignant": "Navigation enseignant",

@@ -9,7 +9,7 @@ import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { echeancePhrase, lireDate } from "@/i18n/dates-prof";
 import { route } from "@/routes";
 import { donnerDefi, supprimerDefi } from "@/server/actions/prof-a";
-import { Bouton, BoutonLien, Carte, Case, Champ, ChoixCartes, Colonnes, EntetePage, Grille, Interrupteur, Lien, Liste, Note, Rang, Texte, Titre } from "@/ui";
+import { Bouton, BoutonLien, Carte, Case, Champ, ChoixCartes, Colonnes, EntetePage, Formulaire, Grille, Interrupteur, Lien, Liste, Note, Rang, Texte, Titre } from "@/ui";
 import { ChoixClasse, CoqueProf, type ClasseCourte, type Prof } from "../commun";
 import css from "./PrfDefi.module.css";
 
@@ -52,7 +52,7 @@ export function PrfDefi({ prof, vue: v }: { prof: Prof; vue: DefiVue }) {
     <CoqueProf prof={prof} actif="PrfDefis">
       <EntetePage retour={<Lien href={route("PrfDefis")}>{c("retourLesDefis")}</Lien>} titre={v.defi ? t("modifier") : t("donner")} />
       {v.defi ? null : <ChoixClasse classes={v.classes} actuelle={v.classe.id} vers={(id) => `${route("PrfDefi")}?classe=${id}`} />}
-      <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
+      <Formulaire noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
         <input type="hidden" name="classe" value={v.classe.id} />
         {v.defi ? <input type="hidden" name="defi" value={v.defi.id} /> : null}
         <input type="hidden" name="jeu" value={d.jeu} />
@@ -152,15 +152,15 @@ export function PrfDefi({ prof, vue: v }: { prof: Prof; vue: DefiVue }) {
             </Carte>
           }
         />
-      </form>
+      </Formulaire>
       {v.defi ? (
-        <form method="post" noValidate onSubmit={soumettre(suppression.envoyer)}>
+        <Formulaire noValidate onSubmit={soumettre(suppression.envoyer)}>
           <input type="hidden" name="defi" value={v.defi.id} />
           <Bouton type="submit" variante="r" enCours={suppression.enCours}>
             {t("supprimer")}
           </Bouton>
           <Souci>{message(suppression.reponse)}</Souci>
-        </form>
+        </Formulaire>
       ) : null}
     </CoqueProf>
   );

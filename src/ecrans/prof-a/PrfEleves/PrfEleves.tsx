@@ -9,7 +9,7 @@ import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { ajouterEleves, demanderAccord, imprimerDemandes, lireEleves, relancerParents } from "@/server/actions/prof-a";
-import { Barre, Bouton, Carte, Champ, ChoixSegmente, Colonnes, EntetePage, Etiquette, Lien, Ligne, Liste, Note, Tableau, Texte, Titre, TitreDetail, ZoneTexte } from "@/ui";
+import { Barre, Bouton, Carte, Champ, ChoixSegmente, Colonnes, EntetePage, Etiquette, Formulaire, Lien, Ligne, Liste, Note, Tableau, Texte, Titre, TitreDetail, ZoneTexte } from "@/ui";
 import { CoqueProf, type Prof } from "../commun";
 import partage from "../commun.module.css";
 import { Code, Papier } from "../Impression";
@@ -67,7 +67,7 @@ export function PrfEleves({ prof, classe, accords, liste = "" }: { prof: Prof; c
                   ))}
                 </Tableau>
                 {lu.some((l) => l.etat === "doublon") ? <Texte taille={16}>{t("doublonAide")}</Texte> : null}
-                <form method="post" noValidate onSubmit={soumettre(ajout.envoyer)} className={commun.form}>
+                <Formulaire noValidate onSubmit={soumettre(ajout.envoyer)} className={commun.form}>
                   <input type="hidden" name="classe" value={classe.id} />
                   <input type="hidden" name="eleves" value={JSON.stringify(prets.map((l) => ({ prenom: l.prenom, initiale: l.initiale, annee: l.annee })))} />
                   <Bouton type="submit" variante="y" grand enCours={ajout.enCours} disabled={prets.length === 0}>
@@ -77,12 +77,12 @@ export function PrfEleves({ prof, classe, accords, liste = "" }: { prof: Prof; c
                     {t("corriger")}
                   </Bouton>
                   <Souci>{message(ajout.reponse)}</Souci>
-                </form>
+                </Formulaire>
               </Carte>
             ) : (
               <Carte>
                 <ChoixSegmente etiquette={t("methode")} options={METHODES.map((valeur) => ({ valeur, texte: t(valeur) }))} valeur={methode} onChange={setMethode} />
-                <form method="post" noValidate
+                <Formulaire noValidate
                   onSubmit={soumettre((d) => {
                     setCorrige(false);
                     lecture.envoyer(d);
@@ -132,7 +132,7 @@ export function PrfEleves({ prof, classe, accords, liste = "" }: { prof: Prof; c
                     </Bouton>
                   )}
                   <Souci>{champs.texte || champs.annee ? null : message(lecture.reponse)}</Souci>
-                </form>
+                </Formulaire>
               </Carte>
             )
           }
@@ -185,7 +185,7 @@ function AccordsParents({ classe, accords: a }: { classe: { id: string; nom: str
       ) : null}
       {a.lignes.length ? (
         <>
-          <form method="post" noValidate onSubmit={soumettre(relance.envoyer)} className={commun.form}>
+          <Formulaire noValidate onSubmit={soumettre(relance.envoyer)} className={commun.form}>
             <input type="hidden" name="classe" value={classe.id} />
             <Bouton type="submit" enCours={relance.enCours} disabled={a.relancables === 0}>
               {t("relancer", { n: a.relancables })}
@@ -196,16 +196,16 @@ function AccordsParents({ classe, accords: a }: { classe: { id: string; nom: str
               </Note>
             ) : null}
             <Souci>{message(relance.reponse)}</Souci>
-          </form>
+          </Formulaire>
           {demander ? (
-            <form method="post" noValidate onSubmit={soumettre(papier.envoyer)} className={commun.form}>
+            <Formulaire noValidate onSubmit={soumettre(papier.envoyer)} className={commun.form}>
               <input type="hidden" name="classe" value={classe.id} />
               <Note ton="attente">{t("imprimerAvis")}</Note>
               <Bouton type="submit" variante="s" enCours={papier.enCours}>
                 {t("imprimerConfirmer", { n: restants })}
               </Bouton>
               <Souci>{message(papier.reponse)}</Souci>
-            </form>
+            </Formulaire>
           ) : (
             <Bouton variante="s" disabled={restants === 0} onClick={() => setDemander(true)}>
               {t("imprimer")}
@@ -230,7 +230,7 @@ function DemandeCourriel({ classe, eleve }: { classe: string; eleve: Attente }) 
       </Note>
     );
   return (
-    <form method="post" noValidate onSubmit={soumettre(envoyer)} className={css.demande}>
+    <Formulaire noValidate onSubmit={soumettre(envoyer)} className={css.demande}>
       <input type="hidden" name="classe" value={classe} />
       <input type="hidden" name="eleve" value={eleve.id} />
       <Champ etiquette={t("courriel")} type="email" name="courriel" autoComplete="off" maxLength={254} required autoFocus erreur={erreur} />
@@ -238,7 +238,7 @@ function DemandeCourriel({ classe, eleve }: { classe: string; eleve: Attente }) 
         {t("envoyer")}
       </Bouton>
       <Souci>{donnees?.etat === "deja" ? t("erreurDeja") : reponse?.etat === "invalide" ? null : message(reponse)}</Souci>
-    </form>
+    </Formulaire>
   );
 }
 

@@ -11,7 +11,7 @@ import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import type { Reponse } from "@/server/acces/cadre";
 import { modifierAvis, modifierProfil, quitterPartout } from "@/server/actions/prof-b";
-import { Bouton, BoutonLien, Carte, Champ, Colonnes, EntetePage, Etiquette, Interrupteur, Lien, Ligne, Liste, Note, Texte, Titre } from "@/ui";
+import { Bouton, BoutonLien, Carte, Champ, Colonnes, EntetePage, Etiquette, Formulaire, Interrupteur, Lien, Ligne, Liste, Note, Texte, Titre } from "@/ui";
 import { AVIS } from "../avis";
 
 export type Avis = Record<(typeof AVIS)[number], boolean>;
@@ -54,7 +54,7 @@ export function PrfCompte({ prof, vue: v }: { prof: Prof; vue: CompteVue }) {
           <>
             <Carte>
               <Titre niveau={2}>{t("profil")}</Titre>
-              <form method="post" noValidate onSubmit={soumettre(envoyer)} className={form.form}>
+              <Formulaire noValidate onSubmit={soumettre(envoyer)} className={form.form}>
                 <Champ etiquette={t("nom")} name="nom" autoComplete="off" maxLength={60} value={nom} onChange={(e) => setNom(e.target.value)} erreur={champs.nom ? t("nomFaux") : undefined} />
                 <Champ etiquette={t("courriel")} name="courriel" type="email" autoComplete="email" maxLength={254} value={courriel} onChange={(e) => setCourriel(e.target.value)} erreur={courrielFaux} />
                 <Liste etiquette={t("langue")} name="langue" value={langue} onChange={(e) => setLangue(e.target.value as typeof langue)}>
@@ -76,7 +76,7 @@ export function PrfCompte({ prof, vue: v }: { prof: Prof; vue: CompteVue }) {
                   </Note>
                 ) : null}
                 <Souci>{champs.nom || champs.courriel ? null : message(reponse)}</Souci>
-              </form>
+              </Formulaire>
             </Carte>
             <AvisParCourriel depart={v.avis} />
           </>

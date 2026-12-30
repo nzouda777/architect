@@ -8,7 +8,7 @@ import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { noterEleve } from "@/server/actions/prof-a";
-import { Barre, Bouton, BoutonLien, Carte, Colonnes, EntetePage, Grille, Lien, Note, Statistique, Texte, Titre, ZoneTexte } from "@/ui";
+import { Barre, Bouton, BoutonLien, Carte, Colonnes, EntetePage, Formulaire, Grille, Lien, Note, Statistique, Texte, Titre, ZoneTexte } from "@/ui";
 import { CoqueProf, useNotion, type Notion, type Prof } from "../commun";
 import partage from "../commun.module.css";
 
@@ -78,7 +78,7 @@ export function PrfFiche({ prof, fiche: f }: { prof: Prof; fiche: Fiche }) {
         etroite={
           <>
             <Carte>
-              <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
+              <Formulaire noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
                 <input type="hidden" name="eleve" value={f.id} />
                 <Titre niveau={2}>{t("notePrivee")}</Titre>
                 <ZoneTexte etiquette={t("visibleParVous", { genre: f.genre })} hauteur={90} name="note" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
@@ -91,7 +91,7 @@ export function PrfFiche({ prof, fiche: f }: { prof: Prof; fiche: Fiche }) {
                   </Note>
                 ) : null}
                 <Souci>{message(reponse)}</Souci>
-              </form>
+              </Formulaire>
             </Carte>
             <Carte>
               <Titre niveau={2}>{t("actions")}</Titre>

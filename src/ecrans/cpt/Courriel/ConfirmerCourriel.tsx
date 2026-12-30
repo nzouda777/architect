@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { confirmerCourriel } from "@/server/actions/cpt";
-import { Bouton, BoutonLien, Carte, EntetePage, Lien, Rang, Texte } from "@/ui";
+import { Bouton, BoutonLien, Carte, EntetePage, Formulaire, Lien, Rang, Texte } from "@/ui";
 import { Souci } from "../Commun";
 import form from "../commun.module.css";
 import { useEnvoi, useMessage } from "../useEnvoi";
@@ -47,7 +47,7 @@ export function ConfirmerCourriel({ espace }: { espace: "enseignant" | "famille"
   return page(
     t("titre"),
     t("texte"),
-    <form method="post" noValidate onSubmit={soumettre(envoyer)} className={form.form}>
+    <Formulaire noValidate onSubmit={soumettre(envoyer)} className={form.form}>
       <input type="hidden" name="espace" value={espace} />
       <input type="hidden" name="jeton" value={jeton ?? ""} />
       <Rang>
@@ -56,6 +56,6 @@ export function ConfirmerCourriel({ espace }: { espace: "enseignant" | "famille"
         </Bouton>
       </Rang>
       <Souci>{message(reponse)}</Souci>
-    </form>,
+    </Formulaire>,
   );
 }

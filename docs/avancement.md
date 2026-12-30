@@ -38,6 +38,8 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 - Accès fait (phase 2, deuxième partie) : cadre obligatoire, exemple et parcours Playwright dans `docs/acces.md`. Chaque lot ajoute ses cas dans `tests/acces/<lot>.ts`.
 - À brancher par `paiement` : fermer un compte (`app.fermer_mon_compte`) n'arrête pas encore l'abonnement, alors qu'EtatSuppr le promet. BotID est remplacé par un champ piège.
 
+- Un formulaire en `onSubmit` est toujours un `<Formulaire>` (`src/ui/`). Envoyé avant que la page soit prête, il est retenu, annoncé, puis rejoué avec le texte et les choix faits entre-temps. Après quinze secondes, l'envoi est abandonné et c'est écrit. Un bouton hors formulaire touché trop tôt reste sans effet.
+
 ## Clés manquantes
 Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, compte Vercel. Un double de test remplace chaque service en attendant.
 
@@ -70,7 +72,6 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - FamBilan et les moyennes de l'école lisent `weekly_reports` et `skill_progress` : sans les tâches de nuit et le moteur de jeux, un vrai parent voit « Le premier bilan se prépare ».
 - `ia` : brancher Word, PowerPoint et PDF dans `FABRIQUES` (`src/server/exports/fabrique.ts`), compléter `/enseignant/cours`, qui montre PrfLimite au quota atteint et sinon « page introuvable », et relier « Proposer une semaine » de PrfPlan.
 - `donnees` : `exports` ne vise qu'un jeu. Il manque un défi, un élève et une leçon pour exporter résultats, bilan et fiche en fichier. `messages` n'a pas de pièce jointe.
-- Un clic avant que la page soit prête n'enregistre rien et ne le dit pas (reproduit sur PrfFiche). Rien ne va dans l'adresse.
 - `paiement` : la facture d'école existe déjà en base (`demanderFacture`), sans Stripe. EcoCarte, coordonnées de virement et activation de la licence restent à relier. `[RAISON SOCIALE]` et numéros de taxes à fournir par le propriétaire.
 - Juriste : l'évaluation de la vie privée et le contrat de service téléchargés dans EcoDonnees sont des projets, et le disent.
 - SitPanne jamais déclenchée par une vraie erreur de page : à prouver par un test.
@@ -78,8 +79,6 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 
 - `paiement` : partir de la facture créée par `demanderFacture` ; EcoCarte, virement, activation de la licence.
 - Import d'école : pas de blocage au-delà des places de la licence ; un élève qui change de classe est recréé.
-
-- `design` : sur PrfFiche et d'autres, un clic fait avant que la page soit prête se perd sans message. À régler une fois pour toutes.
 
 - `acces` : création du premier compte d'administration en production (rien ne le permet aujourd'hui), à faire et à documenter sans porte dérobée.
 - `jeux` : chaque page sous `/eleve` passe par `PageEleve`, qui applique les réglages ; `useReglages()` donne `temps`, `sons`, `calme` et `voix`. Un texte à lire porte `data-lire`. Un devoir arrive par `?defi=`, un jeu précis par `?jeu=` (`src/ecrans/eleve/jeux.ts`). Appeler `peutJouer`, et envoyer vers `/eleve/pause` sans devoir.

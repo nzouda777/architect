@@ -11,7 +11,7 @@ import { Papier } from "@/ecrans/prof-a/Impression";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { exporterJeu } from "@/server/actions/prof-b";
-import { Bouton, Carte, Case, ChoixCartes, Colonnes, cx, EntetePage, Icone, Lien, Note, Texte, Titre } from "@/ui";
+import { Bouton, Carte, Case, ChoixCartes, Colonnes, cx, EntetePage, Formulaire, Icone, Lien, Note, Texte, Titre } from "@/ui";
 import { FORMATS, type FicheVue, type Format, type OptionsFiche, type Quota } from "../contrats";
 import { Fiche } from "../Fiche";
 import css from "./PrfExport.module.css";
@@ -51,7 +51,7 @@ export function PrfExport({ prof, vue: v }: { prof: Prof; vue: ExportVue }) {
       <Colonnes
         large={
           <Carte>
-            <form method="post" noValidate onSubmit={soumettre(envoyer)} className={form.form}>
+            <Formulaire noValidate onSubmit={soumettre(envoyer)} className={form.form}>
               <Titre niveau={2}>{t("format")}</Titre>
               <ChoixCartes min={170} etiquette={t("format")} valeur={format} onChange={setFormat} options={FORMATS.map((x) => ({ valeur: x, texte: t(x), detail: t(`${x}Detail`) }))} />
               <input type="hidden" name="jeu" value={v.id} />
@@ -81,7 +81,7 @@ export function PrfExport({ prof, vue: v }: { prof: Prof; vue: ExportVue }) {
                 </>
               )}
               <Souci>{donnees?.etat === "echec" ? t("echec") : donnees?.etat === "pas_offert" ? t("pasOffert", { format: t(format) }) : donnees?.etat === "limite" ? c("quotaFini", { n: donnees.max, date: donnees.repart }) : message(reponse)}</Souci>
-            </form>
+            </Formulaire>
           </Carte>
         }
         etroite={

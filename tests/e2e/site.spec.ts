@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { base, oublierLesEssais } from "./aide/base";
 import { courriels, lienRecu } from "./aide/courriels";
+import { pageLente } from "./aide/lente";
 
 // Parcours 1 à 4 de docs/flows.md, pour la partie publique. Les écrans des autres lots s'arrêtent à leur adresse.
 
@@ -175,6 +176,30 @@ test.describe("4. quelqu'un cherche de l'aide", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Merci, c'est reçu" })).toBeFocused();
     const { rows } = await base((c) => c.query("select contact_role, source from support_tickets where contact_email = $1", [courriel]));
     expect(rows).toEqual([{ contact_role: "parent", source: "contact" }]);
+  });
+  test("page lente : la recherche attend, et rien ne part après le message « trop tard »", async ({ page }) => {
+    let laisser = await pageLente(page, "/aide");
+    await page.getByLabel("Chercher une réponse").fill("accord");
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("L'envoi part tout seul")).toBeVisible();
+    laisser();
+    await expect(page.getByRole("heading", { level: 2, name: /réponse/ }).first()).toBeFocused();
+    expect(new URL(page.url()).search).toBe("");
+
+    await page.clock.install();
+    laisser = await pageLente(page, "/aide");
+    await page.getByLabel("Chercher une réponse").fill("accord");
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("L'envoi part tout seul")).toBeVisible();
+    await page.clock.fastForward(16_000);
+    await expect(page.getByText("Rien n'est parti")).toBeVisible();
+    laisser();
+    // La page est enfin prête : le message s'efface, le texte reste, et l'envoi attend un nouveau geste.
+    await expect(page.getByText("Rien n'est parti")).toHaveCount(0);
+    await expect(page.getByLabel("Chercher une réponse")).toHaveValue("accord");
+    await expect(page.getByRole("heading", { level: 2, name: /\d+ réponse/ })).toHaveCount(0);
+    await bouton(page, "Chercher").click();
+    await expect(page.getByRole("heading", { level: 2, name: /réponse/ }).first()).toBeFocused();
   });
   test("aucune réponse : on propose d'écrire", async ({ page }) => {
     await page.goto("/aide");

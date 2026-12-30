@@ -8,7 +8,7 @@ import { duree } from "@/i18n/duree";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { ajouterMinutes, reglerTemps } from "@/server/actions/fam";
-import { Bouton, BoutonLien, Carte, ChoixSegmente, Colonnes, CoqueEspace, EntetePage, Liste, Note, Rang, Texte, Titre } from "@/ui";
+import { Bouton, BoutonLien, Carte, ChoixSegmente, Colonnes, CoqueEspace, EntetePage, Formulaire, Liste, Note, Rang, Texte, Titre } from "@/ui";
 import commun from "@/ecrans/cpt/commun.module.css";
 import type { CadreFamille } from "../types";
 import { DUREES_ECOLE, DUREES_FIN, HEURES_APRES, HEURES_AVANT, SANS_LIMITE, type Reglages } from "./choix";
@@ -38,7 +38,7 @@ export function FamTemps({ utilisateur, enfant, reglages, nouveau }: DonneesTemp
       <Colonnes
         large={
           <Carte>
-            <form method="post" onSubmit={soumettre(temps.envoyer)} className={commun.form}>
+            <Formulaire onSubmit={soumettre(temps.envoyer)} className={commun.form}>
               <input type="hidden" name="eleve" value={enfant.id} />
               <input type="hidden" name="ecole" value={r.ecole} />
               <input type="hidden" name="fin" value={r.fin} />
@@ -72,7 +72,7 @@ export function FamTemps({ utilisateur, enfant, reglages, nouveau }: DonneesTemp
                 </Note>
               ) : null}
               <Souci>{message(temps.reponse)}</Souci>
-            </form>
+            </Formulaire>
           </Carte>
         }
         etroite={

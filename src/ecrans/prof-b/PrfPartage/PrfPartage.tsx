@@ -9,7 +9,7 @@ import { CoqueProf, type Prof } from "@/ecrans/prof-a/commun";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { partagerJeu } from "@/server/actions/prof-b";
-import { Bouton, BoutonLien, Carte, Case, ChoixSegmente, EntetePage, Lien, Liste, Note, Rang, Texte, Titre, ZoneTexte } from "@/ui";
+import { Bouton, BoutonLien, Carte, Case, ChoixSegmente, EntetePage, Formulaire, Lien, Liste, Note, Rang, Texte, Titre, ZoneTexte } from "@/ui";
 import commun from "../commun.module.css";
 
 export type PartageVue = {
@@ -37,7 +37,7 @@ export function PrfPartage({ prof, vue: v }: { prof: Prof; vue: PartageVue }) {
       <div className={commun.etroit}>
         {v.jeux.length ? (
           <Carte marge={28}>
-            <form method="post" noValidate onSubmit={soumettre(envoyer)} className={form.form}>
+            <Formulaire noValidate onSubmit={soumettre(envoyer)} className={form.form}>
               <Liste
                 etiquette={t("jeu")}
                 name="jeu"
@@ -77,7 +77,7 @@ export function PrfPartage({ prof, vue: v }: { prof: Prof; vue: PartageVue }) {
                 {t("envoyer")}
               </Bouton>
               <Souci>{champs.droit || champs.sansEleve ? t("casesFausses") : donnees?.etat === "deja" ? t("deja") : champs.but ? null : message(reponse)}</Souci>
-            </form>
+            </Formulaire>
           </Carte>
         ) : (
           <Carte marge={28}>

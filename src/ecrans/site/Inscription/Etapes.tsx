@@ -8,7 +8,7 @@ import { route } from "@/routes";
 import { entrerParFournisseur } from "@/server/actions/cpt";
 import { demanderInscription, finirInscription } from "@/server/actions/site";
 import type { Reponse } from "@/server/acces/cadre";
-import { Aller, cx } from "@/ui";
+import { Aller, cx, Formulaire } from "@/ui";
 import { ChampVitrine, TexteVitrine } from "../Contact/Formulaire";
 import { ANNEES_INSCRIPTION, garderPreparation, LECON_MAX, lirePreparation, PROVINCES_INSCRIPTION, type Preparation } from "../preparation";
 import vitrine from "../Vitrine.module.css";
@@ -138,7 +138,7 @@ export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", g
           </div>
         ) : null}
         {etape === 2 ? (
-          <form method="post"
+          <Formulaire
             className={css.formulaire}
             onSubmit={(e) => {
               e.preventDefault();
@@ -174,10 +174,10 @@ export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", g
             <button type="submit" className={vitrine.appel}>
               {t("niveau.continuer")}
             </button>
-          </form>
+          </Formulaire>
         ) : null}
         {etape === 3 ? (
-          <form method="post" onSubmit={finir} noValidate className={css.formulaire}>
+          <Formulaire onSubmit={finir} noValidate className={css.formulaire}>
             <h1 ref={titre} tabIndex={-1} className={css.question}>
               {t("lecon.titre")}
             </h1>
@@ -189,7 +189,7 @@ export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", g
               {t("lecon.exemple")}
             </button>
             <Souci>{message(fin)}</Souci>
-          </form>
+          </Formulaire>
         ) : null}
         <button type="button" hidden={etape === 1} onClick={() => aller(etape === 3 ? 2 : 1)} className={css.retour}>
           {t("retour")}

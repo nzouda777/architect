@@ -9,7 +9,7 @@ import { CoqueProf, type Prof } from "@/ecrans/prof-a/commun";
 import { CLE_RECHERCHE } from "@/ecrans/prof-a/contrats";
 import type { Reponse } from "@/server/acces/cadre";
 import { chercherPartout } from "@/server/actions/prof-b";
-import { Bouton, BoutonLien, Carte, Champ, ChoixSegmente, EntetePage, Ligne, Rang, Texte, Titre, TitreDetail } from "@/ui";
+import { Bouton, BoutonLien, Carte, Champ, ChoixSegmente, EntetePage, Formulaire, Ligne, Rang, Texte, Titre, TitreDetail } from "@/ui";
 import css from "./PrfRecherche.module.css";
 
 export const TYPES = ["tout", "jeux", "eleves", "cours", "aide"] as const;
@@ -61,8 +61,7 @@ export function PrfRecherche({ prof, depart, exemple }: { prof: Prof; depart: Re
   return (
     <CoqueProf prof={prof}>
       <EntetePage titre={lu ? t("resultats", { mots: lu.mots }) : t("titre")} sousTitre={<span role="status">{lu ? t("nombre", { n: nombre }) : t("sousTitreVide")}</span>} />
-      <form
-        method="post"
+      <Formulaire
         noValidate
         className={form.form}
         onSubmit={(e) => {
@@ -76,7 +75,7 @@ export function PrfRecherche({ prof, depart, exemple }: { prof: Prof; depart: Re
             {t("chercher")}
           </Bouton>
         </Rang>
-      </form>
+      </Formulaire>
       <ChoixSegmente etiquette={t("type")} valeur={type} onChange={setType} options={TYPES.map((x) => ({ valeur: x, texte: t(x) }))} />
       <Souci>{message(reponse)}</Souci>
       {visibles.length ? (

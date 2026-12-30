@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { route } from "@/routes";
-import { Bouton, Carte, Champ, Lien, Rang, Texte, Titre } from "@/ui";
+import { Bouton, Carte, Champ, Formulaire, Lien, Rang, Texte, Titre } from "@/ui";
 import { Section } from "../Vitrine";
 import type { Fiche } from "./articles";
 import { chercher } from "./recherche";
@@ -26,7 +26,7 @@ export function Recherche({ fiches, question: depart = "", fin, children }: { fi
   return (
     <>
       <Section fond="lavande">
-        <form role="search" onSubmit={envoyer} className={css.formulaire}>
+        <Formulaire role="search" onSubmit={envoyer} className={css.formulaire}>
           <Titre aspect="vitrine">{t("titre")}</Titre>
           <div className={css.champ}>
             <Champ etiquette={t("chercher")} type="search" maxLength={200} value={question} onChange={(e) => setQuestion(e.target.value)} />
@@ -36,7 +36,7 @@ export function Recherche({ fiches, question: depart = "", fin, children }: { fi
               {t("bouton")}
             </Bouton>
           </Rang>
-        </form>
+        </Formulaire>
       </Section>
       <Section pile="large">
         {trouvees ? (

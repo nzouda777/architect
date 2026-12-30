@@ -8,7 +8,7 @@ import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { corrigerTravail } from "@/server/actions/prof-a";
-import { Bouton, BoutonLien, Carte, ChoixSegmente, Colonnes, EntetePage, Lien, Note, Texte, Titre, ZoneTexte } from "@/ui";
+import { Bouton, BoutonLien, Carte, ChoixSegmente, Colonnes, EntetePage, Formulaire, Lien, Note, Texte, Titre, ZoneTexte } from "@/ui";
 import { CoqueProf, type Prof } from "../commun";
 import { AVIS } from "../contrats";
 
@@ -53,7 +53,7 @@ export function PrfCorrection({ prof, travail: w }: { prof: Prof; travail: Trava
         }
         etroite={
           <Carte>
-            <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
+            <Formulaire noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
               <input type="hidden" name="travail" value={w.id} />
               <input type="hidden" name="idees" value={idees} />
               <input type="hidden" name="phrases" value={phrases} />
@@ -85,7 +85,7 @@ export function PrfCorrection({ prof, travail: w }: { prof: Prof; travail: Trava
                 </>
               )}
               <Souci>{champs.idees || champs.phrases || champs.mot ? null : message(reponse)}</Souci>
-            </form>
+            </Formulaire>
           </Carte>
         }
       />

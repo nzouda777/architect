@@ -8,7 +8,7 @@ import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { imprimerCartes } from "@/server/actions/prof-a";
-import { Bouton, EntetePage, Grille, Icone, Lien, Note, Pile, Rang, Texte } from "@/ui";
+import { Bouton, EntetePage, Formulaire, Grille, Icone, Lien, Note, Pile, Rang, Texte } from "@/ui";
 import { CoqueProf, type Prof } from "../commun";
 import partage from "../commun.module.css";
 import { Code, Papier } from "../Impression";
@@ -70,12 +70,12 @@ export function PrfCartes({ prof, vue: v }: { prof: Prof; vue: CartesVue }) {
             {libelle}
           </Bouton>
         ) : (
-          <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
+          <Formulaire noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
             {champs}
             <Bouton type="submit" enCours={enCours} disabled={!possible}>
               {libelle}
             </Bouton>
-          </form>
+          </Formulaire>
         )}
       </EntetePage>
       <Souci>{message(reponse)}</Souci>
@@ -93,7 +93,7 @@ export function PrfCartes({ prof, vue: v }: { prof: Prof; vue: CartesVue }) {
           {t("neuves")}
         </Note>
       ) : confirmer ? (
-        <form method="post" noValidate onSubmit={soumettre(envoyer)}>
+        <Formulaire noValidate onSubmit={soumettre(envoyer)}>
           {champs}
           <Note ton="attente" annonce>
             {t("remplace", { n: v.dejaImprimees })}
@@ -106,7 +106,7 @@ export function PrfCartes({ prof, vue: v }: { prof: Prof; vue: CartesVue }) {
               </Bouton>
             </Rang>
           </Note>
-        </form>
+        </Formulaire>
       ) : null}
       {v.sansAccord > 0 ? (
         <Note ton="attente">

@@ -9,7 +9,7 @@ import { calculerLicence, detaillerTaxes, ecrireCents, ecrireNombre, ecrireTaxe,
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { recevoirFacture } from "@/server/actions/ecole";
-import { Aller, Bouton, BoutonLien, Carte, Champ, Colonnes, CoqueEspace, EntetePage, Etiquette, Ligne, Rang, Texte, Titre, TitreDetail } from "@/ui";
+import { Aller, Bouton, BoutonLien, Carte, Champ, Colonnes, CoqueEspace, EntetePage, Etiquette, Formulaire, Ligne, Rang, Texte, Titre, TitreDetail } from "@/ui";
 import { TONS, type CadreEcole, type StatutFacture } from "../types";
 import css from "./EcoLicence.module.css";
 
@@ -35,7 +35,7 @@ export function EcoLicence({ utilisateur, province, eleves, licence, factures }:
         large={
           <Carte>
             <Titre niveau={2}>{t("renouveler")}</Titre>
-            <form method="post" onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
+            <Formulaire onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
               <Champ etiquette={t("nombre")} name="eleves" inputMode="numeric" autoComplete="off" maxLength={6} value={saisie} onChange={(e) => setSaisie(e.target.value)} erreur={bon ? undefined : t("nombreFaux", { max: ecrireNombre(ELEVES_MAX) })} />
               <div>
                 <Ligne premiere droite={ecrireCents(prix.sousTotal)}>
@@ -65,7 +65,7 @@ export function EcoLicence({ utilisateur, province, eleves, licence, factures }:
                     ? t("enCours")
                     : message(reponse)}
               </Souci>
-            </form>
+            </Formulaire>
           </Carte>
         }
         etroite={

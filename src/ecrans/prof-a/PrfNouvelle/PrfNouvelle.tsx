@@ -7,7 +7,7 @@ import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { creerClasse } from "@/server/actions/prof-a";
-import { Bouton, Carte, Case, Champ, ChoixSegmente, EntetePage, Lien, Liste, Titre } from "@/ui";
+import { Bouton, Carte, Case, Champ, ChoixSegmente, EntetePage, Formulaire, Lien, Liste, Titre } from "@/ui";
 import { usePreparation } from "../Lecon";
 import { CoqueProf, type Prof } from "../commun";
 import css from "./PrfNouvelle.module.css";
@@ -38,7 +38,7 @@ export function PrfNouvelle({ prof, depart = { nom: "", annee: "" } }: { prof: P
   return (
     <CoqueProf prof={prof} actif="Classe">
       <EntetePage retour={<Lien href={prof.classe ? route("Classe", { id: prof.classe }) : route("PrfAccueil")}>{t("retour")}</Lien>} titre={t("titre")} />
-      <form method="post" noValidate onSubmit={soumettre(envoyer)} className={css.etroit}>
+      <Formulaire noValidate onSubmit={soumettre(envoyer)} className={css.etroit}>
         <Carte marge={28}>
           <Champ etiquette={t("nom")} name="nom" autoComplete="off" maxLength={60} required value={nom} onChange={(e) => setNom(e.target.value)} erreur={champs.nom ? t("erreurNom") : undefined} />
           <Titre niveau={3}>{t("annee")}</Titre>
@@ -68,7 +68,7 @@ export function PrfNouvelle({ prof, depart = { nom: "", annee: "" } }: { prof: P
           ) : null}
           <Souci>{champs.nom || champs.annee ? null : message(reponse)}</Souci>
         </Carte>
-      </form>
+      </Formulaire>
     </CoqueProf>
   );
 }

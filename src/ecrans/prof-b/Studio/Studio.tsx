@@ -13,7 +13,7 @@ import { BORNES, INDICE_MAX, MODELES_STUDIO, TITRE_MAX, type LigneStudio, type M
 import { construire, fautes, type FauteStudio } from "@/jeux/contenu/studio";
 import { route } from "@/routes";
 import { garderJeu } from "@/server/actions/prof-b";
-import { Aller, cx, Icone, Rang } from "@/ui";
+import { Aller, cx, Formulaire, Icone, Rang } from "@/ui";
 import { MATIERES, type FicheVue, type Matiere } from "../contrats";
 import { Fiche } from "../Fiche";
 import css from "./Studio.module.css";
@@ -103,8 +103,7 @@ export function Studio({ prof, vue: v }: { prof: Prof; vue: StudioVue }) {
           </button>
         ))}
       </div>
-      <form
-        method="post"
+      <Formulaire
         noValidate
         className={form.form}
         onSubmit={(e) => {
@@ -218,7 +217,7 @@ export function Studio({ prof, vue: v }: { prof: Prof; vue: StudioVue }) {
             </p>
           </section>
         </div>
-      </form>
+      </Formulaire>
       {papier ? (
         <Papier de={papier}>
           <Fiche fiche={papier.fiche} options={{ corrige: true, gros: false, niveaux: false }} />

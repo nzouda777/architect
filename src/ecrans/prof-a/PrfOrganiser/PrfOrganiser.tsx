@@ -8,7 +8,7 @@ import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { organiserAccueil } from "@/server/actions/prof-a";
-import { Bouton, BoutonLien, Carte, EntetePage, Interrupteur, Lien, Rang } from "@/ui";
+import { Bouton, BoutonLien, Carte, EntetePage, Formulaire, Interrupteur, Lien, Rang } from "@/ui";
 import { CoqueProf, type Prof } from "../commun";
 import css from "./PrfOrganiser.module.css";
 
@@ -24,7 +24,7 @@ export function PrfOrganiser({ prof, depart }: { prof: Prof; depart: Blocs }) {
   return (
     <CoqueProf prof={prof} actif="PrfAccueil">
       <EntetePage retour={<Lien href={route("PrfAccueil")}>{c("retourLAccueil")}</Lien>} titre={t("titre")} sousTitre={t("sousTitre")} />
-      <form method="post" noValidate onSubmit={soumettre(envoyer)} className={css.etroit}>
+      <Formulaire noValidate onSubmit={soumettre(envoyer)} className={css.etroit}>
         <Carte ecart={4}>
           {BLOCS.map((b) => (
             <Interrupteur key={b} nom={b} titre={t(b)} detail={t(`${b}Detail`)} actif={blocs[b]} onChange={(oui) => setBlocs({ ...blocs, [b]: oui })} />
@@ -41,7 +41,7 @@ export function PrfOrganiser({ prof, depart }: { prof: Prof; depart: Blocs }) {
             <Souci>{message(reponse)}</Souci>
           </div>
         </Carte>
-      </form>
+      </Formulaire>
     </CoqueProf>
   );
 }

@@ -9,7 +9,7 @@ import type { ActionServeur } from "@/server/acces/cadre";
 import { ecrireALEnseignant, lireFil, signalerConversation } from "@/server/actions/fam";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
-import { Avatar, Bouton, BoutonLien, Carte, CoqueEspace, EntetePage, Note, Rang, Texte, Titre, ZoneTexte } from "@/ui";
+import { Avatar, Bouton, BoutonLien, Carte, CoqueEspace, EntetePage, Formulaire, Note, Rang, Texte, Titre, ZoneTexte } from "@/ui";
 import { cx } from "@/ui/cx";
 import type { CadreFamille } from "../types";
 import css from "./FamMessages.module.css";
@@ -98,7 +98,7 @@ function Fil({ o, c }: { o: NonNullable<DonneesMessages["ouverte"]>; c: Conversa
         </Bulle>
       ))}
       {o.active ? (
-        <form method="post" onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
+        <Formulaire onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
           <input type="hidden" name="eleve" value={o.eleve} />
           <input type="hidden" name="classe" value={o.classe} />
           <input type="hidden" name="enseignant" value={o.enseignant} />
@@ -107,7 +107,7 @@ function Fil({ o, c }: { o: NonNullable<DonneesMessages["ouverte"]>; c: Conversa
             {t("envoyer")}
           </Bouton>
           <Souci>{donnees?.etat === "impossible" ? t("impossible") : reponse?.etat === "invalide" ? null : message(reponse)}</Souci>
-        </form>
+        </Formulaire>
       ) : (
         <Note icone="attention">{t("fermee")}</Note>
       )}

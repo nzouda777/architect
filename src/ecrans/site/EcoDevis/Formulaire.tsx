@@ -5,7 +5,7 @@ import { startTransition, useState, type FormEvent } from "react";
 import { Piege, Souci } from "@/ecrans/cpt/Commun";
 import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { demanderSoumission } from "@/server/actions/site";
-import { Bouton, Carte, Case, Champ, Colonnes, Ligne, Liste, Rang, Texte, Titre, TitreDetail } from "@/ui";
+import { Bouton, Carte, Case, Champ, Colonnes, Formulaire as Envoi, Ligne, Liste, Rang, Texte, Titre, TitreDetail } from "@/ui";
 import { calculerLicence, ecrireCents, ELEVES_MAX, nomTaxes, PROVINCES_NOMS, type Province } from "../licence";
 import css from "./EcoDevis.module.css";
 
@@ -45,7 +45,7 @@ export function Formulaire({ depart, provinces, pdf }: { depart: DepartDevis; pr
     <Colonnes
       large={
         <Carte fond="gris" marge={28}>
-          <form method="post" onSubmit={soumettre} noValidate className={css.formulaire}>
+          <Envoi onSubmit={soumettre} noValidate className={css.formulaire}>
             <Piege />
             <Rang aligner="bas" className={css.rang}>
               <Champ etiquette={t("ecole")} className={css.large} name="ecole" autoComplete="organization" maxLength={120} required value={s.ecole} onChange={ecrire("ecole")} erreur={champs.ecole ? t("erreurs.ecole") : undefined} />
@@ -69,7 +69,7 @@ export function Formulaire({ depart, provinces, pdf }: { depart: DepartDevis; pr
               {t("envoyer")}
             </Bouton>
             {reponse?.etat === "invalide" ? null : <Souci>{message(reponse)}</Souci>}
-          </form>
+          </Envoi>
         </Carte>
       }
       etroite={

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { base, eleveDemo, oublierLesEssais } from "./aide/base";
 import { courriels } from "./aide/courriels";
 import { attendreMonTour } from "./aide/tour";
+import { pageLente } from "./aide/lente";
 import { prete } from "./aide/prete";
 import { entrerParCourriel, session } from "./aide/sessions";
 
@@ -230,6 +231,53 @@ test.describe("dans la classe 4e A", () => {
     await bouton(page, /^Envoyer/).click();
     await expect(page.getByText("Tous les travaux sont lus.")).toBeVisible();
     expect(await uneLigne("select f.ideas, f.sentences, f.message, s.status from feedback f join submissions s on s.id = f.submission_id where s.id = $1", [id])).toEqual({ ideas: "tres_bien", sentences: "bien", message: "Belle idée, ce lac.", status: "corrige" });
+  });
+
+  test("page lente : une note et des choix faits trop tôt sont enregistrés, une seule fois", async ({ page }) => {
+    const envois: string[] = [];
+    page.on("request", (r) => r.method() === "POST" && envois.push(r.url()));
+    const eleve = await eleveDemo("Naomi", "K.");
+    // Une note existe déjà : en prenant la page, React remettrait l'ancienne.
+    await base((c) => c.query("insert into teacher_notes (author_id, student_id, body) select id, $1, 'Ancienne note' from users where email = 'melanie.gagnon@exemple.ca' on conflict (author_id, student_id) do update set body = 'Ancienne note'", [eleve]));
+    let laisser = await pageLente(page, `/enseignant/eleves/${eleve}`);
+    await page.getByRole("textbox").fill("Note tapée trop tôt");
+    await bouton(page, /^Enregistrer/).click();
+    await expect(page.getByRole("status").filter({ hasText: "finit de se charger" })).toBeVisible();
+    expect(envois).toEqual([]);
+    laisser();
+    await expect.poll(async () => (await uneLigne<{ n: string }>("select count(*) as n from teacher_notes where body = 'Note tapée trop tôt'")).n).toBe("1");
+    await expect(page.getByText("finit de se charger")).toHaveCount(0);
+    await expect(page.getByRole("textbox")).toHaveValue("Note tapée trop tôt");
+    expect(envois).toHaveLength(1);
+
+    // Une liste et un nom, changés trop tôt.
+    laisser = await pageLente(page, "/enseignant/classes/nouvelle");
+    await page.getByLabel("Programme suivi").selectOption("ON");
+    await page.getByLabel("Nom de la classe").fill("Classe lente");
+    laisser();
+    await prete(page);
+    await page.waitForTimeout(500);
+    await expect(page.getByLabel("Programme suivi")).toHaveValue("ON");
+    await expect(page.getByLabel("Nom de la classe")).toHaveValue("Classe lente");
+
+    // Deux interrupteurs touchés, puis l'envoi : jamais l'ancien choix.
+    laisser = await pageLente(page, "/enseignant/organiser");
+    const [un, deux] = [page.getByRole("switch").nth(0), page.getByRole("switch").nth(2)];
+    const avant = [await un.getAttribute("aria-checked"), await deux.getAttribute("aria-checked")];
+    await un.click();
+    await deux.click();
+    await bouton(page, /^Enregistrer/).click();
+    laisser();
+    await page.waitForURL((u) => u.pathname === "/enseignant");
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await page.goto("/enseignant/organiser");
+    await prete(page);
+    const inverse = (x: string | null) => (x === "true" ? "false" : "true");
+    expect([await un.getAttribute("aria-checked"), await deux.getAttribute("aria-checked")]).toEqual(avant.map(inverse));
+    await un.click();
+    await deux.click();
+    await bouton(page, /^Enregistrer/).click();
+    await page.waitForURL((u) => u.pathname === "/enseignant");
   });
 
   test("organiser l'accueil, puis tout remettre", async ({ page }) => {

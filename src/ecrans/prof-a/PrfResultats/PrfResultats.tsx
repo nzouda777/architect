@@ -7,7 +7,7 @@ import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { relancerDefi } from "@/server/actions/prof-a";
-import { Avatar, Bouton, BoutonLien, Carte, Colonnes, EntetePage, Etiquette, Grille, Icone, Lien, Ligne, Note, Rang, Statistique, Texte, Titre, TitreDetail } from "@/ui";
+import { Avatar, Bouton, BoutonLien, Carte, Colonnes, EntetePage, Etiquette, Formulaire, Grille, Icone, Lien, Ligne, Note, Rang, Statistique, Texte, Titre, TitreDetail } from "@/ui";
 import { CoqueProf, type Prof } from "../commun";
 
 export type Resultats = {
@@ -123,7 +123,7 @@ export function PrfResultats({ prof, resultats: r }: { prof: Prof; resultats: Re
               </BoutonLien>
             ) : null}
             {r.retard > 0 ? (
-              <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
+              <Formulaire noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
                 <input type="hidden" name="defi" value={r.id} />
                 <Bouton type="submit" variante="s" bloc enCours={enCours} disabled={donnees !== null}>
                   {r.retard === 1 ? t("relancerUn") : t("relancer", { n: r.retard })}
@@ -134,7 +134,7 @@ export function PrfResultats({ prof, resultats: r }: { prof: Prof; resultats: Re
                   </Note>
                 ) : null}
                 <Souci>{message(reponse)}</Souci>
-              </form>
+              </Formulaire>
             ) : null}
             {r.modifiable ? <Lien href={`${route("PrfDefi")}?defi=${r.id}`}>{t("modifier")}</Lien> : null}
           </Carte>

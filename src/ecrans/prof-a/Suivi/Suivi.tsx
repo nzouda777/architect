@@ -8,7 +8,7 @@ import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { creerGroupe, donnerAdapte } from "@/server/actions/prof-a";
-import { Aller, cx, Note, Rang, Texte } from "@/ui";
+import { Aller, cx, Formulaire, Note, Rang, Texte } from "@/ui";
 import { ChoixClasse, CoqueProf, useNotion, type ClasseCourte, type Notion, type Prof } from "../commun";
 import css from "./Suivi.module.css";
 
@@ -145,13 +145,13 @@ function Groupe({ classe, freine }: { classe: string; freine: NonNullable<SuiviV
             {t("leurDonner")}
           </Aller>
         ) : (
-          <form method="post" noValidate onSubmit={soumettre(envoyer)}>
+          <Formulaire noValidate onSubmit={soumettre(envoyer)}>
             <input type="hidden" name="classe" value={classe} />
             <input type="hidden" name="notion" value={freine.notion.slug} />
             <button type="submit" className={css.creer} disabled={enCours} aria-busy={enCours || undefined}>
               {t("creerLeGroupe")}
             </button>
-          </form>
+          </Formulaire>
         )}
       </div>
       <Souci>{message(reponse)}</Souci>
@@ -210,14 +210,14 @@ function Panneau({ classe, eleve: e }: { classe: string; eleve: EleveSuivi }) {
       )}
       <div className={css.actions}>
         {e.partage && e.aTravailler ? (
-          <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
+          <Formulaire noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
             <input type="hidden" name="classe" value={classe} />
             <input type="hidden" name="eleve" value={e.id} />
             <input type="hidden" name="notion" value={e.aTravailler.slug} />
             <button type="submit" className={css.donner} disabled={enCours} aria-busy={enCours || undefined}>
               {t("donner")}
             </button>
-          </form>
+          </Formulaire>
         ) : (
           <Aller href={`${route("PrfDefi")}?classe=${classe}&eleve=${e.id}`} className={css.donner}>
             {t("donner")}

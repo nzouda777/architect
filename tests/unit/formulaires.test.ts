@@ -17,6 +17,8 @@ it("aucun formulaire ne peut mettre un nom ou un courriel dans l'adresse", () =>
         // Export de l'administration : un choix de période et de résultat, aucune donnée personnelle.
         const exportAdmin = texte("action") === '"/admin/journal/connexions/export"';
         // `role="search"` : une recherche, sans donnée personnelle, garde le droit d'être dans l'adresse.
+        // Un écran qui écoute `onSubmit` passe par `Formulaire` : sinon un geste fait avant que React soit prêt se perd.
+        if (texte("onSubmit") && !parReact && f !== "ui/Formulaire.tsx") fautes.push(`${f} : <form onSubmit> au lieu de <Formulaire>`);
         if (!parReact && !exportAdmin && texte("method") !== '"post"' && texte("role") !== '"search"') fautes.push(`${f}:${source.getLineAndCharacterOfPosition(n.getStart()).line + 1} ${n.getText().replace(/\s+/g, " ").slice(0, 150)}`);
       }
       ts.forEachChild(n, visiter);

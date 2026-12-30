@@ -234,9 +234,8 @@ test.describe("9. équipe", () => {
     await autre.getByRole("link", { name: "Je n'ai plus mon téléphone" }).click();
     await autre.getByLabel("Code de secours").fill(codes[0]!);
     await bouton(autre, "Ouvrir l'administration").click();
-    await autre.waitForURL("**/admin");
-    // Relecture n'a pas le droit aux tentatives de connexion.
-    await autre.goto("/admin/journal/connexions");
+    // Le code est accepté : retour à la page demandée au départ. Relecture n'a pas le droit aux tentatives de connexion.
+    await autre.waitForURL("**/acces-refuse");
     await titre(autre, "Cette page n'est pas ouverte à votre compte");
     await autre.close();
     expect(await codeDouble(secret)).toMatch(/^\d{6}$/);

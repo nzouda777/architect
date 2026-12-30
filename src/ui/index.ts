@@ -9,6 +9,7 @@ export * from "./CoqueEspace";
 export * from "./Decor";
 export * from "./Disposition";
 export * from "./Etiquette";
+export * from "./Formulaire";
 export * from "./Icone";
 export * from "./Lien";
 export * from "./Logo";

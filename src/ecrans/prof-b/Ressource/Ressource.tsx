@@ -12,7 +12,7 @@ import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import type { Reponse } from "@/server/acces/cadre";
 import { donnerLecon, modifierLecon } from "@/server/actions/prof-b";
-import { Bouton, cx, Lien, Liste, Note } from "@/ui";
+import { Bouton, cx, Formulaire, Lien, Liste, Note } from "@/ui";
 import type { Matiere } from "../contrats";
 import { Arbre } from "./Arbre";
 import css from "./Ressource.module.css";
@@ -220,7 +220,7 @@ function Donner({ lecon, classes }: { lecon: string; classes: readonly ClasseCou
       </Note>
     );
   return (
-    <form method="post" noValidate onSubmit={soumettre(envoyer)} className={form.form}>
+    <Formulaire noValidate onSubmit={soumettre(envoyer)} className={form.form}>
       <input type="hidden" name="lecon" value={lecon} />
       <Liste autoFocus etiquette={t("quelleClasse")} name="classe" value={classe} onChange={(e) => setClasse(e.target.value)}>
         {classes.map((x) => (
@@ -238,6 +238,6 @@ function Donner({ lecon, classes }: { lecon: string; classes: readonly ClasseCou
         </Note>
       ) : null}
       <Souci>{message(reponse)}</Souci>
-    </form>
+    </Formulaire>
   );
 }

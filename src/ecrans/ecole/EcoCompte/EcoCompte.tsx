@@ -9,7 +9,7 @@ import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { quitter } from "@/server/actions/cpt";
 import { modifierEcole } from "@/server/actions/ecole";
-import { Bouton, Carte, Champ, CoqueEspace, EntetePage, Liste, Note, Rang } from "@/ui";
+import { Bouton, Carte, Champ, CoqueEspace, EntetePage, Formulaire, Liste, Note, Rang } from "@/ui";
 import type { CadreEcole } from "../types";
 import css from "./EcoCompte.module.css";
 
@@ -35,7 +35,7 @@ export function EcoCompte({ utilisateur, ecole, code, connexion }: DonneesCompte
       <EntetePage titre={t("titre")} />
       <div className={css.largeur}>
         <Carte marge={28}>
-          <form method="post" onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
+          <Formulaire onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
             <Champ etiquette={t("nom")} name="nom" autoComplete="organization" maxLength={160} value={s.nom} onChange={ecrire("nom")} erreur={champs.nom ? t("nomFaux") : undefined} />
             <Champ etiquette={t("adresse")} name="adresse" autoComplete="street-address" maxLength={300} value={s.adresse} onChange={ecrire("adresse")} erreur={champs.adresse ? t("adresseFausse") : undefined} />
             <Champ etiquette={t("courriel")} type="email" name="courriel" autoComplete="email" maxLength={254} value={s.courriel} onChange={ecrire("courriel")} erreur={champs.courriel ? t("courrielFaux") : undefined} />
@@ -61,7 +61,7 @@ export function EcoCompte({ utilisateur, ecole, code, connexion }: DonneesCompte
               </Note>
             ) : null}
             <Souci>{Object.keys(champs).length ? null : (message(reponse) ?? message(sortie.reponse))}</Souci>
-          </form>
+          </Formulaire>
         </Carte>
         {connexion ? <ChangerCourriel espace="ecole" courriel={connexion} /> : null}
       </div>

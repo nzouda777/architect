@@ -8,7 +8,7 @@ import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { ajouterUnEnfant, corrigerEnfant } from "@/server/actions/fam";
-import { Bouton, Carte, Champ, CoqueEspace, EntetePage, Lien, Liste, Note } from "@/ui";
+import { Bouton, Carte, Champ, CoqueEspace, EntetePage, Formulaire, Lien, Liste, Note } from "@/ui";
 import type { CadreFamille } from "../types";
 import css from "./FamEnfant.module.css";
 
@@ -37,7 +37,7 @@ export function FamEnfant({ utilisateur, enfant, annees, places, depart, corrige
       />
       <div className={css.largeur}>
         <Carte marge={28}>
-          <form method="post" onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
+          <Formulaire onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
             {corriger ? <input type="hidden" name="eleve" value={corriger.id} /> : null}
             <Champ etiquette={t("prenom")} name="prenom" autoComplete="off" maxLength={40} value={s.prenom} onChange={ecrire("prenom")} erreur={champs.prenom ? t("prenomFaux") : undefined} />
             {corriger ? <Champ etiquette={t("initiale")} name="initiale" autoComplete="off" maxLength={4} value={s.initiale} onChange={ecrire("initiale")} erreur={champs.initiale ? t("initialeFausse") : undefined} /> : null}
@@ -54,7 +54,7 @@ export function FamEnfant({ utilisateur, enfant, annees, places, depart, corrige
               {t(corriger ? "enregistrer" : "continuer")}
             </Bouton>
             <Souci>{donnees?.etat === "complet" ? t("complet", { total: places.total }) : faux ? null : message(reponse)}</Souci>
-          </form>
+          </Formulaire>
         </Carte>
       </div>
     </CoqueEspace>

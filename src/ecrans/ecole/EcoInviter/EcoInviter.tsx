@@ -9,7 +9,7 @@ import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import type { Reponse } from "@/server/acces/cadre";
 import { changerMembre, inviterEquipe, remettreMembre, retirerMembre } from "@/server/actions/ecole";
-import { Bouton, BoutonLien, Carte, Case, ChoixCartes, CoqueEspace, EntetePage, Lien, Note, Rang, Texte, Titre, ZoneTexte } from "@/ui";
+import { Bouton, BoutonLien, Carte, Case, ChoixCartes, CoqueEspace, EntetePage, Formulaire, Lien, Note, Rang, Texte, Titre, ZoneTexte } from "@/ui";
 import type { CadreEcole } from "../types";
 import css from "./EcoInviter.module.css";
 
@@ -63,7 +63,7 @@ function Inviter({ depart }: { depart: string }) {
   });
   return (
     <Carte marge={28}>
-      <form method="post" onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
+      <Formulaire onSubmit={soumettre(envoyer)} className={commun.form} noValidate>
         <ZoneTexte etiquette={t("courriels")} hauteur={130} name="courriels" autoComplete="off" autoCapitalize="none" spellCheck={false} value={courriels} onChange={(e) => setCourriels(e.target.value)} erreur={reponse?.etat === "invalide" ? t("courrielsFaux") : undefined} />
         <ChoixRole role={role} setRole={setRole} />
         <Bouton type="submit" variante="y" grand enCours={enCours}>
@@ -84,7 +84,7 @@ function Inviter({ depart }: { depart: string }) {
           </Note>
         ) : null}
         <Souci>{reponse?.etat === "invalide" ? null : message(reponse)}</Souci>
-      </form>
+      </Formulaire>
     </Carte>
   );
 }

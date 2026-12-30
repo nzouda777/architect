@@ -21,7 +21,7 @@ Lis avant de commencer : `CLAUDE.md`, `docs/composants.md`, `docs/acces.md`, `do
 ## Pièges déjà rencontrés
 - Une liste (`select`) contrôlée dans `<form action={…}>` revient à sa première valeur après la réponse. Utilise `onSubmit` avec `startTransition`, comme `src/ecrans/site/EcoDevis/Formulaire.tsx`.
 - Dans un parcours Playwright, attends le courriel avec `lienRecu(adresse, Date.now())` pris juste avant l'envoi, sans marge : sinon le test reprend un ancien lien.
-- Un formulaire en `onSubmit` porte aussi `method="post"`. Sinon, envoyé avant que la page soit prête, il met ses champs dans l'adresse. `tests/unit/formulaires.test.ts` le vérifie.
+- Un formulaire en `onSubmit` s'écrit `<Formulaire>`, jamais `<form>` : un envoi fait avant que la page soit prête n'est ni perdu ni mis dans l'adresse. `tests/unit/formulaires.test.ts` le vérifie.
 - Le Mac se met en veille sur batterie et fausse les tests longs : préfixe les commandes longues par `caffeinate -i`. Des échecs par paires avec des durées impossibles viennent de là.
 - Un test instable se diagnostique. Il ne se relance pas jusqu'au vert.
 

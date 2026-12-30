@@ -11,7 +11,7 @@ import { CoqueProf, type Prof } from "@/ecrans/prof-a/commun";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { ecrireAClasse, ecrireAuParent, lireFilParent, signalerParent } from "@/server/actions/prof-b";
-import { Aller, Avatar, Bouton, BoutonLien, Carte, EntetePage, Etiquette, Lien, Ligne, Liste, Note, Rang, Texte, Titre, TitreDetail, ZoneTexte } from "@/ui";
+import { Aller, Avatar, Bouton, BoutonLien, Carte, EntetePage, Etiquette, Formulaire, Lien, Ligne, Liste, Note, Rang, Texte, Titre, TitreDetail, ZoneTexte } from "@/ui";
 import css from "./PrfMessages.module.css";
 
 /** `cle` : un rang, dans l'adresse. Aucun nom, aucun identifiant de personne. */
@@ -140,7 +140,7 @@ function Fil({ o, reel }: { o: Ouverte; reel: boolean }) {
         </Bulle>
       ))}
       {o.active ? (
-        <form method="post" noValidate onSubmit={soumettre(envoyer)} className={form.form}>
+        <Formulaire noValidate onSubmit={soumettre(envoyer)} className={form.form}>
           {o.prive ? (
             <>
               <input type="hidden" name="eleve" value={o.prive.eleve} />
@@ -174,7 +174,7 @@ function Fil({ o, reel }: { o: Ouverte; reel: boolean }) {
             </Note>
           ) : null}
           <Souci>{donnees?.etat === "impossible" ? t("impossible") : faux ? null : message(reponse)}</Souci>
-        </form>
+        </Formulaire>
       ) : (
         <Note icone="attention">{t(o.classe ? "classeVide" : "fermee")}</Note>
       )}

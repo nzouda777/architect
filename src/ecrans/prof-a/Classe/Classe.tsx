@@ -10,7 +10,7 @@ import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { apresDeuxPoints } from "@/i18n/deux-points";
 import { route } from "@/routes";
 import { creerCode, donnerAdapte } from "@/server/actions/prof-a";
-import { Aller, BoutonLien, Icone, Note, Texte } from "@/ui";
+import { Aller, BoutonLien, Formulaire, Icone, Note, Texte } from "@/ui";
 import { CLE_RECHERCHE } from "../contrats";
 import { ChoixClasse, CoqueProf, useNotion, type ClasseCourte, type Notion, type Prof } from "../commun";
 import css from "./Classe.module.css";
@@ -77,12 +77,12 @@ export function Classe({ prof, classes = [], classe: c }: { prof: Prof; classes?
   return (
     <CoqueProf prof={prof} actif="Classe" className={css.coque} classeContenu={css.contenu}>
       <div className={css.outils}>
-        <form method="post" role="search" onSubmit={chercher} className={css.formulaire}>
+        <Formulaire role="search" onSubmit={chercher} className={css.formulaire}>
           <label className={css.recherche}>
             <Icone nom="loupe" couleur="#2340C8" className={css.loupe} />
             <input type="search" name="q" maxLength={100} autoComplete="off" aria-label={t("rechercher")} placeholder={t("chercher")} className={css.saisie} />
           </label>
-        </form>
+        </Formulaire>
         <BoutonLien variante="y" href={`${route("PrfDefi")}?classe=${c.id}`}>
           {t("donnerUnDefi")}
         </BoutonLien>
@@ -234,13 +234,13 @@ function Blocage({ classe, blocage: b, titre }: { classe: string; blocage: NonNu
           <strong>{titre}</strong> {pret ? t("jeuPret", { n: b.eleves }) : t("sansJeu")}
         </Texte>
         {pret ? (
-          <form method="post" noValidate onSubmit={soumettre(envoyer)}>
+          <Formulaire noValidate onSubmit={soumettre(envoyer)}>
             <input type="hidden" name="classe" value={classe} />
             <input type="hidden" name="notion" value={b.notion.slug} />
             <button type="submit" className={css.envoyer} disabled={enCours} aria-busy={enCours || undefined}>
               {t("envoyerAuGroupe")}
             </button>
-          </form>
+          </Formulaire>
         ) : (
           <Aller href={route("CoursIAAjout")} className={css.envoyer}>
             {t("creerUnJeu")}

@@ -8,7 +8,7 @@ import { useEnvoi, useMessage } from "@/ecrans/cpt/useEnvoi";
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { lancerTournoi } from "@/server/actions/prof-a";
-import { Bouton, BoutonLien, Carte, Champ, ChoixCartes, Colonnes, EntetePage, Lien, Liste, Note, Rang, Texte, Titre } from "@/ui";
+import { Bouton, BoutonLien, Carte, Champ, ChoixCartes, Colonnes, EntetePage, Formulaire, Lien, Liste, Note, Rang, Texte, Titre } from "@/ui";
 import { ChoixClasse, CoqueProf, type ClasseCourte, type Prof } from "../commun";
 import css from "../PrfDefi/PrfDefi.module.css";
 
@@ -44,7 +44,7 @@ export function PrfTournoi({ prof, vue: v }: { prof: Prof; vue: TournoiVue }) {
       <Colonnes
         large={
           <Carte>
-            <form method="post" noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
+            <Formulaire noValidate onSubmit={soumettre(envoyer)} className={commun.form}>
               <input type="hidden" name="classe" value={v.classe.id} />
               <input type="hidden" name="affichage" value={affichage} />
               {v.jeux.length ? (
@@ -72,7 +72,7 @@ export function PrfTournoi({ prof, vue: v }: { prof: Prof; vue: TournoiVue }) {
               <Souci>
                 {v.arrete || donnees?.etat === "arrete" ? t("arrete") : donnees?.etat === "personne" ? t("erreurPersonne") : champs.debut || champs.fin || champs.jeu ? null : message(reponse)}
               </Souci>
-            </form>
+            </Formulaire>
           </Carte>
         }
         etroite={
