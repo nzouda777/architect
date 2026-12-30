@@ -1,6 +1,7 @@
 import "server-only";
 import { eq, inArray, sql } from "drizzle-orm";
 import { avecSysteme, t, type Tx } from "@/server/db";
+import { attendre, cadenceCourrier } from "@/server/taches/paquets";
 
 // La file des courriels envoyés par une tâche. `email_log` garde le gabarit, la personne et l'objet visé, jamais l'adresse ni le texte :
 // l'adresse se lit à l'envoi, et le texte se fabrique à ce moment-là. La clé empêche un second envoi.
@@ -33,29 +34,32 @@ export interface EnFile {
 /** Vrai : parti. Faux : on réessaie au prochain passage. `null` : il n'a plus de raison de partir. */
 export type Envoyeur = (c: EnFile) => Promise<boolean | null>;
 const ESSAIS = 5;
+/** La route est coupée à soixante secondes : on s'arrête avant, et le passage suivant continue. */
+const DUREE_MS = 40_000;
 
 /**
  * Envoie ce qui attend pour un gabarit. Deux passages en même temps ne prennent pas les mêmes lignes.
  * Une ligne prise et jamais finie repart après dix minutes : la clé donnée au service d'envoi évite alors un double.
  */
-export async function viderFile(gabarit: string, envoyer: Envoyeur, o: { limite?: number } = {}): Promise<{ envoyes: number; echecs: number }> {
+export async function viderFile(gabarit: string, envoyer: Envoyeur, o: { duree?: number } = {}): Promise<{ envoyes: number; echecs: number }> {
   const e = t.emailLog;
   const bilan = { envoyes: 0, echecs: 0 };
-  let reste = o.limite ?? 1000;
+  const { taille, pause } = cadenceCourrier();
+  const arret = performance.now() + (o.duree ?? DUREE_MS);
   const vus = new Set<string>();
-  while (reste > 0) {
+  while (performance.now() < arret) {
+    const debut = performance.now();
     const pris = await avecSysteme("envoi de courriels en file", async (tx) => {
       const l = await tx.execute<{ id: string; personne: string | null; courriel: string | null; objet: string | null; cle: string }>(sql`
         update email_log e set tries = e.tries + 1, sent_at = now() from (
           select x.id, u.id as personne, u.email from email_log x left join users u on u.id = x.user_id and u.status = 'actif'
           where x.template = ${gabarit} and x.status = 'a_envoyer' and x.tries < ${ESSAIS} and (x.sent_at is null or x.sent_at < now() - interval '10 minutes')
-          order by x.created_at, x.id limit ${Math.min(reste, 10)} for update of x skip locked) f
+          order by x.created_at, x.id limit ${taille} for update of x skip locked) f
         where e.id = f.id returning e.id, f.personne, f.email as courriel, e.target_id as objet, e.dedupe_key as cle`);
       return l.rows;
     });
     const nouveaux = pris.filter((x) => !vus.has(x.id));
     if (!nouveaux.length) break;
-    reste -= nouveaux.length;
     const finis = await Promise.all(
       nouveaux.map(async (x) => {
         vus.add(x.id);
@@ -72,6 +76,7 @@ export async function viderFile(gabarit: string, envoyer: Envoyeur, o: { limite?
     });
     bilan.envoyes += finis.filter((x) => x.r === true).length;
     bilan.echecs += finis.filter((x) => x.r === false).length;
+    await attendre(pause - (performance.now() - debut));
   }
   return bilan;
 }

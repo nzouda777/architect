@@ -6,6 +6,7 @@ import { grappeJetable } from "./grappe-jetable";
 
 const BUDGET_MS = 100;
 const GRANDE = 5_000;
+const BUDGET_TACHE_S = 30;
 
 // Une école de 1 000 élèves (40 classes) et 18 de 500. 400 classes de 25, un enseignant par classe, 5 000 parents de deux enfants.
 const REMPLIR = `
@@ -30,7 +31,7 @@ insert into consent_versions (id, version, texts, published_at) values (pg_temp.
 insert into consents (student_id, version_id, scope, granted, signer_name, signed_at) select id, pg_temp.i('version', 1), p, true, 'Parent', now() - interval '60 days' from s, unnest(array['compte','tournois','partage']) p;
 insert into skills (slug, name, subject, position) select 'notion' || n, 'Notion ' || n, 'francais', n from generate_series(1, 7) n;
 insert into game_templates (slug, name, island_name, subjects_label, archipelago, position) values ('quiz', 'Quiz', 'Phare', 'Toutes', 1, 0);
-insert into games (id, owner_id, template_slug, title, subject, grade, status) select pg_temp.i('jeu', n), pg_temp.i('prof', n % 400), 'quiz', 'Jeu ' || n || case when n % 50 = 0 then ' de la forêt' else ' des nombres' end, 'francais', 4, 'pret' from generate_series(0, 7999) n;
+insert into games (id, owner_id, template_slug, title, subject, grade, skill_slug, status) select pg_temp.i('jeu', n), pg_temp.i('prof', n % 400), 'quiz', 'Jeu ' || n || case when n % 50 = 0 then ' de la forêt' else ' des nombres' end, 'francais', 4, 'notion' || (1 + n % 7), 'pret' from generate_series(0, 7999) n;
 insert into game_versions (id, game_id, version) select pg_temp.i('gv', n), pg_temp.i('jeu', n), 1 from generate_series(0, 7999) n;
 insert into library_items (game_id, author_label, subject_label, status, submitted_at, published_at)
   select pg_temp.i('jeu', n), 'Prof', 'Français', case when n % 100 = 0 then 'en_attente' else 'publie' end, now() - n * interval '1 minute', case when n % 100 <> 0 then now() end from generate_series(0, 3999) n;
@@ -143,6 +144,29 @@ try {
     if (mauvais) echecs++;
     console.log(`${nom.padEnd(52)} ${ms.toFixed(1).padStart(7)} ${String(Math.round(plan!.Plan["Actual Rows"])).padStart(7)}  ${complets.join(", ") || "-"}${mauvais ? "   A CORRIGER" : ""}`);
     if (mauvais && process.argv.includes("--plan")) console.log(JSON.stringify(plan!.Plan, ["Node Type", "Relation Name", "Index Name", "Filter", "Index Cond", "Actual Rows", "Actual Loops", "Actual Total Time", "Rows Removed by Filter", "Plans"], 1));
+  }
+
+  // Les tâches planifiées, sur les mêmes 10 000 élèves. Une route s'arrête à 60 secondes. Personne ne reçoit de courriel : chaque parent a coupé le bilan.
+  await admin.query("insert into user_settings (user_id, email_preferences) select id, '{\"bilan\": false}' from users on conflict (user_id) do update set email_preferences = excluded.email_preferences");
+  const [{ analyser }, { faireBilans }, { effacer }, { suivreLigues }, { mesurerJour }, { decalerJour, instantLocal, lundiDe }] = await Promise.all([
+    import("../src/server/taches/analyses"), import("../src/server/taches/bilans"), import("../src/server/taches/effacement"), import("../src/server/taches/ligues"), import("../src/server/taches/mesures"), import("../src/server/temps-de-jeu"),
+  ]);
+  const ici = new Date();
+  const TACHES: [string, () => Promise<object>][] = [
+    ["mesures", () => mesurerJour(ici)],
+    ["analyses", () => analyser(ici)],
+    // Le dimanche de la semaine passée : la semaine pleine la plus récente.
+    ["bilans", () => faireBilans(instantLocal(decalerJour(lundiDe(ici), -1), 19 * 60))],
+    ["ligues", () => suivreLigues(ici)],
+    ["effacement", () => effacer()],
+  ];
+  console.log(`\n${"Tâche".padEnd(14)} ${"s".padStart(6)}`);
+  for (const [nom, faire] of TACHES) {
+    const debut = performance.now();
+    const r = await faire();
+    const s = (performance.now() - debut) / 1000;
+    if (s > BUDGET_TACHE_S) echecs++;
+    console.log(`${nom.padEnd(14)} ${s.toFixed(1).padStart(6)}  ${JSON.stringify(r)}${s > BUDGET_TACHE_S ? "   A CORRIGER" : ""}`);
   }
 } finally {
   await fermer();

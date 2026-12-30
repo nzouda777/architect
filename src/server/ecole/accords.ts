@@ -2,7 +2,7 @@ import "server-only";
 import { sql, type SQL } from "drizzle-orm";
 import { adressePage, ecrire } from "@/server/acces/courriels";
 import { avecSysteme } from "@/server/db";
-import { parPaquets } from "@/server/taches/paquets";
+import { cadenceCourrier, parPaquets } from "@/server/taches/paquets";
 import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
 
 // Relancer les parents qui n'ont pas répondu. La direction ne voit ni leur nom, ni leur courriel, ni celui de l'enfant : seulement un nombre.
@@ -22,9 +22,9 @@ type Relance = { nombre: number; envoyer: () => Promise<number> };
  * Un nouveau lien pour chaque demande choisie : l'ancien cesse de marcher. Si l'envoi échoue, l'ancien lien et l'ancienne date reviennent :
  * le parent garde un lien qui marche, et la prochaine relance le reprend.
  */
-async function relancer(raison: string, choix: SQL): Promise<Relance> {
+async function relancer(raison: string, choix: SQL, o: { limite: number; taille: number; pause: number } = { limite: LOT, taille: 10, pause: 0 }): Promise<Relance> {
   const envois = await avecSysteme(raison, async (tx) => {
-    const l = (await tx.execute<{ id: string; courriel: string; ancien: string; relance: string | null; expire: string }>(sql`select q.id, q.parent_email as courriel, q.token_hash as ancien, q.last_reminder_at::text as relance, q.expires_at::text as expire ${choix} order by q.sent_at limit ${LOT} for update of q skip locked`)).rows;
+    const l = (await tx.execute<{ id: string; courriel: string; ancien: string; relance: string | null; expire: string }>(sql`select q.id, q.parent_email as courriel, q.token_hash as ancien, q.last_reminder_at::text as relance, q.expires_at::text as expire ${choix} order by q.sent_at limit ${o.limite} for update of q skip locked`)).rows;
     const prets = l.map((x) => ({ ...x, jeton: nouveauJeton() }));
     for (const x of prets) await tx.execute(sql`update consent_requests set token_hash = ${empreinteJeton(x.jeton)}, last_reminder_at = now(), expires_at = now() + interval '30 days' where id = ${x.id}::uuid`);
     return prets;
@@ -33,10 +33,10 @@ async function relancer(raison: string, choix: SQL): Promise<Relance> {
     nombre: envois.length,
     envoyer: async () => {
       let partis = 0;
-      await parPaquets(envois, 10, async (x) => {
+      await parPaquets(envois, o.taille, async (x) => {
         if (await ecrire("accordDemande", x.courriel, { adresse: adressePage("/accord/ouvrir", x.jeton) }, `accord-relance-${empreinteJeton(x.jeton)}`)) partis++;
         else await avecSysteme(raison, (tx) => tx.execute(sql`update consent_requests set token_hash = ${x.ancien}, last_reminder_at = ${x.relance}::timestamptz, expires_at = ${x.expire}::timestamptz where id = ${x.id}::uuid and token_hash = ${empreinteJeton(x.jeton)}`));
-      });
+      }, o.pause);
       return partis;
     },
   };
@@ -49,7 +49,12 @@ export const relancerParents = (ecole: string): Promise<Relance> => relancer("re
  * Un parent reçoit donc la demande et deux rappels, jamais plus. Ne pas répondre reste son droit.
  */
 export const relancerAccords = (): Promise<Relance> =>
-  relancer("relance automatique des accords", sql`
+  relancer(
+    "relance automatique des accords",
+    sql`
     from consent_requests q join students s on s.id = q.student_id and s.erase_by is null
     where q.status = 'envoyee' and q.parent_email is not null and q.expires_at > now()
-      and coalesce(q.last_reminder_at, q.sent_at) < now() - interval '7 days' and q.sent_at > now() - interval '21 days'`);
+      and coalesce(q.last_reminder_at, q.sent_at) < now() - interval '7 days' and q.sent_at > now() - interval '21 days'`,
+    // Peu à la fois : un lien changé doit partir avant la fin de la route. La tâche repasse chaque heure de la journée.
+    { limite: 60, ...cadenceCourrier() },
+  );
