@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { avecAdulte, avecEleve, avecSysteme, baseAuth, compterEssai, consommerQuota, rendreQuota, t, uuidV7 } from "@/server/db";
+import { lireBriques, niveauDe } from "@/server/eleve/niveau";
 import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from "./monde";
 
 let p: Proprietaire;
@@ -101,11 +102,24 @@ describe("parties et briques", () => {
     const cher = `chateau-${m.marque}`;
     await p.db.insert(t.houseCatalog).values([{ slug: decor, name: "Serre", bricks: 10, position: 1 }, { slug: cher, name: "Château", bricks: 30_000, position: 2 }]);
     const avant = await briques(m.ana);
+    const niveau = () => avecEleve(m.ana, (tx) => lireBriques(tx, m.ana));
+    const gagnees = (await niveau()).gagnees;
     const acheter = (d: string) => avecEleve(m.ana, async (tx) => (await tx.execute<{ resultat: string }>(sql`select resultat from app.acheter_decor(${d})`)).rows[0]!.resultat);
     const r = await Promise.all(Array.from({ length: 6 }, () => acheter(decor)));
     expect(r.filter((x) => x === "achete").length).toBe(1);
     expect(await acheter(cher)).toBe("pas_assez");
     expect(await briques(m.ana)).toBe(avant - 10);
+    // Le solde baisse, pas le niveau.
+    expect(await niveau()).toMatchObject({ solde: avant - 10, gagnees, ...niveauDe(gagnees) });
+  });
+  it("cent briques font un niveau", () => {
+    expect([0, 99, 100, 340, 400].map(niveauDe)).toEqual([
+      { niveau: 1, encore: 100, avance: 0 },
+      { niveau: 1, encore: 1, avance: 99 },
+      { niveau: 2, encore: 100, avance: 0 },
+      { niveau: 4, encore: 60, avance: 40 },
+      { niveau: 5, encore: 100, avance: 0 },
+    ]);
   });
 });
 
