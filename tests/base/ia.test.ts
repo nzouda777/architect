@@ -103,6 +103,15 @@ describe("quota", () => {
     expect(await utilises("anne")).toBe(1);
     await oublierEssais();
   });
+  it("une ligne validée sans contenu ni jeu (données de démonstration) est une place libre", async () => {
+    const cours = await coursDe(m.anne);
+    const id = uuidV7();
+    await p.db.insert(t.aiJobs).values({ id, userId: m.anne, kind: "proposition", courseId: cours, templateSlug: "quiz", status: "valide" });
+    expect(type(await voir("anne", cours), "quiz").etat).toBe("a_preparer");
+    expect(donnees(await anne.action(preparerJeu, { cours, type: "quiz" }))).toEqual({ etat: "lance", tache: id });
+    expect(type(await voir("anne", cours), "quiz").etat).toBe("pret");
+    await oublierEssais();
+  });
   it("un échec rend le jeu, une seule fois, et garde le coût", async () => {
     await mettreQuota("anne", 1);
     const cours = await coursDe(m.anne);

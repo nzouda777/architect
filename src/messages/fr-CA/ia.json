@@ -119,7 +119,7 @@
       "refusees": "{n, plural, one {# ligne refusée par nos contrôles.} other {# lignes refusées par nos contrôles.}}",
       "apercu": "Aperçu élève", "gardez": "Gardez au moins {n} lignes", "valider": "Valider ce jeu", "valide": "Jeu validé",
       "rien": "L'IA n'a rien inventé", "completer": "Compléter le cours",
-      "preparer": "Préparer ce jeu", "preparerTexte": "L'IA écrit le contenu à partir de ce cours. Vous relisez ensuite chaque ligne.", "compte": "Compte pour 1 jeu IA.",
+      "preparer": "Préparer ce jeu", "pasEncore": "Ce jeu n'a pas encore été préparé", "preparerTexte": "L'IA écrit le contenu à partir de ce cours. Vous relisez ensuite chaque ligne.", "compte": "Compte pour 1 jeu IA.",
       "enCours": "L'IA prépare ce jeu", "enCoursTexte": "Quelques secondes. Vous pouvez quitter la page : le travail continue.",
       "echec": "Ce jeu n'a pas pu être préparé", "reessayer": "Réessayer"
     },

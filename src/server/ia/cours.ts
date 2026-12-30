@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, inArray, isNull, max, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, max, ne, sql } from "drizzle-orm";
 import { estType, TITRE_COURS_MAX, TYPES, type CarteCours, type CoursVue, type LigneVue, type NomTrouve, type TypeJeu, type TypeVue } from "@/ecrans/ia/contrats";
 import { avecSysteme, consommerQuota, t, uuidV7, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
@@ -103,7 +103,7 @@ export async function preparer(tx: Tx, a: Acteur, d: { cours: string; type: Type
     const analyse = RESULTAT_ANALYSE.safeParse(ana?.result).data;
     const [vive] = await x.select().from(j).where(and(eq(j.courseId, d.cours), eq(j.kind, "proposition"), eq(j.templateSlug, d.type), inArray(j.status, ["attente", "en_cours", "pret", "valide"])));
     // Une ligne sans contenu (cours de démonstration) est une place libre, pas une proposition.
-    if (vive && (vive.status !== "pret" || vive.result !== null)) return { etat: "deja" };
+    if (vive && (vive.status === "attente" || vive.status === "en_cours" || vive.result !== null || vive.gameId !== null)) return { etat: "deja" };
     if ((analyse ? (analyse.types[d.type]?.fit ?? 0) === 0 : vive?.fit === "informations_manquantes") || impossible(d.type, await contexte(x, a, d.cours, c.annee))) return { etat: "manque" };
     const options: OptionsTache = { minutes: d.minutes, notions: analyse?.notions.filter((n) => n.garde).map((n) => n.titre) ?? [], ...(offre ? { quota: offre.periode } : {}) };
     try {
@@ -111,7 +111,7 @@ export async function preparer(tx: Tx, a: Acteur, d: { cours: string; type: Type
       return await x.transaction(async (y): Promise<Demande> => {
         const neuve = uuidV7();
         const [l] = vive
-          ? await y.update(j).set({ status: "attente", tries: 0, options: { ...options }, errorCode: null, startedAt: null, finishedAt: null }).where(and(eq(j.id, vive.id), eq(j.status, "pret"), isNull(j.result))).returning({ id: j.id })
+          ? await y.update(j).set({ status: "attente", tries: 0, options: { ...options }, errorCode: null, startedAt: null, finishedAt: null }).where(and(eq(j.id, vive.id), inArray(j.status, ["pret", "valide"]), isNull(j.result), isNull(j.gameId))).returning({ id: j.id })
           : await y.insert(j).values({ id: neuve, userId: a.userId, kind: "proposition", courseId: d.cours, templateSlug: d.type, options: { ...options } }).onConflictDoNothing().returning({ id: j.id });
         if (!l) return { etat: "deja" };
         if (offre && (await consommerQuota(y, { compteur: "jeu_ia", periode: offre.periode, limite: offre.jeux.max })) === null) throw new Annule();
@@ -309,7 +309,7 @@ export async function listeCours(tx: Tx, qui: { userId: string } | null): Promis
     .limit(COURS_LISTE);
   if (!l.length) return [];
   const ids = l.map((x) => x.id);
-  const valides = new Map((await tx.select({ cours: j.courseId, n: count() }).from(j).where(and(inArray(j.courseId, ids), eq(j.kind, "proposition"), eq(j.status, "valide"))).groupBy(j.courseId)).map((x) => [x.cours, x.n]));
+  const valides = new Map((await tx.select({ cours: j.courseId, n: count() }).from(j).where(and(inArray(j.courseId, ids), eq(j.kind, "proposition"), eq(j.status, "valide"), isNotNull(j.gameId))).groupBy(j.courseId)).map((x) => [x.cours, x.n]));
   const donnes = await classesServies(tx, ids);
   const envoyes = await enRelecture(tx, ids);
   return l.map((x) => ({ ...x, par: qui ? null : x.par, valides: valides.get(x.id) ?? 0, donne: donnes.get(x.id) ?? null, envoye: envoyes.has(x.id) }));

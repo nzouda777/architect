@@ -224,9 +224,9 @@ function Ouvert({ admin, cours: c, vue, gestes }: { admin: boolean; cours: Cours
                 </div>
               ) : (
                 <div className={css.manque}>
-                  <strong className={css.manqueTitre}>{t(v.etat === "echec" ? "jeu.echec" : "jeu.preparer")}</strong>
+                  <strong className={css.manqueTitre}>{t(v.etat === "echec" ? "jeu.echec" : c.modifiable ? "jeu.preparer" : "jeu.pasEncore")}</strong>
                   <p className={css.manqueTexte}>
-                    {v.etat === "echec" ? erreur(v.erreur) : t("jeu.preparerTexte")} {admin ? null : t("jeu.compte")}
+                    {v.etat === "echec" ? erreur(v.erreur) : c.modifiable ? t("jeu.preparerTexte") : null} {admin ? null : t("jeu.compte")}
                   </p>
                   {c.modifiable ? (
                     <button type="button" onClick={() => preparer(v)} disabled={occupe || !vue.ia.ouverte} className={css.valider} style={occupe || !vue.ia.ouverte ? { background: GRIS, color: ENCRE_GRISE } : { background: BLEU, color: BLANC }}>
