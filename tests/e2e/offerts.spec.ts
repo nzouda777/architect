@@ -102,3 +102,21 @@ test("l'administration offre Pro à un enseignant neuf : la fonction Pro s'ouvre
   expect(await base(async (c) => (await c.query("select 1 from billing_customers where user_id = $1", [id])).rowCount)).toBe(0);
   expect(violations).toEqual([]);
 });
+
+test("un parent qui a reçu l'offre Famille le lit simplement, sans prix ni bouton de carte", async ({ page, baseURL }) => {
+  await oublierLesEssais();
+  const { comptes } = await preparer(adresse("DATABASE_URL_DIRECT"), new URL(baseURL!).origin, { neuf: true });
+  const neuf = comptes.find((c) => c.profil === "Famille neuve")!;
+  await base((c) =>
+    c.query("insert into offered_plans (id, user_id, plan, starts_on, ends_on, reason, offered_by) select gen_random_uuid(), id, 'famille', current_date - 1, current_date + 40, 'Essai avec une école pilote', (select id from users where email = 'camille.tremblay@exemple.ca') from users where email = $1", [neuf.courriel]),
+  );
+  await page.goto(neuf.lien);
+  await page.getByRole("button").first().click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/connexion"));
+  await page.setViewportSize(etroit);
+  await page.goto("/famille/abonnement");
+  await expect(page.getByText(/^Offert par Architect jusqu'au/)).toBeVisible();
+  expect(await page.locator("main").innerText()).not.toMatch(/\$|pilote|carte/i);
+  await deborde(page);
+  await photo(page, "abogestion-offert-320");
+});
