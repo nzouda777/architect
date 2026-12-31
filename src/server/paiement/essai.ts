@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import Stripe from "stripe";
 import { calculerDevis, periodeSuivante, PRIX, type Offre, type Rythme } from "@/ecrans/pay/prix";
@@ -67,6 +67,26 @@ const garde = globalThis as { __architectStripeEssai?: Monde; __architectStripeL
 const enMemoire = () => Boolean(process.env.VITEST);
 function monde(): Monde {
   if (!modeLocal()) throw new Error("Double de Stripe interdit en ligne");
+  const m = lireMonde();
+  if (!enMemoire()) faireEchoir(m);
+  return m;
+}
+/**
+ * Pour voir un renouvellement dans un vrai navigateur, sans attendre un mois : un fichier vide au nom du client dans `.pgdata/stripe-essai-echoir/`.
+ * Son abonnement arrive à échéance à l'appel suivant, avec la vraie suite : paiement ou refus, puis messages signés.
+ */
+function faireEchoir(m: Monde): void {
+  const dossier = join(FICHIER(), "..", "stripe-essai-echoir");
+  if (!existsSync(dossier)) return;
+  for (const client of readdirSync(dossier)) {
+    rmSync(join(dossier, client), { force: true });
+    for (const a of Object.values(m.abonnements).filter((x) => x.client === client && x.etat === "actif")) {
+      a.fin = Date.now() + m.decalage;
+      renouveler(a);
+    }
+  }
+}
+function lireMonde(): Monde {
   return (garde.__architectStripeEssai ??= !enMemoire() && existsSync(FICHIER()) ? { ...vide(), ...(JSON.parse(readFileSync(FICHIER(), "utf8")) as Partial<Monde>) } : vide());
 }
 function garder() {

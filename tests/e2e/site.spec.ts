@@ -140,7 +140,10 @@ test.describe("3. une école demande un prix", () => {
     await titre(page, "Votre soumission est partie");
     await expect(page.getByText(courriel)).toBeVisible();
     await expect(page.getByText(/démonstration/)).toBeVisible();
-    await expect(page.getByText(/PDF/)).toHaveCount(0);
+    await expect(page.getByText(/PDF de 2 pages/)).toBeVisible();
+    const exemple = page.waitForEvent("download");
+    await lien(page, "Voir un exemple de facture").click();
+    expect((await exemple).suggestedFilename()).toBe("exemple-de-facture-architect.pdf");
     await expect.poll(async () => (await courriels(courriel, debut)).map((c) => c.sujet)).toEqual(["Votre soumission Architect"]);
     const { rows } = await base((c) => c.query("select seats, total_cents, wants_demo from quotes where contact_email = $1", [courriel]));
     expect(rows).toEqual([{ seats: 340, total_cents: 192_100, wants_demo: true }]);
