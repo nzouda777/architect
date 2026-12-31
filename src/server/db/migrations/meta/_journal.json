@@ -92,6 +92,13 @@
       "when": 1798728299682,
       "tag": "0012_abonnements_offerts",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798756566120,
+      "tag": "0013_mots_de_passe",
+      "breakpoints": true
     }
   ]
 }

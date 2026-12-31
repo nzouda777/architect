@@ -12,7 +12,7 @@ import { lireReseau, type Reseau } from "@/server/securite/reseau";
 export { TEMOINS };
 export type Temoin = keyof typeof TEMOINS;
 
-export const DUREES = { lien: 15 * 60, pause: 24 * 3600, refus: 10 * 60, classe: 12 * 3600, carte: 10 * 60, choix: 10 * 60, eleve: 12 * 3600, famille: 180 * 86_400, appareil: 400 * 86_400, adulte: 30 * 86_400, accord: 2 * 3600, invitation: 2 * 3600, ferme: 3600 } as const satisfies Record<Temoin, number>;
+export const DUREES = { lien: 15 * 60, code: 10 * 60, pause: 24 * 3600, refus: 10 * 60, classe: 12 * 3600, carte: 10 * 60, choix: 10 * 60, eleve: 12 * 3600, famille: 180 * 86_400, appareil: 400 * 86_400, adulte: 30 * 86_400, accord: 2 * 3600, invitation: 2 * 3600, ferme: 3600 } as const satisfies Record<Temoin, number>;
 
 export interface OptionsCookie {
   httpOnly: boolean;

@@ -4,7 +4,7 @@ import { secretServeur } from "./env";
 
 // Seulement les fonctions de `node:crypto`. Rien d'inventé ici.
 
-export type Usage = "courriel" | "reseau" | "limite" | "image" | "code-2fa";
+export type Usage = "courriel" | "reseau" | "limite" | "image" | "code-2fa" | "code-courriel";
 const cles = new Map<Usage, Buffer>();
 
 /** Une clé par usage, dérivée de HMAC_SECRET : une empreinte de réseau ne se compare pas à une empreinte de courriel. */

@@ -60,7 +60,7 @@ export const accounts = pgTable(
   (t) => [
     ...indexe(t.userId),
     uniqueIndex("accounts_provider_account_uq").on(t.providerId, t.accountId),
-    regle("accounts_sans_mot_de_passe", sql`${t.password} is null`),
+    regle("accounts_mot_de_passe", sql`(${t.providerId} = 'credential') = (${t.password} is not null)`),
   ],
 );
 

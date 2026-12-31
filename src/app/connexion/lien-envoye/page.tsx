@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { CptLien } from "@/ecrans/cpt/CptLien/CptLien";
 import { CHEMINS } from "@/server/acces/chemins";
+import { consoleOuverte } from "@/server/courrier/console";
 import { lireTemoinLien } from "@/server/acces/liens";
 import { Textes } from "@/i18n/Textes";
 import { titre } from "@/i18n/titre";
@@ -13,7 +14,7 @@ export default definirPage({ nom: "cpt.CptLien", acces: { genre: "public", raiso
   if (!courriel) redirect(CHEMINS.connexion);
   return (
     <Textes lots={["cpt"]}>
-      <CptLien courriel={courriel} renvoye={recherche.renvoye === "1"} />
+      <CptLien courriel={courriel} console={consoleOuverte("lien", courriel)} renvoye={recherche.renvoye === "1"} />
     </Textes>
   );
 });

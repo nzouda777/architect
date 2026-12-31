@@ -8,7 +8,7 @@ import css from "../commun.module.css";
 import { Souci } from "../Commun";
 import { useEnvoi, useMessage } from "../useEnvoi";
 
-export function CptLien({ courriel, renvoye }: { courriel: string; renvoye?: boolean }) {
+export function CptLien({ courriel, renvoye, console }: { courriel: string; renvoye?: boolean; /** Aucun service de courriel : le lien est dans la console du serveur. */ console?: boolean }) {
   const t = useTranslations("cpt.CptLien");
   const message = useMessage();
   const { envoyer, enCours, reponse } = useEnvoi(renvoyer);
@@ -19,6 +19,7 @@ export function CptLien({ courriel, renvoye }: { courriel: string; renvoye?: boo
       </Rang>
       <Titre>{t("titre")}</Titre>
       <Texte taille={18}>{t.rich("envoye", { adresse: courriel, courriel: (mots) => <strong>{mots}</strong> })}</Texte>
+      {console ? <Note icone="question">{t("console")}</Note> : null}
       {renvoye ? (
         <Note ton="reussite" icone="coche" annonce>
           {t("renvoye")}

@@ -7,6 +7,8 @@ export const TEMOINS = {
   appareil: "__Host-appareil",
   /** Lien demandé depuis ce navigateur : adresse et empreinte du jeton. */
   lien: "__Host-lien",
+  /** Mot de passe juste : ce navigateur attend le code envoyé par courriel. */
+  code: "__Host-code",
   pause: "__Host-pause",
   /** Adresse refusée, à corriger dans CptMail. */
   refus: "__Host-refus",

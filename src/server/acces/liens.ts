@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { courrierPret } from "@/server/courrier";
+import { consoleOuverte } from "@/server/courrier/console";
 import { avecAdulte, baseAuth, t } from "@/server/db";
 import { masquerCourriel, nettoyerCourriel, verifierCourriel, type RefusCourriel } from "@/server/securite/courriel";
 import { enEntretien, estArrete } from "@/server/securite/drapeaux";
@@ -24,7 +25,7 @@ export async function refuserEssai(v: Visite, l: Extract<Limite, { autorise: fal
 }
 
 /** Ce navigateur a-t-il déjà ouvert ce compte ? Il garde alors son propre compteur de demandes. */
-async function appareilConnu(userId: string | undefined, appareil: string): Promise<string> {
+export async function appareilConnu(userId: string | undefined, appareil: string): Promise<string> {
   if (!userId) return "";
   const [l] = await baseAuth().select({ id: t.knownDevices.id }).from(t.knownDevices).where(and(eq(t.knownDevices.userId, userId), eq(t.knownDevices.deviceHash, appareil))).limit(1);
   return l ? appareil : "";
@@ -69,7 +70,7 @@ export async function demanderLien(v: Visite, d: Demande): Promise<ResultatDeman
   const espace = d.voulu ?? d.inscription?.espace ?? "public";
   if (!net) return { etat: "refuse", raison: "invalide", domaine: null };
   // La même réponse pour tout le monde, avant de regarder si un compte existe.
-  if (!courrierPret()) return { etat: "sans_courriel" };
+  if (!courrierPret() && (d.inscription || !consoleOuverte("lien", net.courriel))) return { etat: "sans_courriel" };
   const appareil = navigateur(v);
   if (d.inscription) {
     if (await estArrete("inscription")) return { etat: "arrete" };
@@ -82,7 +83,8 @@ export async function demanderLien(v: Visite, d: Demande): Promise<ResultatDeman
   if (!limite.autorise) return refuserEssai(v, limite, { espace, courriel: net.courriel, userId: compte?.id });
 
   // Même contrôle avec ou sans compte : le refus ne révèle que le domaine, que la personne vient de taper.
-  const verdict = await verifierCourriel(net.courriel);
+  // Compte de démonstration sans service de courriel : son adresse inventée n'a pas de serveur, et rien n'y part.
+  const verdict = !courrierPret() && compte ? { accepte: true as const, courriel: net.courriel, canonique: net.courriel } : await verifierCourriel(net.courriel);
   if (!verdict.accepte) {
     await journaliser({ raison: "domaine_refuse", espace, courriel: net.courriel, reseau: v.reseau, appareil: v.appareil, requete: v.requete });
     v.poser("refus", JSON.stringify({ courriel: net.courriel, voulu: d.voulu, inscription: d.inscription ?? null, suite: cheminInterne(d.suite) } satisfies Omit<TemoinLien, "empreinte">));
@@ -173,7 +175,7 @@ export async function ouvrirLien(v: Visite, jeton: string): Promise<LienOuvert> 
   return finirConnexion(v, { espaces: suite?.espaces ?? [], voulu: suite?.voulu ?? null, suite: suite?.suite ?? null, nom: suite?.nom });
 }
 
-async function consommer(v: Visite, jeton: string): Promise<{ ok: true } | { ok: false; code: string }> {
+export async function consommer(v: Visite, jeton: string): Promise<{ ok: true } | { ok: false; code: string }> {
   try {
     const { headers } = await auth().api.magicLinkVerify({ query: { token: jeton }, headers: v.entetes, returnHeaders: true });
     v.appliquer(headers);

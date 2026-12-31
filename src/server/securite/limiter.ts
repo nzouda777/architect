@@ -34,6 +34,9 @@ export const LIMITES = {
     { par: ["courriel", "connu"], max: 10, fenetre: JOUR },
   ),
   "lien.ouverture": regles({ par: ["jeton", "reseau"], max: 5, fenetre: 15 * MIN, plafond: HEURE }),
+  /** Un inconnu qui épuise les essais d'un courriel ne bloque pas les navigateurs déjà connus du compte. */
+  "motdepasse.essai": regles({ par: ["reseau"], max: 40, fenetre: 15 * MIN, plafond: HEURE }, { par: ["courriel", "connu"], max: 5, fenetre: 15 * MIN, plafond: HEURE }),
+  "code.courriel": regles({ par: ["jeton"], max: 5, fenetre: 15 * MIN, plafond: HEURE }),
   "classe.code": regles({ par: ["appareil"], max: 10, fenetre: 5 * MIN, plafond: HEURE }, { par: ["reseau"], max: 200, fenetre: 5 * MIN, plafond: 15 * MIN }),
   /** En plus des trois essais par élève : un appareil ne ferme pas les images de toute une classe. */
   "image.essai": regles({ par: ["appareil"], max: 40, fenetre: 5 * MIN, plafond: HEURE }),

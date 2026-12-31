@@ -16,7 +16,7 @@ export default definirPage({ nom: "cpt.CptConnexion", acces: { genre: "public", 
   const refus = REFUS.find((r) => r === recherche.refus);
   return (
     <Textes lots={["cpt"]}>
-      <CptConnexion {...fournisseursOuverts()} suite={suite} refus={refus} entretien={await enEntretien()} profil={espace && espace !== "admin" ? PROFILS[espace] : undefined} />
+      <CptConnexion {...fournisseursOuverts()} suite={suite} refus={refus} entretien={await enEntretien()} motDePasse profil={espace && espace !== "admin" ? PROFILS[espace] : undefined} />
     </Textes>
   );
 });

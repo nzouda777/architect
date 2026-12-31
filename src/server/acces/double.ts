@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { baseAuth, t } from "@/server/db";
 import { limiter, oublierEssais } from "@/server/securite/limiter";
 import { journaliser } from "@/server/securite/journal";
@@ -81,6 +81,7 @@ async function codesRestants(v: Visite): Promise<number> {
 export async function reinitialiserDouble(userId: string): Promise<void> {
   await baseAuth().transaction(async (tx) => {
     await tx.delete(t.twoFactor).where(eq(t.twoFactor.userId, userId));
+    await tx.delete(t.accounts).where(and(eq(t.accounts.userId, userId), eq(t.accounts.providerId, "credential")));
     await tx.update(t.users).set({ twoFactorEnabled: false }).where(eq(t.users.id, userId));
     await tx.delete(t.sessions).where(eq(t.sessions.userId, userId));
   });

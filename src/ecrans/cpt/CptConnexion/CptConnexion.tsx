@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { route } from "@/routes";
-import { demanderConnexion, entrerParFournisseur } from "@/server/actions/cpt";
+import { demanderConnexion, entrerParFournisseur, entrerParMotDePasse } from "@/server/actions/cpt";
 import { Aller, Bouton, BoutonLien, CarteCentree, Champ, ChoixCartes, Note, Rang, Texte, Titre } from "@/ui";
 import css from "../commun.module.css";
 import { Piege, Souci } from "../Commun";
@@ -23,6 +23,7 @@ export function CptConnexion({
   google = true,
   microsoft = true,
   entretien,
+  motDePasse,
 }: {
   profil?: Profil;
   courriels?: Courriels;
@@ -34,15 +35,22 @@ export function CptConnexion({
   microsoft?: boolean;
   /** Le service est en pause : seule l'équipe entre. */
   entretien?: boolean;
+  /** Demande du propriétaire, après les maquettes : mot de passe d'abord, lien ensuite. Absent de `/ref`. */
+  motDePasse?: boolean;
 }) {
   const t = useTranslations("cpt.CptConnexion");
   const message = useMessage();
   const [profil, setProfil] = useState<Profil>(depart);
   const [courriels, setCourriels] = useState(remplis);
   const lien = useEnvoi(demanderConnexion);
+  const mot = useEnvoi(entrerParMotDePasse);
+  const [aide, setAide] = useState(false);
+  const champs = useRef<HTMLFormElement>(null);
   const externe = useEnvoi(entrerParFournisseur);
   const options = (["eleve", "enseignant", "parent", "ecole"] as const).map((p) => ({ valeur: p, texte: t(`profils.${p}.nom`), detail: t(`profils.${p}.detail`) }));
   const souci = message(lien.reponse) ?? undefined;
+  const faux = mot.donnees?.etat === "mot_faux" ? t("motFaux") : (message(mot.reponse) ?? undefined);
+  const occupe = mot.enCours || lien.enCours;
   return (
     <CarteCentree largeur={640}>
       <Titre>{t("titre")}</Titre>
@@ -55,7 +63,7 @@ export function CptConnexion({
         </BoutonLien>
       ) : (
         <>
-          <form action={lien.envoyer} className={css.form} noValidate>
+          <form ref={champs} action={motDePasse ? mot.envoyer : lien.envoyer} className={css.form} noValidate>
             <input type="hidden" name="espace" value={ESPACES[profil]} />
             {suite ? <input type="hidden" name="suite" value={suite} /> : null}
             <Piege />
@@ -70,7 +78,15 @@ export function CptConnexion({
               value={courriels[profil]}
               onChange={(e) => setCourriels({ ...courriels, [profil]: e.target.value })}
             />
-            <Bouton type="submit" variante="y" grand bloc enCours={lien.enCours}>
+            {motDePasse ? (
+              <>
+                <Champ etiquette={t("motDePasse")} type="password" name="motDePasse" autoComplete="current-password" maxLength={100} erreur={faux} />
+                <Bouton type="submit" variante="y" grand bloc enCours={mot.enCours} disabled={occupe}>
+                  {t("entrer")}
+                </Bouton>
+              </>
+            ) : null}
+            <Bouton type="submit" formAction={motDePasse ? lien.envoyer : undefined} variante={motDePasse ? "s" : "y"} grand={!motDePasse} bloc enCours={lien.enCours} disabled={occupe}>
               {t("recevoirLien")}
             </Bouton>
           </form>
@@ -94,7 +110,21 @@ export function CptConnexion({
             </form>
           ) : null}
           <Texte taille={16} gris>
-            {t("sansMotDePasse")}
+            {motDePasse
+              ? t.rich(aide ? "oublieEtape" : "oublie", {
+                  lien: (mots) => (
+                    <Aller
+                      href={`${route("CptConnexion")}?suite=${encodeURIComponent("/connexion/mot-de-passe")}`}
+                      onClick={() => {
+                        setAide(true);
+                        champs.current?.querySelector<HTMLInputElement>("[name=courriel]")?.focus();
+                      }}
+                    >
+                      {mots}
+                    </Aller>
+                  ),
+                })
+              : t("sansMotDePasse")}
           </Texte>
         </>
       )}

@@ -27,6 +27,7 @@ export const eleveDemo = (prenom: string, initiale: string) => base(async (c) =>
 /** Remet la double vérification à zéro, comme le fait une autre personne de l'administration. */
 export const sansDouble = (courriel: string) =>
   base(async (c) => {
+    await c.query("delete from accounts where provider_id = 'credential' and user_id = (select id from users where email = $1)", [courriel]);
     await c.query("delete from two_factor where user_id = (select id from users where email = $1)", [courriel]);
     await c.query("update users set two_factor_enabled = false where email = $1", [courriel]);
   });

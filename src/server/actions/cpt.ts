@@ -12,6 +12,8 @@ import { choisirEleve, deconnecterEleve, IMAGES, lireCarte, nettoyerCode, ouvrir
 import { commencerFournisseur } from "@/server/acces/fournisseurs";
 import { accepterInvitation, ouvrirInvitation } from "@/server/acces/invitations";
 import { ajouterEspaces, demanderLien, lireTemoinRefus, examinerLien, ouvrirLien, renvoyerLien, type LienOuvert, type ResultatDemande } from "@/server/acces/liens";
+import { aMotDePasse, choisirMotDePasse, commencerParMotDePasse, confirmerParMotDePasse, finirParCode } from "@/server/acces/motdepasse";
+import { MOT_MAX, MOT_MIN } from "@/server/acces/motdepasse-regles";
 import { CHAMP_PIEGE } from "@/server/securite/robots";
 import { journaliser } from "@/server/securite/journal";
 import { limiter } from "@/server/securite/limiter";
@@ -63,6 +65,49 @@ export const demanderConnexion = definirAction({
   operation: async ({ entree, visite, ensuite }) => {
     if (await pieger(visite, entree[CHAMP_PIEGE], entree.espace)) return versPage(CHEMINS.lienEnvoye);
     return suiteDemande(await demanderLien(visite, { courriel: entree.courriel, voulu: entree.espace, suite: entree.suite }), ensuite);
+  },
+});
+
+/** Courriel et mot de passe : la première preuve. */
+export const entrerParMotDePasse = definirAction({
+  nom: "cpt.entrerParMotDePasse",
+  acces: publique("Porte d'entrée des adultes"),
+  entree: z.object({ courriel: z.string().max(320), motDePasse: z.string().max(MOT_MAX), espace, suite, [CHAMP_PIEGE]: z.string().optional() }),
+  limite: { interne: "motdepasse.essai" },
+  operation: async ({ entree, visite, ensuite }) => {
+    if (await pieger(visite, entree[CHAMP_PIEGE], entree.espace)) return { etat: "mot_faux" as const };
+    const r = await commencerParMotDePasse(visite, { courriel: entree.courriel, mot: entree.motDePasse, voulu: entree.espace, suite: entree.suite });
+    if (r.etat === "bloque") return versPage(CHEMINS.pause);
+    if (r.etat === "sans_courriel") return r;
+    if (r.etat === "faux") return { etat: "mot_faux" as const };
+    ensuite(r.finir);
+    return versPage(CHEMINS.code);
+  },
+});
+
+/** Le code reçu par courriel : la seconde preuve. */
+export const entrerParCode = definirAction({
+  nom: "cpt.entrerParCode",
+  acces: publique("Le témoin de ce navigateur prouve que le mot de passe était juste"),
+  entree: z.object({ code: z.string().transform((v) => v.replace(/\s/g, "")).pipe(z.string().regex(/^\d{6}$/)) }),
+  limite: { interne: "code.courriel" },
+  operation: async ({ entree, visite, ensuite }) => {
+    const r = await finirParCode(visite, entree.code);
+    if (r.etat === "faux") return { etat: "faux" as const };
+    if (r.etat === "recommencer") return versPage(CHEMINS.connexion);
+    return suiteLien(r, ensuite);
+  },
+});
+
+export const changerMotDePasse = definirAction({
+  nom: "cpt.changerMotDePasse",
+  acces: { genre: "connecte" },
+  entree: z.object({ motDePasse: z.string().min(MOT_MIN).max(MOT_MAX) }),
+  limite: { action: "compte.sensible", cles: ({ qui }) => ({ compte: qui.userId }) },
+  operation: async ({ entree, qui, tx, ensuite }) => {
+    const r = await choisirMotDePasse(tx, qui, entree.motDePasse);
+    if (r.etat === "change") ensuite(r.finir);
+    return { etat: r.etat };
   },
 });
 
@@ -256,6 +301,19 @@ export const verifier = definirAction({
   operation: async ({ entree, qui, visite, ensuite }) => suiteCode(await verifierCode(visite, qui, entree.code, "application"), ensuite, qui, entree.suite),
 });
 
+export const verifierMotDePasse = definirAction({
+  nom: "cpt.verifierMotDePasse",
+  acces: { genre: "verification" },
+  entree: z.object({ motDePasse: z.string().max(MOT_MAX), suite }),
+  limite: { interne: "double.verification" },
+  ecrans: true,
+  operation: async ({ entree, qui, visite }) => {
+    const r = await confirmerParMotDePasse(visite, qui, entree.motDePasse);
+    if (r.etat === "bloque") return versPage(CHEMINS.pause);
+    return r.etat === "faux" ? r : versPage(apresEquipe(qui, entree.suite));
+  },
+});
+
 export const verifierSecours = definirAction({
   nom: "cpt.verifierSecours",
   acces: { genre: "verification" },
@@ -269,10 +327,13 @@ const suiteCode = (r: Awaited<ReturnType<typeof verifierCode>>, ensuite: Ensuite
   if (r.etat === "bloque") return versPage(CHEMINS.pause);
   if (r.etat === "faux") return { etat: "faux" as const };
   ensuite(r.finir);
+  return versPage(apresEquipe(qui, voulu));
+};
+function apresEquipe(qui: Adulte, voulu: string | null): string {
   const chemin = cheminInterne(voulu);
   const espace = chemin ? espaceDuChemin(chemin) : null;
-  return versPage(chemin && espace && (espace === "admin" || (espace !== "eleve" && qui.espaces.includes(espace))) ? chemin : CHEMINS.admin);
-};
+  return chemin && espace && (espace === "admin" || (espace !== "eleve" && qui.espaces.includes(espace))) ? chemin : CHEMINS.admin;
+}
 
 /** Première connexion d'un membre de l'équipe : son application d'authentification et ses codes de secours. */
 export const preparerDouble = definirAction({
@@ -281,7 +342,8 @@ export const preparerDouble = definirAction({
   entree: vide,
   limite: { action: "compte.sensible", cles: ({ qui }) => ({ compte: qui.userId }) },
   ecrans: true,
-  operation: async ({ qui, visite }) => (await preparerApplication(visite, qui)) ?? { etat: "deja" as const },
+  // Avec un mot de passe, il faut d'abord le donner : une boîte de courriel volée n'ajoute pas sa propre application.
+  operation: async ({ qui, visite }) => (qui.mfaLe === null && (await aMotDePasse(qui.userId)) ? null : await preparerApplication(visite, qui)) ?? { etat: "deja" as const },
 });
 
 // ---------------------------------------------------------------- Accord et invitation

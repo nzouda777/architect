@@ -27,6 +27,11 @@
     "google": "Google",
     "microsoft": "Microsoft",
     "sansMotDePasse": "Pas de mot de passe à retenir.",
+    "motDePasse": "Mot de passe",
+    "entrer": "Me connecter",
+    "motFaux": "Ce courriel ou ce mot de passe ne correspond pas.",
+    "oublie": "Mot de passe oublié, ou pas encore créé ? <lien>Entrez avec un lien, puis choisissez-en un</lien>.",
+    "oublieEtape": "Écrivez votre courriel, puis choisissez « Recevoir mon lien de connexion ». Une fois entré, vous choisirez votre mot de passe.",
     "pasDeCompte": "Pas encore de compte ? <enseignant>Créer un compte enseignant</enseignant> ou <parent>parent</parent>",
     "suiteGoogle": {
       "refus": "Vous avez annulé. Vous pouvez recommencer, ou recevoir un lien par courriel.",
@@ -62,6 +67,7 @@
     "ongletTitre": "Lien envoyé",
     "titre": "Regardez vos courriels",
     "envoye": "Un lien de connexion est parti à <courriel>{adresse}</courriel>. Il marche une seule fois, pendant 15 minutes.",
+    "console": "Nos courriels ne partent pas encore. Le lien est dans la console du serveur.",
     "renvoyer": "Renvoyer le lien",
     "renvoye": "Un nouveau lien est parti. L'ancien marche encore jusqu'à sa fin.",
     "changer": "Changer d'adresse",
@@ -74,6 +80,34 @@
     "entrer": "Entrer",
     "pasMoi": "Ce n'est pas mon compte",
     "note": "Pourquoi ce bouton ? Vous ouvrez le lien sur un autre appareil que celui de la demande. Ne continuez que si vous l'avez demandé."
+  },
+  "CptCode": {
+    "ongletTitre": "Code de connexion",
+    "titre": "Entrez le code à 6 chiffres",
+    "texte": "Il est parti à <courriel>{adresse}</courriel>. Il marche une seule fois, pendant 10 minutes.",
+    "texteConsole": "Nos courriels ne partent pas encore. Le code de <courriel>{adresse}</courriel> est dans la console du serveur. Il marche une seule fois, pendant 10 minutes.",
+    "code": "Code",
+    "entrer": "Entrer",
+    "faux": "Ce code n'est pas bon. Regardez le dernier courriel reçu.",
+    "autre": "Recommencer"
+  },
+  "MotDePasse": {
+    "ongletTitre": "Mon mot de passe",
+    "titre": "Choisissez votre mot de passe",
+    "texte": "10 caractères au moins. Trois mots au hasard, c'est facile à retenir et difficile à deviner.",
+    "champ": "Nouveau mot de passe",
+    "enregistrer": "Enregistrer",
+    "court": "Il faut 10 caractères au moins.",
+    "devinable": "Ce mot de passe est trop facile à deviner. Choisissez-en un autre.",
+    "fait": "Votre mot de passe est enregistré. Vos autres appareils sont déconnectés.",
+    "suite": "Continuer"
+  },
+  "CptConfirmer": {
+    "titre": "Confirmez que c'est vous",
+    "texte": "L'administration demande une seconde preuve : votre mot de passe.",
+    "champ": "Mot de passe",
+    "ouvrir": "Ouvrir l'administration",
+    "faux": "Ce mot de passe ne correspond pas."
   },
   "CptExpire": {
     "ongletTitre": "Lien expiré",

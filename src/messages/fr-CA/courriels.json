@@ -4,6 +4,14 @@
     "sujet": "Votre lien pour entrer",
     "corps": "Bonjour,\n\nVoici votre lien pour entrer dans Architect :\n{adresse}\n\nIl marche une seule fois, pendant 15 minutes.\n\nVous n'avez rien demandé ? Ignorez ce message : personne n'entre sans ce lien."
   },
+  "codeConnexion": {
+    "sujet": "Votre code pour entrer",
+    "corps": "Bonjour,\n\nVoici votre code pour entrer dans Architect : {code}\n\nIl marche une seule fois, pendant {minutes} minutes.\n\nVous n'avez rien demandé ? Quelqu'un connaît votre mot de passe. Changez-le, et ne donnez ce code à personne."
+  },
+  "motDePasseChange": {
+    "sujet": "Votre mot de passe Architect a changé",
+    "corps": "Bonjour,\n\nLe mot de passe de votre compte vient d'être créé ou changé. Vos autres appareils sont déconnectés.\n\nCe n'était pas vous ? Écrivez-nous tout de suite :\n{adresse}"
+  },
   "bienvenue": {
     "sujet": "Confirmez votre adresse pour ouvrir votre compte Architect",
     "corps": "Bonjour,\n\nOuvrez ce lien pour confirmer votre adresse et créer votre compte :\n{adresse}\n\nIl marche une seule fois, pendant 15 minutes.\n\nVous n'avez rien demandé ? Ignorez ce message : aucun compte ne sera créé."

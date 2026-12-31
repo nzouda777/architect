@@ -12,12 +12,14 @@ const MOTIFS = Object.values(ROUTES).map((r) => new RegExp(`^${r.split("/").map(
  */
 export function cheminInterne(v: unknown): string | null {
   if (typeof v !== "string" || v.length > 200 || !/^\/(?:[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*)?$/.test(v)) return null;
-  return MOTIFS.some((m) => m.test(v)) ? v : null;
+  return v === CHEMINS.motDePasse || MOTIFS.some((m) => m.test(v)) ? v : null;
 }
 
 export const ACCUEILS: Record<Espace, string> = { enseignant: "/enseignant", famille: "/famille", ecole: "/ecole" };
 export const CHEMINS = {
   connexion: "/connexion",
+  code: "/connexion/code",
+  motDePasse: "/connexion/mot-de-passe",
   lienEnvoye: "/connexion/lien-envoye",
   entrer: "/connexion/entrer",
   choixEspace: "/connexion/espace",
