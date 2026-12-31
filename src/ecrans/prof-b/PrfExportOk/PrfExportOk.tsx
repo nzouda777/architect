@@ -24,20 +24,20 @@ export function PrfExportOk({ prof, vue: v }: { prof: Prof; vue: ExportOkVue }) 
   const autre = v.jeu ? route("PrfExport", { id: v.jeu }) : route("PrfBiblio");
   return (
     <CoqueProf prof={prof} actif="PrfBiblio">
-      <EntetePage retour={<Lien href={route("PrfBiblio")}>{c("retourBiblio")}</Lien>} titre={v.adresse ? t("titre", { format: format(v.format) }) : t("absent")} sousTitre={v.adresse ? t("sousTitre", { nom: v.nom, pages: v.pages }) : undefined} />
+      <EntetePage retour={<Lien href={route("PrfBiblio")}>{c("retourBiblio")}</Lien>} titre={v.adresse ? t("titre", { format: format(v.format) }) : t("absent")} sousTitre={v.adresse ? t("sousTitre", { nom: v.nom, pages: v.pages, format: v.format }) : undefined} />
       <Carte>
         {v.adresse ? (
           <>
             <Rang>
               <RondIcone icone="telecharger" ton="reussite" />
               <Pile ecart={4}>
-                <Titre niveau={2}>{t("contenu", { cas: v.cas })}</Titre>
+                <Titre niveau={2}>{t("contenu", { cas: v.cas, format: v.format })}</Titre>
                 <Texte taille={16}>{t("modifiable", { format: v.format })}</Texte>
                 {v.jusquAu ? <Texte taille={15}>{t("jusquAu", { date: v.jusquAu })}</Texte> : null}
               </Pile>
             </Rang>
             <Rang>
-              <Telecharger adresse={v.adresse}>{t("telecharger")}</Telecharger>
+              <Telecharger adresse={v.adresse} nom={v.nom}>{t("telecharger")}</Telecharger>
               <BoutonLien variante="s" grand href={autre}>
                 {t("autre")}
               </BoutonLien>

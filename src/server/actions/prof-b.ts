@@ -30,7 +30,8 @@ import { garder } from "@/server/prof-b/studio";
 const acces = { genre: "adulte", espace: "enseignant" } as const;
 const uuid = z.uuid();
 const ouVide = z.union([uuid, z.literal("")]).nullish().transform((v) => v || null);
-const caseCochee = z.enum(["oui", "on"]).optional().transform(Boolean);
+/** Une case vide envoie « non ». Absente, elle vaut non aussi. */
+const caseCochee = z.enum(["oui", "on", "non"]).optional().transform((v) => v === "oui" || v === "on");
 /** Une ligne de texte simple : ni balise, ni caractère de contrôle. */
 const ligne = (max: number, min = 1) => z.string().trim().min(min).max(max).regex(/^[^<>\p{Cc}]*$/u);
 const surClasse = { champ: "classe", droit: enseigne };
@@ -76,8 +77,10 @@ export const exporterJeu = definirAction({
   entree: z.object({ jeu: uuid, format: z.enum(FORMATS), corrige: caseCochee, gros: caseCochee, niveaux: caseCochee }),
   operation: async ({ tx, qui, entree: { jeu, format, ...options } }) => {
     const r = await exporter(tx, qui, { jeu, format, options });
-    return r.etat === "pret" ? versPage(route("PrfExportOk", { id: r.id })) : r;
+    // À la limite, la même page montre PrfLimite.
+    return r.etat === "pret" ? versPage(route("PrfExportOk", { id: r.id })) : r.etat === "limite" ? versPage(route("PrfExport", { id: jeu })) : r;
   },
+  journal: ({ entree }, r) => ("etat" in r ? null : { action: "jeu.export", cible: { genre: "jeu", id: entree.jeu }, apres: { format: entree.format } }),
 });
 
 /** Le contenu d'un jeu, pour l'imprimer tout de suite. */

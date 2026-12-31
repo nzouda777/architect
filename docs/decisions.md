@@ -175,3 +175,7 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-31 | Un score refusé se conteste par le parent, dans les sept jours, et ouvre aussi une demande à l'assistance | La base exige un adulte, et aucun écran de l'équipe ne montre encore `appeals` | `src/server/fam/tournois.ts` |
 | 2026-12-31 | Hors ligne : un billet signé par jeu et par jour, valable sept jours. Le serveur rejoue tout. Jamais de tournoi ni d'équipe | Les réponses sont alors dans l'appareil | `src/server/jeux/hors-ligne.ts` |
 | 2026-12-31 | Quatre pages sans maquette : PrfEquipes, FamTournois, `/hors-ligne`, et « Les tournois » quand il n'y en a pas | Former une équipe, suivre et contester, jouer sans réseau | `src/ecrans` |
+| 2026-12-31 | Exports Word, PowerPoint et PDF écrits sans bibliothèque. Aucun fichier n'est gardé : il se refabrique à chaque téléchargement, pour son propriétaire connecté seulement, pendant sept jours | Aucun lien à voler | `src/server/exports` |
+| 2026-12-31 | Refaire le même export est gratuit tant que le jeu n'a pas changé. Un export raté ne compte pas | Le quota compte des fichiers, pas des clics | `src/server/prof-b/exports.ts` |
+| 2026-12-31 | Un titre qui contient le prénom d'un élève donne un fichier nommé « fiche » | Le nom d'un fichier circule | `src/server/prof-b/exports.ts` |
+| 2026-12-31 | PowerPoint : une seule taille et un seul niveau, et l'écran ne propose pas le reste. Google Docs et Canva restent fermés | Aucune option sans effet | `src/ecrans/prof-b` |

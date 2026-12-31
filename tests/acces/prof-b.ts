@@ -1,5 +1,4 @@
 import { and, eq } from "drizzle-orm";
-import { FABRIQUES } from "@/server/exports/fabrique";
 import { t, uuidV7 } from "@/server/db";
 import { dans, proprietaire, type Monde, type Proprietaire } from "../base/monde";
 import type { CasDuLot } from "./types";
@@ -24,8 +23,6 @@ const jeu = (m: Monde, qui: "anne" | "bruno") =>
     return id;
   });
 const exporte = async (m: Monde, qui: "anne" | "bruno") => {
-  // Aucune fabrique n'est livrée avec ce lot : une fausse, pour jouer la porte du téléchargement.
-  FABRIQUES.docx ??= async () => ({ contenu: new Uint8Array([1]), pages: 1 });
   const gameId = await jeu(m, qui);
   return ecrire(async ({ db }) => {
     const id = uuidV7();
@@ -58,7 +55,7 @@ export const cas: CasDuLot = {
   "prof.chercherBiblio": { valide: () => ({ mots: "", annee: "", matiere: "", depuis: 0 }), sansObjet: "Ne rend que des jeux publiés" },
   "prof.partagerJeu": surJeu({ but: "Réviser avant la dictée.", droit: "oui", sansEleve: "oui", signature: "nom" }),
   "prof.chercherPartout": { valide: () => ({ mots: "fractions" }), sansObjet: "Ne cherche que dans ce que la session peut lire" },
-  "prof.exporterJeu": surJeu({ format: "canva" }),
+  "prof.exporterJeu": surJeu({ format: "docx", corrige: "oui" }),
   "prof.lireFiche": surJeu(),
   "prof.garderCase": { valide: (m) => ({ classe: m.classeA, titre: "Dictée", genre: "hors", jour: jour(1) }), autre: (m) => ({ classe: m.classeB, titre: "Dictée", genre: "hors", jour: jour(1) }) },
   "prof.supprimerCase": { valide: async (m) => ({ classe: m.classeA, case: await prevu(m, m.classeA) }), autre: async (m) => ({ classe: m.classeB, case: await prevu(m, m.classeB) }) },

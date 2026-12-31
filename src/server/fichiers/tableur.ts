@@ -185,7 +185,8 @@ export interface Feuille {
   /** La première ligne est l'en-tête. */
   lignes: readonly (readonly (string | number | null)[])[];
 }
-const xmlSur = (s: string) => s.replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+/** Un texte dans du XML : balises, guillemets et caractères interdits neutralisés. */
+export const xmlSur = (s: string) => s.replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const lettre = (i: number): string => (i >= 26 ? lettre(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + (i % 26));
 const TETE = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const NS = "http://schemas.openxmlformats.org";
