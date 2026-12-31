@@ -250,8 +250,6 @@
     "client": "Facturé à",
     "bon": "Bon de commande : {numero}",
     "vendeur": "Vendeur",
-    "raison": "[RAISON SOCIALE]",
-    "numeros": "TPS [NUMÉRO], TVQ [NUMÉRO]",
     "total": "Total",
     "virementMaquette": "Par virement : les coordonnées sont fournies par Stripe pour cette facture. Par carte : bouton « Payer par carte ».",
     "virement": "Par virement : demandez les coordonnées à la page « Nous joindre », avec le numéro de la facture. Par carte : bouton « Payer par carte ».",
@@ -263,6 +261,10 @@
       "remboursee": "Remboursée",
       "annulee": "Annulée",
       "retard": "Échéance dépassée"
+    },
+    "exemple": {
+      "titre": "Exemple de facture",
+      "note": "Modèle seulement. L'école est inventée et rien n'est à payer."
     }
   },
   "documents": {

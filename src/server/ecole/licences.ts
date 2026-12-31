@@ -9,6 +9,7 @@ import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
 import { decalerJour, momentLocal } from "@/server/temps-de-jeu";
 import { enRetard, factureOuverte } from "@/server/paiement/ecoles";
+import { recuPermis, vendeur } from "@/server/paiement/recus";
 import { BIENTOT, cadreEcole, ecoleCourante, licenceActuelle, lireSynthese, type Ecole } from "./lectures";
 
 // Licence et factures d'une école. Aucun paiement ici : `src/server/paiement/ecoles.ts` ouvre la licence une fois la facture payée.
@@ -101,9 +102,11 @@ export async function lireFacture(tx: Tx, qui: QuiAdulte, numero: string): Promi
   if (!/^ARC-E-\d{4,8}$/.test(numero)) return null;
   const ecole = await ecoleCourante(tx, qui);
   const f = (await facturesDe(tx, ecole.id)).find((x) => x.f.number === numero)?.f;
-  if (!f) return null;
+  const v = vendeur();
+  if (!f || !recuPermis(v)) return null;
   return {
     numero: f.number,
+    vendeur: { nom: v.nom, adresse: v.adresse, taxes: v.taxes },
     date: dateLongue(f.issuedAt),
     statut: enRetard(f) ? "retard" : f.status,
     echeance: f.dueAt ? dateLongue(f.dueAt) : null,

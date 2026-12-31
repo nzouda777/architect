@@ -99,6 +99,7 @@ export const EcoFacture: DonneesFacture = {
     { nom: "TPS (5 %)", montant: "85,00 $" },
     { nom: "TVQ (9,975 %)", montant: "169,58 $" },
   ],
+  vendeur: { nom: "[RAISON SOCIALE]", adresse: null, taxes: "TPS [NUMÉRO], TVQ [NUMÉRO]" },
   total: "1 954,58 $",
   pdf: "#",
   maquette: true,

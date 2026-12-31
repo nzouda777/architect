@@ -11,7 +11,9 @@ export type BlocPdf =
   | { genre: "barre"; valeur: number; ambre?: boolean }
   /** Des lignes vides à remplir à la main. */
   | { genre: "champ"; nom: string; lignes: number }
-  | { genre: "espace" };
+  | { genre: "espace" }
+  /** Le reste commence sur une page neuve. */
+  | { genre: "page" };
 export interface DocumentPdf {
   titre: string;
   /** Au bas de chaque page. */
@@ -78,6 +80,10 @@ export function ecrirePdf(d: DocumentPdf): Buffer {
   };
   for (const b of d.blocs) {
     switch (b.genre) {
+      case "page":
+        pages.push([]);
+        y = PAGE_H - MARGE;
+        break;
       case "espace":
         y -= 12;
         break;

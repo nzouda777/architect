@@ -1,9 +1,16 @@
 import "server-only";
 import { createTranslator } from "next-intl";
+import { melSoumission } from "@/ecrans/mel/contenus";
 import { calculerLicence, ecrireCents, ecrireNombre, PROVINCES_NOMS, type Province } from "@/ecrans/site/licence";
+import { dateLongue } from "@/i18n/echeance";
 import { messages } from "@/messages";
-import { envoyer } from "@/server/courrier";
+import { route } from "@/routes";
+import { adressePage } from "@/server/acces/courriels";
+import type { Piece } from "@/server/courrier";
+import { signature } from "@/server/courrier/habits";
+import { poster } from "@/server/courrier/poster";
 import { avecSysteme, t, uuidV7 } from "@/server/db";
+import { comptesSoumission, documentsPrets, soumissionPdf } from "./soumission";
 
 // Contact et soumission : un dossier dans le support, lu par l'équipe seulement.
 
@@ -43,9 +50,11 @@ export async function enregistrerSoumission(d: DemandeSoumission): Promise<() =>
   });
   return async () => {
     // Le courriel ne reprend aucun texte libre : un inconnu ne peut pas s'en servir pour écrire à quelqu'un d'autre.
-    const date = new Intl.DateTimeFormat("fr-CA", { timeZone: "America/Toronto", dateStyle: "long" }).format(fin);
-    const texte = `${traduire("soumission.corps", { ...valeurs, date, numero: id.slice(-8).toUpperCase() })}\n\n${traduire("signature")}`;
-    await envoyer({ a: d.courriel, sujet: traduire("soumission.sujet"), texte, cle: `soumission-${id}` }).catch(() => console.error("Soumission : courriel non envoyé"));
+    const numero = id.slice(-8).toUpperCase();
+    const date = dateLongue(fin);
+    const pieces: Piece[] = documentsPrets() ? [{ nom: `soumission-${numero}.pdf`, type: "application/pdf", contenu: soumissionPdf({ numero, eleves: d.eleves, province: d.province, date: dateLongue(new Date()), fin: date }) }] : [];
+    const contenu = melSoumission({ numero, nombre: valeurs.nombre, date, jointe: pieces.length > 0, ...comptesSoumission(d.eleves, d.province), signature: signature(), adresse: adressePage(route("SitEcoles")) });
+    await poster("soumission", d.courriel, contenu, `soumission-${id}`, pieces);
   };
 }
 

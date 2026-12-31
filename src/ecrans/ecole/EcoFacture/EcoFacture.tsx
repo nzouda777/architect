@@ -14,13 +14,14 @@ export interface DonneesFacture {
   ligne: string;
   sousTotal: string;
   taxes: { nom: string; montant: string }[];
+  vendeur: { nom: string; adresse: string | null; taxes: string };
   total: string;
   pdf: string;
   /** La maquette annonce un virement par Stripe. Stripe n'en reçoit pas en dollars canadiens : l'équipe donne les coordonnées. */
   maquette?: boolean;
 }
 
-export function EcoFacture({ numero, date, statut, echeance, payeeLe, client, ligne, sousTotal, taxes, total, pdf, maquette }: DonneesFacture) {
+export function EcoFacture({ numero, date, statut, echeance, payeeLe, client, ligne, sousTotal, taxes, vendeur, total, pdf, maquette }: DonneesFacture) {
   const t = useTranslations("ecole.EcoFacture");
   const aPayer = estAPayer(statut);
   return (
@@ -69,8 +70,16 @@ export function EcoFacture({ numero, date, statut, echeance, payeeLe, client, li
               <Texte taille={15} gris>
                 {t("vendeur")}
               </Texte>
-              <p className={css.nom}>{t("raison")}</p>
-              <Texte taille={16}>{t("numeros")}</Texte>
+              <p className={css.nom}>{vendeur.nom}</p>
+              <Texte taille={16}>
+                {vendeur.adresse ? (
+                  <>
+                    {vendeur.adresse}
+                    <br />
+                  </>
+                ) : null}
+                {vendeur.taxes}
+              </Texte>
             </Pile>
           </Grille>
           <div>
