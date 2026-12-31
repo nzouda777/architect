@@ -26,7 +26,7 @@ const lireRemboursement = (r: Stripe.Refund): RemboursementLu => ({ id: r.id, ce
 /** Ce qu'il faut d'un message pour savoir quel client relire. Jamais son contenu : l'état se relit chez Stripe. */
 export function lireMessage(e: Stripe.Event): MessageLu {
   const o = e.data.object as unknown as { object: string; id: string; customer?: string | { id: string } | null; charge?: string | { id: string } | null };
-  return { id: e.id, type: e.type, client: idDe(o.customer), charge: o.object === "charge" ? o.id : idDe(o.charge), facture: o.object === "invoice" ? o.id : null };
+  return { id: e.id, type: e.type, client: idDe(o.customer), charge: o.object === "charge" ? o.id : idDe(o.charge), facture: o.object === "invoice" ? o.id : null, session: o.object === "checkout.session" ? o.id : null };
 }
 
 /** `http` : seulement pour les tests, qui répondent à la place de Stripe. */

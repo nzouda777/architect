@@ -141,8 +141,8 @@ const abo = (x: string): Abo => {
   return a;
 };
 const lireAbo = (a: Abo): AbonnementLu => ({ id: a.id, offre: a.offre, rythme: a.rythme, prixCents: PRIX[a.offre][a.rythme], etat: a.etat, debut: new Date(a.debut), fin: new Date(a.fin), arret: a.arretEnFin ? new Date(a.fin) : null, finiLe: a.finiLe ? new Date(a.finiLe) : null, cree: new Date(a.cree), carte: carteLue(a.moyen) });
-const lireFac = ({ client: _, ...f }: Fac): FactureLue => ({ ...f, debut: new Date(f.debut), fin: new Date(f.fin), emiseLe: new Date(f.emiseLe), payeeLe: f.payeeLe ? new Date(f.payeeLe) : null, prochainEssai: f.prochainEssai ? new Date(f.prochainEssai) : null, remboursements: f.remboursements.map((r) => ({ ...r })) });
-const lireSes = ({ offre: _o, rythme: _r, expire, rabaisPourcent: _p, ...s }: Ses): SessionLue => ({ ...s, etat: s.etat === "ouverte" && expire < maintenant() ? "expiree" : s.etat });
+const lireFac = (f: Fac): FactureLue => ({ ...f, debut: new Date(f.debut), fin: new Date(f.fin), emiseLe: new Date(f.emiseLe), payeeLe: f.payeeLe ? new Date(f.payeeLe) : null, prochainEssai: f.prochainEssai ? new Date(f.prochainEssai) : null, remboursements: f.remboursements.map((r) => ({ ...r })) });
+const lireSes = (s: Ses): SessionLue => ({ ...s, etat: s.etat === "ouverte" && s.expire < maintenant() ? "expiree" : s.etat });
 const rendu = <T>(cle: string, table: Record<string, T>, creer: () => T & { id: string }): T => {
   const deja = monde().cles[cle];
   if (deja && table[deja]) return table[deja];
@@ -183,7 +183,7 @@ export function confirmerEssai(secret: string, carte: CarteEssai, approuve: bool
 }
 
 /** L'horloge de test : fait passer le temps, avec les renouvellements, les refus et les relances qui tombent en chemin. */
-export function avancer(jours: number): void {
+function avancer(jours: number): void {
   const m = monde();
   const but = maintenant() + jours * JOUR;
   for (;;) {
@@ -229,6 +229,7 @@ function suite(a: Abo, f: Fac) {
 }
 
 export const outils = {
+  avancer,
   vider: () => void (garde.__architectStripeEssai = vide()),
   livreur: (l: Livreur | undefined) => void (garde.__architectStripeLivreur = l),
   /** Attend que tous les messages en route soient arrivés. */

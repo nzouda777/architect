@@ -5,6 +5,8 @@
     { "path": "/api/taches/ligues", "schedule": "10 * * * *" },
     { "path": "/api/taches/service", "schedule": "*/15 * * * *" },
     { "path": "/api/taches/ia", "schedule": "*/5 * * * *" },
+    { "path": "/api/taches/paiements", "schedule": "*/10 * * * *" },
+    { "path": "/api/taches/ecarts", "schedule": "20 9 * * *" },
     { "path": "/api/taches/nuit", "schedule": "0 8 * * *" },
     { "path": "/api/taches/effacement", "schedule": "15 8 * * *" },
     { "path": "/api/taches/mesures", "schedule": "30 8 * * *" },

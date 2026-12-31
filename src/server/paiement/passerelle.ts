@@ -87,6 +87,7 @@ export interface MessageLu {
   charge: string | null;
   /** Facture de Stripe visée, pour la relier au message. */
   facture: string | null;
+  session: string | null;
 }
 export interface Apercu {
   sousTotal: number;

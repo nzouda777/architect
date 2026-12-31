@@ -4,11 +4,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { GET as routeAccords } from "@/app/api/taches/accords/route";
 import { GET as routeAnalyses } from "@/app/api/taches/analyses/route";
 import { GET as routeBilans } from "@/app/api/taches/bilans/route";
+import { GET as routeEcarts } from "@/app/api/taches/ecarts/route";
 import { GET as routeEffacement } from "@/app/api/taches/effacement/route";
 import { GET as routeIA } from "@/app/api/taches/ia/route";
 import { GET as routeLigues } from "@/app/api/taches/ligues/route";
 import { GET as routeMesures } from "@/app/api/taches/mesures/route";
 import { GET as routeNuit } from "@/app/api/taches/nuit/route";
+import { GET as routePaiements } from "@/app/api/taches/paiements/route";
 import { GET as routeService } from "@/app/api/taches/service/route";
 import crons from "../../vercel.json";
 import { mettreEnFile, viderFile } from "@/server/courrier/file";
@@ -27,7 +29,7 @@ import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from ".
 import { courrielsDe, Visiteur } from "./visiteur";
 
 const CLE = vi.hoisted(() => (process.env.CRON_SECRET = "cle-inventee-pour-les-essais-0123456789abcdef"));
-const ROUTES = { accords: routeAccords, analyses: routeAnalyses, bilans: routeBilans, effacement: routeEffacement, ia: routeIA, ligues: routeLigues, mesures: routeMesures, nuit: routeNuit, service: routeService };
+const ROUTES = { accords: routeAccords, analyses: routeAnalyses, bilans: routeBilans, ecarts: routeEcarts, effacement: routeEffacement, ia: routeIA, ligues: routeLigues, mesures: routeMesures, nuit: routeNuit, paiements: routePaiements, service: routeService };
 
 let p: Proprietaire;
 let m: Monde;
@@ -324,9 +326,9 @@ describe("relance des accords", () => {
 describe("état du service", () => {
   it("écrit ce qui est mesuré, et rien d'autre", async () => {
     await p.db.delete(t.serviceChecks);
-    expect(await mesurerServices()).toMatchObject({ mesures: 2, pannes: 0 });
+    expect(await mesurerServices()).toMatchObject({ mesures: 3, pannes: 0 });
     await mesurerServices();
-    expect((await p.db.select({ s: t.serviceChecks.service }).from(t.serviceChecks)).map((x) => x.s).sort()).toEqual(["connexion", "jeux"]);
+    expect((await p.db.select({ s: t.serviceChecks.service }).from(t.serviceChecks)).map((x) => x.s).sort()).toEqual(["connexion", "jeux", "paiements"]);
     await mesurerServices({ jeux: { nom: "Jeux", position: 0, public: true, sondes: [async () => 1, () => Promise.reject(new Error("panne"))] } });
     expect((await p.db.select().from(t.serviceChecks).where(eq(t.serviceChecks.service, "jeux")))[0]!.status).toBe("en_panne");
   });
