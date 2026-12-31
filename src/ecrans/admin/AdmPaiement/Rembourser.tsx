@@ -11,6 +11,7 @@ import { route } from "@/routes";
 import { rembourser } from "@/server/actions/pay-equipe";
 import type { Reponse } from "@/server/acces/cadre";
 import { Bouton, BoutonLien, Carte, Champ, ChoixCartes, Formulaire, Liste, Note, Rang, Texte, Titre, ZoneTexte } from "@/ui";
+import css from "./AdmPaiement.module.css";
 
 export const RAISONS = ["change_avis", "double_paiement", "panne"] as const;
 export type RaisonRendre = (typeof RAISONS)[number];
@@ -107,7 +108,7 @@ export function Rembourser({ id, client, reste, demande, exemple }: PropsRembour
           {demande.detail ? <> « {demande.detail} »</> : null}
         </Note>
       ) : null}
-      <Formulaire onSubmit={soumettre} noValidate>
+      <Formulaire onSubmit={soumettre} noValidate className={css.form}>
         {champs}
         <ZoneTexte etiquette={t("motif")} name="motif" hauteur={80} maxLength={300} autoComplete="off" required value={motif} erreur={faux.motif ? t("motifFaux") : undefined} onChange={(e) => changer(setMotif)(e.target.value)} />
         {reponse?.etat === "confirmation" ? (
@@ -122,7 +123,7 @@ export function Rembourser({ id, client, reste, demande, exemple }: PropsRembour
         ) : null}
         <Souci>{souci}</Souci>
         {confirme ? (
-          <div ref={oui}>
+          <div ref={oui} className={css.confirmer}>
             <Titre niveau={3}>{t("confirmerTitre", { montant: ecrireCents(cents), nom: client })}</Titre>
             <Rang>
               <Bouton type="submit" variante="r" enCours={enCours}>

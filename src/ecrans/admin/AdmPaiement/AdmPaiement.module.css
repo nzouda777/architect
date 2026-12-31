@@ -1,2 +1,4 @@
 /* La maquette donne 480 px à ce tableau. */
 .tableau table { min-width: 480px; }
+.form { display: flex; flex-direction: column; gap: 14px; }
+.confirmer { display: flex; flex-direction: column; gap: 10px; }
