@@ -12,6 +12,7 @@ import { rembourser } from "@/server/actions/pay-equipe";
 import type { Reponse } from "@/server/acces/cadre";
 import { Bouton, BoutonLien, Carte, Champ, ChoixCartes, Formulaire, Liste, Note, Rang, Texte, Titre, ZoneTexte } from "@/ui";
 import css from "./AdmPaiement.module.css";
+import { CodeRecent } from "./CodeRecent";
 
 export const RAISONS = ["change_avis", "double_paiement", "panne"] as const;
 export type RaisonRendre = (typeof RAISONS)[number];
@@ -111,16 +112,7 @@ export function Rembourser({ id, client, reste, demande, exemple }: PropsRembour
       <Formulaire onSubmit={soumettre} noValidate className={css.form}>
         {champs}
         <ZoneTexte etiquette={t("motif")} name="motif" hauteur={80} maxLength={300} autoComplete="off" required value={motif} erreur={faux.motif ? t("motifFaux") : undefined} onChange={(e) => changer(setMotif)(e.target.value)} />
-        {reponse?.etat === "confirmation" ? (
-          <>
-            <Note ton="attente" annonce>
-              {t("code")}
-            </Note>
-            <BoutonLien variante="y" bloc href={`${route("CptDouble")}?confirmer=1&suite=${encodeURIComponent(route("AdmPaiement", { id }))}`}>
-              {t("entrerCode")}
-            </BoutonLien>
-          </>
-        ) : null}
+        {reponse?.etat === "confirmation" ? <CodeRecent id={id} /> : null}
         <Souci>{souci}</Souci>
         {confirme ? (
           <div ref={oui} className={css.confirmer}>

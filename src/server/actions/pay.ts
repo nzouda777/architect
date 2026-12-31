@@ -9,6 +9,7 @@ import { route } from "@/routes";
 import { definirAction, versPage } from "@/server/acces/cadre";
 import type { Adulte } from "@/server/acces/identite";
 import { t, type Tx } from "@/server/db";
+import { annoncerSansBloquer } from "@/server/paiement/courriels";
 import { arreter, paiementOuvert, passerAnnuel, preparerAbonnement, reprendre, suivreSession } from "@/server/paiement/abonnement";
 import { preparerCarte, sessionDe } from "@/server/paiement/carte";
 import { relieDe } from "@/server/paiement/client";
@@ -31,6 +32,7 @@ const refusee = { etat: "espace" as const };
 export const preparer = definirAction({
   nom: "pay.preparer",
   acces: connecte,
+  horsTransaction: true,
   entree: z
     .object({
       offre,
@@ -49,14 +51,20 @@ export const preparer = definirAction({
 export const suivre = definirAction({
   nom: "pay.suivre",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ session, offre }),
-  operation: ({ qui, entree }) => suivreSession(qui.userId, entree.session, entree.offre),
+  operation: ({ qui, entree, ensuite }) => {
+    // Le reçu part même si le message de Stripe se perd. Sans rien de neuf, ce n'est qu'une lecture.
+    ensuite(() => annoncerSansBloquer({ personne: qui.userId }));
+    return suivreSession(qui.userId, entree.session, entree.offre);
+  },
 });
 
 /** Une session pour enregistrer une carte, ou pour régler un paiement en retard. Rien n'est débité ici. */
 export const ouvrirCarte = definirAction({
   nom: "pay.ouvrirCarte",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ offre, but: z.enum(["carte", "regler"]) }),
   limite: sensible,
   operation: async ({ qui, entree }) => {
@@ -74,6 +82,7 @@ export const ouvrirCarte = definirAction({
 export const confirmerEssai = definirAction({
   nom: "pay.confirmerEssai",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ secret: z.string().max(200).regex(/^cs_essai_[a-z0-9]+_secret_[a-z0-9]+$/), carte: z.enum(["accepte", "verifie", "refuse", "echoue_ensuite"]), approuve: z.enum(["oui", "non"]) }),
   operation: async ({ qui, entree }) => {
     if (!modeLocal() || (await passerelle())?.genre !== "essai") return { etat: "ferme" as const };
@@ -86,10 +95,12 @@ export const confirmerEssai = definirAction({
 export const annuel = definirAction({
   nom: "pay.annuel",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ offre, vu: z.coerce.number().int().min(0).max(1_000_000) }),
   limite: paiement,
-  operation: async ({ qui, entree }) => {
+  operation: async ({ qui, entree, ensuite }) => {
     if (!permise(qui, entree.offre)) return refusee;
+    ensuite(() => annoncerSansBloquer({ personne: qui.userId }));
     const r = await passerAnnuel(qui.userId, entree.offre, entree.vu);
     return r.etat === "fait" || r.etat === "deja" ? versPage(entree.offre === "pro" ? route("ProOk") : route("AboChange")) : r;
   },
@@ -98,9 +109,11 @@ export const annuel = definirAction({
 export const arreterAbonnement = definirAction({
   nom: "pay.arreterAbonnement",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ offre, raison: z.preprocess((v) => v || null, z.enum(["prix", "peu_utilise", "manque", "autre"]).nullable()) }),
-  operation: async ({ qui, entree }) => {
+  operation: async ({ qui, entree, ensuite }) => {
     if (!permise(qui, entree.offre)) return refusee;
+    ensuite(() => annoncerSansBloquer({ personne: qui.userId }));
     const r = await arreter(qui.userId, entree.offre, entree.raison);
     return r.etat === "fait" ? versPage(route(entree.offre === "pro" ? "PrfArrete" : "AboArrete")) : { etat: "absent" as const };
   },
@@ -109,6 +122,7 @@ export const arreterAbonnement = definirAction({
 export const reprendreAbonnement = definirAction({
   nom: "pay.reprendreAbonnement",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ offre }),
   operation: async ({ qui, entree }) => {
     if (!permise(qui, entree.offre)) return refusee;
@@ -148,7 +162,10 @@ export const rejoindreEcole = definirAction({
   operation: async ({ tx, qui, entree, ensuite }) => {
     const r = await tx.execute<{ id: string | null }>(sql`select app.rejoindre_ecole(${entree.code}) as id`);
     if (!r.rows[0]?.id) return { etat: "inconnu" as const };
-    ensuite(async () => void (await arreterPourEcole(qui.userId)));
+    ensuite(async () => {
+      await arreterPourEcole(qui.userId);
+      await annoncerSansBloquer({ personne: qui.userId });
+    });
     return { etat: "entre" as const };
   },
 });

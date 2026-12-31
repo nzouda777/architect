@@ -1,5 +1,5 @@
 /**
- * Les courriels de paiement (MelRecu, MelEchec, MelRenouv, MelArret, MelRemb) ne sont pas encore construits.
- * Tant que c'est `false`, aucune vraie page ne promet un courriel. À passer à `true` le jour où ils partent.
+ * Les courriels de paiement partent : `src/server/paiement/courriels.ts` les déduit de la base, une seule fois chacun.
+ * À repasser à `false` si leur envoi s'arrête : aucune page ne promet alors un courriel.
  */
-export const COURRIELS_PRETS: boolean = false;
+export const COURRIELS_PRETS: boolean = true;

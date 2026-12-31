@@ -301,7 +301,9 @@
     "voirAppareils": "Voir mes appareils",
     "partout": "Me déconnecter partout",
     "supprimer": "Supprimer mon compte",
-    "trop": "Trop de demandes pour cette adresse. Réessayez plus tard."
+    "trop": "Trop de demandes pour cette adresse. Réessayez plus tard.",
+    "offreOffert": "Pro, offert par Architect jusqu'au {date}.",
+    "voir": "Voir mon abonnement"
   },
   "PrfLimite": {
     "ongletTitre": "Vos jeux du mois",
@@ -320,7 +322,8 @@
     "pro": "Ou passer à Pro",
     "prix": "<fort>{montant}</fort> par mois, avant taxes",
     "proTexte": "{n} jeux avec l'IA par mois, classes et exports illimités.",
-    "passer": "Passer à Pro"
+    "passer": "Passer à Pro",
+    "bientot": "L'abonnement n'est pas encore ouvert."
   },
   "Studio": {
     "ongletTitre": "Créer un jeu",

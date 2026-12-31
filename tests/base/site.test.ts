@@ -1,5 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { GET } from "@/app/ecoles/soumission/exemple/route";
+import { lirePdf } from "../aide/pdf";
 import PageDevisOk from "@/app/ecoles/soumission/envoyee/page";
 import PageInscription from "@/app/inscription/page";
 import { presenterLien } from "@/server/actions/cpt";
@@ -66,10 +68,25 @@ describe("soumission", () => {
     expect(lettre?.texte.replace(/\s/g, " ")).toContain("1 954,58 $");
     // Aucun texte libre : personne ne s'en sert pour écrire à quelqu'un d'autre.
     expect(lettre?.texte).not.toMatch(/Érables|Karim/);
+    // Le PDF joint : deux pages, le même total, et aucun texte libre non plus.
+    const [piece] = lettre!.pieces!;
+    expect(piece).toMatchObject({ nom: expect.stringMatching(/^soumission-[0-9A-F]{8}\.pdf$/), type: "application/pdf" });
+    const lu = lirePdf(piece!.contenu);
+    expect(lu.pages).toBe(2);
+    expect(lu.texte).toContain("1 954,58 $");
+    expect(lu.texte).toContain("Licence école, 340 élèves");
+    expect(lu.texte).not.toMatch(/Érables|Karim/);
     // Seul ce navigateur voit la confirmation, et l'adresse n'est pas dans l'URL.
     const { rendu } = await v.page(PageDevisOk);
     expect(rendu).toBeTruthy();
     expect((await new Visiteur().page(PageDevisOk)).vers).toBe("/ecoles/soumission");
+  });
+  it("l'exemple de facture est public, marqué comme exemple, et ne lit aucune vraie facture", async () => {
+    const r = await new Visiteur().lire(() => GET(new Request("http://localhost:3000/ecoles/soumission/exemple"), { params: Promise.resolve({}) }));
+    expect([r.status, r.headers.get("content-type")]).toEqual([200, "application/pdf"]);
+    const { texte } = lirePdf(Buffer.from(await r.arrayBuffer()));
+    for (const x of ["Exemple de facture", "Modèle seulement", "École d'exemple", "1 954,58 $"]) expect(texte).toContain(x);
+    expect(texte).not.toMatch(/ARC-E/);
   });
   it("refuse un nombre impossible et une province inconnue", async () => {
     for (const eleves of ["0", "-5", "1e5", "100001", "12.5", ""]) expect((await new Visiteur().action(demanderSoumission, demande(neuf(), { eleves }))).reponse, eleves).toMatchObject({ etat: "invalide", champs: { eleves: expect.anything() } });

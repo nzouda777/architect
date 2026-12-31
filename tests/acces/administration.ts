@@ -31,6 +31,38 @@ async function ecole(): Promise<{ ecole: string; facture: string }> {
     await p.fermer();
   }
 }
+async function ecoleSansLicence(): Promise<string> {
+  const p = await proprietaire();
+  try {
+    const id = uuidV7();
+    await p.db.insert(t.schools).values({ id, name: "École sans licence", province: "QC", status: "active" });
+    return id;
+  } finally {
+    await p.fermer();
+  }
+}
+/** Un parent neuf : un compte n'a qu'un cadeau vivant par offre. */
+async function parent(): Promise<string> {
+  const p = await proprietaire();
+  try {
+    const id = uuidV7();
+    await p.db.insert(t.users).values({ id, name: "Parent du cas", email: `cas-${id}@exemple.ca`, emailVerified: true, spaces: ["famille"] });
+    return id;
+  } finally {
+    await p.fermer();
+  }
+}
+async function cadeau(m: Monde): Promise<string> {
+  const userId = await parent();
+  const p = await proprietaire();
+  try {
+    const jour = new Date().toISOString().slice(0, 10);
+    const [l] = await p.db.insert(t.offeredPlans).values({ userId, plan: "famille", startsOn: jour, endsOn: `${Number(jour.slice(0, 4)) + 1}-01-15`, reason: motif, offeredBy: m.admin }).returning({ id: t.offeredPlans.id });
+    return l!.id;
+  } finally {
+    await p.fermer();
+  }
+}
 async function invitation(m: Monde, kind: "equipe" | "enseignant"): Promise<string> {
   const p = await proprietaire();
   try {
@@ -59,9 +91,12 @@ export const cas: CasDuLot = {
   "admin.AdmFiche": { valide: (m) => ({ id: m.parentAna }), autre: () => ({ id: uuidV7() }) },
   "admin.envoyerLienConnexion": { valide: (m) => ({ compte: m.parentAna, motif }), autre: () => ({ compte: uuidV7(), motif }) },
   "admin.ouvrirDossier": { valide: (m) => ({ compte: m.parentAna, enfant: m.ana, motif }), autre: (m) => ({ compte: m.parentAna, enfant: uuidV7(), motif }) },
+  "admin.offrirAbonnement": { valide: async () => ({ compte: await parent(), offre: "famille", duree: "un_mois", motif }), autre: () => ({ compte: uuidV7(), offre: "famille", duree: "un_mois", motif }) },
+  "admin.retirerAbonnement": { valide: async (m) => ({ cadeau: await cadeau(m), motif }), autre: () => ({ cadeau: uuidV7(), motif }) },
   "admin.AdmPaiement": { valide: async () => ({ id: (await ecole()).facture }), autre: () => ({ id: uuidV7() }) },
   "admin.AdmEcole": { valide: (m) => ({ id: m.ecole }), autre: () => ({ id: uuidV7() }) },
   "admin.envoyerFacture": { valide: async () => ({ ecole: (await ecole()).ecole }), autre: () => ({ ecole: uuidV7() }) },
   "admin.prolongerLicence": { valide: async () => ({ ecole: (await ecole()).ecole, motif }), autre: () => ({ ecole: uuidV7(), motif }) },
+  "admin.offrirLicenceEcole": { valide: async () => ({ ecole: await ecoleSansLicence(), eleves: 50, duree: "un_mois", motif }), autre: () => ({ ecole: uuidV7(), eleves: 50, duree: "un_mois", motif }) },
   "admin.noterAppel": { valide: (m) => ({ ecole: m.ecole, resume: "Rappeler en janvier." }), autre: () => ({ ecole: uuidV7(), resume: "Rappeler en janvier." }) },
 };

@@ -28,6 +28,7 @@ insert into students (id, first_name, last_initial, grade, school_id, origin, ps
 insert into enrollments (class_id, student_id) select pg_temp.i('classe', classe), id from s;
 insert into guardianships (user_id, student_id) select pg_temp.i('parent', n / 2), id from s;
 insert into consents (student_id, version_id, scope, granted, signer_name, signed_at) select id, (select id from consent_versions order by version desc limit 1), p, true, 'Parent', now() - interval '60 days' from s, unnest(array['compte','tournois','partage']) p;
+insert into student_settings (student_id, class_ranking) select id, true from s;
 insert into skills (slug, name, subject, position) select 'notion' || n, 'Notion ' || n, 'francais', n from generate_series(1, 7) n;
 insert into games (id, owner_id, template_slug, title, subject, grade, skill_slug, status) select pg_temp.i('jeu', n), pg_temp.i('prof', n % 400), 'quiz', 'Jeu ' || n || case when n % 50 = 0 then ' de la forêt' else ' des nombres' end, 'francais', 4, 'notion' || (1 + n % 7), 'pret' from generate_series(0, 7999) n;
 insert into game_versions (id, game_id, version) select pg_temp.i('gv', n), pg_temp.i('jeu', n), 1 from generate_series(0, 7999) n;
@@ -43,6 +44,7 @@ insert into attempts (id, student_id, game_id, game_version_id, context, class_i
   select pg_temp.i('partie', n * 40 + a), id, pg_temp.i('jeu', classe), pg_temp.i('gv', classe), case when a < 20 then 'classe' when a < 32 then 'maison' else 'tournoi' end,
     case when a < 20 then pg_temp.i('classe', classe) end, case when a < 10 then pg_temp.i('defi', classe * 10 + a) end, case when a >= 32 then pg_temp.i('tournoi', 1) end,
     'terminee', now() - (a % 14) * interval '1 day', now() - (a % 14) * interval '1 day', 5 * ((n * 7 + a * 13) % 20), 100, (n + a) % 11, 10, 200 from s, generate_series(0, 39) a;
+insert into brick_ledger (student_id, delta, reason, attempt_id, created_at) select student_id, points / 5, 'partie', id, finished_at from attempts where points >= 5;
 insert into attempt_events (attempt_id, seq, kind, answer, correct, first_try, points) select pg_temp.i('partie', n * 40), q, 'reponse', '"Oui"', (n + q) % 3 > 0, true, 10 from s, generate_series(1, 10) q;
 insert into skill_progress (student_id, skill_slug, class_id, percent) select id, 'notion' || p, pg_temp.i('classe', classe), 30 + (n * 7 + p * 11) % 70 from s, generate_series(1, 7) p;
 insert into skill_history (student_id, class_id, week_start, percent) select id, pg_temp.i('classe', classe), date '2026-11-16' + 7 * w, 50 + (n + w) % 40 from s, generate_series(0, 5) w;
@@ -85,6 +87,7 @@ try {
   const { avecAdulte, avecEleve, avecEquipe, fermerBases } = await import("../src/server/db");
   fermer = fermerBases;
   const [prof, parent, direction, equipe] = [await id("prof", 3), await id("parent", 40), await id("autre", 0), await id("autre", 1)];
+  const jeu = await id("jeu", 3);
   const [eleve, classe, defi, ecole, ligue, fil] = [await id("eleve", 80), await id("classe", 3), await id("defi", 30), await id("ecole", 0), await id("ligue", 4), await id("fil", 80)];
 
   type Tx = Parameters<Parameters<typeof avecEleve>[1]>[0];
@@ -115,6 +118,10 @@ try {
     ["ElvMaison : mes briques", enfant, sql`select sum(b.delta) from brick_ledger b where b.student_id = ${eleve}`],
     ["ElvMessages : mes nouvelles", enfant, sql`select n.title from notifications n where n.student_id = ${eleve} order by n.created_at desc limit 20`],
     ["ElvTournoi : classement de la ligue", enfant, sql`select * from app.classement(${ligue}::uuid, now() - interval '7 days', now())`],
+    ["ElvProfil : mes badges, donnés et comptés", enfant, sql`select * from app.mes_badges()`],
+    ["Classement de classe de la semaine", enfant, sql`select * from app.classement_classe(${classe}::uuid)`],
+    ["Finale : finalistes présents", enfant, sql`select * from app.finale_presence(${ligue}::uuid)`],
+    ["JeuIntro : un jeu, sa version et ses questions", enfant, sql`select g.title, v.id, i.prompt from games g join game_versions v on v.game_id = g.id left join game_items i on i.game_version_id = v.id where g.id = ${jeu}`],
     ["EcoAccueil : chiffres de l'école (1 000 élèves)", ecoleP, sql`select * from app.ecole_synthese(${ecole}::uuid, current_date - 7)`],
     ["EcoClasses : classes et accords", ecoleP, sql`select * from app.ecole_classes(${ecole}::uuid)`],
     ["EcoRapport : notions par niveau", ecoleP, sql`select * from app.ecole_rapport(${ecole}::uuid)`],

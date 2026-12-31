@@ -18,6 +18,12 @@ describe("espace élève", () => {
     for (const p of PSEUDOS) expect(p.length).toBeLessThanOrEqual(40);
     for (let i = 0; i < 500; i++) expect(new Set(proposer(`eleve-${i}`, null)).size).toBe(6);
   });
+  it("offre plus de deux mille noms, et garde ceux d'avant", () => {
+    expect(PSEUDOS.length).toBe(2401);
+    for (const p of ["Renard-des-neiges", "Castor-malin", "Étoile-du-Nord", "Papillon-de-la-baie", "Phoque-des-prés"]) expect(PSEUDOS).toContain(p);
+    // Des mots et des traits d'union : ni chiffre, ni espace, ni signe qu'on pourrait détourner.
+    for (const p of PSEUDOS) expect(p).toMatch(/^\p{Lu}\p{Ll}+(-\p{L}+)+$/u);
+  });
   it("écarte un avatar inconnu", () => {
     expect(lireAvatar({ style: 1, casque: "jaune" })).toEqual({ style: 1, casque: "jaune" });
     expect(lireAvatar({ style: 7, casque: "jaune" })).toBeNull();

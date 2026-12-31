@@ -18,7 +18,7 @@ const LigneBleue = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
-export function AboOffre({ prix }: { prix: Record<Rythme, string> }) {
+export function AboOffre({ prix, bientot }: { prix: Record<Rythme, string>; /** Le site n'a pas encore de paiement. */ bientot?: boolean }) {
   const t = useTranslations("pay.AboOffre");
   const [rythme, setRythme] = useState<Rythme>("mois");
   return (
@@ -60,9 +60,13 @@ export function AboOffre({ prix }: { prix: Record<Rythme, string> }) {
               <LigneBleue>{t("sansConnexion")}</LigneBleue>
               <LigneBleue>{t("enfants")}</LigneBleue>
             </div>
-            <BoutonLien variante="y" grand bloc href={`${route("AboPaiement")}${rythme === "an" ? "?rythme=an" : ""}`}>
-              {t("choisir")}
-            </BoutonLien>
+            {bientot ? (
+              <p>{t("bientot")}</p>
+            ) : (
+              <BoutonLien variante="y" grand bloc href={`${route("AboPaiement")}${rythme === "an" ? "?rythme=an" : ""}`}>
+                {t("choisir")}
+              </BoutonLien>
+            )}
           </Carte>
         </Grille>
         <Note icone="bouclier">{t("equite")}</Note>

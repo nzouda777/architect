@@ -2,6 +2,9 @@ import "server-only";
 import { and, eq, gt, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { avecSysteme, t } from "@/server/db";
 import { arreterPourFermeture } from "./abonnement";
+import { viderBienvenues } from "@/server/courrier/bienvenue";
+import { annoncer } from "./courriels";
+import { ecolesARelire, relire } from "./ecoles";
 import { noterMessage, traiterMessage } from "./messages";
 import { passerelle } from "./passerelle";
 import { arreterPourEcole, transmettre } from "./remboursements";
@@ -52,7 +55,8 @@ async function reprendreMessages(depuis: Date) {
 async function relireClients(tous: boolean) {
   const [s, c] = [t.subscriptions, t.billingCustomers];
   let apres = "";
-  const total = { faits: 0, echecs: 0 };
+  // Une école qui a ouvert une page de paiement et dont la facture attend encore : son message s'est peut-être perdu.
+  const total = await chacun(await ecolesARelire(), (x) => relire(x.stripe));
   for (;;) {
     const l = await avecSysteme("contrôle des abonnements", (tx) =>
       tx
@@ -95,27 +99,21 @@ async function finirGestes() {
 
 /** Toutes les dix minutes. */
 export async function rattraper() {
-  if (!(await passerelle())) return { repris: 0, perdus: 0, relus: 0, arrets: 0, remboursements: 0, echecs: 0 };
+  if (!(await passerelle())) return { repris: 0, perdus: 0, relus: 0, arrets: 0, remboursements: 0, courriels: 0, echecs: 0 };
   const m = await reprendreMessages(new Date(Date.now() - 6 * 3_600_000));
   const c = await relireClients(false);
   const g = await finirGestes();
-  return { repris: m.repris, perdus: m.perdus, relus: c.faits, arrets: g.arrets, remboursements: g.remboursements, echecs: m.echecs + c.echecs + g.echecs };
+  await viderBienvenues();
+  // Un courriel dont l'événement s'est perdu, ou dont l'envoi a raté, part maintenant.
+  const e = await annoncer("tous");
+  return { repris: m.repris, perdus: m.perdus, relus: c.faits, arrets: g.arrets, remboursements: g.remboursements, courriels: e.envoyes, echecs: m.echecs + c.echecs + g.echecs + e.echecs };
 }
 /** Chaque nuit : trois jours de messages, et tous les abonnés un par un. */
 export async function controler() {
-  if (!(await passerelle())) return { repris: 0, perdus: 0, relus: 0, echecs: 0, rappels: 0 };
+  if (!(await passerelle())) return { repris: 0, perdus: 0, relus: 0, courriels: 0, echecs: 0 };
   const m = await reprendreMessages(new Date(Date.now() - 3 * JOUR));
   const c = await relireClients(true);
-  return { repris: m.repris, perdus: m.perdus, relus: c.faits, echecs: m.echecs + c.echecs, rappels: (await rappelsAEnvoyer()).length };
-}
-
-/** Rappel avant un renouvellement annuel : trente jours avant, une seule fois par période. */
-export const RAPPEL_JOURS = 30;
-/** Les abonnements à prévenir. Le courriel « renouvellement » (MelRenouv) n'existe pas encore : la tâche les compte, sans rien envoyer. */
-export async function rappelsAEnvoyer(maintenant = new Date()): Promise<{ abonnement: string; personne: string; cle: string }[]> {
-  const [s, c] = [t.subscriptions, t.billingCustomers];
-  const l = await avecSysteme("renouvellements annuels à annoncer", (tx) =>
-    tx.select({ id: s.id, personne: c.userId, fin: s.currentPeriodEnd }).from(s).innerJoin(c, eq(c.id, s.customerId)).where(and(eq(s.interval, "an"), eq(s.status, "actif"), isNull(s.cancelAt), isNotNull(c.userId), gt(s.currentPeriodEnd, maintenant), lt(s.currentPeriodEnd, new Date(maintenant.getTime() + RAPPEL_JOURS * JOUR)))),
-  );
-  return l.map((x) => ({ abonnement: x.id, personne: x.personne!, cle: `renouvellement-${x.id}-${x.fin!.toISOString().slice(0, 10)}` }));
+  // Les rappels de renouvellement annuel partent ici, avec tout courriel resté en file.
+  const e = await annoncer("tous");
+  return { repris: m.repris, perdus: m.perdus, relus: c.faits, courriels: e.envoyes, echecs: m.echecs + c.echecs + e.echecs };
 }

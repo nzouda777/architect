@@ -3,8 +3,8 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { ROLES, ROLES_PAR_GESTE } from "@/ecrans/admin/roles";
+import { ELEVES_MAX } from "@/ecrans/site/licence";
 import { dateLongue } from "@/i18n/echeance";
-import { route } from "@/routes";
 import { definirAction } from "@/server/acces/cadre";
 import { creerLien } from "@/server/acces/auth";
 import { CHEMINS } from "@/server/acces/chemins";
@@ -12,8 +12,10 @@ import { adressePage, ecrire } from "@/server/acces/courriels";
 import { reinitialiserDouble } from "@/server/acces/double";
 import { existe } from "@/server/admin/commun";
 import { aUnParent, estEnfantDe, lireDossier } from "@/server/admin/comptes";
-import { adresseEcole, factureAPayer, noter, prolonger } from "@/server/admin/ecoles";
+import { adresseEcole, factureAPayer, noter, offrirLicence, prolonger } from "@/server/admin/ecoles";
 import { annulerInvitation, changerRoles, estCollegue, estInvitationEquipe, inviter } from "@/server/admin/equipe";
+import { cadeauDe, CHOIX_DUREE, offrir, retirer } from "@/server/paiement/offerts";
+import { envoyerFactureEcole } from "@/server/paiement/courriels";
 import { avecDossier, t, uuidV7 } from "@/server/db";
 import { masquerCourriel, verifierCourriel } from "@/server/securite/courriel";
 import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
@@ -26,6 +28,35 @@ const role = z.enum(ROLES);
 const sensible = { action: "compte.sensible", cles: ({ qui }: { qui: { userId: string } }) => ({ compte: qui.userId }) } as const;
 /** Droits de l'équipe : l'administration, avec une confirmation récente. */
 const droits = { genre: "equipe", roles: ["administration"], recente: true } as const;
+
+// ---------------------------------------------------------------- AdmFiche : abonnement offert
+
+const fin = { duree: z.enum(CHOIX_DUREE), date: z.preprocess((v) => v || null, z.iso.date("date").nullable()) };
+const finDonnee = (d: { duree: string; date: string | null }) => d.duree !== "date" || d.date !== null;
+const DATE_FAUSSE = { path: ["date"], message: "date" };
+
+/** Ouvre une offre sans paiement. Rien ne part chez Stripe, et la personne ne reçoit ni reçu ni relance. */
+export const offrirAbonnement = definirAction({
+  nom: "admin.offrirAbonnement",
+  acces: { genre: "equipe", roles: ROLES_PAR_GESTE.offrirAbonnement, recente: true },
+  ligne: { champ: "compte", droit: existe.compte },
+  entree: z.object({ compte: z.uuid(), offre: z.enum(["pro", "famille"]), ...fin, motif }).refine(finDonnee, DATE_FAUSSE),
+  limite: sensible,
+  operation: async ({ tx, qui, entree }) => {
+    const r = await offrir(tx, qui.userId, entree);
+    return r.etat === "offert" ? { ...r, date: dateLongue(r.fin) } : r;
+  },
+  journal: ({ entree }, r) => (r.etat === "offert" ? { action: "abonnement_offert", motif: entree.motif, cible: { genre: "compte", id: entree.compte }, apres: { offre: entree.offre, fin: r.fin } } : null),
+});
+export const retirerAbonnement = definirAction({
+  nom: "admin.retirerAbonnement",
+  acces: { genre: "equipe", roles: ROLES_PAR_GESTE.offrirAbonnement, recente: true },
+  ligne: { champ: "cadeau", droit: existe.cadeau },
+  entree: z.object({ cadeau: z.uuid(), motif }),
+  limite: sensible,
+  operation: async ({ tx, qui, entree }) => ({ ...(await retirer(tx, qui.userId, entree.cadeau)), avant: await cadeauDe(tx, entree.cadeau) }),
+  journal: ({ entree }, r) => (r.etat === "retire" && r.avant ? { action: "abonnement_offert_retire", motif: entree.motif, cible: { genre: "compte", id: r.avant.compte }, avant: { offre: r.avant.offre, fin: r.avant.fin } } : null),
+});
 
 // ---------------------------------------------------------------- AdmEquipe
 
@@ -141,9 +172,9 @@ export const envoyerFacture = definirAction({
   operation: async ({ tx, entree, ensuite }) => {
     const facture = await factureAPayer(tx, entree.ecole);
     if (!facture) return { etat: "sans_facture" as const };
-    const { nom, courriel } = await adresseEcole(tx, entree.ecole);
+    const { courriel } = await adresseEcole(tx, entree.ecole);
     if (!courriel) return { etat: "sans_adresse" as const };
-    ensuite(async () => void (await ecrire("factureEcole", courriel, { ecole: nom, numero: facture.numero, adresse: adressePage(route("EcoFacture", { numero: facture.numero })) })));
+    ensuite(() => envoyerFactureEcole(facture.id, courriel));
     return { etat: "envoyee" as const, courriel: masquerCourriel(courriel), numero: facture.numero };
   },
   journal: ({ entree }, r) => (r.etat === "envoyee" ? { action: "facture_envoyee", cible: { genre: "ecole", id: entree.ecole }, apres: { numero: r.numero } } : null),
@@ -160,6 +191,20 @@ export const prolongerLicence = definirAction({
     return r.etat === "prolongee" ? { ...r, date: dateLongue(r.apres) } : r;
   },
   journal: ({ entree }, r) => (r.etat === "prolongee" ? { action: "licence_prolongee", motif: entree.motif, cible: { genre: "ecole", id: entree.ecole }, avant: { fin: r.avant }, apres: { fin: r.apres } } : null),
+});
+
+/** Une école sans licence en cours en reçoit une, sans prix ni facture. */
+export const offrirLicenceEcole = definirAction({
+  nom: "admin.offrirLicenceEcole",
+  acces: { genre: "equipe", roles: ROLES_PAR_GESTE.prolonger, recente: true },
+  ligne: ligneEcole,
+  entree: z.object({ ecole: z.uuid(), eleves: z.coerce.number("eleves").int("eleves").min(1, "eleves").max(ELEVES_MAX, "eleves"), ...fin, motif }).refine(finDonnee, DATE_FAUSSE),
+  limite: sensible,
+  operation: async ({ tx, qui, entree }) => {
+    const r = await offrirLicence(tx, qui.userId, entree);
+    return r.etat === "offerte" ? { ...r, date: dateLongue(r.fin) } : r;
+  },
+  journal: ({ entree }, r) => (r.etat === "offerte" ? { action: "licence_offerte", motif: entree.motif, cible: { genre: "ecole", id: entree.ecole }, apres: { fin: r.fin, eleves: entree.eleves } } : null),
 });
 
 export const noterAppel = definirAction({

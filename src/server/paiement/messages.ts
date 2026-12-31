@@ -2,8 +2,9 @@ import "server-only";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { avecSysteme, t } from "@/server/db";
 import { finirSessionCarte } from "./carte";
+import { annoncerSansBloquer } from "./courriels";
 import { passerelleOuverte, TYPES_MESSAGES, type MessageLu } from "./passerelle";
-import { synchroniser } from "./synchroniser";
+import { relire } from "./ecoles";
 
 // Un message signé de Stripe : noté tout de suite, traité après la réponse. Il ne dit jamais « voici l'état » : il dit « relis ce client ».
 // Reçu deux fois, il n'agit qu'une fois. En échec ou perdu, `rattrapage.ts` le reprend.
@@ -35,11 +36,13 @@ export async function traiterMessage(m: MessageLu): Promise<void> {
   try {
     let effet = "Aucun effet";
     let facture: string | null = null;
+    let aAnnoncer: string | null = null;
     if (estTraite(m.type)) {
       const p = await passerelleOuverte();
       if (m.type === "checkout.session.completed" && m.session) await finirSessionCarte(m.session);
       const client = m.client || (m.charge ? (await p.clientDeCharge(m.charge)).client : null);
-      const constat = client ? await synchroniser(client) : null;
+      aAnnoncer = client;
+      const constat = client ? await relire(client) : null;
       effet = constat?.connu ? (EFFETS[m.type] ?? effet) : "Client inconnu";
       facture = m.facture ? (constat?.factures.get(m.facture) ?? null) : null;
     }
@@ -47,6 +50,7 @@ export async function traiterMessage(m: MessageLu): Promise<void> {
       const fait = await tx.update(e).set({ status: "traite", effect: effet, invoiceId: facture, processedAt: sql`now()` }).where(and(eq(e.id, m.id), inArray(e.status, ["recu", "echec"]))).returning({ id: e.id });
       if (fait.length && m.type === "charge.dispute.created") await tx.insert(t.auditLog).values({ actorKind: "systeme", action: "litige_recu", targetKind: "message_stripe", after: { message: m.id } });
     });
+    if (aAnnoncer) await annoncerSansBloquer({ client: aAnnoncer });
   } catch (x) {
     // Ni identifiant ni contenu : seulement le genre de message et le nom de l'erreur.
     console.error(`Message de Stripe « ${estTraite(m.type) ? m.type : "autre"} » à reprendre`, x instanceof Error ? x.name : "");

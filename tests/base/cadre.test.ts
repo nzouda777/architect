@@ -2,12 +2,12 @@
 import { eq, sql } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
-import { definirAction, definirPage } from "@/server/acces/cadre";
+import { dansTransaction, definirAction, definirPage, type Contexte } from "@/server/acces/cadre";
 import { quitter, verifier, verifierSecours, presenterLien } from "@/server/actions/cpt";
-import { t, type Tx } from "@/server/db";
+import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { creerMonde, proprietaire, type Monde } from "./monde";
 import { codeActuel, demander, equipeConnectee } from "./sessions";
-import type { Visiteur } from "./visiteur";
+import { Visiteur } from "./visiteur";
 
 let m: Monde;
 let admin: Awaited<ReturnType<typeof equipeConnectee>>;
@@ -90,5 +90,123 @@ describe("clé d'une ligne", () => {
     }
     expect((await admin.v.action(parUuid, { modele: "essai-mots" })).reponse).toEqual({ etat: "refuse" });
     expect(vus).toEqual([]);
+  });
+});
+
+describe("option « hors transaction »", () => {
+  const roles = { genre: "equipe", roles: ["administration"] } as const;
+  type C = Contexte<typeof roles, { ecole: string; mot: string }>;
+  const DEMANDES = 12;
+  /** Attend que toutes les demandes soient entrées ensemble dans l'opération. */
+  const rendezVous = () => {
+    let entres = 0;
+    let ouvrir!: () => void;
+    const porte = new Promise<void>((r) => (ouvrir = r));
+    return {
+      entrer: async (): Promise<number> => {
+        if (++entres === DEMANDES) ouvrir();
+        await Promise.race([porte, new Promise((r) => setTimeout(r, 3000))]);
+        return entres;
+      },
+    };
+  };
+  const vus: string[] = [];
+  const ligne = {
+    champ: "ecole",
+    droit: async (tx: Tx, id: string) => {
+      vus.push("droit");
+      return (await tx.select({ id: t.schools.id }).from(t.schools).where(eq(t.schools.id, id))).length > 0;
+    },
+  };
+  const entree = z.object({ ecole: z.uuid(), mot: z.string().min(2).transform((v) => (vus.push("validation"), v)) });
+  const traces = async (action: string) => {
+    const p = await proprietaire();
+    const l = await p.db.select().from(t.auditLog).where(eq(t.auditLog.action, action));
+    await p.fermer();
+    return l;
+  };
+  const pardon = () => ecrire((db) => db.delete(t.rateLimits));
+  const lente = (nom: string, horsTransaction: boolean, attendre: () => Promise<number>) => definirAction({ nom, acces: roles, horsTransaction, entree: z.object({}), operation: attendre });
+
+  it("plus de demandes que de connexions : toutes attendent Stripe en même temps, et la base répond encore", async () => {
+    await pardon();
+    const r = rendezVous();
+    const action = lente("essai.lente", true, async () => {
+      const n = await r.entrer();
+      // Pendant l'attente, une autre personne lit la base sans délai.
+      await avecSysteme("essai", (tx) => tx.execute(sql`select 1`));
+      return n;
+    });
+    const l = await Promise.all(Array.from({ length: DEMANDES }, () => admin.v.action(action)));
+    expect(l.map((x) => x.reponse)).toEqual(Array.from({ length: DEMANDES }, () => ({ etat: "ok", donnees: DEMANDES })));
+  });
+  it("sans l'option, cinq demandes gardent les cinq connexions : les autres n'entrent pas", async () => {
+    await pardon();
+    const r = rendezVous();
+    let premiers = 0;
+    const action = lente("essai.tenue", false, async () => {
+      const n = await r.entrer();
+      premiers ||= n;
+      return n;
+    });
+    await Promise.all(Array.from({ length: DEMANDES }, () => admin.v.action(action)));
+    expect(premiers).toBeLessThanOrEqual(5);
+  }, 30_000);
+  it("même ordre : droit, validation, limite, opération, journal ; aucune transaction dans l'opération", async () => {
+    await pardon();
+    vus.length = 0;
+    const action = definirAction({
+      nom: "essai.ordre",
+      acces: roles,
+      horsTransaction: true,
+      ligne,
+      entree,
+      limite: { action: "compte.sensible", cles: ({ qui }: { qui: { userId: string } }) => (vus.push("limite"), { compte: qui.userId }) },
+      operation: async ({ tx }: C) => (vus.push(`operation:${String(tx)}`), true),
+      journal: () => (vus.push("journal"), { action: "essai_ordre" }),
+    });
+    expect((await admin.v.action(action, { ecole: m.ecole, mot: "oui" })).reponse).toEqual({ etat: "ok", donnees: true });
+    expect(vus).toEqual(["droit", "validation", "limite", "operation:null", "journal"]);
+    expect(await traces("essai_ordre")).toMatchObject([{ actorId: m.admin, actorKind: "equipe" }]);
+    vus.length = 0;
+    expect((await admin.v.action(action, { ecole: uuidV7(), mot: "x" })).reponse).toEqual({ etat: "refuse" });
+    expect(vus).toEqual(["droit"]);
+    vus.length = 0;
+    expect((await admin.v.action(action, { ecole: m.ecole, mot: "x" })).reponse).toMatchObject({ etat: "invalide" });
+    expect(vus).toEqual(["droit"]);
+  });
+  it("sans session ou sans le bon rôle, rien n'est lu ni joué", async () => {
+    vus.length = 0;
+    const action = definirAction({ nom: "essai.ferme", acces: roles, horsTransaction: true, ligne, entree, operation: async () => (vus.push("operation"), true) });
+    expect((await new Visiteur().action(action, { ecole: m.ecole, mot: "oui" })).reponse).toEqual({ etat: "session" });
+    const finance = await equipeConnectee(m.courriel("finance"));
+    expect((await finance.v.action(action, { ecole: m.ecole, mot: "oui" })).reponse).toEqual({ etat: "refuse" });
+    expect(vus).toEqual([]);
+  });
+  it("le dernier geste s'écrit sous l'identité de la personne, avec son journal, ou pas du tout", async () => {
+    await pardon();
+    const geste = (nom: string, casser: boolean) =>
+      definirAction({
+        nom,
+        acces: roles,
+        horsTransaction: true,
+        entree: z.object({}),
+        operation: async () =>
+          dansTransaction<typeof roles, string>(async (tx) => {
+            await tx.insert(t.schoolFollowups).values({ schoolId: m.ecole, kind: "note", body: nom, happenedOn: "2026-12-30", createdBy: m.admin });
+            return (await tx.execute<{ u: string }>(sql`select app.utilisateur()::text as u`)).rows[0]!.u;
+          }),
+        journal: () => {
+          if (casser) throw new Error("journal impossible");
+          return { action: nom.replace(".", "_") };
+        },
+      });
+    expect((await admin.v.action(geste("essai.geste", false))).reponse).toEqual({ etat: "ok", donnees: m.admin });
+    expect(await traces("essai_geste")).toHaveLength(1);
+    expect((await admin.v.action(geste("essai.casse", true))).reponse).toMatchObject({ etat: "erreur" });
+    const p = await proprietaire();
+    const notes = await p.db.select({ b: t.schoolFollowups.body }).from(t.schoolFollowups).where(eq(t.schoolFollowups.schoolId, m.ecole));
+    await p.fermer();
+    expect(notes.map((x) => x.b).filter((b) => b?.startsWith("essai."))).toEqual(["essai.geste"]);
   });
 });

@@ -17,7 +17,7 @@ import { AVIS } from "../avis";
 export type Avis = Record<(typeof AVIS)[number], boolean>;
 export type OffreVue =
   | { genre: "mois" | "an"; montant: string; date: string }
-  | { genre: "fin"; date: string }
+  | { genre: "fin" | "offert"; date: string }
   | { genre: "echec" | "ecole" }
   | { genre: "gratuite"; jeux: number; exports: number };
 export type CompteVue = {
@@ -86,12 +86,12 @@ export function PrfCompte({ prof, vue: v }: { prof: Prof; vue: CompteVue }) {
             <Carte>
               <Titre niveau={2}>{t("offre")}</Titre>
               <Texte taille={16}>
-                {o.genre === "mois" ? t("offreMois", o) : o.genre === "an" ? t("offreAn", o) : o.genre === "fin" ? t("offreFin", o) : o.genre === "echec" ? t("offreEchec") : o.genre === "ecole" ? t("offreEcole") : t("offreGratuite", o)}
+                {o.genre === "mois" ? t("offreMois", o) : o.genre === "an" ? t("offreAn", o) : o.genre === "fin" ? t("offreFin", o) : o.genre === "offert" ? t("offreOffert", o) : o.genre === "echec" ? t("offreEchec") : o.genre === "ecole" ? t("offreEcole") : t("offreGratuite", o)}
               </Texte>
               {v.utilise ? <Texte taille={15}>{t("utilise", { jeux: v.utilise.jeux, jeuxMax: v.utilise.max })}</Texte> : null}
               {o.genre === "ecole" ? null : (
                 <BoutonLien variante="s" bloc href={route(o.genre === "gratuite" ? "ProPaiement" : "PrfAbonnement")}>
-                  {t(o.genre === "gratuite" ? "voirPro" : "gerer")}
+                  {t(o.genre === "gratuite" ? "voirPro" : o.genre === "offert" ? "voir" : "gerer")}
                 </BoutonLien>
               )}
             </Carte>

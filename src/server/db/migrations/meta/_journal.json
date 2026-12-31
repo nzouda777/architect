@@ -64,6 +64,34 @@
       "when": 1798645013327,
       "tag": "0008_suspension",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798719415987,
+      "tag": "0009_badges_classement",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798719999238,
+      "tag": "0010_contestations_reglages",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798720144855,
+      "tag": "0011_rabais_tvp",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798728299682,
+      "tag": "0012_abonnements_offerts",
+      "breakpoints": true
     }
   ]
 }

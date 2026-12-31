@@ -21,6 +21,8 @@ export interface Offre {
   jeux: { max: number; utilises: number };
   exports: { max: number | null; utilises: number };
   abonnement: { interval: "mois" | "an"; cents: number; province: string | null; fin: Date | null; arret: Date | null; echec: boolean } | null;
+  /** Offert par Architect jusqu'à ce jour compris, et rien de payé ne passe avant. */
+  offert: string | null;
   jeuxPro: number;
 }
 
@@ -61,6 +63,7 @@ export async function lireOffre(tx: Tx, qui: Pick<Qui, "userId">, maintenant: Da
     periode,
     repart,
     jeuxPro,
+    offert: genre === "pro" && !abo ? (d.offerts.pro?.fin ?? null) : null,
     jeux: { max: genre === "gratuite" ? gratuits : jeuxPro, utilises: usages.get("jeu_ia") ?? 0 },
     exports: { max: genre === "gratuite" ? EXPORTS_GRATUITS : null, utilises: usages.get("export") ?? 0 },
     abonnement: abo ? { interval: abo.rythme, cents: abo.cents, province: abo.province, fin: abo.fin, arret: abo.arret, echec: abo.echec !== null } : null,

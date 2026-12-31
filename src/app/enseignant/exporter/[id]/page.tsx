@@ -12,6 +12,7 @@ import { tableauBilan, tableauResultats } from "@/server/prof-b/exports";
 import { jeuLisible, lireFicheJeu } from "@/server/prof-b/fiches";
 import { lireOffre, PRIX_PRO_CENTS, quotaExports } from "@/server/prof-b/offre";
 import { estFichier, FABRIQUES } from "@/server/exports/fabrique";
+import { sansStripe } from "@/server/paiement/passerelle";
 
 export const metadata = titre("prof-b", "PrfExport");
 
@@ -37,7 +38,7 @@ export default definirPage({ nom: "prof.PrfExport", acces: { genre: "adulte", es
         const quota = quotaExports(offre);
         // `papier=1` : la limite est atteinte, et la personne veut imprimer.
         if (quota.max !== null && quota.reste <= 0 && recherche.papier !== "1")
-          return <PrfLimite prof={vue} vue={{ jeux: offre.jeux.utilises, repart: quota.repart, prix: ecrireCents(PRIX_PRO_CENTS), jeuxPro: offre.jeuxPro, exports: { faits: quota.max, imprimer: `${route("PrfExport", { id })}?papier=1` } }} />;
+          return <PrfLimite prof={vue} vue={{ jeux: offre.jeux.utilises, repart: quota.repart, prix: ecrireCents(PRIX_PRO_CENTS), jeuxPro: offre.jeuxPro, bientot: await sansStripe(), exports: { faits: quota.max, imprimer: `${route("PrfExport", { id })}?papier=1` } }} />;
         return <PrfExport prof={vue} vue={{ id, genre: "jeu", fiche, offerts: Object.keys(FABRIQUES).filter(estFichier), quota }} />;
       })
     }

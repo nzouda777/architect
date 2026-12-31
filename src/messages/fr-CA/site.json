@@ -720,7 +720,8 @@
     "avecDemo": "Elle arrive à {courriel}. Elle est valable 60 jours. Une personne vous propose une heure de démonstration.",
     "sansDemo": "Elle arrive à {courriel}. Elle est valable 60 jours.",
     "facture": "Voir un exemple de facture",
-    "accueil": "Retour à l'accueil"
+    "accueil": "Retour à l'accueil",
+    "pdfSansDemo": "Elle arrive à {courriel} avec un PDF de 2 pages, valable 60 jours."
   },
   "Inscription": {
     "ongletTitre": "Créer mon premier jeu",
@@ -1853,5 +1854,34 @@
         "lien": "Voir une facture"
       }
     }
+  },
+  "soumissionPdf": {
+    "titre": "Soumission {numero}",
+    "dates": "Faite le {date}. Valable jusqu'au {fin}.",
+    "ecole": "École ou centre de services",
+    "province": "Province : {province}",
+    "vendeur": "Vendeur",
+    "ligne": "Licence école, {nombre} élèves à 5 $",
+    "total": "Total par an",
+    "engage": "Cette soumission n'engage à rien. Les taxes sont celles de la province de l'école.",
+    "inclus": {
+      "titre": "Ce qui est compris",
+      "texte": "Tous les enseignants, la vue de direction et la formation. Les élèves n'ont pas de publicité et ne voient aucun prix."
+    },
+    "payer": {
+      "titre": "Comment payer",
+      "texte": "Par carte ou par virement, dans les 30 jours de la facture. La licence s'ouvre quand le paiement est reçu."
+    },
+    "enfants": {
+      "titre": "Les renseignements des élèves",
+      "texte": "Un prénom, une initiale et une année scolaire. Avant 14 ans, un parent donne son accord. Sans accord, l'élève travaille avec des fiches papier."
+    },
+    "suite": {
+      "titre": "Pour accepter",
+      "texte": "Créez le compte de l'école sur le site, ou répondez par la page « Nous joindre » avec le numéro de cette soumission."
+    },
+    "signature": "Nom, fonction et date",
+    "exempleEcole": "École d'exemple",
+    "exempleAdresse": "Adresse de l'école"
   }
 }

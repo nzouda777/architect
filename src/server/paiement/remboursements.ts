@@ -3,6 +3,8 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { noterRaison, relieDe } from "./client";
 import { passerelleOuverte } from "./passerelle";
+import { DETAIL_ECOLE, joindreReponse } from "./refus";
+import { relire } from "./ecoles";
 import { synchroniser } from "./synchroniser";
 
 // Rendre de l'argent en deux temps : la base réserve le montant sous verrou, puis Stripe le rend.
@@ -35,6 +37,15 @@ export async function reserver(tx: Tx, qui: { userId: string }, d: { facture: st
   return { etat: "transmis", id };
 }
 
+/** Sous l'identité de l'équipe. Même verrou que `reserver` : une demande est acceptée ou refusée, jamais les deux. */
+export async function refuser(tx: Tx, qui: { userId: string }, facture: string, reponse: string): Promise<{ cents: number } | null> {
+  await tx.select({ id: t.invoices.id }).from(t.invoices).where(eq(t.invoices.id, facture)).for("update");
+  const [d] = await tx.select({ id: r.id, detail: r.details, cents: r.amountCents }).from(r).where(and(eq(r.invoiceId, facture), eq(r.status, "demande"))).for("update");
+  if (!d) return null;
+  await tx.update(r).set({ status: "refuse", handledBy: qui.userId, handledAt: new Date(), details: joindreReponse(d.detail, reponse) }).where(eq(r.id, d.id));
+  return { cents: d.cents };
+}
+
 /** Demande l'argent à Stripe. Se rejoue : le numéro de la demande retrouve un remboursement déjà fait. */
 export async function transmettre(id: string): Promise<void> {
   const [l] = await avecSysteme("remboursement à transmettre", (tx) =>
@@ -44,7 +55,7 @@ export async function transmettre(id: string): Promise<void> {
   const p = await passerelleOuverte();
   const fait = await p.rembourser({ facture: l.facture, cents: l.cents, demande: id });
   await avecSysteme("remboursement transmis", (tx) => tx.update(r).set({ stripeRefundId: fait.id }).where(and(eq(r.id, id), isNull(r.stripeRefundId))));
-  await synchroniser(l.client);
+  await relire(l.client);
   // L'écran de l'équipe le dit : tout rendre arrête l'accès. Un double paiement, non : la personne garde l'abonnement qu'elle a payé.
   // Une ancienne facture rendue n'arrête pas la période en cours.
   const enCours = l.fin !== null && l.fin >= new Date().toISOString().slice(0, 10);
@@ -89,4 +100,3 @@ export async function arreterPourEcole(userId: string): Promise<{ rendu: number 
   if (id) await transmettre(id);
   return { rendu };
 }
-export const DETAIL_ECOLE = "Licence d'école : temps non utilisé";

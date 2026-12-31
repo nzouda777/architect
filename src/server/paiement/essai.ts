@@ -1,13 +1,13 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import Stripe from "stripe";
 import { calculerDevis, periodeSuivante, PRIX, type Offre, type Rythme } from "@/ecrans/pay/prix";
-import { detaillerTaxes, type Province } from "@/ecrans/site/licence";
+import { calculerLicence, detaillerTaxes, type Province } from "@/ecrans/site/licence";
 import { empreinte } from "@/server/securite/empreintes";
 import { modeLocal, reglages } from "@/server/securite/env";
-import { PaiementRefuse, type AbonnementLu, type BoutDeSession, type CarteLue, type FactureLue, type Passerelle, type RemboursementLu, type SessionLue } from "./passerelle";
+import { PaiementRefuse, type AbonnementLu, type BoutDeSession, type CarteLue, type FactureLue, type PaiementLu, type Passerelle, type RemboursementLu, type SessionLue } from "./passerelle";
 import { RELANCES_JOURS } from "./relances";
 import { lireMessage } from "./stripe";
 
@@ -41,6 +41,7 @@ interface Abo {
 }
 type Fac = Omit<FactureLue, "debut" | "fin" | "emiseLe" | "payeeLe" | "prochainEssai"> & { client: string; debut: number; fin: number; emiseLe: number; payeeLe: number | null; prochainEssai: number | null };
 type Ses = Omit<SessionLue, "secret"> & { secret: string; offre: Offre | null; rythme: Rythme; expire: number; rabaisPourcent: number };
+type Pai = Omit<PaiementLu, "le"> & { client: string; le: number };
 interface Evenement {
   id: string;
   type: string;
@@ -49,22 +50,43 @@ interface Evenement {
 }
 interface Monde {
   decalage: number;
-  clients: Record<string, { courriel: string; province: Province; codePostal: string }>;
+  clients: Record<string, { courriel: string; province: Province; codePostal: string | null }>;
   abonnements: Record<string, Abo>;
   factures: Record<string, Fac>;
   sessions: Record<string, Ses>;
+  paiements: Record<string, Pai>;
   evenements: Evenement[];
   /** Clé d'idempotence → identifiant déjà rendu. */
   cles: Record<string, string>;
   panne: boolean;
 }
-const vide = (): Monde => ({ decalage: 0, clients: {}, abonnements: {}, factures: {}, sessions: {}, evenements: [], cles: {}, panne: false });
+const vide = (): Monde => ({ decalage: 0, clients: {}, abonnements: {}, factures: {}, sessions: {}, paiements: {}, evenements: [], cles: {}, panne: false });
 
 const FICHIER = () => join(/*turbopackIgnore: true*/ process.cwd(), ".pgdata", "stripe-essai.json");
 const garde = globalThis as { __architectStripeEssai?: Monde; __architectStripeLivreur?: Livreur };
 const enMemoire = () => Boolean(process.env.VITEST);
 function monde(): Monde {
   if (!modeLocal()) throw new Error("Double de Stripe interdit en ligne");
+  const m = lireMonde();
+  if (!enMemoire()) faireEchoir(m);
+  return m;
+}
+/**
+ * Pour voir un renouvellement dans un vrai navigateur, sans attendre un mois : un fichier vide au nom du client dans `.pgdata/stripe-essai-echoir/`.
+ * Son abonnement arrive à échéance à l'appel suivant, avec la vraie suite : paiement ou refus, puis messages signés.
+ */
+function faireEchoir(m: Monde): void {
+  const dossier = join(FICHIER(), "..", "stripe-essai-echoir");
+  if (!existsSync(dossier)) return;
+  for (const client of readdirSync(dossier)) {
+    rmSync(join(dossier, client), { force: true });
+    for (const a of Object.values(m.abonnements).filter((x) => x.client === client && x.etat === "actif")) {
+      a.fin = Date.now() + m.decalage;
+      renouveler(a);
+    }
+  }
+}
+function lireMonde(): Monde {
   return (garde.__architectStripeEssai ??= !enMemoire() && existsSync(FICHIER()) ? { ...vide(), ...(JSON.parse(readFileSync(FICHIER(), "utf8")) as Partial<Monde>) } : vide());
 }
 function garder() {
@@ -176,9 +198,15 @@ export function confirmerEssai(secret: string, carte: CarteEssai, approuve: bool
     // Dans le désordre, comme Stripe se le permet.
     emettreFacture("paid", f);
     emettreAbo("created", a);
-  } else s.moyen = moyen;
+  } else if (s.but === "licence") encaisserLicence(s.client, s.empreinte, s.total!, CARTES_ESSAI[carte].fin4);
+  else s.moyen = moyen;
   emettre("checkout.session.completed", { object: "checkout.session", id: s.id, customer: s.client });
   return "fini";
+}
+
+function encaisserLicence(client: string, facture: string, cents: number, fin4: string): Pai {
+  const p: Pai = { id: id("pi"), client, facture, cents, le: maintenant(), fin4, remboursements: [] };
+  return (monde().paiements[p.id] = p);
 }
 
 /** L'horloge de test : fait passer le temps, avec les renouvellements, les refus et les relances qui tombent en chemin. */
@@ -243,8 +271,14 @@ export const outils = {
   maintenant: () => new Date(maintenant()),
   /** Un litige, ou un remboursement fait à la main dans le tableau de bord. */
   litige: (facture: string) => emettre("charge.dispute.created", { object: "dispute", id: id("du"), customer: "", charge: `ch_essai:${facture}` }),
+  paiements: (client: string) => Object.values(monde().paiements).filter((x) => x.client === client),
+  /** Un paiement déjà en route quand la session s'est fermée : Stripe l'accepte, et le message arrive. */
+  payerQuandMeme(client: string, facture: string, cents: number) {
+    encaisserLicence(client, facture, cents, "4242");
+    emettre("checkout.session.completed", { object: "checkout.session", id: id("cs"), customer: client });
+  },
   rembourserAilleurs(facture: string, cents: number) {
-    const f = monde().factures[facture]!;
+    const f = monde().factures[facture] ?? monde().paiements[facture]!;
     f.remboursements.push({ id: id("re"), cents, etat: "rembourse", demande: null });
     emettre("charge.refunded", { object: "charge", id: `ch_essai:${facture}`, customer: f.client });
   },
@@ -266,7 +300,7 @@ export function passerelleEssai(): Passerelle {
     genre: "essai",
     clePublique: null,
     creerClient: async (o) => {
-      const c = rendu(o.cle, la().clients as Record<string, { courriel: string; province: Province; codePostal: string; id?: string }>, () => ({ id: id("cus"), courriel: o.courriel, province: o.province, codePostal: o.codePostal }));
+      const c = rendu(o.cle, la().clients as Record<string, { courriel: string; province: Province; codePostal: string | null; id?: string }>, () => ({ id: id("cus"), courriel: o.courriel, province: o.province, codePostal: o.codePostal }));
       return (c as { id: string }).id;
     },
     modifierClient: async (x, o) => void Object.assign(la().clients[x]!, o),
@@ -281,6 +315,14 @@ export function passerelleEssai(): Passerelle {
         }),
       ),
     creerSessionCarte: async (o) => lireSes(rendu(o.cle, la().sessions, () => ({ ...session(o), offre: null, rythme: "mois", rabaisPourcent: 0, sousTotal: null, rabais: null, taxes: null, total: null }))),
+    creerSessionLicence: async (o) =>
+      lireSes(
+        rendu(o.cle, la().sessions, () => {
+          const d = calculerLicence(o.eleves, la().clients[o.client]!.province);
+          return { ...session({ client: o.client, but: "licence", empreinte: o.facture }), offre: null, rythme: "an" as const, rabaisPourcent: 0, sousTotal: o.eleves * o.prixEleve, rabais: 0, taxes: d.total - d.sousTotal, total: d.total };
+        }),
+      ),
+    paiementsDe: async (client) => Object.values(la().paiements).filter((x) => x.client === client).map(({ id, facture, cents, le, fin4, ...x }) => ({ id, facture, cents, fin4, le: new Date(le), remboursements: x.remboursements.map((r) => ({ ...r })) })),
     lireSession: async (x) => {
       const s = la().sessions[x];
       return s ? lireSes(s) : null;
@@ -345,7 +387,8 @@ export function passerelleEssai(): Passerelle {
       garder();
     },
     async rembourser({ facture: x, cents, demande }): Promise<RemboursementLu> {
-      const f = facture(x);
+      const p = la().paiements[x];
+      const f = p ? Object.assign(p, { total: p.cents }) : facture(x);
       const deja = f.remboursements.find((r) => r.demande === demande);
       if (deja) return { ...deja };
       if (f.remboursements.reduce((n, r) => n + r.cents, 0) + cents > f.total) throw new Error("Remboursement trop grand");
@@ -367,7 +410,7 @@ export function passerelleEssai(): Passerelle {
       return e ? lireMessage(JSON.parse(ecrireMessage(e)) as Stripe.Event) : null;
     },
     messagesDepuis: async (depuis) => la().evenements.filter((e) => e.created * 1000 >= depuis.getTime()).map((e) => lireMessage(JSON.parse(ecrireMessage(e)) as Stripe.Event)),
-    clientDeCharge: async (charge) => ({ client: la().factures[charge.split(":")[1] ?? ""]?.client ?? null }),
+    clientDeCharge: async (charge) => ({ client: (la().factures[charge.split(":")[1] ?? ""] ?? la().paiements[charge.split(":")[1] ?? ""])?.client ?? null }),
     verifier: async () => void la(),
   };
 }

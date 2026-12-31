@@ -3,7 +3,7 @@ import Stripe from "stripe";
 import type { Province } from "@/ecrans/site/licence";
 import { OFFRES, RYTHMES, type Offre, type Rythme } from "@/ecrans/pay/prix";
 import { reglages, type Reglages } from "@/server/securite/env";
-import { PaiementRefuse, TYPES_MESSAGES, type AbonnementLu, type Apercu, type BoutDeSession, type CarteLue, type FactureLue, type MessageLu, type Passerelle, type RemboursementLu, type SessionLue } from "./passerelle";
+import { PaiementRefuse, TYPES_MESSAGES, type AbonnementLu, type Apercu, type BoutDeSession, type CarteLue, type FactureLue, type MessageLu, type PaiementLu, type Passerelle, type RemboursementLu, type SessionLue } from "./passerelle";
 
 // Le vrai Stripe. Version de l'interface figée avec la bibliothèque : un changement de noms de champs passe par une mise à jour voulue.
 // Aucun nom, aucun courriel et aucun texte n'entre dans une clé d'idempotence, une métadonnée ou un journal.
@@ -134,7 +134,8 @@ export function passerelleStripe(r: Reglages = reglages(), http?: Stripe.HttpCli
       throw e;
     }
   }
-  const adresse = (province: Province, codePostal: string) => ({ country: "CA", state: province, postal_code: codePostal });
+  // Au Canada, Stripe calcule les taxes avec la province : une école sans code postal peut payer.
+  const adresse = (province: Province, codePostal: string | null) => ({ country: "CA", state: province, ...(codePostal ? { postal_code: codePostal } : {}) });
   const ligneDe = async (abonnement: string) => {
     const l = (await s.subscriptions.retrieve(abonnement)).items.data[0];
     if (!l) throw new Error("Abonnement sans ligne");
@@ -183,6 +184,39 @@ export function passerelleStripe(r: Reglages = reglages(), http?: Stripe.HttpCli
       ),
     creerSessionCarte: async (o) =>
       lireSession(await s.checkout.sessions.create({ ui_mode: "elements", mode: "setup", currency: "cad", customer: o.client, allowed_payment_method_types: ["card"], metadata: { but: o.but, empreinte: o.empreinte }, return_url: o.retour, expires_at: dansUneHeure() }, { idempotencyKey: o.cle })),
+    creerSessionLicence: async (o) =>
+      lireSession(
+        await s.checkout.sessions.create(
+          {
+            ui_mode: "elements",
+            mode: "payment",
+            customer: o.client,
+            line_items: [{ quantity: o.eleves, price_data: { currency: "cad", unit_amount: o.prixEleve, tax_behavior: "exclusive", product_data: { name: o.nom } } }],
+            automatic_tax: { enabled: true },
+            allowed_payment_method_types: ["card"],
+            // La facture est en dollars canadiens : aucune conversion.
+            adaptive_pricing: { enabled: false },
+            // Notre numéro interne seulement : ni nom, ni école. Il relie le paiement à sa facture, même si la session s'oublie.
+            payment_intent_data: { metadata: { facture: o.facture } },
+            metadata: { but: "licence", empreinte: o.facture },
+            return_url: o.retour,
+            expires_at: dansUneHeure(),
+          },
+          { idempotencyKey: o.cle },
+        ),
+      ),
+    async paiementsDe(client) {
+      const l: PaiementLu[] = [];
+      for await (const x of s.paymentIntents.list({ customer: client, limit: 100, expand: ["data.latest_charge"] })) {
+        const facture = x.metadata.facture;
+        if (x.status !== "succeeded" || !facture) continue;
+        const c = x.latest_charge && typeof x.latest_charge !== "string" ? x.latest_charge : null;
+        const remboursements: RemboursementLu[] = [];
+        for await (const r of s.refunds.list({ payment_intent: x.id, limit: 100 })) remboursements.push(lireRemboursement(r));
+        l.push({ id: x.id, facture, cents: x.amount_received, le: date(c?.created ?? x.created), fin4: c?.payment_method_details?.card?.last4 ?? null, remboursements });
+      }
+      return l;
+    },
     async lireSession(id) {
       try {
         return lireSession(await s.checkout.sessions.retrieve(id, { expand: ["setup_intent"] }));
@@ -237,8 +271,7 @@ export function passerelleStripe(r: Reglages = reglages(), http?: Stripe.HttpCli
       if (f.status === "open") await s.invoices.voidInvoice(facture);
     },
     async rembourser({ facture, cents, demande }) {
-      const paiement = (await s.invoicePayments.list({ invoice: facture, status: "paid", limit: 1 })).data[0]?.payment;
-      const intention = idDe(paiement?.payment_intent);
+      const intention = facture.startsWith("pi_") ? facture : idDe((await s.invoicePayments.list({ invoice: facture, status: "paid", limit: 1 })).data[0]?.payment.payment_intent);
       if (!intention) throw new Error("Facture sans paiement");
       // Une clé d'idempotence s'oublie après 24 heures. La métadonnée, elle, reste.
       for await (const x of s.refunds.list({ payment_intent: intention, limit: 100 })) if (x.metadata?.demande === demande) return lireRemboursement(x);

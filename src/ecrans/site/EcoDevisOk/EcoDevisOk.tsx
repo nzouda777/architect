@@ -13,11 +13,11 @@ export function EcoDevisOk({ courriel, demo, pdf, facture }: { courriel: string;
         <RondIcone icone="coche" ton="reussite" />
         <Titre aspect="vitrine">{t("titre")}</Titre>
         <Texte taille={20} className={css.texte}>
-          {t(pdf ? "pdf" : demo ? "avecDemo" : "sansDemo", { courriel })}
+          {t(pdf ? (demo ? "pdf" : "pdfSansDemo") : demo ? "avecDemo" : "sansDemo", { courriel })}
         </Texte>
         <Rang>
           {facture ? (
-            <BoutonLien variante="s" grand href={facture}>
+            <BoutonLien variante="s" grand href={facture} download>
               {t("facture")}
             </BoutonLien>
           ) : null}

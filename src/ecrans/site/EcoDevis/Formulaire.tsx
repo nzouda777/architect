@@ -23,7 +23,7 @@ const lireNombre = (v: string): number | null => {
   return n >= 1 && n <= ELEVES_MAX ? n : null;
 };
 
-/** `pdf` : la soumission part en PDF. Faux tant que l'envoi de pièces jointes n'existe pas : la page ne promet que ce qui part. */
+/** `pdf` : la soumission part en PDF. Faux en ligne tant que le vendeur n'est pas complet : la page ne promet que ce qui part. */
 export function Formulaire({ depart, provinces, pdf }: { depart: DepartDevis; provinces: readonly Province[]; pdf?: boolean }) {
   const t = useTranslations("site.EcoDevis");
   const message = useMessage();

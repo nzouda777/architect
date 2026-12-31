@@ -12,6 +12,7 @@ import { offreDe, quotaVue } from "@/server/ia/acteur";
 import { moteur, unType } from "@/server/ia/lectures";
 import { choisir, mesClasses, prof, unId } from "@/server/prof-a/commun";
 import { limiteAtteinte, PRIX_PRO_CENTS } from "@/server/prof-b/offre";
+import { sansStripe } from "@/server/paiement/passerelle";
 
 export const metadata = titre("ia", "CoursIA");
 /** Les actions de cette page attendent parfois le modèle, après la réponse. */
@@ -31,7 +32,7 @@ export default definirPage({ nom: "ia.CoursIA", acces: { genre: "adulte", espace
         if (!vue) notFound();
         if (!cours && limiteAtteinte(offre)) {
           const premier = vue.cartes[0]?.id;
-          return <PrfLimite prof={prof(qui, classes)} vue={{ jeux: offre.jeux.utilises, repart: jourMoisIso(offre.repart), prix: ecrireCents(PRIX_PRO_CENTS), jeuxPro: offre.jeuxPro, cours: premier && `${route("CoursIA")}?cours=${premier}` }} />;
+          return <PrfLimite prof={prof(qui, classes)} vue={{ jeux: offre.jeux.utilises, repart: jourMoisIso(offre.repart), prix: ecrireCents(PRIX_PRO_CENTS), jeuxPro: offre.jeuxPro, bientot: await sansStripe(), cours: premier && `${route("CoursIA")}?cours=${premier}` }} />;
         }
         return <CoursIA prof={prof(qui, classes)} vue={vue} quota={quotaVue(offre)} gestes={GESTES_PROF} />;
       })

@@ -464,7 +464,15 @@
     "motifFaux": "Écrivez un motif de trois lettres ou plus.",
     "confirmation": "Ce geste demande un code de moins de dix minutes. Confirmez, puis refaites-le ici.",
     "confirmer": "Entrer un code",
-    "annuler": "Annuler"
+    "annuler": "Annuler",
+    "duree": "Durée",
+    "durees": {
+      "un_mois": "1 mois",
+      "trois_mois": "3 mois",
+      "un_an": "1 an",
+      "date": "Jusqu'à une date"
+    },
+    "dernierJour": "Dernier jour"
   },
   "AdmEquipe": {
     "ongletTitre": "Équipe et droits",
@@ -584,7 +592,13 @@
     "annonce_programmee": "Annonce programmée",
     "annonce_retiree": "Annonce retirée",
     "paiement_rembourse": "Paiement remboursé",
-    "litige_recu": "Litige reçu de Stripe"
+    "litige_recu": "Litige reçu de Stripe",
+    "virement_recu": "Virement d'école reçu",
+    "paiement_en_trop_rendu": "Paiement en trop rendu",
+    "remboursement_refuse": "Remboursement refusé",
+    "abonnement_offert": "Abonnement offert",
+    "abonnement_offert_retire": "Abonnement offert retiré",
+    "licence_offerte": "Licence offerte"
   },
   "AdmFiche": {
     "ongletTitre": "Fiche d'un utilisateur",
@@ -657,6 +671,38 @@
       "equipe": "Cette personne est dans l'équipe. Retirez d'abord son rôle.",
       "ferme": "Ce compte est en cours d'effacement.",
       "refuse": "Ce compte ne peut pas être changé."
+    },
+    "abonnement": {
+      "titre": "Abonnement",
+      "offres": {
+        "pro": "Enseignant Pro",
+        "famille": "Famille"
+      },
+      "etats": {
+        "gratuit": "Gratuit",
+        "ecole": "Payé par l'école",
+        "paye": "Payé, prochain paiement le {date}",
+        "fin": "Payé jusqu'au {date}",
+        "echec": "Paiement refusé, accès jusqu'au {date}",
+        "offert": "Offert jusqu'au {date}"
+      },
+      "offrir": "Offrir un abonnement",
+      "offrirDetail": "Gratuit pour la personne : ni paiement, ni reçu. L'accès s'ouvre tout de suite.",
+      "dejaPaye": "Cette personne paie déjà l'offre {offre}. Un cadeau n'arrête pas ses paiements.",
+      "offre": "Offre",
+      "envoyer": "Offrir",
+      "fait": "Abonnement offert jusqu'au {date}.",
+      "refus": {
+        "deja": "Un cadeau court déjà pour cette offre. Retirez-le d'abord.",
+        "date": "Choisissez un jour à venir, dans les trois ans.",
+        "equipe": "L'équipe ne s'offre pas d'abonnement.",
+        "ferme": "Ce compte est suspendu ou fermé.",
+        "espace": "Ce compte n'a pas l'espace de cette offre."
+      },
+      "retirer": "Retirer {offre}",
+      "retirerDetail": "L'accès offert finit tout de suite. La personne garde tout son travail.",
+      "retire": "L'abonnement offert est retiré.",
+      "dejaRetire": "Ce cadeau est déjà fini. Rechargez la page."
     }
   },
   "AdmPaiement": {
@@ -695,7 +741,8 @@
       "payee": "Payé",
       "echec": "Échec",
       "remboursee": "Remboursé",
-      "annulee": "Annulé"
+      "annulee": "Annulé",
+      "retard": "Échéance dépassée"
     },
     "remboursements": {
       "demande": "Remboursement demandé",
@@ -721,8 +768,8 @@
       "panne": "Panne du service"
     },
     "prevenu": "L'accès s'arrête aussitôt pour un remboursement total. Le parent est prévenu.",
-    "prevenir": "L'accès s'arrête aussitôt pour un remboursement total. Aucun courriel ne part encore : prévenez la personne.",
-    "prevenirDouble": "Double paiement : l'accès continue. Aucun courriel ne part encore : prévenez la personne.",
+    "prevenir": "L'accès s'arrête aussitôt pour un remboursement total. La personne est prévenue par courriel.",
+    "prevenirDouble": "Double paiement : l'accès continue. La personne est prévenue par courriel.",
     "motif": "Motif, inscrit au journal",
     "motifFaux": "Écrivez un motif de trois lettres ou plus.",
     "montantFaux": "Écrivez un montant, comme 4,50.",
@@ -740,6 +787,26 @@
       "double_paiement": "double paiement",
       "panne": "le service ne fonctionnait pas",
       "autre": "autre raison"
+    },
+    "virement": {
+      "titre": "Virement reçu",
+      "texte": "Confirmez seulement quand les {total} sont à la banque. La licence s'ouvre aussitôt, et la facture ne peut plus être payée par carte.",
+      "reference": "Référence du virement, inscrite au journal",
+      "referenceFausse": "Écrivez la référence, trois lettres ou plus.",
+      "recu": "Noter le virement",
+      "confirmerTitre": "{total} reçus de {nom} ?",
+      "confirmer": "Oui, c'est reçu",
+      "deja": "Cette facture est déjà payée. Rien n'a changé.",
+      "annulee": "Cette facture est annulée. L'école en a demandé une autre."
+    },
+    "refus": {
+      "ouvrir": "Refuser la demande",
+      "titre": "Refuser cette demande ?",
+      "reponse": "Ce que la personne lira",
+      "aide": "Des mots simples et polis. Pas de nom d'enfant.",
+      "reponseFausse": "Écrivez une phrase de dix lettres ou plus.",
+      "confirmer": "Oui, refuser",
+      "absente": "Cette demande a déjà une réponse. Rechargez la page."
     }
   },
   "AdmEcole": {
@@ -789,7 +856,19 @@
     "resumeFaux": "Écrivez un court résumé.",
     "sansEleve": "N'écrivez aucun nom d'élève.",
     "enregistrer": "Enregistrer",
-    "note": "Appel noté."
+    "note": "Appel noté.",
+    "offrir": "Offrir une licence",
+    "offrirEnvoyer": "Offrir",
+    "offrirDetail": "Sans frais ni facture. L'école et ses enseignants ont l'offre complète tout de suite.",
+    "eleves": "Nombre d'élèves",
+    "elevesFaux": "Écrivez un nombre d'élèves, un au moins.",
+    "offerte": "Licence offerte jusqu'au {date}.",
+    "offerteNote": "Licence offerte jusqu'au {date}.",
+    "offrirRefus": {
+      "deja": "Cette école a déjà une licence. Prolongez-la.",
+      "facture": "Une facture attend déjà pour aujourd'hui. Notez son virement, ou réessayez demain.",
+      "date": "Choisissez un jour à venir, dans les trois ans."
+    }
   },
   "AdminUsers": {
     "ongletTitre": "Utilisateurs"

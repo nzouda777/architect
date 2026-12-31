@@ -60,6 +60,12 @@ export const cas: CasDuLot = {
   "pay.reprendreAbonnement": { valide: () => ({ offre }), sansObjet: sien },
   "pay.demanderRemboursement": { valide: async (m) => ({ facture: (await facture(m.parentBen)).id, raison: "change_avis" }), autre: async (m) => ({ facture: (await facture(m.parentAna)).id, raison: "change_avis" }) },
   "pay.rejoindreEcole": { valide: () => ({ code: "CODE-INCONNU" }), sansObjet: "Le code désigne l'école, et la base le vérifie" },
+  "pay.preparerLicence": { valide: () => ({}), sansObjet: "Lit la facture ouverte de l'école de la session, jamais une facture nommée dans la demande" },
+  "pay.suivreLicence": { valide: () => ({ session: "cs_essai_inconnue" }), sansObjet: "Une session d'une autre école répond « inconnue » : voir tests/base/paiement-ecole.test.ts" },
+  "ecole.EcoCarte": { valide: () => ({}), sansObjet: "Lit la facture ouverte de l'école de la session" },
+  "ecole.EcoPaye": { valide: () => ({}), sansObjet: "Une session d'une autre école ramène à la licence : voir tests/base/paiement-ecole.test.ts" },
+  "admin.refuserRemboursement": { valide: async (m) => ({ paiement: (await facture(m.parentAna)).id, reponse: "Le délai est passé.", motif: "Essai" }), autre: () => ({ paiement: uuidV7(), reponse: "Le délai est passé.", motif: "Essai" }) },
+  "admin.noterVirement": { valide: async (m) => ({ paiement: (await facture(m.parentAna)).id, reference: "Essai" }), autre: () => ({ paiement: uuidV7(), reference: "Essai" }) },
   "admin.rembourser": { valide: async (m) => ({ ...rembourse, paiement: (await facture(m.parentAna)).id }), autre: () => ({ ...rembourse, paiement: uuidV7() }) },
   "admin.AdmRembourse": { valide: async (m) => ({ id: (await facture(m.parentAna)).id }), autre: () => ({ id: uuidV7() }) },
 };

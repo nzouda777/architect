@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import type { Offre } from "@/ecrans/pay/prix";
 import { avecSysteme, t } from "@/server/db";
 
@@ -7,6 +7,15 @@ type Client = typeof t.billingCustomers.$inferSelect;
 export type Abonnement = typeof t.subscriptions.$inferSelect;
 
 export const clientDe = async (userId: string): Promise<Client | null> => (await avecSysteme("client d'un compte", (tx) => tx.select().from(t.billingCustomers).where(eq(t.billingCustomers.userId, userId))))[0] ?? null;
+
+/** Les clients de Stripe qu'une personne peut payer : le sien, et celui de l'école dont elle est la direction active. */
+export async function clientsDe(userId: string): Promise<string[]> {
+  const [c, m] = [t.billingCustomers, t.memberships];
+  const l = await avecSysteme("clients d'un compte", (tx) =>
+    tx.selectDistinct({ id: c.stripeCustomerId }).from(c).leftJoin(m, and(eq(m.schoolId, c.schoolId), eq(m.userId, userId), eq(m.role, "direction"), eq(m.status, "actif"))).where(and(isNotNull(c.stripeCustomerId), or(eq(c.userId, userId), isNotNull(m.id)))),
+  );
+  return l.map((x) => x.id!);
+}
 
 /** L'abonnement en cours d'une personne à une offre, tel que Stripe l'a confirmé. */
 export async function vivantDe(userId: string, offre: Offre): Promise<{ client: Client; abonnement: Abonnement } | null> {

@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { ecrireJour } from "@/i18n/dates-prof";
+import { dateLongue } from "@/i18n/echeance";
 import type { CompteVue, OffreVue } from "@/ecrans/prof-b/PrfCompte/PrfCompte";
 import { calculerTaxes, ecrireCents, PROVINCES_CODES, type Province } from "@/ecrans/site/licence";
 import { lireAppareils } from "@/server/acces/appareils";
@@ -12,6 +13,7 @@ const estProvince = (p: string | null): p is Province => p !== null && (PROVINCE
 
 function offreVue(o: Offre): OffreVue {
   const a = o.abonnement;
+  if (o.offert) return { genre: "offert", date: dateLongue(o.offert) };
   if (!a) return o.genre === "ecole" ? { genre: "ecole" } : { genre: "gratuite", jeux: o.jeux.max, exports: EXPORTS_GRATUITS };
   if (a.echec) return { genre: "echec" };
   if (a.arret) return { genre: "fin", date: ecrireJour(a.arret) };

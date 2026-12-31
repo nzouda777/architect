@@ -6,6 +6,7 @@ import { AVIS, ESTIMATIONS } from "@/ecrans/prof-a/contrats";
 import { aToronto, jourIso, lireDate } from "@/i18n/dates-prof";
 import { route } from "@/routes";
 import { definirAction, versPage } from "@/server/acces/cadre";
+import { bienvenir } from "@/server/courrier/bienvenue";
 import { t, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
 import { garderBlocs } from "@/server/prof-a/accueil";
@@ -72,10 +73,12 @@ export const creerClasse = definirAction({
     univers_social: oui,
     programme: z.enum(["QC", "ON", "NB", "autre"]),
   }),
-  operation: async ({ tx, qui, entree }) => {
+  operation: async ({ tx, qui, entree, ensuite }) => {
     const { nom, annee, programme, ...matieres } = entree;
     const r = await ajouterClasse(tx, qui, { nom, annee, programme, matieres: Object.entries(matieres).flatMap(([m, actif]) => (actif ? [m] : [])) });
-    return r.etat === "limite" ? r : versPage(route("PrfEleves", { id: r.id }));
+    if (r.etat === "limite") return r;
+    ensuite(() => bienvenir(qui.userId, r.id));
+    return versPage(route("PrfEleves", { id: r.id }));
   },
 });
 

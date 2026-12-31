@@ -110,9 +110,11 @@ export const gameTemplates = pgTable(
     aiLimits: text("ai_limits"),
     status: choix("status", ["actif", "desactive"]).notNull().default("actif"),
     offeredToTeachers: boolean("offered_to_teachers").notNull().default(true),
+    /** Modèle réservé à une année scolaire. Vide : toutes. */
+    onlyGrade: annee("only_grade"),
     updatedAt: majLe(),
   },
-  (t) => [parmi(t.status, ["actif", "desactive"])],
+  (t) => [parmi(t.status, ["actif", "desactive"]), anneeValide(t.onlyGrade)],
 );
 
 export const gameTemplateVersions = pgTable(

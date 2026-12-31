@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { reglages } from "@/server/securite/env";
-import { clientDe } from "./client";
+import { clientDe, clientsDe } from "./client";
 import { PaiementRefuse, passerelleOuverte, type SessionLue } from "./passerelle";
 import { synchroniser } from "./synchroniser";
 
@@ -44,7 +44,7 @@ export type FinCarte = "enregistree" | "payee" | "refus" | "attente";
 export async function finirSessionCarte(session: string): Promise<FinCarte> {
   const p = await passerelleOuverte();
   const s = await p.lireSession(session);
-  if (!s || s.but === "abonner" || s.etat !== "finie" || !s.moyen) return "attente";
+  if (!s || (s.but !== "carte" && s.but !== "regler") || s.etat !== "finie" || !s.moyen) return "attente";
   const lu = await p.lireClient(s.client);
   const vivants = lu.abonnements.filter((a) => a.etat === "actif" || a.etat === "echec");
   await p.poserCarte(s.client, vivants.map((a) => a.id), s.moyen);
@@ -61,10 +61,10 @@ export async function finirSessionCarte(session: string): Promise<FinCarte> {
   await synchroniser(s.client);
   return fin;
 }
-/** Une session qui est bien à cette personne. */
+/** Une session qui est bien à cette personne, ou à l'école qu'elle dirige. */
 export async function sessionDe(userId: string, session: string): Promise<SessionLue | null> {
-  const c = await clientDe(userId);
-  if (!c?.stripeCustomerId) return null;
+  const clients = await clientsDe(userId);
+  if (!clients.length) return null;
   const s = await (await passerelleOuverte()).lireSession(session);
-  return s && s.client === c.stripeCustomerId ? s : null;
+  return s && clients.includes(s.client) ? s : null;
 }

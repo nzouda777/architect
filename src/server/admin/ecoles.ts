@@ -4,10 +4,12 @@ import type { DonneesEcole } from "@/ecrans/admin/AdmEcole/AdmEcole";
 import { peutFaire } from "@/ecrans/admin/roles";
 import { calculerLicence, ecrireCents, PROVINCES_NOMS } from "@/ecrans/site/licence";
 import { jourCourt, jourMois } from "@/i18n/dates-admin";
+import { ajouterJours, jourIso } from "@/i18n/dates-prof";
 import { dateLongue, joursAvant } from "@/i18n/echeance";
 import type { Adulte } from "@/server/acces/identite";
 import { t, uuidV7, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
+import { JOURS_MAX, lireFin, type Duree } from "@/server/paiement/offerts";
 import { decalerJour, momentLocal } from "@/server/temps-de-jeu";
 import { nomsDe, texte } from "./commun";
 
@@ -80,7 +82,7 @@ export async function lireEcole(tx: Tx, qui: Adulte, id: string): Promise<Donnee
     // Le montant de la facture en cours, sinon celui d'un renouvellement au même nombre d'élèves.
     renouvellement: aPayer ? ecrireCents(aPayer.total) : licence ? ecrireCents(calculerLicence(licence.places, e.province).total) : null,
     suivi: suivi.map((x) => ({ id: x.id, titre: x.titre, detail: x.detail, etat: x.etat })),
-    peut: { facturer: Boolean(aPayer) && peutFaire(qui.roles, "envoyerFacture"), prolonger: licence !== null && peutFaire(qui.roles, "prolonger"), noter: peutFaire(qui.roles, "noterAppel") },
+    peut: { facturer: Boolean(aPayer) && peutFaire(qui.roles, "envoyerFacture"), prolonger: licence !== null && peutFaire(qui.roles, "prolonger"), offrir: (licence === null || licence.fin < jourIso(new Date())) && peutFaire(qui.roles, "prolonger") ? { premier: ajouterJours(jourIso(new Date()), 1), dernier: ajouterJours(jourIso(new Date()), JOURS_MAX), eleves: licence?.places ?? 100 } : null, noter: peutFaire(qui.roles, "noterAppel") },
   };
 }
 
@@ -97,6 +99,22 @@ export async function prolonger(tx: Tx, qui: string, ecole: string, motif: strin
   await tx.update(t.licences).set({ endsOn: fin, updatedAt: new Date() }).where(eq(t.licences.id, l.id));
   await noter(tx, qui, ecole, "prolongation", `${f("jusquau", { date: dateLongue(fin) })} ${motif}`);
   return { etat: "prolongee", avant: l.fin, apres: fin };
+}
+
+/** Une licence sans prix ni facture, pour une école qui n'en a pas en cours. Une licence en cours se prolonge. Les jours sont ceux de l'heure vraie, comme les droits. */
+export async function offrirLicence(tx: Tx, qui: string, d: { ecole: string; eleves: number; duree: Duree; date: string | null; motif: string }): Promise<{ etat: "offerte"; fin: string } | { etat: "deja" | "facture" | "date" }> {
+  const l = t.licences;
+  const debut = jourIso(new Date());
+  const fin = lireFin(debut, d.duree, d.date);
+  if (!fin || fin === debut) return { etat: "date" };
+  // Le même verrou que la facture d'un renouvellement : deux clics donnent une licence.
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext('factures-ecole'))`);
+  const actuelle = await licenceDe(tx, d.ecole);
+  if (actuelle && actuelle.fin >= debut) return { etat: "deja" };
+  const [ligne] = await tx.insert(l).values({ schoolId: d.ecole, seats: d.eleves, pricePerSeatCents: 0, startsOn: debut, endsOn: fin, status: "active" }).onConflictDoNothing().returning({ id: l.id });
+  if (!ligne) return { etat: "facture" };
+  await noter(tx, qui, d.ecole, "note", `${f("offerteNote", { date: dateLongue(fin) })} ${d.motif}`);
+  return { etat: "offerte", fin };
 }
 
 /** L'adresse de facturation, sinon celle de la direction. */

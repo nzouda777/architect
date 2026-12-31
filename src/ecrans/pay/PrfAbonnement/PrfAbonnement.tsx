@@ -19,14 +19,14 @@ export interface Usage {
 export function PrfAbonnement({ cadre, vue, usage, ecole, carteChangee, exemple }: { cadre: CadreProf; vue: VueAbonnement; usage: Usage; /** L'école paie déjà l'offre complète. */ ecole?: boolean; carteChangee?: boolean; exemple?: boolean }) {
   const t = useTranslations("pay.PrfAbonnement");
   const g = useTranslations("pay.AboGestion");
-  const { abonnement: a, recus, carte } = vue;
-  const genre = a?.etat.genre ?? (ecole ? "ecole" : "aucun");
+  const { abonnement: a, recus, carte, offert, bientot } = vue;
+  const genre = a?.etat.genre ?? (ecole ? "ecole" : offert ? "offert" : "aucun");
   return (
     <CoqueAbo cadre={cadre}>
       <EntetePage retour={<Lien href={route("PrfCompte")}>{t("retour")}</Lien>} titre={genre === "actif" ? t("titre") : t(`titres.${genre}`)} />
       {a?.etat.genre === "echec" ? (
         <Note ton="alerte" annonce>
-          {g("echec", { date: a.etat.jusquAu })} <Lien href={route("PrfCarte")}>{t("regler")}</Lien>
+          {g("echec", { date: a.etat.jusquAu })} {bientot ? null : <Lien href={route("PrfCarte")}>{t("regler")}</Lien>}
         </Note>
       ) : null}
       {carteChangee ? (
@@ -34,29 +34,40 @@ export function PrfAbonnement({ cadre, vue, usage, ecole, carteChangee, exemple 
           {g("carteChangee")}
         </Note>
       ) : null}
+      {bientot && a ? <Note ton="attente">{g("bientotAbonne")}</Note> : null}
       <Grille min={300}>
         <Carte>
           {!a ? (
             <>
               <Titre niveau={2}>{t("proTitre")}</Titre>
               <Texte taille={16}>{t("proTexte")}</Texte>
-              {ecole ? <Texte taille={16}>{t("sansAchat")}</Texte> : <BoutonLien href={route("ProPaiement")}>{t("voirPro")}</BoutonLien>}
+              {ecole ? (
+                <Texte taille={16}>{t("sansAchat")}</Texte>
+              ) : offert ? (
+                <Texte taille={16}>{g("offert", { date: offert })}</Texte>
+              ) : bientot ? (
+                <Texte taille={16}>{g("bientot")}</Texte>
+              ) : (
+                <BoutonLien href={route("ProPaiement")}>{t("voirPro")}</BoutonLien>
+              )}
             </>
           ) : a.etat.genre === "arret" ? (
             <>
               <Titre niveau={2}>{t("prochain")}</Titre>
               <strong className={css.montant}>{g("aucunPaiement")}</strong>
               <Texte taille={16}>{g("arretPrevu", { date: a.etat.jusquAu })}</Texte>
-              <FormAction action={reprendreAbonnement} champs={{ offre: "pro" }}>
-                {g("reprendre")}
-              </FormAction>
+              {bientot ? null : (
+                <FormAction action={reprendreAbonnement} champs={{ offre: "pro" }}>
+                  {g("reprendre")}
+                </FormAction>
+              )}
             </>
           ) : (
             <>
               <Titre niveau={2}>{t("prochain")}</Titre>
               <strong className={css.montant}>{a.montant}</strong>
               <Texte taille={16}>{t("date", { date: a.prochainPaiement })}</Texte>
-              {a.rythme === "mois" && a.etat.genre === "actif" ? (
+              {a.rythme === "mois" && a.etat.genre === "actif" && !bientot ? (
                 <BoutonLien variante="s" href={route("ProPaiement")}>
                   {t("annee")}
                 </BoutonLien>
@@ -79,7 +90,7 @@ export function PrfAbonnement({ cadre, vue, usage, ecole, carteChangee, exemple 
             <Titre niveau={2}>{t("recus")}</Titre>
             {/* La maquette n'a pas ce lien, mais la page de paiement promet le remboursement sur demande. */}
             {exemple || !recus.length ? null : <Lien href={route("AboRembourse")}>{g("remboursement")}</Lien>}
-            {a || carte ? <Lien href={route("PrfCarte")}>{t("carte")}</Lien> : null}
+            {(a || carte) && !bientot ? <Lien href={route("PrfCarte")}>{t("carte")}</Lien> : null}
           </Rang>
           {recus.length ? (
             <Tableau legende={t("recus")} entetes={[t("colonnes.date"), t("colonnes.offre"), t("colonnes.montant"), t("colonnes.statut")]}>
@@ -102,7 +113,7 @@ export function PrfAbonnement({ cadre, vue, usage, ecole, carteChangee, exemple 
       ) : null}
       {genre === "ecole" ? null : (
         <CodeEcole titre={t("ecoleTitre")} texte={t(a ? "ecoleTexte" : "ecoleGratuite")} exemple={exemple}>
-          {a && a.etat.genre !== "arret" ? (
+          {a && a.etat.genre !== "arret" && !bientot ? (
             <BoutonLien variante="r" href={route("PrfArret")}>
               {t("arreter")}
             </BoutonLien>

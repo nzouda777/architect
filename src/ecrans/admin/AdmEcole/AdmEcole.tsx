@@ -2,8 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { route } from "@/routes";
-import { envoyerFacture, noterAppel, prolongerLicence } from "@/server/actions/administration";
-import { Carte, Colonnes, CoqueEspace, EntetePage, Etiquette, Grille, Lien, Ligne, Statistique, Texte, Titre, TitreDetail, ZoneTexte } from "@/ui";
+import { envoyerFacture, noterAppel, offrirLicenceEcole, prolongerLicence } from "@/server/actions/administration";
+import { Carte, Champ, Colonnes, CoqueEspace, EntetePage, Etiquette, Grille, Lien, Ligne, Statistique, Texte, Titre, TitreDetail, ZoneTexte } from "@/ui";
+import { ChoixDuree } from "../Geste/ChoixDuree";
 import { Geste } from "../Geste/Geste";
 import type { PropsCadre } from "../types";
 
@@ -16,7 +17,7 @@ export interface DonneesEcole {
   fin: { texte: string; attention: boolean; finie: boolean } | null;
   renouvellement: string | null;
   suivi: { id: string; titre: string; detail: string; etat: keyof typeof TONS }[];
-  peut: { facturer: boolean; prolonger: boolean; noter: boolean };
+  peut: { facturer: boolean; prolonger: boolean; noter: boolean; /** Aucune licence en cours : l'administration peut en offrir une. */ offrir?: { premier: string; dernier: string; eleves: number } | null };
 }
 
 export function AdmEcole({ utilisateur, visibles, ...e }: PropsCadre & DonneesEcole) {
@@ -48,7 +49,7 @@ export function AdmEcole({ utilisateur, visibles, ...e }: PropsCadre & DonneesEc
           </Carte>
         }
         etroite={
-          e.peut.facturer || e.peut.prolonger || e.peut.noter ? (
+          e.peut.facturer || e.peut.prolonger || e.peut.noter || e.peut.offrir ? (
             <Carte>
               <Titre niveau={2}>{t("actions")}</Titre>
               {e.peut.facturer ? (
@@ -59,6 +60,13 @@ export function AdmEcole({ utilisateur, visibles, ...e }: PropsCadre & DonneesEc
               {e.peut.prolonger ? (
                 <Geste {...commun} action={prolongerLicence} nom={t("prolonger")} motif reussi={(d) => (d.etat === "prolongee" ? t("prolongee", { date: d.date }) : null)} refuse={() => t("sansLicenceActive")}>
                   <Texte>{t("prolongerDetail")}</Texte>
+                </Geste>
+              ) : null}
+              {e.peut.offrir ? (
+                <Geste {...commun} action={offrirLicenceEcole} nom={t("offrir")} envoyer={t("offrirEnvoyer")} motif reussi={(d) => (d.etat === "offerte" ? t("offerte", { date: d.date }) : null)} refuse={(d) => (d.etat === "offerte" ? null : t(`offrirRefus.${d.etat}`))} erreurs={(c) => (c.date ? t("offrirRefus.date") : c.eleves ? t("elevesFaux") : null)}>
+                  <Texte>{t("offrirDetail")}</Texte>
+                  <Champ etiquette={t("eleves")} name="eleves" inputMode="numeric" autoComplete="off" maxLength={6} defaultValue={String(e.peut.offrir.eleves)} required />
+                  <ChoixDuree premier={e.peut.offrir.premier} dernier={e.peut.offrir.dernier} />
                 </Geste>
               ) : null}
               {e.peut.noter ? (

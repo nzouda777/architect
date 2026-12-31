@@ -108,7 +108,12 @@ async function prevenirRefus(tx: Tx): Promise<number> {
       .returning({ id: t.notifications.id });
     n += faits.length;
   }
-  await tx.execute(sql`delete from notifications n using tournament_entries e where n.dedupe_key like 'refus:' || e.id || ':%' and e.check_status <> 'refuse'`);
+  // Un seul passage sur les nouvelles, puis une inscription par sa clé primaire. `case` contrôle la forme avant de convertir : une clé mal formée est ignorée, elle n'arrête pas la tâche.
+  await tx.execute(sql`
+    with avis as materialized (
+      select n.id, case when n.dedupe_key ~ '^refus:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}:' then split_part(n.dedupe_key, ':', 2)::uuid end as inscription
+      from notifications n where n.kind = 'ligue' and n.dedupe_key like 'refus:%')
+    delete from notifications n using avis a, tournament_entries e where n.id = a.id and e.id = a.inscription and e.check_status <> 'refuse'`);
   return n;
 }
 

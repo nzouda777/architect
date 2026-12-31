@@ -1,4 +1,4 @@
-import { and, eq, like, sql } from "drizzle-orm";
+import { and, eq, inArray, like, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { EtatPartie } from "@/jeux/partie";
 import { reglesDe } from "@/jeux/regles";
@@ -213,9 +213,13 @@ describe("score refusé", () => {
     const y = await tournoi(m, { [m.ana]: { checkStatus: "refuse" } });
     await p.db.insert(t.notifications).values({ userId: m.parentAna, kind: "ligue", title: "x", dedupeKey: cleRefus(y.entree[m.ana]!, m.parentAna), createdAt: dans(-7.01) });
     expect(donnees(await parent.action(contesterScore, { ...demande, inscription: y.entree[m.ana] }))).toEqual({ etat: "tard" });
-    // Levé par l'équipe : l'avis disparaît.
+    // Levé par l'équipe : l'avis disparaît. Une clé mal formée n'arrête pas la tâche, et l'avis d'un score encore refusé reste.
+    const bancales = ["refus:", "refus:abc:def", `refus:${id}`, `refus:${id.slice(0, -1)}:x`, "refus:zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz:x"];
+    await p.db.insert(t.notifications).values(bancales.map((dedupeKey) => ({ userId: m.parentAna, kind: "ligue" as const, title: "x", dedupeKey })));
     await p.db.update(t.tournamentEntries).set({ checkStatus: "valide" }).where(eq(t.tournamentEntries.id, id));
     await suivreLigues(new Date());
+    expect(await p.db.select().from(t.notifications).where(inArray(t.notifications.dedupeKey, bancales))).toHaveLength(bancales.length);
+    expect(await p.db.select().from(t.notifications).where(like(t.notifications.dedupeKey, `refus:${y.entree[m.ana]}:%`))).toHaveLength(2);
     expect(await p.db.select().from(t.notifications).where(like(t.notifications.dedupeKey, `refus:${id}:%`))).toEqual([]);
   });
 

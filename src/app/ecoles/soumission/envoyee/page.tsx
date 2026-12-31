@@ -6,6 +6,7 @@ import { messages } from "@/messages";
 import { route } from "@/routes";
 import { definirPage } from "@/server/acces/cadre";
 import { lireSoumission } from "@/server/site/saisie";
+import { documentsPrets, EXEMPLE_FACTURE } from "@/server/site/soumission";
 
 export const metadata: Metadata = { title: messages.site.EcoDevisOk.ongletTitre, robots: { index: false, follow: false } };
 
@@ -14,7 +15,7 @@ export default definirPage({ nom: "site.EcoDevisOk", acces: { genre: "public", r
   if (!envoyee) redirect(route("EcoDevis"));
   return (
     <TextesSite>
-      <EcoDevisOk {...envoyee} />
+      <EcoDevisOk {...envoyee} pdf={documentsPrets()} facture={documentsPrets() ? EXEMPLE_FACTURE : undefined} />
     </TextesSite>
   );
 });

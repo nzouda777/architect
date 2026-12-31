@@ -162,7 +162,7 @@ export const titles = pgTable(
   (t) => [...indexe(t.studentId, t.tournamentId), uniqueIndex("titles_uq").on(t.studentId, t.label, t.period)],
 );
 
-/** Contestation d'un résultat, ouverte par un parent ou un enseignant. */
+/** Contestation d'un résultat, ouverte par un parent ou un enseignant. Tranchée par `app.trancher_contestation()` seulement. */
 export const appeals = pgTable(
   "appeals",
   {
@@ -175,5 +175,5 @@ export const appeals = pgTable(
     decidedAt: moment("decided_at"),
     createdAt: creeLe(),
   },
-  (t) => [...indexe(t.entryId, t.openedBy, t.decidedBy), longueur(t.reason, 1000), parmi(t.status, ["ouverte", "acceptee", "refusee"])],
+  (t) => [...indexe(t.entryId, t.openedBy, t.decidedBy), longueur(t.reason, 1000), parmi(t.status, ["ouverte", "acceptee", "refusee"]), regle("appeals_decision_ck", sql`(${t.status} = 'ouverte') = (${t.decidedAt} is null)`)],
 );

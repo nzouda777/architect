@@ -120,6 +120,25 @@ Ajouté par `0005_partage_import`, `0006_taches` et `0007_exports_objets` :
 
 Ajouté par `0008_suspension` : `app.changer_suspension(compte, suspendre)`, administration seulement. `architect_app` n'écrit plus `users.status` ni `users.erase_by` : avant, le support pouvait changer l'état d'un administrateur.
 
+Ajouté par `0009_badges_classement` :
+
+| Appel, par l'élève connecté | Rend |
+|---|---|
+| `app.mes_badges()` | Six lignes `badge, gagne_le, nouveau, fait, sur`. Donne ce qui est gagné. « nouveau » n'est vrai qu'une fois |
+| `app.ouvrir_lecon(leçon)` | À l'affichage. La base note l'heure |
+| `app.finir_lecon(leçon)` | Au bouton de fin. Note la leçon lue et rend les minutes ajoutées, trente au plus. Vide : leçon fermée |
+| `app.classement_classe(classe)` | `rang, pseudo, briques, moi`. Zéro ligne, sans dire pourquoi, si une condition manque |
+
+- `student_badges` : `architect_app` lit, n'écrit plus. Le seul chemin est `app.mes_badges()`.
+- `attempts.clue_shared` : écrit par la base à la fin d'une partie d'équipe. L'élève ne peut ni l'écrire, ni lever un doute (`a_verifier`) sur sa partie.
+- Classement de classe : `student_settings.class_ranking`, fermé au départ, que l'élève seul peut changer. `classes.ranking_closed`, pour l'enseignant. Il faut aussi l'accord « tournois ».
+- `app.classement` et `app.finale_presence` ignorent un accord retiré, `app.mon_equipe` et `app.equipes_de_l_eleve` un élève parti, tout de suite.
+- Un jeu privé reçu d'une équipe se voit (titre, modèle), sans `game_versions` ni `game_items`. Le serveur lit le contenu avec `avecSysteme`, après avoir contrôlé l'équipe.
+
+Ajouté par `0010_contestations_reglages` : `app.trancher_contestation(contestation, accepter, motif)`, administration seulement, rend `fait`, `deja`, `motif` ou `refuse`. Elle écrit déjà le journal : l'action qui l'appelle n'a pas de `journal`. L'équipe peut écrire une nouvelle à un adulte, jamais à un élève. Colonnes `game_templates.only_grade` et `assignments.difficulty`, pas encore lues.
+
+Ajouté par `0011_rabais_tvp` : `invoices.discount_cents`, la part de `credit_cents` qui est un rabais (vide : partage inconnu), et `invoices.pst_cents`, la part de `qst_cents` qui est une TVP, tenue par la base. Ces deux parts sont **déjà** dans le total : ne les ajoute pas.
+
 ## Tâches planifiées
 
 Une route par tâche, un module dans `src/server/taches/`. `routeTache` vérifie `CRON_SECRET`. `jouer(tâche, période, faire)` empêche deux passages en même temps et laisse reprendre après un échec (`job_runs`). Heures en UTC.
@@ -169,6 +188,7 @@ Contradictions entre maquettes. La démonstration suit la première colonne cit�
 | Défi en retard de Naomi | PrfFiche « 1 en retard », FamAccueil « 1 à rendre vendredi » | À rendre vendredi : PrfFiche affichera 0 en retard |
 | Accords de 4e A | PrfAccueil « 3 parents n'ont pas répondu », EcoDonnees compte des refus | 2 attentes et 1 refus. Le 3 compte les accords manquants |
 | Jacob | Résultats visibles, mais accord manquant | Ancien accord valable, renouvellement en attente |
+| Badges de Naomi | ElvProfil 4 badges sur 6, PrfFiche et FamBilan 6 défis finis | 4 badges en base. Avec six défis finis, le premier appel de `app.mes_badges()` lui donne « cinq-defis » : l'écran en montrera 5 |
 | Tournois de Naomi | ElvTournoi 4e, FamDonnees case éteinte | Accord donné |
 | Places de l'offre Famille | FamEnfant « 1 sur 3 », CptProfils deux enfants | Deux enfants : l'écran affichera 2 sur 3 |
 | Quota d'IA | PrfAbonnement 23 sur 60, CoursIA et PrfLimite sur 5 | Mélanie 23 sur 60 (Pro). David Lavoie 3 sur 5, Julie Benoit 5 sur 5 |
@@ -179,7 +199,7 @@ Contradictions entre maquettes. La démonstration suit la première colonne cit�
 
 ## Écrans et tables
 
-105 tables. Les colonnes sont dans `src/server/db/schema/`, un fichier par domaine.
+108 tables. Les colonnes sont dans `src/server/db/schema/`, un fichier par domaine.
 
 ### Site public
 
@@ -270,10 +290,10 @@ Contradictions entre maquettes. La démonstration suit la première colonne cit�
 | ElvMaison | `house_catalog`, `house_items`, `brick_ledger`, `titles`, `app.acheter_decor()` |
 | ElvClasses | `app.classes_de_l_eleve()`, `assignments`, `assignment_targets`, `lessons`, `submissions`, `feedback`, `app.rejoindre_classe()` |
 | ElvDefi | `assignments`, `games`, `lessons` (`summary`) |
-| ElvLecon | `lessons`, écrit `lesson_reads`, `play_time` |
+| ElvLecon | `lessons`, `app.ouvrir_lecon()`, `app.finir_lecon()` |
 | ElvRendu | `submissions`, `feedback` |
 | ElvEquipe | `teams`, `app.mon_equipe()`, `team_phrases`, `team_messages` |
-| ElvProfil | `students`, `skill_progress`, `badges`, `student_badges`, `brick_ledger` |
+| ElvProfil | `students`, `skill_progress`, `badges`, `app.mes_badges()`, `app.classement_classe()`, `brick_ledger` |
 | ElvTournoi | `tournaments`, `leagues`, `app.classement()`, `app.inscrire_tournoi()` |
 | ElvFinale | `tournaments`, `tournament_entries`, `app.finale_presence()` |
 | ElvTitre | `titles` |
@@ -383,7 +403,7 @@ Contradictions entre maquettes. La démonstration suit la première colonne cit�
 | AdminUsers | `metrics_daily`, `users`, `memberships` |
 | AdminEcoles | `metrics_daily`, `schools`, `licences` |
 | AdminJeux | `game_templates`, `metrics_daily` |
-| AdminTournois | `metrics_daily`, `tournaments`, `tournament_entries`, `appeals` |
+| AdminTournois | `metrics_daily`, `tournaments`, `tournament_entries`, `appeals`, `app.trancher_contestation()` |
 | AdminPaiements | `metrics_daily`, `invoices`, `subscriptions` |
 | AdminJournal | `audit_log` |
 

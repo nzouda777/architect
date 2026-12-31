@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import { jourIso } from "@/i18n/dates-prof";
 import type { Offre, Rythme } from "@/ecrans/pay/prix";
 import { t, type Tx } from "@/server/db";
@@ -21,12 +21,19 @@ export interface AbonnementOuvert {
   arret: Date | null;
   echec: { jusquAu: Date; prochainEssai: Date | null } | null;
 }
+/** Un abonnement offert par l'administration. Ni prix, ni reçu. `fin` : dernier jour compris. */
+export interface Cadeau {
+  id: string;
+  fin: string;
+}
 export interface Droits {
-  /** Ce qui ouvre l'offre complète d'un enseignant. L'abonnement personnel passe avant la licence de l'école. */
+  /** Ce qui ouvre l'offre complète d'un enseignant : son abonnement, puis la licence de l'école, puis un cadeau, qui vaut « pro ». */
   enseignant: "pro" | "ecole" | "gratuite";
   famille: "famille" | "gratuite";
   pro: AbonnementOuvert | null;
   abonnementFamille: AbonnementOuvert | null;
+  /** Les cadeaux en cours, même quand un paiement passe avant. */
+  offerts: Record<Offre, Cadeau | null>;
 }
 
 export async function droits(tx: Tx, compte: { userId: string }, maintenant: Date): Promise<Droits> {
@@ -58,5 +65,12 @@ export async function droits(tx: Tx, compte: { userId: string }, maintenant: Dat
         .select({ n: count() })
         .from(l)
         .where(and(eq(l.status, "active"), sql`${l.startsOn} <= ${jour} and ${l.endsOn} >= ${jour}`, sql`${l.schoolId} in (select m.school_id from ${t.memberships} m where m.user_id = ${compte.userId} and m.status = 'actif')`));
-  return { enseignant: pro ? "pro" : ecole?.n ? "ecole" : "gratuite", famille: abonnementFamille ? "famille" : "gratuite", pro, abonnementFamille };
+  const o = t.offeredPlans;
+  const cadeaux = await tx.select({ id: o.id, offre: o.plan, fin: o.endsOn }).from(o).where(and(eq(o.userId, compte.userId), isNull(o.closedAt), lte(o.startsOn, jour), gte(o.endsOn, jour)));
+  const offert = (offre: Offre): Cadeau | null => {
+    const x = cadeaux.find((y) => y.offre === offre);
+    return x ? { id: x.id, fin: x.fin } : null;
+  };
+  const offerts = { pro: offert("pro"), famille: offert("famille") };
+  return { enseignant: pro ? "pro" : ecole?.n ? "ecole" : offerts.pro ? "pro" : "gratuite", famille: abonnementFamille || offerts.famille ? "famille" : "gratuite", pro, abonnementFamille, offerts };
 }

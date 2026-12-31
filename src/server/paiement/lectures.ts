@@ -3,12 +3,16 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { RetardVu } from "@/ecrans/pay/AboEchec/AboEchec";
 import type { VueAbonnement } from "@/ecrans/pay/AboGestion/AboGestion";
 import { PRIX, type Offre } from "@/ecrans/pay/prix";
-import { calculerTaxes, detaillerTaxes, ecrireCents, ecrireTaxe, type Province } from "@/ecrans/site/licence";
+import { calculerTaxes, ecrireCents, type Province } from "@/ecrans/site/licence";
+import { dateLongue } from "@/i18n/echeance";
 import { ecrireJour, jourCourt, jourIso, jourMois, moisIso } from "@/i18n/dates-prof";
 import type { QuiAdulte } from "@/server/acces/cadre";
 import { t, type Tx } from "@/server/db";
 import { mesEnfants } from "@/server/fam/lectures";
 import { droits, type AbonnementOuvert } from "./droits";
+import { sansStripe } from "./passerelle";
+import { ecrireCompte } from "./recus";
+import { lireReponse } from "./refus";
 import { ecrireEssais } from "./relances";
 import { resteARendre } from "./remboursements";
 
@@ -41,10 +45,15 @@ export const ouvertDe = async (tx: Tx, qui: { userId: string }, offre: Offre, ma
 };
 
 export async function lireAbonnement(tx: Tx, qui: { userId: string }, offre: Offre, maintenant: Date): Promise<VueAbonnement> {
-  const a = await ouvertDe(tx, qui, offre, maintenant);
+  const d = await droits(tx, qui, maintenant);
+  const a = offre === "pro" ? d.pro : d.abonnementFamille;
+  // Un abonnement payé, ou la licence de l'école, passe avant un cadeau.
+  const cadeau = a || (offre === "pro" && d.enseignant === "ecole") ? null : d.offerts[offre];
   const c = await clientLu(tx, qui);
   const recus = (await facturesDe(tx, qui, offre)).map(({ f }) => ({ numero: f.number, date: jourAnnee(f.paidAt ?? f.issuedAt), montant: ecrireCents(f.totalCents), etat: f.status as "payee" | "remboursee" | "echec" }));
   return {
+    offert: cadeau ? dateLongue(cadeau.fin) : null,
+    bientot: await sansStripe(),
     recus,
     carte: a && c?.cardLast4 && c.cardExpMonth && c.cardExpYear ? { fin: c.cardLast4, expiration: `${String(c.cardExpMonth).padStart(2, "0")} / ${String(c.cardExpYear % 100).padStart(2, "0")}` } : null,
     abonnement:
@@ -92,16 +101,12 @@ export async function lireDernier(tx: Tx, qui: { userId: string }, offre: Offre,
   const f = (await facturesDe(tx, qui, offre)).find((x) => x.f.status === "payee")?.f;
   const c = await clientLu(tx, qui);
   if (!a?.fin || !f || !c || f.subscriptionId !== a.id) return null;
-  const montants = { TPS: f.gstCents, TVH: f.hstCents, TVQ: f.qstCents, TVP: f.qstCents };
   return {
     numero: f.number,
     rythme: a.rythme,
     courriel: c.billingEmail,
     prochain: ecrireJour(a.fin),
-    total: ecrireCents(f.totalCents),
-    sousTotal: ecrireCents(f.subtotalCents),
-    credit: f.creditCents ? `−${ecrireCents(f.creditCents)}` : null,
-    taxes: detaillerTaxes(f.subtotalCents - f.creditCents, f.province).map((x) => ({ nom: ecrireTaxe(x), montant: ecrireCents(montants[x.nom]) })),
+    ...ecrireCompte(f),
   };
 }
 
@@ -121,7 +126,7 @@ export async function lireRemboursables(tx: Tx, qui: { userId: string }): Promis
 }
 export async function lireDemande(tx: Tx, qui: { userId: string }) {
   const [r, f] = [t.refunds, t.invoices];
-  const [l] = await tx.select({ cents: r.amountCents, etat: r.status, le: f.paidAt, emise: f.issuedAt }).from(r).innerJoin(f, eq(f.id, r.invoiceId)).where(eq(r.requestedBy, qui.userId)).orderBy(desc(r.createdAt)).limit(1);
-  return l ? { cents: l.cents, etat: l.etat, paye: l.le ?? l.emise } : null;
+  const [l] = await tx.select({ cents: r.amountCents, etat: r.status, detail: r.details, le: f.paidAt, emise: f.issuedAt }).from(r).innerJoin(f, eq(f.id, r.invoiceId)).where(eq(r.requestedBy, qui.userId)).orderBy(desc(r.createdAt)).limit(1);
+  return l ? { cents: l.cents, etat: l.etat, reponse: l.etat === "refuse" ? lireReponse(l.detail) : null, paye: l.le ?? l.emise } : null;
 }
 export const prixAffiches = (offre: Offre) => ({ mois: ecrireCents(PRIX[offre].mois), an: ecrireCents(PRIX[offre].an), parMois: ecrireCents(Math.round(PRIX[offre].an / 12)) });

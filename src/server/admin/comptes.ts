@@ -1,12 +1,17 @@
 import "server-only";
 import { and, count, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import type { AbonnementFiche } from "@/ecrans/admin/AdmFiche/Abonnement";
 import type { DonneesFiche, Dossier } from "@/ecrans/admin/AdmFiche/AdmFiche";
 import { peutFaire } from "@/ecrans/admin/roles";
 import { jourCourt, jourMois, jourTitre } from "@/i18n/dates-admin";
+import { ajouterJours, jourIso } from "@/i18n/dates-prof";
 import { dateLongue } from "@/i18n/echeance";
 import type { Adulte } from "@/server/acces/identite";
 import { t, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
+import { droits } from "@/server/paiement/droits";
+import { dernierJour } from "@/server/paiement/lectures";
+import { JOURS_MAX, offresUtiles, peutRecevoir } from "@/server/paiement/offerts";
 import { nomAction, nomRole, rolesTries, texte } from "./commun";
 
 // La fiche d'un adulte. Aucun prénom d'élève ici : seulement leur nombre. Le dossier d'un élève s'ouvre à part, avec un motif.
@@ -60,9 +65,36 @@ export async function lireFiche(tx: Tx, qui: Adulte, id: string): Promise<Donnee
     ],
     actions: traces.map((x) => ({ id: x.id, titre: nomAction(x.action), detail: x.motif, date: jourCourt(x.le) })),
     paiement: factures[0]?.id ?? null,
+    abonnement: await lireAbonnementFiche(tx, qui, id),
     enfants: peutFaire(qui.roles, "ouvrirDossier") ? enfants.map((x) => x.id) : [],
     peut: { lien: peutFaire(qui.roles, "envoyerLien") && (u.etat === "actif" || u.etat === "invite"),
       suspendre: peutFaire(qui.roles, "suspendre") && id !== qui.userId && !equipe.length && (u.etat === "actif" || u.etat === "suspendu") },
+  };
+}
+
+/** Les droits se lisent à l'heure vraie, comme partout où ils ouvrent quelque chose. */
+async function lireAbonnementFiche(tx: Tx, qui: Adulte, id: string): Promise<AbonnementFiche | null> {
+  const ici = new Date();
+  const offres = await offresUtiles(tx, id);
+  const d = await droits(tx, { userId: id }, ici);
+  const abos = { pro: d.pro, famille: d.abonnementFamille };
+  // Un cadeau donné reste visible, et peut être retiré, même si le compte a changé d'espace depuis.
+  const vues = (["pro", "famille"] as const).filter((o) => offres.includes(o) || abos[o] || d.offerts[o]);
+  if (!vues.length) return null;
+  const peut = peutFaire(qui.roles, "offrirAbonnement");
+  const libres = peut && (await peutRecevoir(tx, qui.userId, id)) === "oui" ? offres.filter((o) => !d.offerts[o]) : [];
+  const jour = jourIso(ici);
+  return {
+    lignes: vues.map((offre) => {
+      const [a, cadeau] = [abos[offre], d.offerts[offre]];
+      if (a?.echec) return { offre, etat: "echec", date: dateLongue(a.echec.jusquAu) };
+      if (a?.arret) return { offre, etat: "fin", date: dernierJour(a.arret) };
+      if (a) return { offre, etat: "paye", date: a.fin ? dateLongue(a.fin) : "" };
+      if (offre === "pro" && d.enseignant === "ecole") return { offre, etat: "ecole", date: "" };
+      return cadeau ? { offre, etat: "offert", date: dateLongue(cadeau.fin) } : { offre, etat: "gratuit", date: "" };
+    }),
+    retirer: peut ? vues.flatMap((offre) => (d.offerts[offre] ? [{ id: d.offerts[offre].id, offre }] : [])) : [],
+    offrir: libres.length ? { offres: libres, payees: libres.filter((o) => abos[o]), premier: jour, dernier: ajouterJours(jour, JOURS_MAX) } : null,
   };
 }
 

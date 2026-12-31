@@ -74,6 +74,40 @@ export const subscriptions = pgTable(
   ],
 );
 
+/**
+ * Un abonnement offert par l'administration. Jamais une ligne de `subscriptions` : il n'a ni prix, ni facture, ni Stripe,
+ * et ne compte dans aucun revenu, reçu, relance ou courriel de paiement.
+ */
+export const offeredPlans = pgTable(
+  "offered_plans",
+  {
+    id: identifiant(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    plan: choix("plan", OFFRES).notNull(),
+    startsOn: date("starts_on", { mode: "string" }).notNull(),
+    /** Dernier jour compris, à l'heure de Toronto. */
+    endsOn: date("ends_on", { mode: "string" }).notNull(),
+    /** Écrit par l'équipe, pour l'équipe : aucun écran de la personne ne le montre. */
+    reason: text("reason").notNull(),
+    offeredBy: uuid("offered_by").references(() => users.id, { onDelete: "set null" }),
+    withdrawnAt: moment("withdrawn_at"),
+    withdrawnBy: uuid("withdrawn_by").references(() => users.id, { onDelete: "set null" }),
+    /** La place est libre pour un autre cadeau : celui-ci est retiré, ou fini et remplacé. */
+    closedAt: moment("closed_at"),
+    createdAt: creeLe(),
+  },
+  (t) => [
+    // Un seul cadeau vivant par compte et par offre, même si deux personnes de l'équipe cliquent ensemble.
+    uniqueIndex("offered_plans_vivant_uq").on(t.userId, t.plan).where(sql`${t.closedAt} is null`),
+    ...indexe(t.offeredBy, t.withdrawnBy),
+    index("offered_plans_compte_idx").on(t.userId, t.createdAt),
+    parmi(t.plan, OFFRES),
+    regle("offered_plans_dates_ck", sql`${t.startsOn} <= ${t.endsOn} and ${t.endsOn} <= ${t.startsOn} + 1100`),
+    longueur(t.reason, 300),
+    regle("offered_plans_retrait_ck", sql`${t.withdrawnAt} is null or ${t.closedAt} is not null`),
+  ],
+);
+
 export const licences = pgTable(
   "licences",
   {
@@ -111,10 +145,15 @@ export const invoices = pgTable(
     periodStart: date("period_start", { mode: "string" }),
     periodEnd: date("period_end", { mode: "string" }),
     subtotalCents: integer("subtotal_cents").notNull(),
-    /** Temps non utilisé rendu lors d'un changement d'offre. */
+    /** Tout ce qui baisse le prix : rabais et temps non utilisé rendu. */
     creditCents: integer("credit_cents").notNull().default(0),
+    /** La part de `credit_cents` qui est un rabais. Vide : Stripe ne nous a pas dit le partage. Le temps rendu est la différence. */
+    discountCents: integer("discount_cents"),
     gstCents: integer("gst_cents").notNull().default(0),
+    /** Taxe provinciale : TVQ au Québec, TVP ailleurs. */
     qstCents: integer("qst_cents").notNull().default(0),
+    /** La TVP seule, tenue par la base d'après la province. La TVQ seule est `qst_cents - pst_cents`. Déjà dans le total. */
+    pstCents: integer("pst_cents").generatedAlwaysAs(sql`case when province = 'QC' then 0 else qst_cents end`),
     hstCents: integer("hst_cents").notNull().default(0),
     totalCents: integer("total_cents").notNull(),
     currency: choix("currency", ["CAD"]).notNull().default("CAD"),
@@ -140,6 +179,7 @@ export const invoices = pgTable(
     parmi(t.method, ["carte", "debit", "virement"]),
     regle("invoices_montants_ck", sql`least(${t.subtotalCents}, ${t.creditCents}, ${t.gstCents}, ${t.qstCents}, ${t.hstCents}, ${t.totalCents}) >= 0`),
     regle("invoices_total_ck", sql`${t.totalCents} = ${t.subtotalCents} - ${t.creditCents} + ${t.gstCents} + ${t.qstCents} + ${t.hstCents}`),
+    regle("invoices_rabais_ck", sql`${t.discountCents} between 0 and ${t.creditCents}`),
     regle("invoices_payee_ck", sql`${t.status} <> 'payee' or ${t.paidAt} is not null`),
   ],
 );
