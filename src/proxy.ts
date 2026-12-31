@@ -28,7 +28,7 @@ export function proxy(demande: NextRequest) {
   const reponse = vers ? NextResponse.redirect(new URL(vers, demande.nextUrl.origin), 307) : NextResponse.next({ request: { headers: entetes } });
   reponse.headers.set("content-security-policy", csp);
   for (const [nom, valeur] of Object.entries(autresEntetes(chemin, https))) reponse.headers.set(nom, valeur);
-  if (!chemin.startsWith("/api/") && /^\/(?:enseignant|famille|ecole|admin|eleve|compte|connexion|classe|profils|accord|invitation|inscription)(?:\/|$)/.test(chemin)) reponse.headers.set("cache-control", "private, no-store");
+  if (!chemin.startsWith("/api/") && /^\/(?:enseignant|famille|ecole|admin|eleve|compte|connexion|classe|profils|accord|invitation|inscription|magicboard)(?:\/|$)/.test(chemin)) reponse.headers.set("cache-control", "private, no-store");
   return reponse;
 }
 

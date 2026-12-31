@@ -12,7 +12,7 @@ import cases from "../CptDouble/CptDouble.module.css";
 import { useEnvoi, useMessage } from "../useEnvoi";
 
 /** Écran sans maquette : le code reçu par courriel après le mot de passe. Les cases sont celles de CptDouble. */
-export function CptCode({ courriel, console }: { courriel: string; /** Aucun service de courriel : le code est dans la console du serveur. */ console?: boolean }) {
+export function CptCode({ courriel, console, equipe }: { courriel: string; /** Entrée par `/magicboard` : on y revient pour recommencer. */ equipe?: boolean; /** Aucun service de courriel : le code est dans la console du serveur. */ console?: boolean }) {
   const t = useTranslations("cpt.CptCode");
   const message = useMessage();
   const [code, setCode] = useState("");
@@ -25,6 +25,7 @@ export function CptCode({ courriel, console }: { courriel: string; /** Aucun ser
       <Titre>{t("titre")}</Titre>
       <Texte taille={18}>{t.rich(console ? "texteConsole" : "texte", { adresse: courriel, courriel: (mots) => <strong>{mots}</strong> })}</Texte>
       <form action={envoyer} className={commun.form} onSubmit={() => setTimeout(() => setCode(""))}>
+        {equipe ? <input type="hidden" name="equipe" value="1" /> : null}
         <div className={cases.cases}>
           {Array.from({ length: 6 }, (_, i) => (
             <span key={i} className={cx(cases.case, code[i] && cases.pleine)} aria-hidden="true">
@@ -38,7 +39,7 @@ export function CptCode({ courriel, console }: { courriel: string; /** Aucun ser
         </Bouton>
       </form>
       <Souci>{donnees?.etat === "faux" || reponse?.etat === "invalide" ? t("faux") : message(reponse)}</Souci>
-      <Lien href={route("CptConnexion")}>{t("autre")}</Lien>
+      <Lien href={equipe ? "/magicboard" : route("CptConnexion")}>{t("autre")}</Lien>
     </CarteCentree>
   );
 }

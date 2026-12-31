@@ -18,6 +18,8 @@ export function cheminInterne(v: unknown): string | null {
 export const ACCUEILS: Record<Espace, string> = { enseignant: "/enseignant", famille: "/famille", ecole: "/ecole" };
 export const CHEMINS = {
   connexion: "/connexion",
+  /** Entrée de l'équipe, sans choix de profil. */
+  equipe: "/magicboard",
   code: "/connexion/code",
   motDePasse: "/connexion/mot-de-passe",
   lienEnvoye: "/connexion/lien-envoye",

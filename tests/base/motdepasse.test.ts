@@ -2,11 +2,14 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import verification from "@/app/admin/verification/page";
+import magicboard from "@/app/magicboard/page";
 import { lireAdulte } from "@/server/acces/identite";
 import { visiteCourante } from "@/server/acces/visite";
 import { changerMotDePasse, entrerParCode, entrerParMotDePasse, preparerDouble, presenterLien, verifierMotDePasse } from "@/server/actions/cpt";
 import { afficher, consoleOuverte } from "@/server/courrier/console";
 import { avecEleve, t } from "@/server/db";
+import { poserEntretien } from "@/server/securite/drapeaux";
+import { oublierEssais } from "@/server/securite/limiter";
 import { inscription } from "./equipe-b";
 import { creerMonde, proprietaire, type Monde, type Proprietaire } from "./monde";
 import { adulteConnecte, demander, equipeConnectee, pardonner } from "./sessions";
@@ -29,7 +32,10 @@ beforeAll(async () => {
   const { v: admin } = await equipeConnectee(m.courriel("admin"));
   expect((await admin.action(changerMotDePasse, { motDePasse: MOT })).reponse).toMatchObject({ etat: "ok", donnees: { etat: "change" } });
 });
-beforeEach(() => pardonner(anne()));
+beforeEach(async () => {
+  await pardonner(anne());
+  await oublierEssais("motdepasse.essai", { courriel: anne(), reseau: "", connu: "" });
+});
 afterAll(() => p.fermer());
 
 describe("entrer", () => {
@@ -104,6 +110,41 @@ describe("choisir son mot de passe", () => {
 
 describe("équipe", () => {
   const admin = () => m.courriel("admin");
+  const magique = (v: Visiteur, courriel: string, motDePasse = MOT) => v.action(entrerParMotDePasse, { courriel, motDePasse, espace: "admin" });
+  it("/magicboard : mot de passe, code, administration ; une fois entrée, la page mène droit à /admin", async () => {
+    await pardonner(admin());
+    const v = new Visiteur();
+    expect((await v.page(magicboard)).vers).toBeNull();
+    expect((await magique(v, admin())).vers).toBe("/connexion/code");
+    expect((await v.action(entrerParCode, { code: codeDe(admin()), equipe: "1" })).vers).toBe("/admin");
+    expect((await v.page(magicboard)).vers).toBe("/admin");
+    // Code déjà servi : on recommence à la même porte.
+    expect((await new Visiteur().action(entrerParCode, { code: "123456", equipe: "1" })).vers).toBe("/magicboard");
+  });
+  it("attaque : /magicboard répond pareil à une enseignante au bon mot de passe, et aucun code ne part", async () => {
+    const avant = courrielsDe(anne()).length;
+    const v = new Visiteur();
+    for (const mot of [MOT, "autre chose ici"]) expect((await magique(v, anne(), mot)).reponse).toEqual({ etat: "ok", donnees: { etat: "mot_faux" } });
+    expect(courrielsDe(anne()).length).toBe(avant);
+    const prof = await adulteConnecte(anne());
+    expect((await prof.page(magicboard)).vers).toBeNull();
+  });
+  it("entretien : l'équipe entre par mot de passe, les autres apprennent la pause", async () => {
+    await pardonner(admin());
+    const v = new Visiteur();
+    const avant = new Visiteur();
+    await essayer(avant, anne());
+    await poserEntretien(true);
+    try {
+      expect((await essayer(new Visiteur(), anne())).reponse).toEqual({ etat: "ok", donnees: { etat: "entretien" } });
+      // Un code reçu juste avant la pause n'ouvre rien non plus.
+      expect((await avant.action(entrerParCode, { code: codeDe(anne()) })).reponse).toEqual({ etat: "ok", donnees: { etat: "entretien" } });
+      await magique(v, admin());
+      expect((await v.action(entrerParCode, { code: codeDe(admin()) })).vers).toBe("/admin");
+    } finally {
+      await poserEntretien(false);
+    }
+  });
   it("mot de passe et code ouvrent l'administration, sans application", async () => {
     await pardonner(admin());
     const v = new Visiteur();

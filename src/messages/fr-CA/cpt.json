@@ -81,6 +81,15 @@
     "pasMoi": "Ce n'est pas mon compte",
     "note": "Pourquoi ce bouton ? Vous ouvrez le lien sur un autre appareil que celui de la demande. Ne continuez que si vous l'avez demandé."
   },
+  "CptEquipe": {
+    "ongletTitre": "Administration",
+    "titre": "Administration",
+    "texte": "Réservé à l'équipe d'Architect. Un code vous sera demandé ensuite.",
+    "courriel": "Votre courriel",
+    "motDePasse": "Mot de passe",
+    "entrer": "Me connecter",
+    "faux": "Ce courriel ou ce mot de passe ne correspond pas."
+  },
   "CptCode": {
     "ongletTitre": "Code de connexion",
     "titre": "Entrez le code à 6 chiffres",

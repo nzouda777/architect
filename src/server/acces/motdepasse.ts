@@ -9,13 +9,14 @@ import { baseAuth, t, type Tx } from "@/server/db";
 import { nettoyerCourriel } from "@/server/securite/courriel";
 import { empreinte, empreinteJeton, estJeton, nouveauJeton } from "@/server/securite/empreintes";
 import { journaliser } from "@/server/securite/journal";
+import { enEntretien } from "@/server/securite/drapeaux";
 import { limiter, oublierEssais } from "@/server/securite/limiter";
 import { fermerAutres } from "./appareils";
 import { auth, creerLien } from "./auth";
-import { cheminInterne, type Espace } from "./chemins";
+import { cheminInterne, CHEMINS, espaceDuChemin, type Espace } from "./chemins";
 import { adressePage, ecrire } from "./courriels";
 import { lireAdulte, type Adulte } from "./identite";
-import { appareilConnu, consommer, finirConnexion, refuserEssai, type Bloque, type LienOuvert } from "./liens";
+import { appareilConnu, consommer, estDeLEquipe, finirConnexion, refuserEssai, type Bloque, type LienOuvert } from "./liens";
 import { motDevinable } from "./motdepasse-regles";
 import { navigateur, type Visite } from "./visite";
 
@@ -39,20 +40,25 @@ const note = z.object({ compte: z.uuid(), courriel: z.string(), code: z.string()
 type Note = z.infer<typeof note>;
 const cle = (ticket: string) => `code-connexion:${empreinteJeton(ticket)}`;
 
-export type DemandeCode = { etat: "code"; finir: () => Promise<void> } | { etat: "faux" } | { etat: "sans_courriel" } | Bloque;
+/** Pendant l'entretien, seule l'équipe entre. */
+const ferme = async (userId: string) => (await enEntretien()) && !(await estDeLEquipe(userId));
 
-/** Première preuve. La réponse est la même pour un courriel inconnu, un mot de passe faux ou un compte sans mot de passe. */
-export async function commencerParMotDePasse(v: Visite, d: { courriel: string; mot: string; voulu: Espace | null; suite: string | null }): Promise<DemandeCode> {
+export type DemandeCode = { etat: "code"; finir: () => Promise<void> } | { etat: "faux" } | { etat: "sans_courriel" } | { etat: "entretien" } | Bloque;
+
+/** Première preuve. `equipe` : la porte `/magicboard`, fermée à tout autre compte avec la même réponse qu'un mot de passe faux. La réponse est la même pour un courriel inconnu, un mot de passe faux ou un compte sans mot de passe. */
+export async function commencerParMotDePasse(v: Visite, d: { courriel: string; mot: string; voulu: Espace | null; suite: string | null; equipe?: boolean }): Promise<DemandeCode> {
   const courriel = nettoyerCourriel(d.courriel)?.courriel ?? "";
-  const espace = d.voulu ?? "public";
+  const espace = d.equipe ? "admin" : (d.voulu ?? "public");
   const [compte] = courriel ? await baseAuth().select({ id: t.users.id }).from(t.users).where(and(eq(t.users.email, courriel), inArray(t.users.status, ["actif", "invite"]))).limit(1) : [];
   const cles = { reseau: v.reseau.cle, courriel, connu: await appareilConnu(compte?.id, navigateur(v)) };
   const limite = await limiter("motdepasse.essai", cles);
   if (!limite.autorise) return refuserEssai(v, limite, { espace, courriel, userId: compte?.id });
-  if (!(await comparer(compte ? await empreinteDe(compte.id) : null, d.mot)) || !compte) {
+  const bon = await comparer(compte ? await empreinteDe(compte.id) : null, d.mot);
+  if (!bon || !compte || (d.equipe && !(await estDeLEquipe(compte.id)))) {
     await journaliser({ raison: "code_faux", espace, courriel, userId: compte?.id, reseau: v.reseau, appareil: v.appareil, requete: v.requete });
     return { etat: "faux" };
   }
+  if (await ferme(compte.id)) return { etat: "entretien" };
   if (!courrierPret() && !consoleOuverte("codeConnexion", courriel)) return { etat: "sans_courriel" };
   // Chaque mot de passe juste envoie un courriel : même plafond que les liens.
   const envois = await limiter("lien.demande", cles);
@@ -64,7 +70,7 @@ export async function commencerParMotDePasse(v: Visite, d: { courriel: string; m
   const code = String(randomInt(1_000_000)).padStart(6, "0");
   await baseAuth().insert(t.verifications).values({
     identifier: cle(ticket),
-    value: JSON.stringify({ compte: compte.id, courriel, code: empreinte("code-courriel", ticket, code), voulu: d.voulu, suite: cheminInterne(d.suite) } satisfies Note),
+    value: JSON.stringify({ compte: compte.id, courriel, code: empreinte("code-courriel", ticket, code), voulu: d.voulu, suite: d.equipe ? CHEMINS.admin : cheminInterne(d.suite) } satisfies Note),
     expiresAt: new Date(Date.now() + MINUTES * 60_000),
   });
   v.poser("code", ticket);
@@ -85,9 +91,9 @@ async function lireNote(v: Visite): Promise<{ ticket: string; note: Note } | nul
   return lu?.success ? { ticket, note: lu.data } : null;
 }
 /** L'adresse qui a reçu le code, pour ce navigateur seulement. `console` : aucun courriel n'est parti, le code est dans la console du serveur. */
-export async function codeAttendu(v: Visite): Promise<{ courriel: string; console: boolean } | null> {
-  const courriel = (await lireNote(v))?.note.courriel;
-  return courriel ? { courriel, console: consoleOuverte("codeConnexion", courriel) } : null;
+export async function codeAttendu(v: Visite): Promise<{ courriel: string; console: boolean; equipe: boolean } | null> {
+  const n = (await lireNote(v))?.note;
+  return n ? { courriel: n.courriel, console: consoleOuverte("codeConnexion", n.courriel), equipe: n.voulu === null && n.suite !== null && espaceDuChemin(n.suite) === "admin" } : null;
 }
 
 export type CodeLu = LienOuvert | { etat: "faux" } | { etat: "recommencer" };
@@ -105,6 +111,7 @@ export async function finirParCode(v: Visite, code: string): Promise<CodeLu> {
     await journaliser({ raison: "code_faux", espace: n.voulu ?? "public", courriel: n.courriel, userId: n.compte, reseau: v.reseau, appareil: v.appareil, requete: v.requete });
     return { etat: "faux" };
   }
+  if (await ferme(n.compte)) return { etat: "entretien" };
   // Deux envois en même temps : la base n'en laisse passer qu'un.
   if (!(await baseAuth().delete(t.verifications).where(eq(t.verifications.identifier, cle(ticket))).returning({ id: t.verifications.id })).length) return { etat: "recommencer" };
   v.effacer("code");

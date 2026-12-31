@@ -135,7 +135,7 @@ APP_URL=http://localhost:3100 pnpm e2e
 Aucun écran ne crée un premier administrateur. Le propriétaire lance `pnpm admin:creer` depuis son ordinateur, après `pnpm db:migrate:neon` :
 1. La commande lit `DATABASE_URL_DIRECT` dans `.env`, dit « EN LIGNE » ou « cet ordinateur », puis demande le courriel, le nom, le mot de passe (invisible) et « OUI ».
 2. S'il y a déjà un administrateur, celui de la démonstration par exemple, elle demande d'écrire AJOUTER.
-3. Entrer sur `/connexion` : courriel, mot de passe, code.
+3. Entrer sur `/magicboard` : courriel, mot de passe, code.
 
 Elle ne montre aucun secret et écrit `premier_administrateur` au journal, sans courriel. Un compte existant perd ses sessions, son application et son ancien mot de passe. Aucune route ne fait cela. Les autres membres s'invitent dans AdmEquipe.
 

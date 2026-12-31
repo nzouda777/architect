@@ -49,7 +49,7 @@ afterEach(() => poserEntretien(false));
 describe("pendant l'entretien", () => {
   it("seules ces portes restent ouvertes ; toute nouvelle porte ouverte se discute ici", () => {
     const ouvertes = pages.filter((x) => x.fiche.entretien).map((x) => x.fiche.nom).sort();
-    expect(ouvertes).toEqual(["cpt.CptBloque", "cpt.CptConnexion", "cpt.CptExpire", "cpt.CptLien", "cpt.Entrer", "site.SitStatut", "sys.EtatRefus", "sys.EtatSession"]);
+    expect(ouvertes).toEqual(["cpt.CptBloque", "cpt.CptCode", "cpt.CptConnexion", "cpt.CptEquipe", "cpt.CptExpire", "cpt.CptLien", "cpt.Entrer", "site.SitStatut", "sys.EtatRefus", "sys.EtatSession"]);
   });
   it("chaque page fermée montre la pause, avec ou sans session", async () => {
     const anne = await adulteConnecte(m.courriel("anne"));

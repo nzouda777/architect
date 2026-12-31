@@ -90,7 +90,7 @@ async function demander() {
     let r = await creerPremier(direct, courriel, nom, { mot });
     if (r === "existe" && (await terminal.lire("Il y a déjà un administrateur. En ajouter un autre ? Écrivez AJOUTER : ")).trim() === "AJOUTER") r = await creerPremier(direct, courriel, nom, { mot, ajouter: true });
     console.log(TEXTES[r]);
-    if (r === "cree" || r === "promu") console.log("Entrez sur /connexion avec ce courriel et ce mot de passe. Un code à six chiffres arrive par courriel.\nSans Resend, il s'affiche dans la console du serveur : le terminal de « pnpm dev », ou les journaux de Vercel.");
+    if (r === "cree" || r === "promu") console.log("Entrez sur /magicboard avec ce courriel et ce mot de passe. Un code à six chiffres arrive par courriel.\nSans Resend, il s'affiche dans la console du serveur : le terminal de « pnpm dev », ou les journaux de Vercel.");
     else process.exitCode = 1;
   } finally {
     terminal.fermer();

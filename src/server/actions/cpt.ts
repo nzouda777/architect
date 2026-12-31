@@ -32,7 +32,7 @@ const publique = (raison: string) => ({ genre: "public", raison }) as const;
 type Ensuite = (f: () => Promise<void>) => void;
 
 /** Un robot voit la même page qu'une personne. L'essai est noté. */
-async function pieger(v: Visite, champ: string | undefined, e: "enseignant" | "famille" | "ecole" | "public") {
+async function pieger(v: Visite, champ: string | undefined, e: "enseignant" | "famille" | "ecole" | "admin" | "public") {
   if (!champ) return false;
   await journaliser({ raison: "robot", espace: e, reseau: v.reseau, appareil: v.appareil, requete: v.requete });
   return true;
@@ -71,14 +71,16 @@ export const demanderConnexion = definirAction({
 /** Courriel et mot de passe : la première preuve. */
 export const entrerParMotDePasse = definirAction({
   nom: "cpt.entrerParMotDePasse",
+  entretien: "L'équipe entre ; les autres apprennent la pause",
   acces: publique("Porte d'entrée des adultes"),
-  entree: z.object({ courriel: z.string().max(320), motDePasse: z.string().max(MOT_MAX), espace, suite, [CHAMP_PIEGE]: z.string().optional() }),
+  entree: z.object({ courriel: z.string().max(320), motDePasse: z.string().max(MOT_MAX), espace: z.enum([...espace.options, "admin"]), suite, [CHAMP_PIEGE]: z.string().optional() }),
   limite: { interne: "motdepasse.essai" },
   operation: async ({ entree, visite, ensuite }) => {
     if (await pieger(visite, entree[CHAMP_PIEGE], entree.espace)) return { etat: "mot_faux" as const };
-    const r = await commencerParMotDePasse(visite, { courriel: entree.courriel, mot: entree.motDePasse, voulu: entree.espace, suite: entree.suite });
+    const equipe = entree.espace === "admin";
+    const r = await commencerParMotDePasse(visite, { courriel: entree.courriel, mot: entree.motDePasse, voulu: entree.espace === "admin" ? null : entree.espace, suite: entree.suite, equipe });
     if (r.etat === "bloque") return versPage(CHEMINS.pause);
-    if (r.etat === "sans_courriel") return r;
+    if (r.etat === "sans_courriel" || r.etat === "entretien") return r;
     if (r.etat === "faux") return { etat: "mot_faux" as const };
     ensuite(r.finir);
     return versPage(CHEMINS.code);
@@ -88,13 +90,15 @@ export const entrerParMotDePasse = definirAction({
 /** Le code reçu par courriel : la seconde preuve. */
 export const entrerParCode = definirAction({
   nom: "cpt.entrerParCode",
+  entretien: "L'équipe entre ; les autres apprennent la pause",
   acces: publique("Le témoin de ce navigateur prouve que le mot de passe était juste"),
-  entree: z.object({ code: z.string().transform((v) => v.replace(/\s/g, "")).pipe(z.string().regex(/^\d{6}$/)) }),
+  entree: z.object({ code: z.string().transform((v) => v.replace(/\s/g, "")).pipe(z.string().regex(/^\d{6}$/)), equipe: z.literal("1").optional() }),
   limite: { interne: "code.courriel" },
   operation: async ({ entree, visite, ensuite }) => {
     const r = await finirParCode(visite, entree.code);
     if (r.etat === "faux") return { etat: "faux" as const };
-    if (r.etat === "recommencer") return versPage(CHEMINS.connexion);
+    // `equipe` choisit seulement la page où recommencer. Il ne donne aucun droit.
+    if (r.etat === "recommencer") return versPage(entree.equipe ? CHEMINS.equipe : CHEMINS.connexion);
     return suiteLien(r, ensuite);
   },
 });

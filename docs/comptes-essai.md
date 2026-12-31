@@ -2,7 +2,7 @@
 
 Le guide complet : créer un compte, remplir la base, se connecter, essayer, puis tout retirer avant l'ouverture.
 
-**Pour aller vite, en ligne :** `pnpm db:migrate:neon`, puis `pnpm admin:creer`, puis `pnpm demo:creer`, puis `/connexion`.
+**Pour aller vite, en ligne :** `pnpm db:migrate:neon`, puis `pnpm admin:creer`, puis `pnpm demo:creer`. L'admin entre sur `/magicboard`, les autres sur `/connexion`.
 
 Un adulte entre avec son **courriel**, son **mot de passe**, puis un **code à 6 chiffres**. Un élève entre avec son prénom et une **image secrète**.
 
@@ -102,7 +102,11 @@ Chaque lancement tire de nouveaux mots de passe et réécrit le fichier : les an
 3. Tapez le code à 6 chiffres, puis **Entrer**. Il marche une fois, pendant 10 minutes, dans cette fenêtre seulement.
 
 ### Admin
-La même page : `/connexion`. Il n'y a pas de bouton Admin : gardez **Enseignant**, tapez le courriel et le mot de passe de l'admin, puis le code. Vous arrivez sur `/admin`. Aucune application sur le téléphone n'est demandée.
+L'admin a sa propre page : **`/magicboard`**. Aucun lien du site n'y mène : gardez-la en favori.
+1. Tapez le courriel et le mot de passe de l'admin, puis **Me connecter**.
+2. Tapez le code à 6 chiffres. Vous arrivez sur `/admin`.
+
+Un compte enseignant, parent ou école est refusé sur cette page, même avec le bon mot de passe. `/connexion` marche aussi pour l'admin, en secours. Aucune application sur le téléphone n'est demandée.
 
 - La session se ferme après 30 minutes sans activité, et toujours après 8 heures.
 - Un geste grave (suspendre un compte, rembourser, offrir un abonnement) redemande le mot de passe si votre dernière preuve a plus de 10 minutes.

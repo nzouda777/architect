@@ -149,9 +149,10 @@ async function lienDeLEquipe(empreinte: string): Promise<boolean> {
   const courriel = z.object({ email: z.string() }).safeParse(JSON.parse((await lireNote(`magic-link:${empreinte}`)) ?? "null")).data?.email;
   if (!courriel) return false;
   const [u] = await baseAuth().select({ id: t.users.id }).from(t.users).where(eq(t.users.email, courriel)).limit(1);
-  if (!u) return false;
-  return avecAdulte({ userId: u.id, espace: "famille" }, async (tx) => (await tx.select({ id: t.staffRoles.id }).from(t.staffRoles).where(and(eq(t.staffRoles.userId, u.id), isNull(t.staffRoles.revokedAt))).limit(1)).length > 0);
+  return u ? estDeLEquipe(u.id) : false;
 }
+export const estDeLEquipe = (userId: string): Promise<boolean> =>
+  avecAdulte({ userId, espace: "famille" }, async (tx) => (await tx.select({ id: t.staffRoles.id }).from(t.staffRoles).where(and(eq(t.staffRoles.userId, userId), isNull(t.staffRoles.revokedAt))).limit(1)).length > 0);
 
 /** Consomme le lien et ouvre la session. Deux demandes en même temps : la base n'en laisse passer qu'une. */
 export async function ouvrirLien(v: Visite, jeton: string): Promise<LienOuvert> {

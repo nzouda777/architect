@@ -52,15 +52,15 @@ test("comptes d'essai : chaque lien ouvre le bon espace, une seule fois", async 
   await page.goto(comptes[0]!.lien);
   await expect(page).toHaveURL(/lien-expire/);
 
-  // La voie ordinaire : courriel, mot de passe, code. L'admin entre par la même page, sans application.
-  const BOUTONS: Record<string, RegExp> = { Enseignant: /^Enseignant/, Famille: /^Parent/, École: /^École/, Admin: /^Enseignant/ };
+  // La voie ordinaire : courriel, mot de passe, code. L'admin a sa propre porte.
+  const BOUTONS: Record<string, RegExp> = { Enseignant: /^Enseignant/, Famille: /^Parent/, École: /^École/ };
   await oublierLesEssais();
-  for (const c of autres.filter((x) => x.profil in BOUTONS)) {
+  for (const c of autres.filter((x) => x.profil in BOUTONS || x.profil === "Admin")) {
     const contexte = await browser.newContext({ locale: "fr-CA" });
     const w = await contexte.newPage();
     const debut = Date.now();
-    await w.goto("/connexion");
-    await w.getByRole("button", { name: BOUTONS[c.profil]! }).click();
+    await w.goto(c.profil === "Admin" ? "/magicboard" : "/connexion");
+    if (c.profil !== "Admin") await w.getByRole("button", { name: BOUTONS[c.profil]! }).click();
     await w.getByLabel("Votre courriel").fill(c.courriel);
     await w.getByLabel("Mot de passe", { exact: true }).fill(c.motDePasse);
     await w.getByRole("button", { name: "Me connecter" }).click();

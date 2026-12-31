@@ -19,7 +19,7 @@ Site : ${site}
 
 ## Courriels et mots de passe
 
-Une seule page pour tous les adultes : **${site}/connexion**
+Enseignant, famille, école : **${site}/connexion**. Admin : **${site}/magicboard**
 
 1. Choisissez le profil, tapez le courriel et le mot de passe, puis **Me connecter**.
 2. Tapez le **code à 6 chiffres**, puis **Entrer**. Tant que Resend n'a pas ses clés, le code est dans ${console}. Cherchez \`[CONNEXION]\`.
@@ -38,8 +38,8 @@ ${lignes}
 ## Admin
 
 ### Se connecter
-1. Ouvrez une fenêtre privée, puis ${site}/connexion.
-2. Choisissez **Enseignant** (il n'y a pas de bouton Admin), puis tapez le courriel et le mot de passe de la ligne **Admin**.
+1. Ouvrez une fenêtre privée, puis **${site}/magicboard**.
+2. Tapez le courriel et le mot de passe de la ligne **Admin**.
 3. Tapez le code à 6 chiffres.
 4. Vous arrivez sur \`/admin\`. Aucune application sur le téléphone n'est demandée.
 
