@@ -9,6 +9,7 @@ Guide pour les agents qui lisent ou écrivent des données. Règles d'origine : 
 | `pnpm db:local` | Démarre la base locale dans `.pgdata` (port 54329). `arret` l'arrête, `neuf` l'efface et la recrée |
 | `pnpm db:migrate` | Applique les migrations manquantes, puis ajoute les données du socle qui manquent. En production aussi |
 | `pnpm db:seed` | Crée le monde des maquettes. Relançable. Refuse la production |
+| `pnpm db:migrate:neon`, `admin:creer`, `demo:creer`, `demo:retirer` | Les mêmes gestes sur la base de `.env` : voir [comptes-essai.md](comptes-essai.md) |
 | `pnpm test` | Démarre une base jetable et joue les tests d'accès. `pnpm test --project unit` va sans base |
 | `pnpm db:explain` | 10 000 élèves inventés, puis mesure des listes. Environ une minute |
 | `pnpm db:generate` | Écrit une migration après un changement du schéma. À relire à la main |

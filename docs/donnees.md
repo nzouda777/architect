@@ -46,4 +46,4 @@ RLS activée et forcée sur toutes les tables de personnes. Chaque opération pa
 - Paiements : durée légale, à confirmer. Suppression de compte : 30 jours au plus, y compris fichiers et services externes.
 
 ## Démonstration
-`pnpm db:seed` crée le monde des maquettes : Mélanie Gagnon, la classe 4e A à 28 élèves, Naomi K., Nadia Keïta, l'École des Érables à 340 élèves. Les écrans réels doivent afficher les mêmes chiffres que les maquettes. Le script refuse de tourner en production.
+`pnpm db:seed` crée le monde des maquettes : Mélanie Gagnon, la classe 4e A à 28 élèves, Naomi K., Nadia Keïta, l'École des Érables à 340 élèves. Les écrans réels doivent afficher les mêmes chiffres que les maquettes. Le script refuse de tourner en production. Pour créer ou retirer la démonstration en ligne : [comptes-essai.md](comptes-essai.md).

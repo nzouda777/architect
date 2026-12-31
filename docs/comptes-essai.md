@@ -1,4 +1,8 @@
-# Se connecter et essayer Architect
+# Comptes, démonstration et connexion
+
+Le guide complet : créer un compte, remplir la base, se connecter, essayer, puis tout retirer avant l'ouverture.
+
+**Pour aller vite, en ligne :** `pnpm db:migrate:neon`, puis `pnpm admin:creer`, puis `pnpm demo:creer`, puis `/connexion`.
 
 Un adulte entre avec son **courriel**, son **mot de passe**, puis un **code à 6 chiffres**. Un élève entre avec son prénom et une **image secrète**.
 
@@ -12,25 +16,74 @@ Jamais dans la console du navigateur : n'importe quel visiteur pourrait la lire.
 
 Elles lisent le fichier `.env` toutes seules et disent sur quelle base elles travaillent. En ligne, rien ne se fait sans votre confirmation.
 
-| Commande | Effet |
-|---|---|
-| `pnpm db:migrate:neon` | Met les tables de Neon à jour. **À lancer avant de mettre une nouvelle version en ligne** |
-| `pnpm admin:creer` | Crée votre vrai compte admin : courriel, nom, mot de passe |
-| `pnpm demo:creer` | Ajoute l'école, les élèves et les comptes inventés, avec un mot de passe chacun |
-| `pnpm demo:retirer` | Enlève tout ce qui est inventé, avant l'ouverture au public |
-| `pnpm comptes:essai` | Comme `demo:creer`, sur la base de votre ordinateur |
+| Commande | Base | Effet |
+|---|---|---|
+| `pnpm db:migrate:neon` | Neon | Met les tables à jour. **À lancer avant de mettre une nouvelle version en ligne** |
+| `pnpm admin:creer` | celle de `.env` | Crée votre vrai compte admin |
+| `pnpm demo:creer` | celle de `.env` | Le seed : l'école, les classes, les élèves et les comptes inventés, avec un mot de passe par adulte |
+| `pnpm demo:retirer` | celle de `.env` | L'inverse du seed : enlève tout ce qui est inventé |
+| `pnpm db:local` | votre ordinateur | Démarre la base. `pnpm db:local arret` l'arrête |
+| `pnpm db:migrate` | votre ordinateur | Met les tables à jour |
+| `pnpm comptes:essai` | votre ordinateur | Comme `demo:creer` |
+| `pnpm db:seed` | votre ordinateur | Le même seed, sans mot de passe. Sert surtout aux tests |
 
 Pour Neon, `.env` doit contenir `DATABASE_URL_DIRECT` (adresse sans `-pooler`) et `APP_URL` (l'adresse du site, avec `https://`). Sans `DATABASE_URL_DIRECT` dans `.env`, ces commandes visent la base de votre ordinateur.
 
 Sur votre ordinateur, démarrez d'abord : `pnpm db:local`, `pnpm db:migrate`, `pnpm dev`. Puis, dans un deuxième terminal, `pnpm comptes:essai`.
 
-## 2. Les mots de passe d'essai
+## 2. Créer un compte
+
+| Compte | Comment le créer | Sans Resend, en ligne |
+|---|---|---|
+| Admin | `pnpm admin:creer`, dans le terminal | Marche |
+| Autre membre de l'équipe | L'admin l'invite dans `/admin/equipe` | Le courriel ne part pas |
+| Enseignant | `/inscription`, ou une invitation de son école | Création fermée |
+| Parent | `/inscription/parent` | Création fermée |
+| École | Aucun écran pour l'instant, voir plus bas | Démonstration seulement |
+| Direction d'une école | Une autre direction l'invite dans `/ecole/enseignants` | Le courriel ne part pas |
+| Élève | Par son enseignant ou son parent, jamais seul | Marche, mais la demande d'accord par courriel ne part pas |
+| Comptes d'essai | `pnpm demo:creer` | Marche |
+
+### Admin
+Lancez `pnpm admin:creer`. La commande dit d'abord sur quelle base elle travaille, puis demande :
+1. votre courriel ;
+2. votre prénom et votre nom ;
+3. un mot de passe d'au moins 10 caractères, deux fois. Il ne s'affiche pas ;
+4. OUI pour confirmer ;
+5. AJOUTER, seulement s'il existe déjà un admin, celui de la démonstration par exemple.
+
+Si ce courriel a déjà un compte, il devient admin : ses sessions se ferment et son ancien mot de passe est remplacé. C'est aussi la façon de **changer un mot de passe admin oublié**.
+
+### Enseignant et parent
+La personne tape son nom et son courriel, ouvre le lien reçu, puis suit les premiers pas. Le mot de passe est facultatif : elle le choisit ensuite dans `/connexion/mot-de-passe`. Aucun bouton n'y mène encore après l'inscription, il faut taper l'adresse.
+
+Tant que Resend n'a pas ses clés, la création est fermée en ligne. Pour essayer les premiers pas, utilisez les comptes vides de la démonstration : `pnpm demo:creer neuf`. Sur votre ordinateur, l'inscription marche : le courriel devient un fichier dans le dossier `.courriels`. Ouvrez le plus récent et copiez le lien.
+
+### École
+**Aucun écran ni aucune commande ne crée une école aujourd'hui.** La seule qui existe après le seed vient de la démonstration. Il faudra ajouter cette création avant d'accueillir une vraie école. Une fois l'école dans la base, l'admin peut lui offrir une licence dans `/admin/ecoles`.
+
+### Élève
+- **Par l'enseignant :** `/enseignant/classes/nouvelle` crée la classe, puis il ajoute les prénoms et imprime les cartes.
+- **Par le parent :** `/famille/enfants/nouveau`.
+
+On écrit seulement le prénom, l'initiale et l'année scolaire. Un parent doit donner son accord. Pour les essais, n'utilisez que des prénoms inventés.
+
+### Donner un abonnement
+Dans `/admin/utilisateurs`, ouvrez la fiche de la personne, puis offrez Pro (enseignant) ou Famille (parent). Stripe n'est pas nécessaire. Un membre de l'équipe ne peut pas en recevoir.
+
+## 3. La démonstration (seed)
+
+`pnpm demo:creer` ajoute ce qui manque et ne double rien : vous pouvez la relancer. En ligne, elle demande d'écrire OUI. Elle refuse de semer une base qui a déjà de vrais enseignants ou parents. Votre compte admin ne la gêne pas.
+
+### Les mots de passe
 
 `demo:creer` et `comptes:essai` les écrivent dans un fichier du dossier du projet, que Git ignore :
 - `COMPTES-ESSAI-EN-LIGNE.md` pour le site en ligne ;
 - `COMPTES-ESSAI.md` pour votre ordinateur.
 
-Chaque lancement tire de nouveaux mots de passe et réécrit le fichier. Ajoutez `neuf` à la fin pour créer un enseignant et un parent vides de plus.
+Chaque lancement tire de nouveaux mots de passe et réécrit le fichier : les anciens ne marchent plus. Ajoutez `neuf` à la fin pour créer un enseignant et un parent vides de plus. Ne partagez pas ce fichier.
+
+### Les comptes
 
 | Profil | Compte | Arrivée |
 |---|---|---|
@@ -38,9 +91,10 @@ Chaque lancement tire de nouveaux mots de passe et réécrit le fichier. Ajoutez
 | Famille | Nadia Keïta, `nadia@exemple.ca`, mère de Naomi et d'Isaac | `/famille` |
 | École | Karim Haddad, `karim.haddad@exemple.ca` | `/ecole` |
 | Admin | Camille Tremblay, `camille.tremblay@exemple.ca` | `/admin` |
-| Élève | Naomi K., 4e A | `/eleve`, voir la partie 4 |
+| Élève | Naomi K., 4e A | `/eleve`, voir la partie 5 |
+| Enseignant neuf, Famille neuve | `essai.…@exemple.ca`, dans le fichier | Comptes vides, pour les premiers pas |
 
-## 3. Se connecter
+## 4. Se connecter
 
 ### Enseignant, famille, école
 1. Ouvrez une **fenêtre privée**, puis `/connexion`. Un navigateur garde un seul compte adulte à la fois.
@@ -58,7 +112,9 @@ La même page : `/connexion`. Il n'y a pas de bouton Admin : gardez **Enseignant
 
 Mot de passe admin oublié : relancez `pnpm admin:creer` avec le même courriel, puis écrivez AJOUTER.
 
-## 4. Entrer comme élève
+Mot de passe d'essai perdu : relancez `pnpm demo:creer`.
+
+## 5. Entrer comme élève
 
 Un élève n'a ni courriel ni mot de passe. La première fois, il choisit une image secrète avec l'aide de son parent.
 
@@ -77,7 +133,7 @@ Trois mauvaises images ferment l'accès par image. Pour le rouvrir, refaites « 
 
 Naomi a une limite de temps : 30 minutes les jours d'école, 60 la fin de semaine, entre 7 h et 19 h 30. Si le jeu est en pause, changez la limite avec le compte Famille.
 
-## 5. Les parcours à essayer
+## 6. Les parcours à essayer
 
 ### Admin
 | Parcours | Adresse |
@@ -140,17 +196,19 @@ Naomi a une limite de temps : 30 minutes les jours d'école, 60 la fin de semain
 
 Sans Resend, aucun courriel ne part : créer un compte, inviter un enseignant ou demander un accord par courriel ne va pas jusqu'au bout. Sans Stripe, les abonnements ne s'achètent pas. La liste exacte des clés qui manquent est en haut de `/admin`.
 
-## 6. Passer en production
+## 7. Passer en production : retirer la démonstration
 
 1. Dans Neon, créez une branche : c'est votre copie de secours.
 2. `pnpm admin:creer` : votre vrai compte.
 3. `pnpm demo:retirer` : la commande compte et montre d'abord, puis demande d'écrire RETIRER.
 
-Ce qui part : les comptes en `@exemple.ca`, leurs classes, élèves, parties, paiements inventés, et les statistiques de l'administration. Ce qui reste : vos vrais comptes, les jeux, les notions, les textes d'accord et les réglages. Si une vraie personne est liée à la démonstration, par exemple un vrai enseignant dans l'école inventée, la commande refuse et ne touche à rien. Les écoles inscrites par un compte d'essai partent aussi : lisez leurs noms avant de confirmer.
+Ce qui part : les comptes en `@exemple.ca`, leurs classes, élèves, parties, paiements inventés, et les statistiques de l'administration. Ce qui reste : vos vrais comptes, les jeux, les notions, les textes d'accord et les réglages. Si une vraie personne est liée à la démonstration, par exemple un vrai enseignant dans l'école inventée, la commande refuse et ne touche à rien. Une école ajoutée à la main, dont tous les membres sont des comptes d'essai, part aussi : lisez les noms affichés avant de confirmer. Si elle a une licence, la commande demande d'abord d'écrire INVENTEES.
+
+Pour remettre la démonstration : `pnpm demo:creer`, tant que la base n'a pas de vrais enseignants ou parents.
 
 Il faut encore les clés de Resend, pour que les codes et les accords des parents partent vraiment.
 
-## 7. Si ça ne marche pas
+## 8. Si ça ne marche pas
 
 | Ce que vous voyez | Pourquoi | Quoi faire |
 |---|---|---|
@@ -161,5 +219,7 @@ Il faut encore les clés de Resend, pour que les codes et les accords des parent
 | Une erreur sur `/connexion` ou `/classe` | La base ne répond pas, ou ses tables manquent | Lancer la vérification dans [previsualisation.md](previsualisation.md) |
 | `ECONNREFUSED 127.0.0.1:54329` | La base de l'ordinateur est arrêtée | `pnpm db:local` |
 | « Refusé : … APP_URL vise … » | La base et le site ne vont pas ensemble | Corriger `APP_URL` : le site en ligne avec Neon, `localhost` avec la base locale |
-| « Tu n'as pas encore d'image secrète » | L'élève n'a jamais choisi son image | Suivre la partie 4, « La première fois » |
+| « Tu n'as pas encore d'image secrète » | L'élève n'a jamais choisi son image | Suivre la partie 5, « La première fois » |
+| « Refusé : cette base contient de vrais comptes » | Le seed ne se mélange pas à de vraies personnes | Utiliser une autre base, par exemple une branche Neon |
+| « Refusé : il y a déjà un administrateur » | Vous n'avez pas écrit AJOUTER | Relancer, puis écrire AJOUTER |
 | Une page de pause avec une durée | Trop d'essais | Attendre la durée affichée |
