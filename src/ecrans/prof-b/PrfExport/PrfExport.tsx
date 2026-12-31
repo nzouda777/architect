@@ -75,7 +75,7 @@ export function PrfExport({ prof, vue: v }: { prof: Prof; vue: ExportVue }) {
                   <Bouton type="submit" variante="y" grand bloc enCours={enCours} disabled={fini}>
                     {c("exporter")}
                   </Bouton>
-                  <div role="status">{enCours ? <Texte taille={15}>{t("fabrication", { format: t(format) })}</Texte> : null}</div>
+                  {enCours ? <Note annonce>{t("fabrication", { format: t(format) })}</Note> : null}
                   {v.offerts ? imprimer("s") : null}
                 </>
               ) : (
@@ -84,7 +84,7 @@ export function PrfExport({ prof, vue: v }: { prof: Prof; vue: ExportVue }) {
                   {imprimer("y")}
                 </>
               )}
-              <Souci>{donnees?.etat === "echec" ? t("echec") : donnees?.etat === "signes" ? t("signes") : donnees?.etat === "pas_offert" ? t("pasOffert", { format: t(format) })  : message(reponse)}</Souci>
+              <Souci>{donnees?.etat === "echec" ? t("echec") : donnees?.etat === "signes" ? t("signes") : donnees?.etat === "pas_offert" ? t("pasOffert", { format: t(format) }) : message(reponse)}</Souci>
             </Formulaire>
           </Carte>
         }

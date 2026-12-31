@@ -30,7 +30,8 @@ import { garder } from "@/server/prof-b/studio";
 const acces = { genre: "adulte", espace: "enseignant" } as const;
 const uuid = z.uuid();
 const ouVide = z.union([uuid, z.literal("")]).nullish().transform((v) => v || null);
-const caseCochee = z.enum(["oui", "on"]).optional().transform(Boolean);
+/** Une case vide envoie « non ». Absente, elle vaut non aussi. */
+const caseCochee = z.enum(["oui", "on", "non"]).optional().transform((v) => v === "oui" || v === "on");
 /** Une ligne de texte simple : ni balise, ni caractère de contrôle. */
 const ligne = (max: number, min = 1) => z.string().trim().min(min).max(max).regex(/^[^<>\p{Cc}]*$/u);
 const surClasse = { champ: "classe", droit: enseigne };

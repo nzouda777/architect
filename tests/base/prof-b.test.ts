@@ -145,7 +145,9 @@ describe("exports", () => {
   it("par l'écran, dans les trois formats : le fichier s'ouvre, appartient à une personne, et l'export est au journal", async () => {
     const jeu = await creer({ titre: "Les métiers d'été !" });
     for (const [format, debut] of [["docx", "PK"], ["pptx", "PK"], ["pdf", "%PDF-"]] as const) {
-      const id = idDe((await anne.action(exporterJeu, { jeu, format, corrige: "oui" })).vers);
+      const id = idDe((await anne.action(exporterJeu, { jeu, format, corrige: "oui", gros: "non", ...(format === "docx" ? { niveaux: "non" } : {}) })).vers);
+      // Une case vide du formulaire envoie « non » : elle ne compte pas comme cochée.
+      expect((await p.db.select().from(t.exports_).where(eq(t.exports_.id, id)))[0]!.options).toEqual({ corrige: true, gros: false, niveaux: false });
       const r = await anne.route(fichier, { params: { id } });
       expect([r.status, r.headers.get("content-disposition"), r.headers.get("cache-control")]).toEqual([200, `attachment; filename="les-metiers-d-ete.${format}"`, "private, no-store"]);
       const octets = Buffer.from(await r.arrayBuffer());
