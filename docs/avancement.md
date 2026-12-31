@@ -69,7 +69,7 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `controle-securite` (phase 7) : mesurer l'écart de durée entre compte connu et inconnu, jamais mesuré. Attaquer Google, Microsoft, fichiers, IA, paiement, injections dans les noms de classe et messages.
 
 - `ia` : la leçon préparée avant l'inscription est montrée sur PrfVide et PrfAccueil. L'envoyer au moteur, puis `oublierPreparation()` seulement après l'enregistrement.
-- `vercel.json` : dix entrées, dont `service` toutes les quinze minutes. Une offre Vercel gratuite limite les tâches à une par jour : à vérifier avant la phase 8.
+- `vercel.json` suit l'offre gratuite de Vercel, une fois par jour au plus. **Avant l'ouverture** : passer à l'offre Pro et remettre `docs/vercel-pro.json`. Guide : `docs/previsualisation.md`.
 - Lecteur .xlsx maison : l'essayer avec un vrai fichier sorti d'Excel.
 - Clavier : seuls PrfDefi, PrfDirect et l'inscription ont un vrai essai.
 - `paiement` : soumission d'école en PDF jointe au courriel, exemple de facture public (lien caché dans EcoDevisOk).
