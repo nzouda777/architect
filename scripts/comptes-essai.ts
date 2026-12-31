@@ -94,7 +94,7 @@ async function lancer() {
   for (const x of comptes) console.log(`\n${x.profil}  (${x.detail})\n${x.courriel}\n${x.lien}`);
   if (vraisComptes) console.log("\nAdmin : pas de lien, car cette base contient de vrais comptes. Utilisez « pnpm admin:premier ».");
   else console.log("\nAdmin : la première entrée demande une application d'authentification (Google Authenticator, 1Password…).");
-  console.log(`\nÉlève : ${site}/classe, code FORET-28.`);
+  console.log(`\nÉlève : entrez avec le lien Famille, ouvrez ${site}/profils, touchez Naomi, puis une image.\nEnsuite, elle entre aussi par ${site}/classe, code FORET-28, avec la même image.\n\nPas à pas et parcours à essayer : docs/comptes-essai.md`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

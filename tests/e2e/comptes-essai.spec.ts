@@ -20,6 +20,30 @@ test("comptes d'essai : chaque lien ouvre le bon espace, une seule fois", async 
     console.log(`${c.profil} : ${new URL(page.url()).pathname}, ${await page.getByRole("heading", { level: 1 }).first().textContent()}`);
     await contexte.close();
   }
+
+  // L'élève : le parent ouvre l'appareil, l'enfant touche son prénom et son image. Ensuite, le code de classe suffit avec cette image.
+  const { comptes: autres } = await preparer(adresse("DATABASE_URL_DIRECT"), new URL(baseURL!).origin);
+  const maison = await browser.newContext({ locale: "fr-CA" });
+  const p = await maison.newPage();
+  await p.goto(autres.find((c) => c.profil === "Famille")!.lien);
+  await p.getByRole("button", { name: "Entrer", exact: true }).click();
+  await p.waitForURL(/\/famille/);
+  await p.goto("/profils");
+  await p.getByRole("button", { name: "Ouvrir cet appareil à mes enfants" }).click();
+  await p.getByRole("button", { name: /^Naomi/ }).click();
+  await p.getByRole("button", { name: "Sapin", exact: true }).click();
+  await p.waitForURL(/\/eleve/);
+  await maison.close();
+  const classe = await browser.newContext({ locale: "fr-CA" });
+  const q = await classe.newPage();
+  await q.goto("/classe");
+  await q.getByLabel("Le code de ta classe").fill("FORET-28");
+  await q.getByRole("button", { name: "Continuer" }).click();
+  await q.getByRole("button", { name: /^Naomi/ }).click();
+  await q.getByRole("button", { name: "Sapin", exact: true }).click();
+  await q.waitForURL(/\/eleve/);
+  await classe.close();
+
   const page = await browser.newPage();
   await page.goto(comptes[0]!.lien);
   await expect(page).toHaveURL(/lien-expire/);

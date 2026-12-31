@@ -33,11 +33,7 @@ Stripe et l'IA sont facultatifs. Une clé Stripe d'essai est ignorée, et signal
 ## Comptes pour essayer les parcours
 Les adresses de démonstration sont inventées : aucun courriel n'arrive. Cette commande affiche un lien de connexion pour une famille, un enseignant, une école et l'administration, même sans Resend. Elle crée la démonstration si elle manque.
 
-- Sur l'ordinateur, avec `pnpm db:local` et `pnpm dev` : `pnpm comptes:essai`
-- En ligne : `DEMO_AUTORISEE=1 pnpm exec tsx --env-file=.env scripts/comptes-essai.ts`, avec dans `.env` `DATABASE_URL_DIRECT` et `APP_URL`, l'adresse du site
-- Ajouter `neuf` pour un enseignant et un parent sans rien, `double` pour refaire la double vérification de l'administration
-
-Un lien marche une fois, pendant quinze minutes. Une fenêtre privée par compte. **Un lien ouvre le compte à qui le possède : ne pas le partager.** Dès qu'un vrai compte existe dans la base, le script ne donne plus de lien d'administration. Jamais de données réelles d'élèves dans une prévisualisation.
+Tout est expliqué pas à pas dans [comptes-essai.md](comptes-essai.md). Jamais de données réelles d'élèves dans une prévisualisation.
 
 ## Si la connexion ou les jeux d'un élève affichent une erreur
 Dans les journaux de Vercel, chercher « Base inutilisable » : la ligne dit si le mot de passe est refusé ou si les tables manquent. Puis lancer `scripts/verifier-adresses.ts` et la migration avec `--roles`.

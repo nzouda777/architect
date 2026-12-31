@@ -148,6 +148,12 @@
     "carte": "Lire ma carte",
     "erreur": "Oups, ça n'a pas marché. Essaie encore."
   },
+  "OuvrirProfils": {
+    "titre": "Faire entrer vos enfants",
+    "texte": "Cet appareil montrera leurs prénoms. Chacun touche le sien, puis son image secrète. La première fois, il choisit son image.",
+    "ouvrir": "Ouvrir cet appareil à mes enfants",
+    "retour": "Revenir à l'espace famille"
+  },
   "CptProfils": {
     "ongletTitre": "Qui joue ?",
     "titre": "Qui joue maintenant ?",
