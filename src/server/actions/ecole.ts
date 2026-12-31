@@ -6,12 +6,13 @@ import { ELEVES_MAX } from "@/ecrans/site/licence";
 import { route } from "@/routes";
 import { definirAction, versPage, type QuiAdulte } from "@/server/acces/cadre";
 import { adressePage, ecrire } from "@/server/acces/courriels";
-import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
+import { avecAdulte, avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { relancerParents } from "@/server/ecole/accords";
 import { annuler, confirmer, corriger } from "@/server/ecole/importer";
 import { NOUVEAU, SANS_CLASSE } from "@/server/ecole/import";
 import { classesDe, ecoleCourante, estImportIci, estInvitationIci, estMembreIci, type Ecole } from "@/server/ecole/lectures";
 import { demanderFacture } from "@/server/ecole/licences";
+import { fermerSessionsEcole, relireEcole } from "@/server/paiement/ecoles";
 import { nettoyerCourriel, verifierCourriel } from "@/server/securite/courriel";
 import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
 
@@ -191,11 +192,18 @@ export const annulerImport = definirAction({
 export const recevoirFacture = definirAction({
   nom: "ecole.recevoirFacture",
   acces: direction,
-  entree: z.object({ eleves: z.coerce.number().int().min(1).max(ELEVES_MAX) }),
+  // Une page de paiement ouverte ailleurs se ferme chez Stripe : aucune connexion ne l'attend.
+  horsTransaction: true,
+  entree: z.object({ eleves: z.coerce.number().int().min(1).max(ELEVES_MAX), moyen: z.enum(["facture", "carte"]).default("facture") }),
   limite: sensible,
-  operation: async ({ tx, entree, qui }) => {
-    const r = await demanderFacture(await ecoleCourante(tx, qui), qui.courriel, entree.eleves);
-    return r.etat === "prete" ? versPage(route("EcoFacture", { numero: r.numero })) : r;
+  operation: async ({ entree, qui }) => {
+    const ecole = await avecAdulte(qui, (tx) => ecoleCourante(tx, qui));
+    // Un paiement par carte dont le message tarde compte déjà.
+    await relireEcole(ecole.id);
+    const r = await demanderFacture(ecole, qui.courriel, entree.eleves);
+    if (r.etat !== "prete") return r;
+    await fermerSessionsEcole(ecole.id, r.id);
+    return versPage(entree.moyen === "carte" ? route("EcoCarte") : route("EcoFacture", { numero: r.numero }));
   },
   journal: ({ entree }, r) => ("etat" in r ? null : { action: "facture_demandee", apres: { eleves: entree.eleves } }),
 });

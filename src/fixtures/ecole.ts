@@ -6,6 +6,8 @@ import type { DonneesEnseignants } from "@/ecrans/ecole/EcoEnseignants/EcoEnseig
 import type { DonneesFacture } from "@/ecrans/ecole/EcoFacture/EcoFacture";
 import type { DonneesImport } from "@/ecrans/ecole/EcoImport/EcoImport";
 import type { DonneesInviter } from "@/ecrans/ecole/EcoInviter/EcoInviter";
+import type { DonneesCarte } from "@/ecrans/ecole/EcoCarte/EcoCarte";
+import type { DonneesPaye } from "@/ecrans/ecole/EcoPaye/EcoPaye";
 import type { DonneesLicence } from "@/ecrans/ecole/EcoLicence/EcoLicence";
 import type { DonneesRapport } from "@/ecrans/ecole/EcoRapport/EcoRapport";
 
@@ -101,3 +103,5 @@ export const EcoFacture: DonneesFacture = {
   pdf: "#",
   maquette: true,
 };
+export const EcoCarte: DonneesCarte = { ...cadre, eleves: 340, total: "1 954,58\u00a0$", du: "16 janvier 2027", au: "15 janvier 2028", encaisse: null };
+export const EcoPaye: DonneesPaye = { ...cadre, total: "1 954,58\u00a0$", au: "15 janvier 2028", courriel: "direction@erables.ca" };

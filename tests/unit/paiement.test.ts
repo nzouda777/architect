@@ -116,6 +116,25 @@ describe("vraie passerelle, réponses imitées", () => {
     expect(await p.rembourser({ facture: "in_1", cents: 804, demande: "d1" })).toMatchObject({ id: "re_1", etat: "transmis" });
     expect(vues.filter((v) => v.methode === "POST")).toEqual([]);
   });
+  it("licence d'école : nombre et prix de la facture, une seule devise, et notre numéro interne seulement", async () => {
+    const { p, vues } = faux({ "/v1/checkout/sessions": { ...session, metadata: { but: "licence", empreinte: "f-1" }, amount_subtotal: 170_000, amount_total: 195_458, total_details: { amount_discount: 0, amount_tax: 25_458 } }, "/v1/customers": { id: "cus_2" } });
+    const s = await p.creerSessionLicence({ cle: "cle-2", client: "cus_1", facture: "f-1", eleves: 340, prixEleve: 500, nom: "Licence école, 340 élèves", retour: "https://x.ca/merci" });
+    expect(s).toMatchObject({ but: "licence", empreinte: "f-1", total: 195_458 });
+    const v = Object.fromEntries(vues[0]!.corps);
+    expect(v).toMatchObject({ ui_mode: "elements", mode: "payment", "line_items[0][quantity]": "340", "line_items[0][price_data][unit_amount]": "500", "line_items[0][price_data][currency]": "cad", "line_items[0][price_data][tax_behavior]": "exclusive", "automatic_tax[enabled]": "true", "adaptive_pricing[enabled]": "false", "payment_intent_data[metadata][facture]": "f-1" });
+    // Une école sans code postal : le pays et la province suffisent.
+    await p.creerClient({ cle: "c", courriel: "a@exemple.ca", province: "QC", codePostal: null });
+    const c = Object.fromEntries(vues[1]!.corps);
+    expect(c).toMatchObject({ "address[country]": "CA", "address[state]": "QC" });
+    expect(Object.keys(c)).not.toContain("address[postal_code]");
+  });
+  it("lit les paiements uniques réussis, et rend un paiement par son propre numéro", async () => {
+    const paye = { id: "pi_1", object: "payment_intent", status: "succeeded", amount_received: 195_458, created: 5, metadata: { facture: "f-1" }, latest_charge: { id: "ch_1", created: 6, payment_method_details: { card: { last4: "4242" } } } };
+    const { p, vues } = faux({ "/v1/payment_intents": liste(paye, { ...paye, id: "pi_2", status: "requires_payment_method" }, { ...paye, id: "pi_3", metadata: {} }), "/v1/refunds": liste({ id: "re_1", amount: 500, status: "succeeded", metadata: { demande: "d1" } }) });
+    expect(await p.paiementsDe("cus_1")).toEqual([{ id: "pi_1", facture: "f-1", cents: 195_458, le: new Date(6000), fin4: "4242", remboursements: [{ id: "re_1", cents: 500, etat: "rembourse", demande: "d1" }] }]);
+    expect(await p.rembourser({ facture: "pi_1", cents: 500, demande: "d1" })).toMatchObject({ id: "re_1" });
+    expect(vues.some((x) => x.methode === "POST")).toBe(false);
+  });
   it("vérifie la signature avec la bibliothèque officielle", () => {
     const { p } = faux({});
     const texte = JSON.stringify({ id: "evt_1", object: "event", type: "invoice.paid", data: { object: { id: "in_1", object: "invoice", customer: "cus_1" } } });

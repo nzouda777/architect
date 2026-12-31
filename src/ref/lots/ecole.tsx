@@ -45,4 +45,12 @@ export const ecole: Registre = {
     const [{ EcoFacture }, f] = await Promise.all([import("@/ecrans/ecole/EcoFacture/EcoFacture"), import("@/fixtures/ecole")]);
     return cadre(<EcoFacture {...f.EcoFacture} />);
   },
+  EcoCarte: async () => {
+    const [{ EcoCarte }, f] = await Promise.all([import("@/ecrans/ecole/EcoCarte/EcoCarte"), import("@/fixtures/ecole")]);
+    return <Textes lots={["ecole", "cpt", "pay"]}><EcoCarte {...f.EcoCarte} /></Textes>;
+  },
+  EcoPaye: async () => {
+    const [{ EcoPaye }, f] = await Promise.all([import("@/ecrans/ecole/EcoPaye/EcoPaye"), import("@/fixtures/ecole")]);
+    return cadre(<EcoPaye {...f.EcoPaye} />);
+  },
 };

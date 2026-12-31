@@ -134,7 +134,7 @@ async function prochainNumero(tx: Tx, le: Date): Promise<string> {
   return `ARC-${annee}-${String(r.rows[0]!.n).padStart(5, "0")}`;
 }
 
-async function ecrireRemboursements(tx: Tx, facture: string, x: FactureLue): Promise<void> {
+export async function ecrireRemboursements(tx: Tx, facture: string, x: Pick<FactureLue, "remboursements">): Promise<void> {
   const r = t.refunds;
   for (const lu of x.remboursements) {
     const etat = { status: lu.etat, stripeRefundId: lu.id };

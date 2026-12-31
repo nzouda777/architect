@@ -9,7 +9,7 @@ import { calculerLicence, detaillerTaxes, ecrireCents, ecrireNombre, ecrireTaxe,
 import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { route } from "@/routes";
 import { recevoirFacture } from "@/server/actions/ecole";
-import { Aller, Bouton, BoutonLien, Carte, Champ, Colonnes, CoqueEspace, EntetePage, Etiquette, Formulaire, Ligne, Rang, Texte, Titre, TitreDetail } from "@/ui";
+import { Aller, Bouton, Carte, Champ, Colonnes, CoqueEspace, EntetePage, Etiquette, Formulaire, Ligne, Rang, Texte, Titre, TitreDetail } from "@/ui";
 import { TONS, type CadreEcole, type StatutFacture } from "../types";
 import css from "./EcoLicence.module.css";
 
@@ -51,19 +51,21 @@ export function EcoLicence({ utilisateur, province, eleves, licence, factures }:
                 </Ligne>
               </div>
               <Rang>
-                <Bouton type="submit" variante="y" grand enCours={enCours} disabled={!bon}>
+                <Bouton type="submit" name="moyen" value="facture" variante="y" grand enCours={enCours} disabled={!bon}>
                   {t("facture")}
                 </Bouton>
-                <BoutonLien variante="s" grand href={route("EcoCarte")}>
+                <Bouton type="submit" name="moyen" value="carte" variante="s" grand disabled={!bon || enCours}>
                   {t("carte")}
-                </BoutonLien>
+                </Bouton>
               </Rang>
               <Souci>
                 {donnees?.etat === "adresse"
                   ? t.rich("adresse", { lien: (x) => <Aller href={route("EcoCompte")}>{x}</Aller> })
                   : donnees?.etat === "en_cours"
                     ? t("enCours")
-                    : message(reponse)}
+                    : donnees?.etat === "deja_payee"
+                      ? t("dejaPayee")
+                      : message(reponse)}
               </Souci>
             </Formulaire>
           </Carte>

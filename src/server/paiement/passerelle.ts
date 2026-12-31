@@ -61,7 +61,17 @@ export interface EtatClient {
   abonnements: AbonnementLu[];
   factures: FactureLue[];
 }
-export type BoutDeSession = "abonner" | "carte" | "regler";
+/** Un paiement unique réussi : la licence d'une école. */
+export interface PaiementLu {
+  id: string;
+  /** `invoices.id`, posé par le serveur à la création de la session. */
+  facture: string;
+  cents: number;
+  le: Date;
+  fin4: string | null;
+  remboursements: RemboursementLu[];
+}
+export type BoutDeSession = "abonner" | "carte" | "regler" | "licence";
 export interface SessionLue {
   id: string;
   client: string;
@@ -108,13 +118,17 @@ export interface Passerelle {
   /** Clé publique du navigateur. `null` : double local. */
   clePublique: string | null;
 
-  creerClient(o: { cle: string; courriel: string; province: Province; codePostal: string }): Promise<string>;
-  modifierClient(id: string, o: { courriel: string; province: Province; codePostal: string }): Promise<void>;
+  creerClient(o: { cle: string; courriel: string; province: Province; codePostal: string | null }): Promise<string>;
+  modifierClient(id: string, o: { courriel: string; province: Province; codePostal: string | null }): Promise<void>;
   lireClient(id: string): Promise<EtatClient>;
 
   sessionsOuvertes(client: string): Promise<SessionLue[]>;
   creerSession(o: { cle: string; client: string; offre: Offre; rythme: Rythme; promo: string | null; empreinte: string; retour: string }): Promise<SessionLue>;
   creerSessionCarte(o: { cle: string; client: string; but: "carte" | "regler"; empreinte: string; retour: string }): Promise<SessionLue>;
+  /** La licence d'une école, payée en une fois. Le nombre et le prix viennent de la facture de la base. */
+  creerSessionLicence(o: { cle: string; client: string; facture: string; eleves: number; prixEleve: number; nom: string; retour: string }): Promise<SessionLue>;
+  /** Les paiements uniques réussis d'un client, avec ce qui en a été rendu. */
+  paiementsDe(client: string): Promise<PaiementLu[]>;
   lireSession(id: string): Promise<SessionLue | null>;
   fermerSession(id: string): Promise<void>;
   /** Un code promo en cours, et ce qu'il retire de ce prix. */
@@ -132,7 +146,7 @@ export interface Passerelle {
   /** Arrêt immédiat, sans autre paiement. */
   annuler(abonnement: string): Promise<void>;
   annulerFacture(facture: string): Promise<void>;
-  /** Rend de l'argent. `demande` retrouve un remboursement déjà fait, même après l'oubli de la clé par Stripe. */
+  /** Rend de l'argent. `facture` : une facture de Stripe (`in_`) ou un paiement unique (`pi_`). `demande` retrouve un remboursement déjà fait, même après l'oubli de la clé par Stripe. */
   rembourser(o: { facture: string; cents: number; demande: string }): Promise<RemboursementLu>;
 
   /** Contrôle la signature sur le texte exact. `null` : refusé. */

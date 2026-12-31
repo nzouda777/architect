@@ -43,6 +43,7 @@ export const ROLES_PAR_GESTE = {
   prolonger: ["administration"],
   envoyerFacture: ["administration", "finance"],
   rembourser: ["administration", "finance"],
+  noterVirement: ["administration", "finance"],
   relireContenu: ["administration", "relecture"],
   reglerModele: ["administration"],
   creerTournoi: ["administration"],

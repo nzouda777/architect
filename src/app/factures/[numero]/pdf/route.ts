@@ -1,5 +1,6 @@
 import { createTranslator } from "next-intl";
 import { z } from "zod";
+import { estAPayer } from "@/ecrans/ecole/types";
 import { messages } from "@/messages";
 import { definirRoute } from "@/server/acces/cadre";
 import { lireFacture } from "@/server/ecole/licences";
@@ -31,7 +32,7 @@ export const GET = definirRoute({
         { genre: "ligne", nom: f.ligne, valeur: f.sousTotal },
         ...f.taxes.map((x) => ({ genre: "ligne" as const, nom: x.nom, valeur: x.montant })),
         { genre: "ligne", nom: t("total"), valeur: f.total, fort: true },
-        ...(f.statut === "ouverte" || f.statut === "echec" ? [{ genre: "espace" as const }, { genre: "texte" as const, texte: t("virement") }] : []),
+        ...(estAPayer(f.statut) ? [{ genre: "espace" as const }, { genre: "texte" as const, texte: t("virement") }] : []),
       ],
     });
     return remettre(pdf, `facture-${f.numero}`, "pdf");

@@ -8,6 +8,7 @@ import { heure } from "@/i18n/dates";
 import { dateLongue } from "@/i18n/echeance";
 import type { Adulte } from "@/server/acces/identite";
 import { t, type Tx } from "@/server/db";
+import { enRetard, estAPayer } from "@/server/paiement/ecoles";
 import { resteARendre } from "@/server/paiement/remboursements";
 import { texte } from "./commun";
 
@@ -45,9 +46,10 @@ export async function lirePaiement(tx: Tx, qui: Adulte, id: string): Promise<Don
       { nom: `${taxes.join(` ${f("et")} `) || f("sansTaxe")}, ${PROVINCES_NOMS[x.province]}`, valeur: ecrireCents(x.gstCents + x.qstCents + x.hstCents) },
       moyen,
     ],
-    statut: { texte: f(`statuts.${x.status}`), ton: TONS[x.status] },
+    statut: enRetard(x) ? { texte: f("statuts.retard"), ton: "alerte" } : { texte: f(`statuts.${x.status}`), ton: TONS[x.status] },
     remboursements: remboursements.map((r) => ({ id: r.id, titre: f(`remboursements.${r.etat}`), date: dateLongue(r.le), montant: ecrireCents(r.cents) })),
     messages: messages.map((m) => ({ id: m.id, heure: heure(m.le), type: m.type, effet: m.effet ?? f("sansEffet") })),
+    virement: l.ecole && x.licenceId && estAPayer(x) && peutFaire(qui.roles, "noterVirement") ? ecrireCents(x.totalCents) : null,
     rendre: reste > 0 && peutFaire(qui.roles, "rembourser") ? { reste, demande: demande ? { raison: f(`raisonsClient.${demande.raison}`), detail: demande.detail, choix: demande.raison === "autre" ? "change_avis" : demande.raison } : null } : null,
   };
 }

@@ -174,7 +174,7 @@
     "carte": "Payer par carte",
     "adresse": "Ajoutez d’abord l’adresse de facturation dans le <lien>compte de l’école</lien>.",
     "enCours": "Un paiement est déjà en cours pour cette licence.",
-    "dejaPayee": "Cette licence est déjà payée.",
+    "dejaPayee": "La prochaine année est déjà payée.",
     "actuelle": "Licence actuelle",
     "jusqua": "Jusqu'au {fin}",
     "depuis": "Finie depuis le {fin}",
@@ -191,7 +191,8 @@
       "payee": "Payée",
       "echec": "Paiement refusé",
       "remboursee": "Remboursée",
-      "annulee": "Annulée"
+      "annulee": "Annulée",
+      "retard": "Échéance dépassée"
     }
   },
   "EcoDonnees": {
@@ -260,7 +261,8 @@
       "payee": "Payée",
       "echec": "Paiement refusé",
       "remboursee": "Remboursée",
-      "annulee": "Annulée"
+      "annulee": "Annulée",
+      "retard": "Échéance dépassée"
     }
   },
   "documents": {
@@ -314,5 +316,29 @@
       "classe": "Classe",
       "enseignant": "Enseignant"
     }
+  },
+  "EcoCarte": {
+    "ongletTitre": "Payer la licence par carte",
+    "retour": "Retour : la licence",
+    "titre": "Payer {total} par carte",
+    "sousTitre": "Licence de {eleves}, du {du} au {au}",
+    "eleves": "{nombre, plural, one {# élève} other {# élèves}}",
+    "payer": "Payer {total}",
+    "preparation": "Nous préparons le paiement.",
+    "refus": "Votre carte a été refusée. Aucun montant n’a été pris. Essayez une autre carte, ou payez par virement.",
+    "ferme": "Le paiement par carte n’est pas ouvert pour le moment. Vous pouvez payer par virement.",
+    "absent": "Aucune facture à payer. Retournez à la page de la licence.",
+    "payee": "Cette licence est déjà payée. Rien n’a été pris de plus.",
+    "ecart": "Le montant des taxes est à vérifier. Écrivez-nous à la page « Nous joindre », avec le numéro de la facture. Aucun montant n’a été pris."
+  },
+  "EcoPaye": {
+    "ongletTitre": "Licence payée",
+    "titre": "La licence est renouvelée",
+    "premiere": "La licence est active",
+    "jusquau": "Jusqu'au {au}",
+    "paye": "{total} payés",
+    "courriel": "La facture acquittée part à {courriel}.",
+    "facture": "La facture acquittée est dans « Licence et factures ».",
+    "retour": "Retour à l'école"
   }
 }

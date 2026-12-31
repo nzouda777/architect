@@ -567,7 +567,9 @@
     "annonce_programmee": "Annonce programmée",
     "annonce_retiree": "Annonce retirée",
     "paiement_rembourse": "Paiement remboursé",
-    "litige_recu": "Litige reçu de Stripe"
+    "litige_recu": "Litige reçu de Stripe",
+    "virement_recu": "Virement d'école reçu",
+    "paiement_en_trop_rendu": "Paiement en trop rendu"
   },
   "AdmFiche": {
     "ongletTitre": "Fiche d'un utilisateur",
@@ -678,7 +680,8 @@
       "payee": "Payé",
       "echec": "Échec",
       "remboursee": "Remboursé",
-      "annulee": "Annulé"
+      "annulee": "Annulé",
+      "retard": "Échéance dépassée"
     },
     "remboursements": {
       "demande": "Remboursement demandé",
@@ -723,6 +726,17 @@
       "double_paiement": "double paiement",
       "panne": "le service ne fonctionnait pas",
       "autre": "autre raison"
+    },
+    "virement": {
+      "titre": "Virement reçu",
+      "texte": "Confirmez seulement quand les {total} sont à la banque. La licence s'ouvre aussitôt, et la facture ne peut plus être payée par carte.",
+      "reference": "Référence du virement, inscrite au journal",
+      "referenceFausse": "Écrivez la référence, trois lettres ou plus.",
+      "recu": "Noter le virement",
+      "confirmerTitre": "{total} reçus de {nom} ?",
+      "confirmer": "Oui, c'est reçu",
+      "deja": "Cette facture est déjà payée. Rien n'a changé.",
+      "annulee": "Cette facture est annulée. L'école en a demandé une autre."
     }
   },
   "AdmEcole": {

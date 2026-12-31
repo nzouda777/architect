@@ -74,7 +74,7 @@ export async function lireSynthese(tx: Tx, ecole: string): Promise<Synthese> {
 }
 export async function licenceActuelle(tx: Tx, ecole: string) {
   const l = t.licences;
-  const [actuelle] = await tx.select({ id: l.id, fin: l.endsOn, places: l.seats }).from(l).where(and(eq(l.schoolId, ecole), eq(l.status, "active"))).orderBy(desc(l.endsOn)).limit(1);
+  const [actuelle] = await tx.select({ id: l.id, debut: l.startsOn, fin: l.endsOn, places: l.seats }).from(l).where(and(eq(l.schoolId, ecole), eq(l.status, "active"))).orderBy(desc(l.endsOn)).limit(1);
   return actuelle ?? null;
 }
 /** Une licence se renouvelle à partir de 60 jours avant sa fin. */

@@ -3,7 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { avecSysteme, t } from "@/server/db";
 import { finirSessionCarte } from "./carte";
 import { passerelleOuverte, TYPES_MESSAGES, type MessageLu } from "./passerelle";
-import { synchroniser } from "./synchroniser";
+import { relire } from "./ecoles";
 
 // Un message signé de Stripe : noté tout de suite, traité après la réponse. Il ne dit jamais « voici l'état » : il dit « relis ce client ».
 // Reçu deux fois, il n'agit qu'une fois. En échec ou perdu, `rattrapage.ts` le reprend.
@@ -39,7 +39,7 @@ export async function traiterMessage(m: MessageLu): Promise<void> {
       const p = await passerelleOuverte();
       if (m.type === "checkout.session.completed" && m.session) await finirSessionCarte(m.session);
       const client = m.client || (m.charge ? (await p.clientDeCharge(m.charge)).client : null);
-      const constat = client ? await synchroniser(client) : null;
+      const constat = client ? await relire(client) : null;
       effet = constat?.connu ? (EFFETS[m.type] ?? effet) : "Client inconnu";
       facture = m.facture ? (constat?.factures.get(m.facture) ?? null) : null;
     }

@@ -4,8 +4,9 @@ import { z } from "zod";
 import { ROLES_PAR_GESTE } from "@/ecrans/admin/roles";
 import { lireMontant } from "@/ecrans/pay/montant";
 import { route } from "@/routes";
-import { definirAction, versPage } from "@/server/acces/cadre";
+import { dansTransaction, definirAction, versPage } from "@/server/acces/cadre";
 import { existe } from "@/server/admin/commun";
+import { noterVirement as noter, preparerVirement, type Virement } from "@/server/paiement/ecoles";
 import { resteARendre, reserver, transmettre } from "@/server/paiement/remboursements";
 
 /** Rendre de l'argent : rôle, code récent, motif, montant plafonné par la base, ligne au journal. Stripe n'est appelé qu'une fois la demande écrite. */
@@ -27,4 +28,23 @@ export const rembourser = definirAction({
     return { ...versPage(route("AdmRembourse", { id: entree.paiement })), etat: "transmis" as const, cents, reste };
   },
   journal: ({ entree }, r) => (r.etat === "transmis" ? { action: "paiement_rembourse", motif: entree.motif, cible: { genre: "facture", id: entree.paiement }, avant: { reste_cents: r.reste }, apres: { rembourse_cents: r.cents, raison: entree.raison } } : null),
+});
+
+/**
+ * Un virement reçu à la banque : le seul autre chemin qui ouvre une licence. Rôle, code récent, référence au journal.
+ * Un paiement par carte déjà fait passe d'abord : la même facture ne se paie pas deux fois.
+ */
+const deLEquipe = { genre: "equipe", roles: ROLES_PAR_GESTE.noterVirement, recente: true } as const;
+export const noterVirement = definirAction({
+  nom: "admin.noterVirement",
+  acces: deLEquipe,
+  horsTransaction: true,
+  ligne: { champ: "paiement", droit: existe.facture },
+  entree: z.object({ paiement: z.uuid(), reference: z.string().trim().min(3, "reference").max(120, "reference") }),
+  limite: { action: "compte.sensible", cles: ({ qui }) => ({ compte: qui.userId }) },
+  operation: async ({ entree }) => {
+    await preparerVirement(entree.paiement);
+    return dansTransaction<typeof deLEquipe, Virement>((tx) => noter(tx, entree.paiement));
+  },
+  journal: ({ entree }, r) => (r.etat === "recu" ? { action: "virement_recu", motif: entree.reference, cible: { genre: "facture", id: entree.paiement }, apres: { numero: r.numero, recu_cents: r.cents } } : null),
 });

@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { route } from "@/routes";
 import { BoutonLien, Carte, Etiquette, Grille, Icone, Lien, Ligne, Logo, Note, Pile, Rang, Texte, TitreDetail } from "@/ui";
-import { TONS, type StatutFacture } from "../types";
+import { estAPayer, TONS, type StatutFacture } from "../types";
 import css from "./EcoFacture.module.css";
 
 export interface DonneesFacture {
@@ -16,13 +16,13 @@ export interface DonneesFacture {
   taxes: { nom: string; montant: string }[];
   total: string;
   pdf: string;
-  /** La maquette annonce un virement par Stripe, qui n'est pas encore relié. */
+  /** La maquette annonce un virement par Stripe. Stripe n'en reçoit pas en dollars canadiens : l'équipe donne les coordonnées. */
   maquette?: boolean;
 }
 
 export function EcoFacture({ numero, date, statut, echeance, payeeLe, client, ligne, sousTotal, taxes, total, pdf, maquette }: DonneesFacture) {
   const t = useTranslations("ecole.EcoFacture");
-  const aPayer = statut === "ouverte" || statut === "echec";
+  const aPayer = estAPayer(statut);
   return (
     <div className={css.page}>
       <main className={css.colonne}>

@@ -3,6 +3,7 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { noterRaison, relieDe } from "./client";
 import { passerelleOuverte } from "./passerelle";
+import { relire } from "./ecoles";
 import { synchroniser } from "./synchroniser";
 
 // Rendre de l'argent en deux temps : la base réserve le montant sous verrou, puis Stripe le rend.
@@ -44,7 +45,7 @@ export async function transmettre(id: string): Promise<void> {
   const p = await passerelleOuverte();
   const fait = await p.rembourser({ facture: l.facture, cents: l.cents, demande: id });
   await avecSysteme("remboursement transmis", (tx) => tx.update(r).set({ stripeRefundId: fait.id }).where(and(eq(r.id, id), isNull(r.stripeRefundId))));
-  await synchroniser(l.client);
+  await relire(l.client);
   // L'écran de l'équipe le dit : tout rendre arrête l'accès. Un double paiement, non : la personne garde l'abonnement qu'elle a payé.
   // Une ancienne facture rendue n'arrête pas la période en cours.
   const enCours = l.fin !== null && l.fin >= new Date().toISOString().slice(0, 10);

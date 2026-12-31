@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, gt, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { avecSysteme, t } from "@/server/db";
 import { arreterPourFermeture } from "./abonnement";
+import { ecolesARelire, relire } from "./ecoles";
 import { noterMessage, traiterMessage } from "./messages";
 import { passerelle } from "./passerelle";
 import { arreterPourEcole, transmettre } from "./remboursements";
@@ -52,7 +53,8 @@ async function reprendreMessages(depuis: Date) {
 async function relireClients(tous: boolean) {
   const [s, c] = [t.subscriptions, t.billingCustomers];
   let apres = "";
-  const total = { faits: 0, echecs: 0 };
+  // Une école qui a ouvert une page de paiement et dont la facture attend encore : son message s'est peut-être perdu.
+  const total = await chacun(await ecolesARelire(), (x) => relire(x.stripe));
   for (;;) {
     const l = await avecSysteme("contrôle des abonnements", (tx) =>
       tx
