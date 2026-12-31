@@ -21,11 +21,12 @@ export async function resteARendre(tx: Tx, facture: string): Promise<number> {
 
 export type Reservation = { etat: "transmis"; id: string } | { etat: "trop"; reste: number } | { etat: "hors_stripe" };
 /** Sous l'identité de l'équipe. Le verrou sur la facture fait attendre un second clic, qui voit alors ce qui reste. */
-export async function reserver(tx: Tx, qui: { userId: string }, d: { facture: string; cents: number; raison: Raison; motif: string }): Promise<Reservation> {
+export async function reserver(tx: Tx, qui: { userId: string }, d: { facture: string; cents: number; raison: Raison; motif: string; vu?: number }): Promise<Reservation> {
   const [f] = await tx.select({ stripe: t.invoices.stripeInvoiceId }).from(t.invoices).where(eq(t.invoices.id, d.facture)).for("update");
   if (!f?.stripe) return { etat: "hors_stripe" };
   const reste = await resteARendre(tx, d.facture);
-  if (d.cents > reste) return { etat: "trop", reste };
+  // `vu` : ce que l'écran montrait. Un second clic pour une partie du montant voit un autre reste, et ne rend rien de plus.
+  if (d.cents > reste || (d.vu !== undefined && d.vu !== reste)) return { etat: "trop", reste };
   const suivi = { amountCents: d.cents, status: "transmis" as const, handledBy: qui.userId, handledAt: new Date() };
   const [attendue] = await tx.update(r).set(suivi).where(and(eq(r.invoiceId, d.facture), eq(r.status, "demande"))).returning({ id: r.id });
   if (attendue) return { etat: "transmis", id: attendue.id };
@@ -44,9 +45,12 @@ export async function transmettre(id: string): Promise<void> {
   const fait = await p.rembourser({ facture: l.facture, cents: l.cents, demande: id });
   await avecSysteme("remboursement transmis", (tx) => tx.update(r).set({ stripeRefundId: fait.id }).where(and(eq(r.id, id), isNull(r.stripeRefundId))));
   await synchroniser(l.client);
-  if (l.raison === "change_avis" && l.cents === l.total && l.abonnement) await arreterSiPeriodeRendue(l.abonnement, l.client);
+  // L'écran de l'équipe le dit : tout rendre arrête l'accès. Un double paiement, non : la personne garde l'abonnement qu'elle a payé.
+  // Une ancienne facture rendue n'arrête pas la période en cours.
+  const enCours = l.fin !== null && l.fin >= new Date().toISOString().slice(0, 10);
+  if (l.raison !== "double_paiement" && l.cents === l.total && enCours && l.abonnement) await arreterSiPeriodeRendue(l.abonnement, l.client);
 }
-/** « Je change d'avis », et tout est rendu : l'abonnement s'arrête aussi, sinon il serait débité au prochain mois. */
+/** Tout est rendu : l'abonnement s'arrête aussi, sinon il serait débité au prochain mois. */
 async function arreterSiPeriodeRendue(abonnement: string, client: string): Promise<void> {
   const [a] = await avecSysteme("arrêt après remboursement", (tx) => tx.select({ stripe: t.subscriptions.stripeSubscriptionId }).from(t.subscriptions).where(and(eq(t.subscriptions.id, abonnement), inArray(t.subscriptions.status, ["actif", "echec"]))));
   if (!a?.stripe) return;

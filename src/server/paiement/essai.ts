@@ -8,6 +8,7 @@ import { detaillerTaxes, type Province } from "@/ecrans/site/licence";
 import { empreinte } from "@/server/securite/empreintes";
 import { modeLocal, reglages } from "@/server/securite/env";
 import { PaiementRefuse, type AbonnementLu, type BoutDeSession, type CarteLue, type FactureLue, type Passerelle, type RemboursementLu, type SessionLue } from "./passerelle";
+import { RELANCES_JOURS } from "./relances";
 import { lireMessage } from "./stripe";
 
 // Le double local de Stripe : il se souvient, il avance le temps, et il envoie de vrais messages signés à notre vraie route.
@@ -22,8 +23,6 @@ export const CARTES_ESSAI = {
 } as const;
 export type CarteEssai = keyof typeof CARTES_ESSAI;
 
-/** Les relances à régler dans Stripe : trois, quatre, puis sept jours après l'essai d'avant. En tout, quatorze jours. */
-export const RELANCES_JOURS = [3, 4, 7] as const;
 const JOUR = 86_400_000;
 const RABAIS = { RENTREE: 20 } as Record<string, number>;
 
