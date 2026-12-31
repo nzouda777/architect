@@ -135,8 +135,8 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [x] | PrfCorrection | Enseignant : corriger un travail écrit | `/enseignant/travaux/[id]` | enseignant |
 | [x] | PrfBiblio | Enseignant : bibliothèque partagée | `/enseignant/bibliotheque` | enseignant |
 | [x] | PrfPartage | Enseignant : partager un jeu | `/enseignant/bibliotheque/partager` | enseignant |
-| [ ] | PrfExport | Enseignant : exporter une fiche | `/enseignant/exporter/[id]` | enseignant |
-| [ ] | PrfExportOk | Enseignant : fichier prêt | `/enseignant/exporter/[id]/pret` | enseignant |
+| [x] | PrfExport | Enseignant : exporter une fiche | `/enseignant/exporter/[id]` | enseignant |
+| [x] | PrfExportOk | Enseignant : fichier prêt | `/enseignant/exporter/[id]/pret` | enseignant |
 | [x] | PrfPlan | Enseignant : planification | `/enseignant/planification` | enseignant |
 | [x] | PrfMateriel | Enseignant : matériel à imprimer | `/enseignant/materiel` | enseignant |
 | [x] | PrfMessages | Enseignant : messages aux parents | `/enseignant/messages` | enseignant |

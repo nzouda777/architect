@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, createHmac, hkdfSync, randomBytes } from "node:crypto";
-import { reglages } from "./env";
+import { secretServeur } from "./env";
 
 // Seulement les fonctions de `node:crypto`. Rien d'inventé ici.
 
@@ -10,7 +10,7 @@ const cles = new Map<Usage, Buffer>();
 /** Une clé par usage, dérivée de HMAC_SECRET : une empreinte de réseau ne se compare pas à une empreinte de courriel. */
 function cle(usage: Usage): Buffer {
   let c = cles.get(usage);
-  if (!c) cles.set(usage, (c = Buffer.from(hkdfSync("sha256", reglages().HMAC_SECRET, "architect", usage, 32))));
+  if (!c) cles.set(usage, (c = Buffer.from(hkdfSync("sha256", secretServeur("HMAC_SECRET"), "architect", usage, 32))));
   return c;
 }
 

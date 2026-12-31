@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { base, eleveDemo, oublierLesEssais } from "./aide/base";
 import { courriels, lienRecu } from "./aide/courriels";
@@ -109,21 +110,67 @@ test.describe("Mélanie", () => {
     expect(page.url(), "rien dans l'adresse").not.toContain(marque);
   });
 
-  test("30. exporter : la vérité sur les formats, aucun quota pris, et l'impression", async ({ page }) => {
+  test("30. exporter : les trois formats au clavier, un vrai téléchargement, et l'impression", async ({ page }) => {
+    test.setTimeout(90_000);
     await sansImprimer(page);
     await page.goto("/enseignant/bibliotheque");
     await page.getByLabel("Chercher").fill(marque);
     await lien(page, `Exporter Métiers ${marque}`).click();
     await titre(page, `Exporter « Métiers ${marque} »`);
-    await bouton(page, /^PDF/).focus();
-    await page.keyboard.press("Space");
-    await expect(page.getByText("PDF n'est pas encore offert.", { exact: false })).toBeVisible();
+    const exports = async () => (await uneLigne<{ n: number }>("select count(*)::int as n from exports e join games g on g.id = e.game_id where g.title = $1", [`Métiers ${marque}`])).n;
+    // Google Docs et Canva : la vérité, et aucun bouton mort.
+    await bouton(page, /^Canva/).click();
+    await expect(page.getByText("Canva n'est pas encore offert.", { exact: false })).toBeVisible();
+    await expect(bouton(page, "Exporter")).toHaveCount(0);
     await bouton(page, "Imprimer cette fiche").click();
     await expect.poll(() => imprime(page)).toBe(1);
-    expect((await uneLigne<{ n: number }>("select count(*)::int as n from exports e join games g on g.id = e.game_id where g.title = $1", [`Métiers ${marque}`])).n).toBe(0);
+    // PowerPoint n'a ni gros caractères, ni second niveau : l'écran ne les propose pas.
+    await bouton(page, /^PowerPoint/).click();
+    await expect(page.getByText("Gros caractères")).toHaveCount(0);
+    await expect(page.getByText("Les réponses, chacune sur sa diapositive")).toBeVisible();
+    expect(await exports()).toBe(0);
+
+    const adresse = page.url();
+    for (const [i, [nom, fin, debut]] of ([[/^Word/, "docx", "PK"], [/^PDF/, "pdf", "%PDF-"], [/^PowerPoint/, "pptx", "PK"]] as const).entries()) {
+      await page.goto(adresse);
+      await bouton(page, nom).focus();
+      await page.keyboard.press("Space");
+      await bouton(page, "Exporter").focus();
+      await page.keyboard.press("Enter");
+      await page.waitForURL(/\/exporter\/[\w-]{36}\/pret/);
+      await titre(page, /Votre fichier .* est prêt/);
+      const arrivee = page.waitForEvent("download");
+      await bouton(page, "Télécharger").focus();
+      await page.keyboard.press("Enter");
+      const fichier = await arrivee;
+      expect(fichier.suggestedFilename()).toBe(`metiers-${marque}.${fin}`);
+      expect((await readFile(await fichier.path())).subarray(0, 5).toString("latin1")).toMatch(new RegExp(`^${debut}`));
+      await expect(page.getByText("Le fichier est dans vos téléchargements.")).toBeVisible();
+      expect(await exports()).toBe(i + 1);
+    }
+    // Refaire le même export rend le même fichier, sans rien compter.
+    const pret = page.url();
+    await page.goto(adresse);
+    await bouton(page, /^PowerPoint/).click();
+    await bouton(page, "Exporter").dblclick();
+    await page.waitForURL(pret);
+    expect(await exports()).toBe(3);
+
+    // Un refus se dit dans la page.
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.route("**/fichier", (r) => r.fulfill({ status: 500, body: "{}" }));
+    await bouton(page, "Télécharger").click();
+    await expect(page.getByText("Le téléchargement n'a pas fonctionné.", { exact: false })).toBeVisible();
+    await page.unroute("**/fichier");
+    await base((c) => c.query("update exports set expires_at = now() - interval '30 days' where game_id = (select id from games where title = $1)", [`Métiers ${marque}`]));
+    await bouton(page, "Télécharger").click();
+    await expect(page.getByText("Ce fichier n'est plus disponible.", { exact: false })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await base((c) => c.query("delete from exports where game_id = (select id from games where title = $1)", [`Métiers ${marque}`]));
 
     // Un export déjà prêt : son écran existe, et dit franchement si le fichier n'est plus là.
-    const { id } = await uneLigne<{ id: string }>(`insert into exports (id, user_id, game_id, kind, format, file_name, pages, status) select gen_random_uuid(), ${melanie}, id, 'fiche', 'docx', 'essai.docx', 2, 'pret' from games where title = $1 returning id`, [`Métiers ${marque}`]);
+    const { id } = await uneLigne<{ id: string }>(`insert into exports (id, user_id, game_id, kind, format, file_name, pages, status, expires_at) select gen_random_uuid(), ${melanie}, id, 'fiche', 'docx', 'essai.docx', 2, 'pret', now() - interval '30 days' from games where title = $1 returning id`, [`Métiers ${marque}`]);
     await page.goto(`/enseignant/exporter/${id}/pret`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(bouton(page, /Télécharger/)).toHaveCount(0);
@@ -282,6 +329,38 @@ test.describe("Mélanie", () => {
     // Agent ia. Tout autre lien mort fait échouer le test.
     expect(absents.filter((h) => !/^\/enseignant\/cours/.test(h))).toEqual([]);
     console.log("Liens vers d'autres lots :", [...new Set(absents.map((h) => h.replace(/[0-9a-f-]{36}/g, "[id]")))].sort().join(" "));
+  });
+});
+
+test.describe("offre gratuite, exports du mois faits", () => {
+  const courriel = `limite.${marque}@exemple.ca`;
+  test.beforeAll(() => base((c) => c.query("insert into users (id, name, email, email_verified, spaces) values (gen_random_uuid(), 'Alex Roy', $1, true, '{enseignant}')", [courriel])));
+  test.afterAll(() => base((c) => c.query("delete from users where email = $1", [courriel])));
+
+  test("30. la limite pendant l'export, l'écran qui l'explique, et l'impression toujours libre", async ({ page }) => {
+    test.setTimeout(90_000);
+    await sansImprimer(page);
+    await entrerParCourriel(page, courriel);
+    const { id: jeu } = await uneLigne<{ id: string }>("select id from games where owner_id is null and template_slug = 'quiz' and status = 'pret' limit 1");
+    await page.goto(`/enseignant/exporter/${jeu}`);
+    await expect(page.getByText("Il vous reste 5 exports ce mois-ci.")).toBeVisible();
+    await bouton(page, "Exporter").click();
+    await page.waitForURL(/\/pret$/);
+    await page.goto(`/enseignant/exporter/${jeu}`);
+    await expect(page.getByText("Il vous reste 4 exports ce mois-ci.")).toBeVisible();
+    // Les autres exports du mois, faits ailleurs pendant que cette page est ouverte.
+    await base((c) => c.query("update usage_counters set used = 5 where counter = 'export' and user_id = (select id from users where email = $1)", [courriel]));
+    await bouton(page, /^PDF/).click();
+    await bouton(page, "Exporter").click();
+    await titre(page, "Vous avez fait vos 5 exports du mois");
+    await expect(lien(page, "Passer à Pro")).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 700 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await lien(page, "Imprimer cette fiche").click();
+    await titre(page, /^Exporter «/);
+    await expect(bouton(page, "Exporter")).toBeDisabled();
+    await bouton(page, "Imprimer cette fiche").click();
+    await expect.poll(() => imprime(page)).toBe(1);
   });
 });
 

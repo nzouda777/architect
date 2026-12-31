@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ jeu: stri
 }
 
 /** Rien d'autre que le contenu public et l'état du modèle n'est lu : ni session, ni élève. */
-export default definirPage({ nom: "jeux.Essai", acces: { genre: "public", raison: "Essai d'un jeu avec un exemple, sans compte et sans rien écrire" } }, async ({ params }) => {
+export default definirPage({ nom: "jeux.Essai", acces: { genre: "public", raison: "Essai d'un jeu avec un exemple, sans compte et sans rien écrire" }, sansBase: "Le contenu est dans le code. La base dit seulement si l'équipe a fermé ce jeu" }, async ({ params }) => {
   const x = jeuDuCatalogue(params.jeu ?? "");
   if (!x) notFound();
   return (

@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
+import { courrierPret } from "@/server/courrier";
 import { avecAdulte, baseAuth, t } from "@/server/db";
 import { masquerCourriel, nettoyerCourriel, verifierCourriel, type RefusCourriel } from "@/server/securite/courriel";
 import { enEntretien, estArrete } from "@/server/securite/drapeaux";
@@ -57,7 +58,7 @@ export interface Demande {
   /** Présent : la personne crée un compte. */
   inscription?: { nom: string; espace: "enseignant" | "famille" } | null;
 }
-export type ResultatDemande = { etat: "envoye"; finir: () => Promise<void> } | { etat: "refuse"; raison: RefusCourriel; domaine: string | null } | { etat: "arrete" } | Bloque;
+export type ResultatDemande = { etat: "envoye"; finir: () => Promise<void> } | { etat: "refuse"; raison: RefusCourriel; domaine: string | null } | { etat: "arrete" } | { etat: "sans_courriel" } | Bloque;
 
 /**
  * Demande un lien. La réponse, sa durée et l'écran sont les mêmes que le compte existe ou non : ce qui dépend du compte
@@ -67,6 +68,8 @@ export async function demanderLien(v: Visite, d: Demande): Promise<ResultatDeman
   const net = nettoyerCourriel(d.courriel);
   const espace = d.voulu ?? d.inscription?.espace ?? "public";
   if (!net) return { etat: "refuse", raison: "invalide", domaine: null };
+  // La même réponse pour tout le monde, avant de regarder si un compte existe.
+  if (!courrierPret()) return { etat: "sans_courriel" };
   const appareil = navigateur(v);
   if (d.inscription) {
     if (await estArrete("inscription")) return { etat: "arrete" };

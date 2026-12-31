@@ -57,7 +57,10 @@ export function lireReseau(entetes: Entetes, env: Readonly<Record<string, string
   const adresse = surVercel ? normaliserAdresse(entetes.get("x-vercel-forwarded-for") ?? "") : { reseau: "local", prefixe: "local" };
   const { reseau, prefixe } = adresse ?? { reseau: "inconnu", prefixe: "inconnu" };
   return {
-    cle: empreinte("reseau", reseau),
+    // Calculée seulement si on s'en sert : une page publique sans formulaire s'ouvre même sans secret.
+    get cle() {
+      return empreinte("reseau", reseau);
+    },
     prefixe,
     pays: surVercel ? lieu(entetes, "x-vercel-ip-country") : null,
     region: surVercel ? lieu(entetes, "x-vercel-ip-country-region") : null,

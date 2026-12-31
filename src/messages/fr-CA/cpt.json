@@ -47,6 +47,8 @@
       "bloque": "Trop d'essais. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
       "session": "Votre session est fermée. Reconnectez-vous.",
       "refuse": "Cette action n'est pas possible avec ce compte.",
+      "creation_fermee": "La création de compte n'est pas encore ouverte. Les jeux d'essai sont ouverts à tous.",
+      "sans_courriel": "Nos courriels ne partent pas encore. Aucun lien n'a été envoyé. Réessayez plus tard.",
       "arrete": "Les nouvelles inscriptions sont en pause pour le moment. Réessayez plus tard.",
       "absent": "Ce choix n'est pas encore offert. Utilisez le lien par courriel.",
       "deja_un_compte": "Vous avez déjà un compte avec une adresse très proche. Utilisez votre première adresse.",

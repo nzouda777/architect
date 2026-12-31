@@ -22,6 +22,8 @@ export type FicheVue = {
   cases?: readonly string[];
   /** Tri : les catégories. */
   categories?: readonly string[];
+  /** Enquête : les personnes. `numero` vide : les indices n'en parlent pas. */
+  suspects?: readonly { nom: string; numero: number | null }[];
 };
 export type OptionsFiche = { corrige: boolean; gros: boolean; niveaux: boolean };
 

@@ -17,6 +17,7 @@
     "fidelite": "node scripts/fidelite-parallele.mjs",
     "securite": "tsx --conditions=react-server scripts/securite.ts",
     "admin:premier": "tsx --conditions=react-server scripts/premier-administrateur.ts",
+    "comptes:essai": "tsx scripts/comptes-essai.ts",
     "db:local": "tsx scripts/db-local.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/db-migrate.ts",

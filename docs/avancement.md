@@ -11,7 +11,7 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - [x] Compte et accès (fait en phase 2)
   - [x] Enseignant A : 21 écrans. PrfEleves attend Google Classroom (drapeau), PrfDefi attend sa tâche planifiée en ligne
   - [x] Famille et école : 18 écrans. EcoCarte et EcoPaye restent à `paiement`
-  - [x] Enseignant B : 12 écrans, fidèles à toutes les largeurs. PrfExport et PrfExportOk attendent la fabrique de fichiers de `ia`
+  - [x] Enseignant B : 12 écrans, fidèles à toutes les largeurs.
   - [x] Élève : 10 écrans et la vraie route de Monde. Les jeux, la maison, l'équipe et les tournois restent à `jeux`
   - [x] Administration A : vue d'ensemble, utilisateurs, écoles, paiements, journal, fiches et équipe.
   - [x] Administration B : contenus, relecture, modèles, tournois, scores, support et annonces
@@ -23,7 +23,7 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - [ ] Badges à l'effort et classement au choix : règles dans `docs/badges.md`
 - [ ] 5. IA et exports (agent `ia`)
   - [x] Moteur IA, relecture, quotas et budget, avec le faux modèle seulement
-  - [ ] Exports Word, PowerPoint et PDF, PrfExport
+  - [x] Exports Word, PowerPoint et PDF des treize jeux, PrfExport. Jamais ouverts dans un vrai Word ou PowerPoint
   - [ ] Mesure avec une vraie clé : `pnpm ia:mesure --reel` (payant, attend un oui du propriétaire)
 - [ ] 6. Paiement et courriels (agent `paiement`)
   - [x] Abonnements Famille et Pro, `droits()`, reçus, retards, remboursement par l'équipe : 26 écrans, joués sur un double local. Rien n'a tourné contre le vrai Stripe
@@ -58,7 +58,6 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `jeux` : le niveau de l'élève est calculé par `niveauDe` et `lireBriques` (`src/server/eleve/niveau.ts`), sur les briques gagnées. Ne pas le recalculer ailleurs. Tout achat doit porter son `house_item` dans `brick_ledger`.
 - `paiement` : une personne encore abonnée chez Stripe n'est jamais effacée. La tâche `effacement` la compte dans `abonnes` : arrêter l'abonnement à la fermeture, sinon les 30 jours promis ne sont pas tenus.
 - `ia` : brancher le vrai stockage dans `src/server/fichiers/stockage.ts`. Sans lui, en ligne, un compte ou un élève qui a des fichiers attend.
-- `ia` : ajouter la sonde des exports dans `src/server/taches/service.ts` quand ils existeront.
 - `ia` : `ia_budget_pourcent` et `ia_lignes_gardees_pourcent` n'ont pas de source : aucun budget en base, les lignes refusées ne sont pas gardées.
 - Courriels en série : deux par seconde en ligne (`cadenceCourrier`), soit environ 800 bilans un dimanche soir. À relever avec la vraie limite de Resend, ou par un envoi groupé.
 - `paiement` : le gabarit HTML du bilan (MelBilan). Le texte simple part déjà.
@@ -70,7 +69,7 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `controle-securite` (phase 7) : mesurer l'écart de durée entre compte connu et inconnu, jamais mesuré. Attaquer Google, Microsoft, fichiers, IA, paiement, injections dans les noms de classe et messages.
 
 - `ia` : la leçon préparée avant l'inscription est montrée sur PrfVide et PrfAccueil. L'envoyer au moteur, puis `oublierPreparation()` seulement après l'enregistrement.
-- `vercel.json` : dix entrées, dont `service` toutes les quinze minutes. Une offre Vercel gratuite limite les tâches à une par jour : à vérifier avant la phase 8.
+- `vercel.json` suit l'offre gratuite de Vercel, une fois par jour au plus. **Avant l'ouverture** : passer à l'offre Pro et remettre `docs/vercel-pro.json`. Guide : `docs/previsualisation.md`.
 - Lecteur .xlsx maison : l'essayer avec un vrai fichier sorti d'Excel.
 - Clavier : seuls PrfDefi, PrfDirect et l'inscription ont un vrai essai.
 - `paiement` : soumission d'école en PDF jointe au courriel, exemple de facture public (lien caché dans EcoDevisOk).
@@ -78,7 +77,8 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - FamBilan et les moyennes de l'école lisent `weekly_reports` et `skill_progress` : sans le moteur de jeux, un vrai parent voit « Le premier bilan se prépare ».
 - `eleve` : appeler `peutJouer` (`src/server/temps-de-jeu.ts`) avant chaque partie, et construire ElvPause, ouvert aussi au parent depuis « Voir l'écran ».
 - FamBilan et les moyennes de l'école lisent `weekly_reports` et `skill_progress` : sans les tâches de nuit et le moteur de jeux, un vrai parent voit « Le premier bilan se prépare ».
-- `ia` : brancher Word, PowerPoint et PDF dans `FABRIQUES` (`src/server/exports/fabrique.ts`), compléter `/enseignant/cours`, qui montre PrfLimite au quota atteint et sinon « page introuvable », et relier « Proposer une semaine » de PrfPlan.
+- `ia` : « Proposer une semaine » (PrfPlan) mène à CoursIA comme la maquette, mais aucune semaine n'est proposée. Demande l'IA : à décider.
+- Exports, **avant l'ouverture** : ouvrir quelques fichiers dans de vrais Word et PowerPoint. Exemples : `scripts/exports-exemples.ts`.
 - `donnees` : `exports` ne vise qu'un jeu. Il manque un défi, un élève et une leçon pour exporter résultats, bilan et fiche en fichier. `messages` n'a pas de pièce jointe.
 - `paiement` : la facture d'école existe déjà en base (`demanderFacture`), sans Stripe. EcoCarte, coordonnées de virement et activation de la licence restent à relier. `[RAISON SOCIALE]` et numéros de taxes à fournir par le propriétaire.
 - Juriste : l'évaluation de la vie privée et le contrat de service téléchargés dans EcoDonnees sont des projets, et le disent.
