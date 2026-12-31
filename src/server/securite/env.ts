@@ -25,6 +25,40 @@ const secret = z.string().min(32, "32 caractères au moins");
 const vide = (v: unknown) => (v === "" ? undefined : v);
 const facultatif = z.preprocess(vide, z.string().min(8).optional());
 
+/** Stripe : la clé du serveur, la clé publique, le secret des messages et les quatre prix. Tout ou rien (`controlerStripe`). */
+const forme = (modele: RegExp) => z.preprocess(vide, z.string().regex(modele, "forme inattendue").optional());
+const stripe = {
+  STRIPE_SECRET_KEY: forme(/^(?:sk|rk)_(?:test|live)_\w{8,}$/),
+  STRIPE_PUBLISHABLE_KEY: forme(/^pk_(?:test|live)_\w{8,}$/),
+  STRIPE_WEBHOOK_SECRET: forme(/^whsec_.{8,}$/),
+  STRIPE_PRIX_FAMILLE_MOIS: forme(/^price_\w+$/),
+  STRIPE_PRIX_FAMILLE_AN: forme(/^price_\w+$/),
+  STRIPE_PRIX_PRO_MOIS: forme(/^price_\w+$/),
+  STRIPE_PRIX_PRO_AN: forme(/^price_\w+$/),
+  /** Le vendeur écrit sur un reçu. Sans lui, aucun vrai paiement. */
+  VENDEUR_NOM: z.preprocess(vide, z.string().max(200).optional()),
+  VENDEUR_ADRESSE: z.preprocess(vide, z.string().max(300).optional()),
+  VENDEUR_TPS: z.preprocess(vide, z.string().max(40).optional()),
+  VENDEUR_TVQ: z.preprocess(vide, z.string().max(40).optional()),
+};
+const NOMS_STRIPE = Object.keys(stripe).filter((n) => n.startsWith("STRIPE_"));
+const NOMS_VENDEUR = Object.keys(stripe).filter((n) => n.startsWith("VENDEUR_"));
+
+/** Une vraie clé ne sert qu'en production, une clé d'essai jamais : avec elle, une carte d'essai ouvrirait un vrai compte. */
+function controlerStripe(env: Env): string[] {
+  const manques: string[] = [];
+  const presentes = NOMS_STRIPE.filter((n) => env[n]);
+  if (presentes.length && presentes.length < NOMS_STRIPE.length) for (const n of NOMS_STRIPE) if (!env[n]) manques.push(`${n} : manque, les réglages de Stripe vont ensemble`);
+  const production = env.VERCEL_ENV === "production";
+  for (const [nom, valeur] of Object.entries(env)) {
+    if (!valeur) continue;
+    if (/^(?:sk|rk|pk)_live_/.test(valeur) && !production) manques.push(`${nom} : une vraie clé de Stripe est interdite hors production`);
+    if (/^(?:sk|rk|pk)_test_/.test(valeur) && production) manques.push(`${nom} : une clé d'essai de Stripe est interdite en production`);
+  }
+  if (production && env.STRIPE_SECRET_KEY) for (const n of NOMS_VENDEUR) if (!env[n]) manques.push(`${n} : manque, aucun vrai reçu sans le vendeur`);
+  return manques;
+}
+
 const schema = z
   .object({
     APP_URL: z.url({ protocol: /^https?$/ }).transform((u) => new URL(u).origin),
@@ -37,6 +71,7 @@ const schema = z
     RESEND_API_KEY: facultatif,
     EMAIL_FROM: facultatif,
     CRON_SECRET: z.preprocess(vide, secret.optional()),
+    ...stripe,
   })
   .refine((v) => v.AUTH_SECRET !== v.HMAC_SECRET, { path: ["HMAC_SECRET"], error: "doit être différent de AUTH_SECRET" })
   .refine((v) => !v.GOOGLE_CLIENT_ID === !v.GOOGLE_CLIENT_SECRET, { path: ["GOOGLE_CLIENT_SECRET"], error: "l'identifiant et le secret vont ensemble" })
@@ -67,6 +102,7 @@ export function lireReglages(env: Env): Reglages {
     : env;
   const lu = schema.safeParse(source);
   const manques = lu.success ? [] : lu.error.issues.map((i) => `${i.path.join(".")} : ${i.code === "invalid_type" ? "manque" : i.message}`);
+  manques.push(...controlerStripe(env));
   if (!local) {
     if (lu.success && !lu.data.APP_URL.startsWith("https://")) manques.push("APP_URL : https obligatoire en ligne");
     if (env.BASE_LOCALE === "1") manques.push("BASE_LOCALE : interdit en ligne");
