@@ -90,21 +90,21 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [x] | JeuEnquete | Le musée des énigmes | `/eleve/jeux/musee-des-enigmes` | eleve |
 | [x] | JeuFin | Fin de partie | `/eleve/jeux/[jeu]#fin` | eleve |
 | [x] | ElvBienvenue | Élève : créer son avatar | `/eleve/bienvenue` | eleve |
-| [ ] | ElvMaison | Élève : ma maison à construire | `/eleve/maison` | eleve |
+| [x] | ElvMaison | Élève : ma maison à construire | `/eleve/maison` | eleve |
 | [x] | ElvClasses | Élève : mes classes | `/eleve/classes` | eleve |
 | [x] | ElvDefi | Élève : avant un défi | `/eleve/defis/[id]` | eleve |
 | [x] | ElvLecon | Élève : lire une leçon | `/eleve/lecons/[id]` | eleve |
 | [x] | ElvRendu | Élève : travail corrigé | `/eleve/travaux/[id]` | eleve |
-| [ ] | ElvEquipe | Élève : jouer en équipe | `/eleve/equipes/[id]` | eleve |
+| [x] | ElvEquipe | Élève : jouer en équipe | `/eleve/equipes/[id]` | eleve |
 | [x] | ElvProfil | Élève : mes progrès et mes badges | `/eleve/profil` | eleve |
-| [ ] | ElvTournoi | Élève : tournoi et classement | `/eleve/tournoi` | eleve |
-| [ ] | ElvFinale | Élève : finale en direct | `/eleve/tournoi/finale` | eleve |
-| [ ] | ElvTitre | Élève : titre remporté | `/eleve/tournoi/titre` | eleve |
+| [x] | ElvTournoi | Élève : tournoi et classement | `/eleve/tournoi` | eleve |
+| [x] | ElvFinale | Élève : finale en direct | `/eleve/tournoi/finale` | eleve |
+| [x] | ElvTitre | Élève : titre remporté | `/eleve/tournoi/titre` | eleve |
 | [x] | ElvRecherche | Élève : recherche | `/eleve/recherche` | eleve |
 | [x] | ElvMessages | Élève : mes nouvelles | `/eleve/nouvelles` | eleve |
 | [x] | ElvReglages | Élève : réglages et accessibilité | `/eleve/reglages` | eleve |
 | [x] | ElvPause | Élève : temps de jeu terminé | `/eleve/pause` | eleve |
-| [ ] | ElvHors | Élève : sans connexion | `/eleve/hors-ligne` | eleve |
+| [x] | ElvHors | Élève : sans connexion | `/eleve/hors-ligne` | eleve |
 
 ## Enseignant (38)
 

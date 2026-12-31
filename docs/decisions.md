@@ -168,3 +168,10 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-31 | Lien « demander un remboursement » ajouté dans PrfAbonnement, absent de la maquette | L'offre Pro y a droit aussi | `src/ecrans/pay` |
 | 2026-12-31 | Champs de carte : ceux de Stripe, dans son cadre, avec une police de repli | Aucun numéro de carte ne passe par notre code | `src/ecrans/pay` |
 | 2026-12-31 | Clé Stripe réelle interdite hors production, clé d'essai interdite en production, et aucun démarrage en production sans les renseignements du vendeur | Pas de faux paiement, pas de reçu incomplet | `src/server/securite/env.ts` |
+| 2026-12-31 | **Badges et classement (décision du propriétaire).** Les badges récompensent l'effort, chacun à son rythme. Un classement existe à côté, pour l'élève qui choisit de se comparer | Évoluer à son rythme, se comparer si on le souhaite | `docs/badges.md` |
+| 2026-12-31 | Équipes de l'enquête formées par l'enseignant, de deux à quatre ; jouer seul reste le choix par défaut | Aucun élève n'est laissé de côté | `src/server/prof-a/equipes.ts` |
+| 2026-12-31 | Tournoi public : la base seule juge l'accord du parent. Sans accord, l'élève voit la même chose que s'il n'y avait aucun tournoi | Ne pas mettre un enfant à l'écart | `src/server/eleve/tournois.ts` |
+| 2026-12-31 | Un pseudo déjà pris reçoit un numéro, pour ce tournoi seulement. La finale reste ouverte jusqu'à la fin de la journée, sans chronomètre | Aucune pression | `src/server/eleve/tournois.ts` |
+| 2026-12-31 | Un score refusé se conteste par le parent, dans les sept jours, et ouvre aussi une demande à l'assistance | La base exige un adulte, et aucun écran de l'équipe ne montre encore `appeals` | `src/server/fam/tournois.ts` |
+| 2026-12-31 | Hors ligne : un billet signé par jeu et par jour, valable sept jours. Le serveur rejoue tout. Jamais de tournoi ni d'équipe | Les réponses sont alors dans l'appareil | `src/server/jeux/hors-ligne.ts` |
+| 2026-12-31 | Quatre pages sans maquette : PrfEquipes, FamTournois, `/hors-ligne`, et « Les tournois » quand il n'y en a pas | Former une équipe, suivre et contester, jouer sans réseau | `src/ecrans` |

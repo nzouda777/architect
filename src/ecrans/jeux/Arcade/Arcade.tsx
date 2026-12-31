@@ -19,8 +19,8 @@ export const MODELES_ARCADE = ILES.map((i) => i.modele);
 
 export interface PropsArcade {
   briques: number;
-  /** Pour un vrai élève. `fermees` : modèles retirés par l'équipe. Sans lui, la maquette, avec sa mission d'équipe : on ne la promet pas à un élève tant que les équipes n'existent pas. */
-  reel?: { fermees: readonly string[] };
+  /** Pour un vrai élève. `fermees` : modèles retirés par l'équipe. `equipe` : l'équipe formée par l'enseignant, s'il y en a une. Sans elle, la mission se mène seul. */
+  reel?: { fermees: readonly string[]; equipe: string | null };
 }
 
 export function Arcade({ briques, reel }: PropsArcade) {
@@ -56,12 +56,12 @@ export function Arcade({ briques, reel }: PropsArcade) {
         {ouverte("enquete") ? (
           <div className={css.mission}>
             <p className={css.missionTexte} data-lire="">
-              <strong className={css.missionTitre}>{t(reel ? "mission" : "missionEquipe")}</strong>
+              <strong className={css.missionTitre}>{t(reel && !reel.equipe ? "mission" : "missionEquipe")}</strong>
               <br />
-              {t(reel ? "missionTexte" : "missionEquipeTexte")}
+              {t(!reel ? "missionEquipeTexte" : reel.equipe ? "missionEnsemble" : "missionTexte")}
             </p>
-            <Aller href={route("JeuEnquete")} className={css.partir}>
-              {t(reel ? "enqueter" : "rejoindre")}
+            <Aller href={reel?.equipe ? route("ElvEquipe", { id: reel.equipe }) : route("JeuEnquete")} className={css.partir}>
+              {t(reel && !reel.equipe ? "enqueter" : "rejoindre")}
             </Aller>
           </div>
         ) : null}

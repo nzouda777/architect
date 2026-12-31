@@ -1,3 +1,4 @@
+import type { Coequipier } from "./equipe";
 import type { Message, Retour } from "./moteur";
 
 /** Ce que reçoit le plateau de chaque jeu. Il montre `vue`, envoie des gestes, et ne corrige rien. */
@@ -20,6 +21,8 @@ export interface PropsPlateau {
   /** Jeu d'Architect : phrases des maquettes. */
   architect: boolean;
   titre: string;
+  /** En équipe : mes camarades, qui est là, et ce que chacun a ouvert. */
+  equipe?: readonly Coequipier[];
   /** État de départ propre au plateau, pour /ref et les reprises. */
   depart?: unknown;
 }

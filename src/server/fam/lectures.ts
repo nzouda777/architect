@@ -15,6 +15,7 @@ import { t, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
 import { titresJoues } from "@/server/eleve/titres";
 import { dernierRecu, lireConversations, lireMessages } from "@/server/messages";
+import { refusRecent } from "./tournois";
 import { decalerJour, instantLocal, lireLimites, lundiDe } from "@/server/temps-de-jeu";
 
 const texte = createTranslator({ locale: "fr-CA", messages, namespace: "fam" });
@@ -80,6 +81,7 @@ export async function lireAccueil(tx: Tx, qui: QuiAdulte): Promise<DonneesAccuei
     ...cadre,
     prenom: qui.nom.trim().split(/\s+/)[0] ?? "",
     enfants: enfants.map((e) => ({ id: e.id, prenom: e.prenom, annee: e.annee })),
+    refus: await refusRecent(tx, qui.userId, enfants),
     message: recu && (!recu.lu || ici.getTime() - recu.le.getTime() < 7 * 86_400_000) ? { de: recu.avec, reponse: recu.reponse, detail: momentMessage(recu.le, ici) } : null,
   };
   if (!cadre.enfant) return { ...base, semaine: null };

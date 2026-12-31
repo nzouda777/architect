@@ -4,6 +4,8 @@ import type { Lot } from "@/messages";
 import type { Tx } from "@/server/db";
 import { lireReglagesEleve, texteEleve, type Qui } from "@/server/eleve/commun";
 import { Attente, Scene } from "@/ui";
+import { cleAppareil } from "@/server/jeux/hors-ligne";
+import { Appareil } from "./Appareil";
 import { Espace } from "./Espace";
 import css from "./Espace.module.css";
 
@@ -18,6 +20,7 @@ export async function PageEleve({ qui, lire, lots = [], ecran }: { qui: Qui; lir
   return (
     <Textes lots={["eleve", "cpt", ...lots]}>
       <Espace cle={qui.eleveId} reglages={reglages} version={version}>
+        <Appareil cle={cleAppareil(qui.eleveId)} />
         <Suspense
           fallback={
             <Scene>

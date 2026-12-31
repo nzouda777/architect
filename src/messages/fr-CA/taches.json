@@ -24,6 +24,8 @@
   "ligues": {
     "titre": "Médaille d'or : {tournoi}",
     "mois": "{mois} {annee}",
-    "finaliste": "Tu es en finale : {tournoi}"
+    "finaliste": "Tu es en finale : {tournoi}",
+    "refusEleve": "Des nouvelles de ton tournoi : {tournoi}",
+    "refusParent": "Un score de tournoi n'a pas été retenu"
   }
 }

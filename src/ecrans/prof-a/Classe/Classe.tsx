@@ -11,7 +11,7 @@ import { apresDeuxPoints } from "@/i18n/deux-points";
 import { route } from "@/routes";
 import { creerCode, donnerAdapte } from "@/server/actions/prof-a";
 import { Aller, BoutonLien, Formulaire, Icone, Note, Texte } from "@/ui";
-import { CLE_RECHERCHE } from "../contrats";
+import { cheminEquipes, CLE_RECHERCHE } from "../contrats";
 import { ChoixClasse, CoqueProf, useNotion, type ClasseCourte, type Notion, type Prof } from "../commun";
 import css from "./Classe.module.css";
 
@@ -166,6 +166,9 @@ export function Classe({ prof, classes = [], classe: c }: { prof: Prof; classes?
               </li>
               <li>
                 <Aller href={route("CoursIAAjout")}>{t("ajouterFichier")}</Aller>
+              </li>
+              <li>
+                <Aller href={cheminEquipes(c.id)}>{t("ajouterEquipes")}</Aller>
               </li>
             </ul>
           ) : null}

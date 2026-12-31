@@ -1,0 +1,9 @@
+.centre {
+  margin: auto;
+  text-align: center;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}

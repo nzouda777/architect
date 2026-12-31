@@ -61,6 +61,8 @@ export async function montrerCarte(page: Page, eleveId: string, garderImage = fa
     c.query(`insert into student_credentials (student_id, card_hash) values ($1, $2) on conflict (student_id) do update set card_hash = $2${garderImage ? "" : ", image_hash = null, image_locked_at = null, failed_image_count = 0"}`, [eleveId, empreinte]),
   );
   await page.addInitScript(({ cases, taille }) => {
+    // La page d'erreur du navigateur, sans réseau, n'a pas de caméra à remplacer.
+    if (!navigator.mediaDevices) return;
     navigator.mediaDevices.getUserMedia = async () => {
       const toile = document.createElement("canvas");
       toile.width = toile.height = taille * 10;
