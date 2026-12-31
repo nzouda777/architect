@@ -1,7 +1,7 @@
 {
   "AboGestion": {
     "titre": "Votre abonnement est actif",
-    "sousTitre": "Offre {offre}, payée chaque mois",
+    "sousTitre": "Offre {offre}, payée chaque {rythme, select, an {année} other {mois}}",
     "prochain": "Prochain paiement",
     "date": "le {date}, taxes comprises",
     "changerOffre": "Changer d'offre",
@@ -21,7 +21,427 @@
     "paye": "Payé",
     "voirRecu": "Voir le reçu",
     "arreterTitre": "Arrêter l'abonnement",
-    "arreterTexte": "Vous gardez l'accès jusqu'à la fin de la période payée. Les progrès de {prenom} sont conservés.",
-    "arreter": "Arrêter"
+    "arreterTexte": "Vous gardez l'accès jusqu'à la fin de la période payée. Les progrès {nombre, plural, =0 {restent} one {de {prenom} sont} other {de vos enfants sont}} conservés.",
+    "arreter": "Arrêter",
+    "ongletTitre": "Mon abonnement",
+    "titres": {
+      "arret": "Votre abonnement est arrêté",
+      "echec": "Un paiement n'est pas passé",
+      "aucun": "Vous avez le compte gratuit"
+    },
+    "sousTitres": {
+      "arret": "Offre {offre}, accès complet jusqu'au {date}",
+      "aucun": "Le compte de votre enfant reste gratuit, avec ou sans abonnement."
+    },
+    "aucunPaiement": "Aucun paiement",
+    "arretPrevu": "Aucun autre paiement ne sera pris. L'accès finit le {date}.",
+    "echec": "Votre accès continue jusqu'au {date}. Une nouvelle carte règle le problème tout de suite.",
+    "regler": "Régler ce paiement",
+    "reprendre": "Reprendre l'abonnement",
+    "reprendreTexte": "Le prochain paiement se fera le {date}.",
+    "voirOffre": "Voir l'offre Famille",
+    "offreTexte": "Tous les jeux à la maison et un bilan chaque semaine.",
+    "aucunRecu": "Aucun reçu pour l'instant.",
+    "sansCarte": "Aucune carte enregistrée.",
+    "statuts": {
+      "payee": "Payé",
+      "remboursee": "Remboursé",
+      "echec": "Échec"
+    },
+    "offres": {
+      "famille": "Famille",
+      "pro": "Enseignant Pro"
+    },
+    "carteChangee": "Votre nouvelle carte est enregistrée. Rien n'a été débité."
+  },
+  "commun": {
+    "securise": "Paiement sécurisé",
+    "attente": "Lecture de votre abonnement",
+    "retour": "Retour : mon abonnement",
+    "espace": "Cette offre ne se gère pas dans cet espace.",
+    "ferme": "Le paiement n'est pas ouvert en ce moment. Réessayez plus tard. Rien n'a été débité.",
+    "absent": "Aucun abonnement relié au paiement en ligne. Écrivez à notre équipe : elle peut vous aider.",
+    "offres": {
+      "famille": "Famille",
+      "pro": "Enseignant Pro"
+    }
+  },
+  "Caisse": {
+    "moyen": "Moyen de paiement",
+    "numero": "Numéro de carte",
+    "manque": "Il manque des chiffres. Vérifiez le numéro au recto de la carte.",
+    "expiration": "Expiration",
+    "code": "Code de sécurité",
+    "passee": "Cette date est passée.",
+    "discretion": "Votre numéro de carte va directement à Stripe. Architect ne le voit pas et ne le garde pas.",
+    "chargement": "Ouverture du paiement",
+    "indisponible": "Le paiement ne répond pas. Rien n'a été débité. Rechargez la page.",
+    "corriger": "Vérifiez les champs de la carte, puis réessayez.",
+    "expiree": "Cette page de paiement a expiré, ou une autre est ouverte. Rechargez-la. Rien n'a été débité ici.",
+    "essai": "Essai local, aucun vrai paiement. Que répond la banque ?",
+    "cartes": {
+      "accepte": "Elle accepte",
+      "verifie": "Elle veut vérifier",
+      "refuse": "Elle refuse",
+      "echoue_ensuite": "Elle accepte, puis refuse au renouvellement"
+    }
+  },
+  "PayAttente": {
+    "ongletTitre": "Paiement en cours",
+    "titre": "Paiement en cours",
+    "texte": "Gardez cette page ouverte quelques secondes. Vous ne serez débité qu'une fois.",
+    "lent": "C'est plus long que prévu. Vous pouvez fermer cette page : l'accès s'ouvrira seul dès que la banque confirme. Ne payez pas une deuxième fois.",
+    "retour": "Aller à mon abonnement"
+  },
+  "Pay3DS": {
+    "nom": "Vérification de la banque",
+    "titre": "Votre banque veut vérifier",
+    "texte": "Ouvrez l'application de votre banque et approuvez <fort>{total}</fort> pour Architect. Cette fenêtre vient de votre banque, pas de nous.",
+    "texteCarte": "Ouvrez l'application de votre banque et approuvez cette carte. Rien n'est débité.",
+    "carte": "Carte qui finit par <fort>{fin}</fort>",
+    "approuver": "J'ai approuvé",
+    "annuler": "Annuler et revenir au paiement"
+  },
+  "AboOffre": {
+    "ongletTitre": "Choisir une offre",
+    "titre": "Tous les jeux à la maison, pour toute la famille",
+    "sousTitre": "Le compte de votre enfant reste gratuit, avec ou sans abonnement.",
+    "facturation": "Facturation",
+    "mois": "Par mois",
+    "an": "Par an, 2 mois offerts",
+    "gratuit": "Gratuit",
+    "defis": "Défis et jeux donnés par la classe",
+    "tournois": "Tournois, si vous êtes d'accord",
+    "bilanMois": "Bilan du mois",
+    "nonInclus": "Non inclus",
+    "jeux": "Tous les jeux à la maison",
+    "garder": "Garder le compte gratuit",
+    "famille": "Famille",
+    "avantTaxes": {
+      "mois": "par mois, avant taxes",
+      "an": "par an, avant taxes"
+    },
+    "bilanSemaine": "Bilan chaque semaine",
+    "sansConnexion": "Jeux sans connexion",
+    "enfants": "Jusqu'à 3 enfants",
+    "choisir": "Choisir Famille",
+    "equite": "Un abonnement ne donne aucun avantage dans les tournois. Votre enfant ne voit jamais cette page.",
+    "autres": "Vous êtes enseignant ou directeur ? Voir les autres offres"
+  },
+  "AboPaiement": {
+    "ongletTitre": "Paiement",
+    "titre": "Abonnez-vous en une minute",
+    "sousTitre": "Sans engagement. Remboursé sur demande pendant 14 jours.",
+    "refusTitre": "Votre banque a refusé la carte",
+    "refusTexte": "Rien n'a été débité. Essayez une autre carte, ou appelez votre banque : elle seule connaît la raison.",
+    "votreOffre": "Votre offre",
+    "offre": "Offre",
+    "noms": {
+      "famille": "Famille",
+      "pro": "Enseignant Pro"
+    },
+    "pour": {
+      "famille": "Jusqu’à 3 enfants",
+      "pro": "Toutes vos classes"
+    },
+    "rythmes": {
+      "mois": "Par mois",
+      "an": "Par an"
+    },
+    "prixAn": "{prix}, 2 mois offerts",
+    "facturation": "Facturation",
+    "courriel": "Courriel du reçu",
+    "province": "Province ou territoire",
+    "codePostal": "Code postal",
+    "paiement": "Paiement",
+    "accord": "J'accepte un paiement de {total} {rythme, select, an {chaque année} other {chaque mois}} jusqu'à ce que j'arrête l'abonnement, et les <lien>conditions</lien>.",
+    "accordPromo": "J'accepte un paiement de {total} aujourd'hui, puis de {ensuite} {rythme, select, an {chaque année} other {chaque mois}} jusqu'à ce que j'arrête l'abonnement, et les <lien>conditions</lien>.",
+    "payer": "S’abonner pour {total}",
+    "accepter": "Acceptez les conditions pour continuer",
+    "completer": "Complétez la facturation pour continuer",
+    "preparation": "Préparation du paiement",
+    "attenteAdresse": "Écrivez votre courriel et votre code postal : ils fixent les taxes. Les champs de la carte s'ouvrent ensuite.",
+    "attentePrete": "Ouverture des champs de la carte.",
+    "titreOffre": "{offre}, {rythme, select, an {par an} other {par mois}}",
+    "inclus": {
+      "famille": {
+        "a": "Tous les jeux à la maison",
+        "b": "Un bilan clair chaque semaine",
+        "c": "Jusqu’à 3 enfants"
+      },
+      "pro": {
+        "a": "60 jeux créés avec l’IA par mois",
+        "b": "Classes et exports illimités",
+        "c": "Toutes les fiches modifiables"
+      }
+    },
+    "codePromo": "Code promo",
+    "appliquer": "Appliquer",
+    "codeBon": "Code appliqué au premier paiement.",
+    "codeFaux": "Ce code n’existe pas ou a expiré.",
+    "abonnement": "Abonnement",
+    "rabais": "Code {code}",
+    "taxes": "Taxes",
+    "aujourdhui": "Aujourd'hui",
+    "prochain": "Prochain paiement le {date}. Vous pouvez arrêter avant, en ligne, en deux clics.",
+    "courrielFaux": "Vérifiez votre courriel.",
+    "codePostalFaux": "Ce code postal n'existe pas. Exemple : H2X 1Y4.",
+    "provinceFausse": "Ce code postal n'est pas dans cette province.",
+    "deja": "Vous avez déjà cet abonnement. Rien n'a été débité.",
+    "voirAbonnement": "Voir mon abonnement",
+    "ecole": "Votre école paie déjà l'offre complète pour vous. Vous n'avez rien à acheter."
+  },
+  "ProPaiement": {
+    "ongletTitre": "Paiement Pro"
+  },
+  "PayOk": {
+    "ongletTitre": "Paiement réussi",
+    "titre": "C'est payé, merci !",
+    "famille": "{nombre, plural, =0 {Tous les jeux à la maison sont ouverts dès maintenant.} one {{prenom} retrouve tous les jeux à la maison dès maintenant.} other {Vos enfants retrouvent tous les jeux à la maison dès maintenant.}}",
+    "pro": "Vos classes et vos exports sont illimités dès maintenant.",
+    "abonnement": "Abonnement",
+    "credit": "Rabais ou temps rendu",
+    "total": "Total payé",
+    "prochain": "Prochain paiement",
+    "courriel": "Le reçu part à <fort>{courriel}</fort>.",
+    "sansCourriel": "Votre reçu est prêt. Vous le retrouvez aussi dans votre abonnement.",
+    "suite": {
+      "famille": "Ouvrir l’espace famille",
+      "pro": "Revenir à mes classes"
+    },
+    "recu": "Voir le reçu"
+  },
+  "ProOk": {
+    "ongletTitre": "Paiement Pro réussi"
+  },
+  "AboRecu": {
+    "ongletTitre": "Reçu de paiement",
+    "retour": "Retour à l’abonnement",
+    "pdf": "Télécharger en PDF",
+    "titre": "Reçu",
+    "numero": "Numéro {numero}",
+    "paye": "Payé",
+    "rembourse": "Remboursé",
+    "payePar": "Payé par",
+    "venduPar": "Vendu par",
+    "sansNom": "[RAISON SOCIALE D'ARCHITECT]",
+    "sansAdresse": "[ADRESSE]",
+    "sansNumero": "[NUMÉRO]",
+    "numeros": "TPS {tps}, TVQ {tvq}",
+    "periode": "{description}, du {du} au {au}",
+    "credit": "Rabais ou temps rendu",
+    "rendu": "Déjà remboursé",
+    "total": "Total payé",
+    "carte": "Carte qui finit par {fin}, le {date}",
+    "le": "Le {date}",
+    "pied": "Architect, reçu {numero}"
+  },
+  "AboCarte": {
+    "ongletTitre": "Changer de carte",
+    "titre": "Changer de carte",
+    "sousTitre": "La nouvelle carte servira dès le {date}. Rien n'est débité aujourd'hui.",
+    "sousTitreArret": "Votre abonnement est arrêté : cette carte ne servira que si vous le reprenez.",
+    "enregistrer": "Enregistrer cette carte",
+    "annuler": "Annuler",
+    "banque": "Stripe peut demander une vérification à votre banque avant d'enregistrer la carte.",
+    "attente": "Ouverture des champs de la carte.",
+    "refus": "Votre banque a refusé cette carte. Rien n'a changé. Essayez une autre carte."
+  },
+  "PrfCarte": {
+    "ongletTitre": "Changer de carte"
+  },
+  "AboEchec": {
+    "ongletTitre": "Paiement échoué",
+    "titre": "Le paiement {deMois} n'est pas passé",
+    "sousTitre": "Votre accès continue jusqu'au {date}.",
+    "refusee": "La carte qui finit par {fin} a été refusée le {date}.",
+    "refuseeSans": "Votre carte a été refusée le {date}.",
+    "essais": "Nous réessayons {dates}. Une nouvelle carte règle le problème tout de suite.",
+    "sansEssai": "Une nouvelle carte règle le problème tout de suite.",
+    "payerTitre": "Payer {total} avec une autre carte",
+    "payer": "Payer {total}",
+    "sinon": "Si rien ne change",
+    "sinonFamille": "Le {date}, {nombre, plural, =0 {votre compte devient gratuit. Tout est} one {le compte de {prenom} devient gratuit. Ses progrès sont} other {les comptes de vos enfants deviennent gratuits. Leurs progrès sont}} {nombre, plural, =0 {conservé} other {conservés}} et aucun frais n'est ajouté.",
+    "sinonPro": "Le {date}, votre compte devient gratuit. Vos classes et vos jeux sont conservés et aucun frais n'est ajouté.",
+    "refus": "Cette carte a aussi été refusée. Rien n'a été débité. Votre accès continue jusqu'au {date}."
+  },
+  "AboRegle": {
+    "ongletTitre": "Paiement réglé",
+    "titre": "Tout est réglé",
+    "sousTitre": "La nouvelle carte servira aussi pour les prochains paiements.",
+    "paye": "{total} payés",
+    "prochain": "Prochain paiement le {date}",
+    "voir": "Voir mon abonnement",
+    "recu": "Voir le reçu"
+  },
+  "AboChanger": {
+    "ongletTitre": "Changer d'offre",
+    "titre": "Passer au paiement annuel",
+    "sousTitre": "Vous payez 10 mois au lieu de 12.",
+    "offre": "Offre",
+    "mois": "{offre}, par mois",
+    "an": "{offre}, par an",
+    "moisDetail": "{prix} par mois. Votre offre actuelle.",
+    "anDetail": "{prix} par an, soit {parMois} par mois.",
+    "change": "Ce qui change aujourd'hui",
+    "unAn": "Un an d'offre {offre}",
+    "rendu": "Mois en cours, non utilisé",
+    "aPayer": "À payer aujourd'hui",
+    "carte": "Carte qui finit par {fin}",
+    "carteSans": "Votre carte enregistrée",
+    "passer": "Passer à l'année pour {total}",
+    "rappel": "Prochain paiement le {date}. Un rappel vous est envoyé avant.",
+    "sansRappel": "Prochain paiement le {date}. Vous pouvez arrêter avant, en ligne.",
+    "actuelle": "C'est déjà votre offre. Vous n'avez rien à faire.",
+    "dejaAn": "Vous payez déjà à l'année. Pour revenir au mois, arrêtez l'abonnement : à la fin de l'année payée, vous choisirez l'offre au mois.",
+    "arret": "Votre abonnement est arrêté ou un paiement attend. Réglez cela d'abord, puis passez à l'année.",
+    "montant": "Le montant a changé depuis l'ouverture de la page. Rien n'a été débité. Rechargez la page pour voir le nouveau.",
+    "refus": "Votre banque a refusé le paiement. Rien n'a changé et rien n'a été débité. Essayez avec une autre carte.",
+    "autreCarte": "Changer de carte",
+    "taxe": "Taxes"
+  },
+  "AboChange": {
+    "ongletTitre": "Offre changée",
+    "titre": "Vous êtes passé à l'année",
+    "sousTitre": "Votre reçu de {total} est parti par courriel.",
+    "sansCourriel": "Votre reçu de {total} est prêt.",
+    "offre": "Offre {offre}, par an",
+    "prochain": "Prochain paiement le {date}",
+    "voir": "Voir mon abonnement",
+    "recu": "Voir le reçu"
+  },
+  "AboAnnuler": {
+    "ongletTitre": "Arrêter l'abonnement",
+    "titre": "Arrêter l'offre Famille ?",
+    "sousTitre": "Vous pourrez revenir quand vous voulez.",
+    "gardez": "Ce que vous gardez",
+    "acces": "L'accès complet jusqu'au {date}",
+    "accesEchec": "Les défis et les jeux donnés par la classe",
+    "progres": "{nombre, plural, one {Les progrès et la maison de {prenom}} other {Les progrès et la maison de vos enfants}}",
+    "defis": "Les défis donnés par sa classe",
+    "ensuite": "Ce qui s'arrête ensuite",
+    "toutDeSuite": "Ce qui s'arrête aujourd'hui",
+    "jeux": "Tous les jeux à la maison",
+    "bilan": "Le bilan de chaque semaine",
+    "sansConnexion": "Les jeux sans connexion",
+    "pourquoi": "Pourquoi arrêtez-vous ? (facultatif)",
+    "raison": "Raison",
+    "raisons": {
+      "prix": "Trop cher",
+      "peu_utilise": "{nombre, plural, one {{prenom} l'utilise peu} other {Nous l'utilisons peu}}",
+      "manque": "Il manque quelque chose",
+      "autre": "Autre raison"
+    },
+    "confirmer": "Confirmer l'arrêt",
+    "garder": "Garder mon abonnement"
+  },
+  "PrfArret": {
+    "ongletTitre": "Arrêter l'offre Pro",
+    "titre": "Arrêter l'offre Pro ?",
+    "sousTitre": "Vos classes restent ouvertes.",
+    "gardez": "Ce que vous gardez",
+    "acces": "L'offre Pro jusqu'au {date}",
+    "accesEchec": "Votre compte, gratuit",
+    "jeux": "Tous vos jeux et vos fiches",
+    "progres": "Les progrès des élèves",
+    "ensuite": "Ce qui change ensuite",
+    "toutDeSuite": "Ce qui change aujourd'hui",
+    "ia": "{gratuits} jeux avec l'IA par mois au lieu de {pro}",
+    "classe": "Une classe active au lieu de toutes",
+    "exports": "Exports limités",
+    "confirmer": "Confirmer l'arrêt",
+    "garder": "Garder l'offre Pro"
+  },
+  "AboArrete": {
+    "ongletTitre": "Abonnement arrêté",
+    "titre": "C'est arrêté",
+    "sousTitre": "Aucun autre paiement ne sera pris.",
+    "acces": "Accès complet jusqu'au {date}",
+    "fini": "Votre abonnement est fini",
+    "ensuite": "{nombre, plural, =0 {Votre compte devient ensuite gratuit.} one {Le compte de {prenom} devient ensuite gratuit.} other {Les comptes de vos enfants deviennent ensuite gratuits.}}",
+    "finiTexte": "Le compte est gratuit. Les progrès sont conservés.",
+    "courriel": "Une confirmation vous est envoyée.",
+    "accueil": "Retour à l'accueil",
+    "reprendre": "Reprendre l'abonnement"
+  },
+  "PrfArrete": {
+    "ongletTitre": "Offre Pro arrêtée",
+    "acces": "Offre Pro jusqu'au {date}",
+    "ensuite": "Votre compte devient ensuite gratuit.",
+    "fini": "Votre offre Pro est finie",
+    "finiTexte": "Votre compte est gratuit. Vos classes et vos jeux sont conservés."
+  },
+  "AboRembourse": {
+    "ongletTitre": "Demander un remboursement",
+    "titre": "Demander un remboursement",
+    "sousTitre": "Sur simple demande dans les 14 jours après un premier paiement.",
+    "paiement": "Paiement concerné",
+    "ligne": "{date}, {montant}",
+    "raison": "Raison",
+    "raisons": {
+      "change_avis": "Je change d’avis",
+      "double_paiement": "Double paiement",
+      "panne": "Le service ne fonctionnait pas",
+      "autre": "Autre"
+    },
+    "detail": "Un détail à ajouter ? (facultatif)",
+    "delai": "L’argent revient sur la carte utilisée, taxes comprises, dans un délai visé de 10 jours ouvrables.",
+    "envoyer": "Envoyer la demande",
+    "aucun": "Aucun paiement à rembourser. Une demande déjà envoyée reste en vérification.",
+    "rendu": "Ce paiement est déjà remboursé."
+  },
+  "AboRembOk": {
+    "ongletTitre": "Demande envoyée",
+    "titre": "Votre demande est envoyée",
+    "sousTitre": "Une personne la lit et vous répond par courriel.",
+    "sansCourriel": "Une personne la lit. Vous verrez la réponse sur cette page.",
+    "ligne": "{montant}, paiement du {date}",
+    "statuts": {
+      "demande": "Statut : en vérification",
+      "transmis": "Statut : accepté, en route vers votre carte",
+      "rembourse": "Statut : remboursé",
+      "refuse": "Statut : refusé"
+    },
+    "retour": "Retour à l'abonnement"
+  },
+  "PrfAbonnement": {
+    "ongletTitre": "Mon abonnement Pro",
+    "retour": "Retour : mon compte",
+    "titre": "Votre abonnement Pro est actif",
+    "titres": {
+      "arret": "Votre offre Pro est arrêtée",
+      "echec": "Un paiement n'est pas passé",
+      "aucun": "Vous avez l'offre gratuite",
+      "ecole": "Votre école paie l'offre complète"
+    },
+    "prochain": "Prochain paiement",
+    "date": "le {date}, taxes comprises",
+    "annee": "Passer à l'année",
+    "utilisation": "Utilisation {deMois}",
+    "jeux": "Jeux créés avec l'IA : {faits} sur {max}",
+    "repart": "Le compteur repart le {date}.",
+    "recus": "Reçus",
+    "carte": "Changer de carte",
+    "colonnes": {
+      "date": "Date",
+      "offre": "Offre",
+      "montant": "Montant",
+      "statut": "Statut"
+    },
+    "offre": "Enseignant Pro",
+    "ecoleTitre": "Votre école a une licence ?",
+    "ecoleTexte": "Entrez son code : l'offre Pro s'arrête et le temps non utilisé est remboursé.",
+    "ecoleGratuite": "Entrez son code : l'offre complète s'ouvre, sans rien payer.",
+    "ecoleBouton": "Entrer un code d'école",
+    "ecoleCode": "Code de l'école",
+    "ecoleEnvoyer": "Rejoindre l'école",
+    "ecoleInconnu": "Ce code n'existe pas, l'école n'a pas de licence active, ou vous y êtes déjà.",
+    "ecoleFaite": "Vous êtes dans votre école. L'offre complète est ouverte. Si vous aviez l'offre Pro, elle s'arrête et le temps non utilisé vous est remboursé.",
+    "arreter": "Arrêter l'abonnement",
+    "proTitre": "L'offre Pro",
+    "proTexte": "60 jeux créés avec l'IA par mois, classes et exports illimités.",
+    "voirPro": "Voir l'offre Pro",
+    "sansAchat": "Vous n'avez rien à payer.",
+    "regler": "Payer avec une autre carte"
   }
 }

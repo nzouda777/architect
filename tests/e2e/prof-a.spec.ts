@@ -320,7 +320,7 @@ test.describe("dans la classe 4e A", () => {
     const absents: string[] = [];
     for (const h of vus) if (h.startsWith("/") && (await request.get(h, { maxRedirects: 0 })).status() === 404) absents.push(h.replace(/[0-9a-f-]{36}/g, "[id]"));
     // Écrans d'autres lots, pas encore construits. Tout autre lien mort fait échouer le test.
-    const autres = /^\/enseignant\/(cours|bibliotheque|planification|materiel|messages|recherche|compte|exporter|abonnement|studio)|^\/studio|^\/etat/;
+    const autres = /^\/enseignant\/(cours|bibliotheque|planification|materiel|messages|recherche|compte|exporter|studio)|^\/studio|^\/etat/;
     test.info().annotations.push({ type: "liens d'autres lots", description: [...new Set(absents)].join(" ") });
     console.log("Liens vers d'autres lots :", [...new Set(absents)].sort().join(" "));
     expect(absents.filter((h) => !autres.test(h))).toEqual([]);

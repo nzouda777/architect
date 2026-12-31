@@ -1,0 +1,18 @@
+.page {
+  min-height: 800px;
+  background: #F4F6FD;
+  font-family: var(--texte);
+  font-size: 16px;
+  line-height: 1.45;
+  color: #141B3D;
+}
+.bandeau { background: #0D1B55; padding: 16px 20px; }
+.bandeauDedans {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.securise { color: #FFFFFF; font-weight: 600; display: flex; gap: 8px; align-items: center; }

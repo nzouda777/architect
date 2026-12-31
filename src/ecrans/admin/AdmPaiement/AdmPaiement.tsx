@@ -3,19 +3,19 @@ import { route } from "@/routes";
 import { Carte, Colonnes, CoqueEspace, EntetePage, Etiquette, Lien, Ligne, Tableau, Texte, Titre, TitreDetail, type Ton } from "@/ui";
 import type { PropsCadre } from "../types";
 import css from "./AdmPaiement.module.css";
-import { Rembourser } from "./Rembourser";
+import { Rembourser, type PropsRembourser } from "./Rembourser";
 
 export interface DonneesPaiement {
   id: string;
   client: string;
   resume: string;
-  total: string;
   lignes: { nom: string; valeur: string }[];
   statut: { texte: string; ton: Ton };
   remboursements: { id: string; titre: string; date: string; montant: string }[];
   messages: { id: string; heure: string; type: string; effet: string }[];
-  /** Paiement reçu, et rôle qui peut rembourser. */
-  remboursable: boolean;
+  /** Paiement reçu, et rôle qui peut rembourser. Sinon, rien à rendre d'ici. */
+  rendre: Pick<PropsRembourser, "reste" | "demande"> | null;
+  exemple?: boolean;
 }
 
 export function AdmPaiement({ utilisateur, visibles, ...p }: PropsCadre & DonneesPaiement) {
@@ -62,7 +62,7 @@ export function AdmPaiement({ utilisateur, visibles, ...p }: PropsCadre & Donnee
             </Carte>
           </>
         }
-        etroite={p.remboursable ? <Rembourser id={p.id} total={p.total} /> : null}
+        etroite={p.rendre ? <Rembourser id={p.id} client={p.client} {...p.rendre} exemple={p.exemple} /> : null}
       />
     </CoqueEspace>
   );

@@ -13,7 +13,7 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - [x] Famille et école : 18 écrans. EcoCarte et EcoPaye restent à `paiement`
   - [x] Enseignant B : 12 écrans, fidèles à toutes les largeurs. PrfExport et PrfExportOk attendent la fabrique de fichiers de `ia`
   - [x] Élève : 10 écrans et la vraie route de Monde. Les jeux, la maison, l'équipe et les tournois restent à `jeux`
-  - [x] Administration A : vue d'ensemble, utilisateurs, écoles, paiements, journal, fiches et équipe. AdmPaiement attend le remboursement de `paiement`
+  - [x] Administration A : vue d'ensemble, utilisateurs, écoles, paiements, journal, fiches et équipe.
   - [x] Administration B : contenus, relecture, modèles, tournois, scores, support et annonces
   - Écrans confiés à d'autres phases : moteur IA côté enseignant et AdminIA à `ia` ; abonnements, EcoCarte et EcoPaye à `paiement`
 - [ ] 4. Jeux (agent `jeux`)
@@ -25,6 +25,10 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - [ ] Exports Word, PowerPoint et PDF, PrfExport
   - [ ] Mesure avec une vraie clé : `pnpm ia:mesure --reel` (payant, attend un oui du propriétaire)
 - [ ] 6. Paiement et courriels (agent `paiement`)
+  - [x] Abonnements Famille et Pro, `droits()`, reçus, retards, remboursement par l'équipe : 26 écrans, joués sur un double local. Rien n'a tourné contre le vrai Stripe
+  - [ ] Écoles : EcoCarte, EcoPaye, soumission PDF, activation de la licence
+  - [ ] Onze courriels, dont les cinq du paiement. D'ici là, `COURRIELS_PRETS = false` et aucun écran ne promet d'envoi
+  - [ ] Essai avec un compte Stripe de test (clés à fournir par le propriétaire)
 - [ ] 7. Contrôle (agents `controle-*`)
 - [ ] 8. Prévisualisation Vercel
 
@@ -36,14 +40,14 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 - Ni Docker ni Postgres sur la machine : `embedded-postgres` sert de base locale.
 
 - Guide des composants : `docs/composants.md`. Galerie : `/ref/composants`. Brouillon d'un écran : `node scripts/convertir.mjs <Écran>`.
-- Pas encore de vraie route : AboGestion et ElvMaison.
+- Pas encore de vraie route : ElvMaison.
 
 - Base de données faite (phase 2, première partie) : guide, rôles et table écran par écran dans `docs/base.md`. Reste dans la phase 2 : `controle-securite`.
 - Tâches planifiées faites : neuf routes `/api/taches/…`, cadre commun `src/server/taches/cadre.ts`, tableau dans `docs/base.md`. Les sept nouvelles sont jouées deux fois dans `tests/base/taches.test.ts`. `nuit` et `defis` (déjà là) ne le sont pas par leur route.
 - Chaque fichier de `tests/base/` reçoit sa propre base, copiée d'un modèle migré : un test peut compter toute la plateforme.
 
 - Accès fait (phase 2, deuxième partie) : cadre obligatoire, exemple et parcours Playwright dans `docs/acces.md`. Chaque lot ajoute ses cas dans `tests/acces/<lot>.ts`.
-- À brancher par `paiement` : fermer un compte (`app.fermer_mon_compte`) n'arrête pas encore l'abonnement, alors qu'EtatSuppr le promet. BotID est remplacé par un champ piège.
+- BotID est remplacé par un champ piège.
 
 - Un formulaire en `onSubmit` est toujours un `<Formulaire>` (`src/ui/`). Envoyé avant que la page soit prête, il est retenu, annoncé, puis rejoué avec le texte et les choix faits entre-temps. Après quinze secondes, l'envoi est abandonné et c'est écrit. Un bouton hors formulaire touché trop tôt reste sans effet.
 
@@ -51,11 +55,10 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, compte Vercel. Un double de test remplace chaque service en attendant.
 
 ## Reste à faire, à ne pas oublier
-- `paiement` : la fermeture d'un compte doit arrêter l'abonnement (EtatSuppr le promet, rien ne le fait encore).
 - `jeux` : le niveau de l'élève est calculé par `niveauDe` et `lireBriques` (`src/server/eleve/niveau.ts`), sur les briques gagnées. Ne pas le recalculer ailleurs. Tout achat doit porter son `house_item` dans `brick_ledger`.
 - `paiement` : une personne encore abonnée chez Stripe n'est jamais effacée. La tâche `effacement` la compte dans `abonnes` : arrêter l'abonnement à la fermeture, sinon les 30 jours promis ne sont pas tenus.
 - `ia` : brancher le vrai stockage dans `src/server/fichiers/stockage.ts`. Sans lui, en ligne, un compte ou un élève qui a des fichiers attend.
-- `ia` et `paiement` : ajouter leur sonde dans `src/server/taches/service.ts`. En attendant, IA, paiements et exports restent « Non mesuré ».
+- `ia` : ajouter la sonde des exports dans `src/server/taches/service.ts` quand ils existeront.
 - `ia` : `ia_budget_pourcent` et `ia_lignes_gardees_pourcent` n'ont pas de source : aucun budget en base, les lignes refusées ne sont pas gardées.
 - Courriels en série : deux par seconde en ligne (`cadenceCourrier`), soit environ 800 bilans un dimanche soir. À relever avec la vraie limite de Resend, ou par un envoi groupé.
 - `paiement` : le gabarit HTML du bilan (MelBilan). Le texte simple part déjà.
@@ -117,6 +120,16 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 
 - À surveiller : au Musée des énigmes, à 320 px, « Accuser » n'a pas fini la partie en cinq secondes, une fois sur 22 passages, sans message (31 décembre). Jamais reproduit, cause inconnue : lenteur ou toucher perdu. À reprendre en phase 7 sur un vrai téléphone.
 - Tests et parcours complets ensemble, plus un autre agent, saturent la machine de 8 Go : un échec de délai se rejoue avant d'être cru, jamais ignoré.
+
+- `paiement`, réglages Stripe : quatre prix récurrents en dollars canadiens, taxes en sus (Famille 6,99 $ et 69,90 $, Pro 8,99 $ et 89,90 $) ; Stripe Tax ; messages vers `/api/stripe`, version et types dans `stripe.ts` et `passerelle.ts` ; relances après 3, 4 puis 7 jours, puis annuler l'abonnement. Variables : `STRIPE_*` et `VENDEUR_*` dans `env.ts`.
+- `paiement`, à prouver avec un compte de test : montants de Stripe Tax, champs de carte sous nos en-têtes, 3-D Secure, Apple Pay, Google Pay, relances, prorata, format des messages.
+- `paiement` : l'équipe ne peut pas refuser une demande de remboursement. Aucun test dédié à « aucun avantage payant en tournoi ». AboEchec, AboRegle et le code d'école ne sont pas joués dans un navigateur.
+- `acces` : option « hors transaction » du cadre. Un geste qui appelle Stripe garde une connexion et en prend une seconde, sur un groupe de cinq : blocage possible sous forte charge. À régler avant l'ouverture.
+- `donnees` : colonne `discount_cents` (le rabais est mêlé à `credit_cents`), colonne pour la TVP (aujourd'hui dans la TVQ), identifiants Stripe fictifs dans la démonstration.
+
+- Piège : « Précédent » rend la page gardée par le navigateur, pas l'état du serveur. Un écran qui change des données puis avance avec `router.push` doit relire (`router.refresh()`) sur `popstate`. Exemple et test : `StudioIA`, `tests/e2e/ia.spec.ts`.
+
+- Parcours sur machine chargée : le navigateur de test peut rester près de cinq secondes sans dessiner d'image (mesuré sur `/eleve/pause`, 31 décembre). React attend une image pour remplacer « Ça arrive » : le parcours échoue alors que la page est livrée. Avant de conclure, comparer les heures des photos dans `screencast/` de l'enregistrement.
 
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.

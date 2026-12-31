@@ -47,26 +47,26 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 
 | Fait | Écran | Titre | Route | Accès |
 |---|---|---|---|---|
-| [ ] | AboOffre | Choisir une offre | `/famille/abonnement/offre` | famille |
-| [ ] | AboPaiement | Paiement | `/famille/abonnement/paiement` | famille |
-| [ ] | ProPaiement | Paiement Pro | `/enseignant/abonnement/paiement` | enseignant |
-| [ ] | PayErreur | Champs à corriger | `/famille/abonnement/paiement#champs-invalides` | famille |
-| [ ] | PayAttente | Paiement en cours | `/famille/abonnement/paiement#en-cours` | famille |
-| [ ] | Pay3DS | Vérification de la banque | `/famille/abonnement/paiement#verification-banque` | famille |
-| [ ] | PayRefus | Carte refusée | `/famille/abonnement/paiement#refus` | famille |
-| [ ] | PayOk | Paiement réussi | `/famille/abonnement/merci` | famille |
-| [ ] | ProOk | Paiement Pro réussi | `/enseignant/abonnement/merci` | enseignant |
-| [ ] | AboRecu | Reçu de paiement | `/recus/[numero]` | famille |
-| [ ] | AboGestion | Mon abonnement | `/famille/abonnement` | famille |
-| [ ] | AboCarte | Changer de carte | `/famille/abonnement/carte` | famille |
-| [ ] | AboChanger | Changer d'offre | `/famille/abonnement/changer` | famille |
-| [ ] | AboChange | Changement confirmé | `/famille/abonnement/changer/merci` | famille |
-| [ ] | AboAnnuler | Arrêter l'abonnement | `/famille/abonnement/arreter` | famille |
-| [ ] | AboArrete | Abonnement arrêté | `/famille/abonnement/arreter/confirme` | famille |
-| [ ] | AboEchec | Paiement échoué | `/famille/abonnement/regler` | famille |
-| [ ] | AboRegle | Paiement régularisé | `/famille/abonnement/regler/merci` | famille |
-| [ ] | AboRembourse | Demander un remboursement | `/famille/abonnement/remboursement` | famille |
-| [ ] | AboRembOk | Demande de remboursement reçue | `/famille/abonnement/remboursement/envoye` | famille |
+| [x] | AboOffre | Choisir une offre | `/famille/abonnement/offre` | famille |
+| [x] | AboPaiement | Paiement | `/famille/abonnement/paiement` | famille |
+| [x] | ProPaiement | Paiement Pro | `/enseignant/abonnement/paiement` | enseignant |
+| [x] | PayErreur | Champs à corriger | `/famille/abonnement/paiement#champs-invalides` | famille |
+| [x] | PayAttente | Paiement en cours | `/famille/abonnement/paiement#en-cours` | famille |
+| [x] | Pay3DS | Vérification de la banque | `/famille/abonnement/paiement#verification-banque` | famille |
+| [x] | PayRefus | Carte refusée | `/famille/abonnement/paiement#refus` | famille |
+| [x] | PayOk | Paiement réussi | `/famille/abonnement/merci` | famille |
+| [x] | ProOk | Paiement Pro réussi | `/enseignant/abonnement/merci` | enseignant |
+| [x] | AboRecu | Reçu de paiement | `/recus/[numero]` | famille |
+| [x] | AboGestion | Mon abonnement | `/famille/abonnement` | famille |
+| [x] | AboCarte | Changer de carte | `/famille/abonnement/carte` | famille |
+| [x] | AboChanger | Changer d'offre | `/famille/abonnement/changer` | famille |
+| [x] | AboChange | Changement confirmé | `/famille/abonnement/changer/merci` | famille |
+| [x] | AboAnnuler | Arrêter l'abonnement | `/famille/abonnement/arreter` | famille |
+| [x] | AboArrete | Abonnement arrêté | `/famille/abonnement/arreter/confirme` | famille |
+| [x] | AboEchec | Paiement échoué | `/famille/abonnement/regler` | famille |
+| [x] | AboRegle | Paiement régularisé | `/famille/abonnement/regler/merci` | famille |
+| [x] | AboRembourse | Demander un remboursement | `/famille/abonnement/remboursement` | famille |
+| [x] | AboRembOk | Demande de remboursement reçue | `/famille/abonnement/remboursement/envoye` | famille |
 
 ## Élève et jeux (33)
 
@@ -143,10 +143,10 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [x] | PrfTournoi | Enseignant : tournoi de classe | `/enseignant/tournois/nouveau` | enseignant |
 | [x] | PrfRecherche | Enseignant : recherche | `/enseignant/recherche` | enseignant |
 | [x] | PrfCompte | Enseignant : mon compte | `/enseignant/compte` | enseignant |
-| [ ] | PrfAbonnement | Enseignant : abonnement Pro | `/enseignant/abonnement` | enseignant |
-| [ ] | PrfCarte | Enseignant : changer de carte | `/enseignant/abonnement/carte` | enseignant |
-| [ ] | PrfArret | Enseignant : arrêter l’offre Pro | `/enseignant/abonnement/arreter` | enseignant |
-| [ ] | PrfArrete | Enseignant : offre Pro arrêtée | `/enseignant/abonnement/arreter/confirme` | enseignant |
+| [x] | PrfAbonnement | Enseignant : abonnement Pro | `/enseignant/abonnement` | enseignant |
+| [x] | PrfCarte | Enseignant : changer de carte | `/enseignant/abonnement/carte` | enseignant |
+| [x] | PrfArret | Enseignant : arrêter l’offre Pro | `/enseignant/abonnement/arreter` | enseignant |
+| [x] | PrfArrete | Enseignant : offre Pro arrêtée | `/enseignant/abonnement/arreter/confirme` | enseignant |
 | [x] | PrfLimite | Enseignant : limite de l’offre gratuite | `/enseignant/cours#limite` | enseignant |
 
 ## Famille (8)
@@ -195,8 +195,8 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [x] | AdmEcole | Admin : fiche d’une école | `/admin/ecoles/[id]` | admin |
 | [x] | AdmRelecture | Admin : relire un contenu | `/admin/contenus/[id]` | admin |
 | [x] | AdmTournoi | Admin : créer un tournoi | `/admin/tournois/nouveau` | admin |
-| [ ] | AdmPaiement | Admin : détail d’un paiement | `/admin/paiements/[id]` | admin |
-| [ ] | AdmRembourse | Admin : remboursement confirmé | `/admin/paiements/[id]/rembourse` | admin |
+| [x] | AdmPaiement | Admin : détail d’un paiement | `/admin/paiements/[id]` | admin |
+| [x] | AdmRembourse | Admin : remboursement confirmé | `/admin/paiements/[id]/rembourse` | admin |
 | [x] | AdmModele | Admin : régler un modèle de jeu | `/admin/jeux/[id]` | admin |
 | [x] | AdmSupport | Admin : support | `/admin/support` | admin |
 | [x] | AdmAnnonces | Admin : annonces et bandeaux | `/admin/annonces` | admin |

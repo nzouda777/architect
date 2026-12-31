@@ -7,7 +7,6 @@ export const AdmPaiement: PropsCadre & DonneesPaiement = {
   id: "exemple",
   client: "Nadia Keïta",
   resume: "8,04 $, 29 décembre 2026",
-  total: "8,04\u00a0$",
   lignes: [
     { nom: "Offre", valeur: "Famille, par mois" },
     { nom: "Avant taxes", valeur: "6,99\u00a0$" },
@@ -21,5 +20,6 @@ export const AdmPaiement: PropsCadre & DonneesPaiement = {
     { id: "2", heure: "20 h 31", type: "payment_intent.succeeded", effet: "Reçu envoyé" },
     { id: "1", heure: "20 h 30", type: "customer.subscription.created", effet: "Abonnement créé" },
   ],
-  remboursable: true,
+  rendre: { reste: 804 },
+  exemple: true,
 };

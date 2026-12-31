@@ -565,7 +565,9 @@
     "demande_close": "Demande close",
     "demande_rouverte": "Demande rouverte",
     "annonce_programmee": "Annonce programmée",
-    "annonce_retiree": "Annonce retirée"
+    "annonce_retiree": "Annonce retirée",
+    "paiement_rembourse": "Paiement remboursé",
+    "litige_recu": "Litige reçu de Stripe"
   },
   "AdmFiche": {
     "ongletTitre": "Fiche d'un utilisateur",
@@ -701,7 +703,27 @@
       "double_paiement": "Double paiement",
       "panne": "Panne du service"
     },
-    "prevenu": "L'accès s'arrête aussitôt pour un remboursement total. Le parent est prévenu."
+    "prevenu": "L'accès s'arrête aussitôt pour un remboursement total. Le parent est prévenu.",
+    "prevenir": "L'accès s'arrête aussitôt pour un remboursement total. Aucun courriel ne part encore : prévenez la personne.",
+    "prevenirDouble": "Double paiement : l'accès continue. Aucun courriel ne part encore : prévenez la personne.",
+    "motif": "Motif, inscrit au journal",
+    "motifFaux": "Écrivez un motif de trois lettres ou plus.",
+    "montantFaux": "Écrivez un montant, comme 4,50.",
+    "confirmerTitre": "Rendre {montant} à {nom} ?",
+    "confirmer": "Oui, rembourser",
+    "annuler": "Annuler",
+    "trop": "Il reste {reste} à rendre sur ce paiement.",
+    "rienReste": "Tout est déjà rendu sur ce paiement.",
+    "hors": "Ce paiement n'est pas dans Stripe : il ne se rembourse pas d'ici.",
+    "code": "Ce geste demande un code de moins de dix minutes. Confirmez, puis refaites-le ici.",
+    "entrerCode": "Entrer un code",
+    "demande": "Demande de la personne : {raison}",
+    "raisonsClient": {
+      "change_avis": "elle change d'avis",
+      "double_paiement": "double paiement",
+      "panne": "le service ne fonctionnait pas",
+      "autre": "autre raison"
+    }
   },
   "AdmEcole": {
     "ongletTitre": "Fiche d'une école",
@@ -1039,5 +1061,18 @@
     "confirmerRetrait": "Oui, retirer",
     "retiree": "L'annonce est retirée.",
     "deja": "Elle est déjà retirée."
+  },
+  "AdmRembourse": {
+    "ongletTitre": "Remboursement",
+    "titre": "{montant} remboursés",
+    "titreAttente": "Remboursement de {montant}",
+    "titreRefuse": "{montant} non remboursés",
+    "sousTitre": "À {nom}, sur la carte qui finit par {fin}",
+    "sousTitreSans": "À {nom}, sur la carte utilisée",
+    "transmis": "Demande transmise à Stripe",
+    "attente": "Demande enregistrée. Elle part à Stripe dans les prochaines minutes.",
+    "refuse": "La banque a refusé ce remboursement. Voyez le détail dans Stripe.",
+    "delai": "Délai visé : 10 jours ouvrables. Action inscrite au journal.",
+    "retour": "Retour aux abonnements"
   }
 }

@@ -1,0 +1,42 @@
+.contenu { max-width: 1120px; margin: 0 auto; padding: 30px 20px 60px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.gauche { flex: 1.5 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.sousTitre { margin: 6px 0 0; font-size: 17px; color: #4A5275; }
+.refus { padding: 18px 20px; border-radius: 18px; background: #FBDDD3; color: #7A2308; display: flex; gap: 14px; }
+.refus svg { flex: none; }
+.refusTitre { font-size: 18px; }
+.bloc { padding: 24px; border-radius: 22px; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px; }
+.blocPaiement { gap: 16px; }
+.titre { margin: 0; font: 700 22px/1.2 var(--titre); }
+.paire { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.choix { min-height: 78px; padding: 12px 16px; border: 3px solid #DDE1F3; border-radius: 16px; background: #FFFFFF; color: #141B3D; font: 400 15px/1.35 var(--texte-bouton); text-align: left; cursor: pointer; }
+.choix[aria-pressed="true"] { border-color: #2340C8; background: #EDF0FF; }
+.choixNom { display: block; font: 700 19px var(--titre); }
+.petit { min-height: 64px; padding: 10px 16px; }
+.petit .choixNom { font-size: 18px; }
+.nom { font-weight: 700; display: block; }
+.saisie { width: 100%; box-sizing: border-box; min-height: 50px; margin-top: 6px; padding: 9px 14px; border: 2px solid #AEB8E6; border-radius: 13px; background: #FFFFFF; color: #141B3D; font: 500 17px/1.4 var(--texte-bouton); }
+.saisie[aria-invalid] { border-color: #C8401A; }
+.faute { margin: 6px 0 0; color: #A32E0E; font-weight: 600; }
+.adresse { display: flex; flex-wrap: wrap; gap: 14px; }
+.province { flex: 2 1 200px; }
+.codePostal { flex: 1 1 130px; }
+.accord { min-height: 48px; padding: 4px 0; border: 0; background: transparent; color: #141B3D; font: 500 16px/1.4 var(--texte-bouton); text-align: left; cursor: pointer; display: flex; gap: 12px; }
+.carre { flex: none; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid #2340C8; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; }
+.accord[aria-checked="true"] .carre { background: #2340C8; }
+.payer { display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 0 24px; border: 0; border-radius: 16px; font: 700 19px var(--texte-bouton); cursor: pointer; width: 100%; box-sizing: border-box; background: #FFC21A; color: #141B3D; }
+.payer:disabled { background: #DDE1F3; color: #4A5275; cursor: default; }
+.resume { flex: 1 1 320px; min-width: 0; padding: 26px; box-sizing: border-box; border-radius: 22px; background: #0D1B55; color: #FFFFFF; display: flex; flex-direction: column; gap: 14px; }
+.resumeTitre { margin: 0; font: 700 24px var(--titre); }
+.inclus { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.inclus li { display: flex; gap: 10px; }
+.inclus svg { flex: none; }
+.promo { display: flex; gap: 8px; }
+.promoNom { flex: 1; min-width: 0; font-weight: 700; }
+.saisiePromo { border-color: #FFFFFF; }
+.appliquer { align-self: flex-end; min-height: 50px; padding: 0 16px; border: 0; border-radius: 13px; background: #2B3A85; color: #FFFFFF; font: 700 16px var(--texte-bouton); cursor: pointer; }
+.reponsePromo { margin: 0; min-height: 22px; }
+.compte { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 9px 14px; border-top: 1px solid #3A4A9A; padding-top: 16px; }
+.compte dd { margin: 0; text-align: right; }
+.compte .totalNom { font: 700 22px var(--titre); padding-top: 8px; }
+.compte .total { font: 800 30px var(--titre); }
+.prochain { margin: 0; padding: 14px 16px; border-radius: 14px; background: #1A2A72; }

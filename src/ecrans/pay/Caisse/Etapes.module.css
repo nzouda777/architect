@@ -1,0 +1,11 @@
+.dessus { position: fixed; inset: 0; z-index: 50; overflow: auto; background: #F4F6FD; outline: 0; }
+.attente { max-width: 560px; margin: 0 auto; padding: 130px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.tourne { animation: tourne 1.1s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tourne { animation: none; } }
+.banque { min-height: 726px; box-sizing: border-box; background: #59628C; padding: 80px 20px; display: flex; justify-content: center; align-items: flex-start; }
+.boite { width: 100%; max-width: 480px; box-sizing: border-box; padding: 32px; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column; gap: 18px; }
+.titre { margin: 0; font: 700 26px/1.2 var(--titre); }
+.carte { margin: 0; padding: 14px 16px; border-radius: 14px; background: #EDF0FF; }
+.oui, .non { display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 0 24px; border: 0; border-radius: 16px; font: 700 19px var(--texte-bouton); cursor: pointer; width: 100%; box-sizing: border-box; background: #2340C8; color: #FFFFFF; }
+.non { background: #FFFFFF; color: #2340C8; min-height: 50px; }

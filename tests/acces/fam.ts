@@ -37,7 +37,8 @@ const semaine = (m: Monde) => ecrire(async ({ db }) => void (await db.insert(t.p
 const temps = { ecole: "30", fin: "60", avant: "07:00", apres: "19:30" };
 
 export const cas: CasDuLot = {
-  "fam.reglerTemps": { valide: (m) => ({ eleve: m.ana, ...temps }), autre: (m) => ({ eleve: m.ben, ...temps }) },
+  // Ben, et non Ana : ces heures fermeraient les jeux d'Ana, que les cas de `jeux.ts` ouvrent ensuite.
+  "fam.reglerTemps": { qui: "parentBen", valide: (m) => ({ eleve: m.ben, ...temps }), autre: (m) => ({ eleve: m.ana, ...temps }) },
   "fam.ajouterMinutes": { valide: (m) => ({ eleve: m.ana }), autre: (m) => ({ eleve: m.ben }) },
   "fam.ecrireALEnseignant": { valide: (m) => ({ eleve: m.ana, classe: m.classeA, enseignant: m.anne, texte: "Bonjour" }), autre: (m) => ({ eleve: m.ben, classe: m.classeB, enseignant: m.bruno, texte: "Bonjour" }) },
   "fam.lireFil": { valide: async (m) => ({ fil: await fil(m, "ana") }), autre: async (m) => ({ fil: await fil(m, "ben") }) },
