@@ -1,169 +1,136 @@
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
-import { trouverMot } from "@/jeux/contenu/grille";
-import { melanger } from "@/jeux/contenu/modeles";
 import { cx } from "@/ui/cx";
+import { composer, type Bloc, type Dire, type Feuille } from "./composition";
 import type { FicheVue, OptionsFiche } from "./contrats";
 import css from "./Fiche.module.css";
 
-/** Le jeu sur papier : la fiche, sa version simple avec les réponses mélangées, puis le corrigé sur sa propre page. */
+/** Le jeu sur papier, feuille par feuille. Le contenu vient de `composition.ts`, comme les fichiers Word et PDF. */
 export function Fiche({ fiche: f, options: o }: { fiche: FicheVue; options: OptionsFiche }) {
   const t = useTranslations("prof-b.fiche");
-  if (f.modele === "cartes") return <CartesRectoVerso fiche={f} gros={o.gros} />;
-  return (
-    <>
-      <Feuille f={f} gros={o.gros} niveau={o.niveaux ? t("standard") : null} />
-      {o.niveaux ? <Feuille f={f} gros={o.gros} niveau={t("simple")} banque /> : null}
-      {o.corrige ? (
-        <section className={cx(css.feuille, o.gros && css.gros)}>
-          <h2 className={css.titre}>{t("corrige", { titre: f.titre })}</h2>
-          <ol className={css.lignes}>
-            {f.lignes.map((l, i) => (
-              <li key={i}>
-                {l.question === l.reponse ? null : <>{l.question} </>}
-                <strong>{l.reponse}</strong>
-                {l.explication && !l.explication.endsWith(l.question) ? <div>{l.explication}</div> : null}
-              </li>
-            ))}
-          </ol>
-          {f.grille ? <GrilleMots f={f} montrer /> : null}
-        </section>
-      ) : null}
-    </>
-  );
+  const dire: Dire = (cle, valeurs) => t(cle, valeurs as never);
+  return composer(f, o, dire).map((feuille, i) => <UneFeuille key={i} f={feuille} gros={o.gros} dire={dire} />);
 }
 
-function Feuille({ f, gros, niveau, banque }: { f: FicheVue; gros: boolean; niveau: string | null; banque?: boolean }) {
-  const t = useTranslations("prof-b.fiche");
-  const reponses = [...new Set(f.lignes.map((l) => l.reponse))];
+function UneFeuille({ f, gros, dire }: { f: Feuille; gros: boolean; dire: Dire }) {
+  const [premier] = f.blocs;
+  if (premier?.genre === "cartes") return <Cartes cases={premier.cases} gros={gros} />;
   return (
     <section className={cx(css.feuille, gros && css.gros)}>
-      <div className={css.haut}>
-        <span>{t("prenom")}</span>
-        <span>{t("date")}</span>
-      </div>
-      <h2 className={css.titre}>{f.titre}</h2>
-      {niveau ? <p className={css.niveau}>{niveau}</p> : null}
-      <p className={css.consigne}>
-        {t("consigne", { m: f.modele })} {f.categories?.length ? t("categories", { liste: f.categories.join(", ") }) : null}
-      </p>
-      <Corps f={f} />
-      {banque && f.modele !== "paires" && f.modele !== "quiz" ? (
-        <p className={css.banque}>
-          <strong>{t("banque")} :</strong> {melanger(reponses, f.titre).join(", ")}
-        </p>
+      {f.role === "eleve" ? (
+        <div className={css.haut}>
+          <span>{dire("prenom")}</span>
+          <span>{dire("date")}</span>
+        </div>
       ) : null}
+      <h2 className={css.titre}>{f.titre}</h2>
+      {f.niveau ? <p className={css.niveau}>{f.niveau}</p> : null}
+      {f.consigne ? <p className={css.consigne}>{f.consigne}</p> : null}
+      {f.blocs.map((b, i) => (
+        <UnBloc key={i} b={b} />
+      ))}
     </section>
   );
 }
 
-function Corps({ f }: { f: FicheVue }): ReactNode {
-  const t = useTranslations("prof-b.fiche");
-  switch (f.modele) {
-    case "paires": {
-      const droite = melanger(f.lignes.map((l) => l.reponse), f.titre);
+function UnBloc({ b }: { b: Bloc }) {
+  switch (b.genre) {
+    case "texte":
+      return <p className={css.consigne}>{b.texte}</p>;
+    case "encadre":
       return (
-        <ul className={css.deux}>
-          {f.lignes.flatMap((l, i) => [<li key={`q${i}`}>{l.question}</li>, <li key={`r${i}`}>{droite[i]}</li>])}
-        </ul>
+        <p className={css.banque}>
+          <strong>{b.titre} :</strong> {b.texte}
+        </p>
       );
-    }
-    case "bingo":
+    case "questions":
       return (
-        <>
-          {f.cases ? (
-            <div className={css.bingo}>
-              {f.cases.map((c, i) => (
-                <div key={i} className={css.case}>
-                  {c}
-                </div>
+        <ol className={css.lignes}>
+          {b.lignes.map((l, i) => (
+            <li key={i}>
+              {l.texte}
+              {l.aide ? <div>{l.aide}</div> : null}
+              {l.choix?.length ? (
+                <ul className={css.choix}>
+                  {l.choix.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+              ) : l.trait ? (
+                <div className={css.trait} />
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      );
+    case "reponses":
+      return (
+        <ol className={css.lignes}>
+          {b.lignes.map((l, i) => (
+            <li key={i}>
+              {l.texte ? `${l.texte} ` : null}
+              <strong>{l.reponse}</strong>
+              {l.detail ? <div>{l.detail}</div> : null}
+            </li>
+          ))}
+        </ol>
+      );
+    case "tableau":
+      return (
+        <table className={css.tableau}>
+          <thead>
+            <tr>
+              {b.entetes.map((e, i) => (
+                <th key={i} scope="col" style={{ width: `${((b.parts[i] ?? 1) * 100) / b.parts.reduce((s, n) => s + n, 0)}%` }}>
+                  {e}
+                </th>
               ))}
+            </tr>
+          </thead>
+          <tbody>
+            {b.lignes.map((l, i) => (
+              <tr key={i}>
+                {l.map((c, j) => (
+                  <td key={j}>{c}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    case "relier":
+      return <ul className={css.deux}>{b.lignes.flatMap(([a, z], i) => [<li key={`a${i}`}>{a}</li>, <li key={`z${i}`}>{z}</li>])}</ul>;
+    case "grille":
+      return b.lettres ? (
+        <div className={css.grille} style={{ gridTemplateColumns: `repeat(${b.colonnes}, 1cm)` }}>
+          {b.cases.map((l, i) => (
+            <span key={i} className={cx(css.lettre, b.fortes?.has(i) && css.trouvee)}>
+              {l}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <div className={css.bingo}>
+          {b.cases.map((c, i) => (
+            <div key={i} className={css.case}>
+              {c}
             </div>
-          ) : null}
-          <p className={css.consigne}>{t("indices")}</p>
-          <ol className={css.lignes}>
-            {f.lignes.map((l, i) => (
-              <li key={i}>{l.question}</li>
-            ))}
-          </ol>
-        </>
+          ))}
+        </div>
       );
-    case "enquete":
-      return (
-        <>
-          <ol className={css.lignes}>
-            {f.lignes.map((l, i) => (
-              <li key={i}>{l.question}</li>
-            ))}
-          </ol>
-          <p>{t("solution")}</p>
-        </>
-      );
-    default:
-      return (
-        <>
-          <ol className={css.lignes}>
-            {f.lignes.map((l, i) => (
-              <li key={i}>
-                {f.modele === "lettres" ? `${l.question} ${melanger([...l.reponse], l.question).join(" ")}` : l.question === l.reponse ? null : l.question}
-                {l.choix?.length ? (
-                  <ul className={css.choix}>
-                    {l.choix.map((c) => (
-                      <li key={c}>{c}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className={css.trait} />
-                )}
-              </li>
-            ))}
-          </ol>
-          {f.grille ? <GrilleMots f={f} /> : null}
-        </>
-      );
+    case "cartes":
+      return <Cartes cases={b.cases} gros={false} />;
   }
 }
 
-function GrilleMots({ f, montrer }: { f: FicheVue; montrer?: boolean }) {
-  if (!f.grille) return null;
-  const { grille, colonnes } = f.grille;
-  const trouvees = new Set(montrer ? f.lignes.flatMap((l) => trouverMot(f.grille!, l.reponse) ?? []) : []);
-  return (
-    <div className={css.grille} style={{ gridTemplateColumns: `repeat(${colonnes}, 1cm)` }}>
-      {[...grille].map((l, i) => (
-        <span key={i} className={cx(css.lettre, trouvees.has(i) && css.trouvee)}>
-          {l}
-        </span>
-      ))}
-    </div>
-  );
-}
+const Cartes = ({ cases, gros }: { cases: readonly string[]; gros: boolean }) => (
+  <section className={cx(css.cartes, gros && css.gros)}>
+    {cases.map((c, i) => (
+      <div key={i} className={css.carte}>
+        {c}
+      </div>
+    ))}
+  </section>
+);
 
-const PAR_PAGE = 8;
-/** Une page de rectos, puis une page de versos en miroir : l'impression recto verso les met dos à dos. */
-export function CartesRectoVerso({ fiche: f, gros }: { fiche: FicheVue; gros: boolean }) {
-  const pages = Array.from({ length: Math.ceil(f.lignes.length / PAR_PAGE) }, (_, i) => {
-    const l = f.lignes.slice(i * PAR_PAGE, (i + 1) * PAR_PAGE);
-    return l.length % 2 ? [...l, { question: "", reponse: "" }] : l;
-  });
-  return (
-    <>
-      {pages.flatMap((l, p) => [
-        <section key={`r${p}`} className={cx(css.cartes, gros && css.gros)}>
-          {l.map((c, i) => (
-            <div key={i} className={css.carte}>
-              {c.question}
-            </div>
-          ))}
-        </section>,
-        <section key={`v${p}`} className={cx(css.cartes, gros && css.gros)}>
-          {l.map((_, i) => (
-            <div key={i} className={css.carte}>
-              {l[i % 2 ? i - 1 : i + 1]?.reponse}
-            </div>
-          ))}
-        </section>,
-      ])}
-    </>
-  );
-}
+/** Une page de rectos, puis une page de versos en miroir : l'impression recto verso les met dos à dos. N'importe quel jeu en fait des cartes. */
+export const CartesRectoVerso = ({ fiche, gros }: { fiche: FicheVue; gros: boolean }) => <Fiche fiche={{ ...fiche, modele: "cartes" }} options={{ corrige: true, gros, niveaux: false }} />;

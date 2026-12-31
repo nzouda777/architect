@@ -16,7 +16,11 @@
 .deux li { padding: .2cm .3cm; border: 1px solid #141B3D; border-radius: 6px; break-inside: avoid; }
 .grille { display: grid; width: fit-content; margin: .6cm auto 0; border: 1.5px solid #141B3D; break-inside: avoid; }
 .lettre { width: 1cm; height: 1cm; display: grid; place-items: center; border: .5px solid #C9D0F5; font-weight: 700; }
-.trouvee { background: #FFE9AF; print-color-adjust: exact; border-color: #141B3D; }
+/* Gris, bord épais : le corrigé se lit aussi imprimé en noir et blanc. */
+.trouvee { background: #D0D0D0; print-color-adjust: exact; border: 1.5px solid #141B3D; font-weight: 800; }
+.tableau { width: 100%; margin-top: .4cm; border-collapse: collapse; table-layout: fixed; }
+.tableau th, .tableau td { height: .9cm; padding: .15cm .3cm; border: 1px solid #141B3D; text-align: left; overflow-wrap: anywhere; }
+.tableau tr { break-inside: avoid; }
 .bingo { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: .5cm; border: 1.5px solid #141B3D; break-inside: avoid; }
 .case { min-height: 2.6cm; padding: .15cm; display: grid; place-items: center; text-align: center; border: 1px solid #141B3D; font-weight: 700; overflow-wrap: anywhere; }
 .banque { margin-top: .6cm; padding: .3cm .4cm; border: 1px solid #141B3D; border-radius: 6px; break-inside: avoid; }
