@@ -53,7 +53,7 @@ export interface DonneesIntro {
   /** Mon équipe pour ce jeu, formée par l'enseignant. `null` : pas d'équipe. Absent : ce jeu se joue seul. */
   equipe?: string | null;
   /** On y vient d'une équipe ou d'un tournoi : la façon de jouer est déjà choisie. */
-  choisi?: "equipe" | "tournoi" | "finale";
+  choisi?: "equipe" | "tournoi" | "finale" | "hors";
 }
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

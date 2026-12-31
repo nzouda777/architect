@@ -25,6 +25,10 @@ export const eleve: Registre = {
     const [{ ElvFinale }, f] = await Promise.all([import("@/ecrans/eleve/ElvFinale/ElvFinale"), import("@/fixtures/eleve")]);
     return cadre(<ElvFinale {...f.ElvFinale} />);
   },
+  ElvHors: async () => {
+    const [{ ElvHors }, f, { texteEleve }] = await Promise.all([import("@/ecrans/eleve/ElvHors/ElvHors"), import("@/fixtures/eleve"), import("@/server/eleve/commun")]);
+    return cadre(<ElvHors {...f.ElvHors} titre={texteEleve("ElvHors.horsTitre")} texte={texteEleve("ElvHors.horsTexte")} />);
+  },
   ElvTitre: async () => {
     const [{ ElvTitre }, f] = await Promise.all([import("@/ecrans/eleve/ElvTitre/ElvTitre"), import("@/fixtures/eleve")]);
     return cadre(<ElvTitre {...f.ElvTitre} />);

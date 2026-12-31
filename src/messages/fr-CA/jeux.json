@@ -168,6 +168,8 @@
     "commencer": "Commencer",
     "monEquipe": "Retrouver mon équipe",
     "versEquipe": "Retrouver mon équipe",
+    "hors": "Tu joues sans Internet. Tes points partiront dès que la connexion revient.",
+    "versHors": "Mes jeux gardés",
     "versTournoi": "Retour au tournoi",
     "tournoi": "Partie de tournoi. Tes 5 meilleures parties de la semaine comptent.",
     "finale": "Finale : la même grille pour tous, 5 minutes, un seul essai.",

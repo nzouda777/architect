@@ -3,6 +3,7 @@ import type { DonneesClasses } from "@/ecrans/eleve/ElvClasses/ElvClasses";
 import type { DonneesDefi } from "@/ecrans/eleve/ElvDefi/ElvDefi";
 import type { DonneesEquipe } from "@/ecrans/eleve/ElvEquipe/ElvEquipe";
 import type { DonneesFinale } from "@/ecrans/eleve/ElvFinale/ElvFinale";
+import type { DonneesHors } from "@/ecrans/eleve/ElvHors/ElvHors";
 import type { DonneesTitre } from "@/ecrans/eleve/ElvTitre/ElvTitre";
 import type { DonneesTournoi, LigneClassement } from "@/ecrans/eleve/ElvTournoi/ElvTournoi";
 import type { DonneesLecon } from "@/ecrans/eleve/ElvLecon/ElvLecon";
@@ -39,6 +40,14 @@ export const ElvTournoi: DonneesTournoi = {
   tournoi: { id: "exemple", nom: "Trouver le mot", annee: 4, classements: { semaine: CLASSEMENT, mois: CLASSEMENT, annee: CLASSEMENT }, ensemble: 0, jouer: cheminJeu("mots"), finale: { date: "31 décembre", vers: route("ElvFinale"), finaliste: false }, pseudo: "Renard-des-neiges", refuse: false, fini: false, autres: [] },
 };
 export const ElvFinale: DonneesFinale = { eleve, mois: "de décembre", nom: "Trouver le mot", annee: 4, depart: "Départ dans 02:15", finalistes: 10, presents: 8 };
+export const ElvHors: Pick<DonneesHors, "eleve" | "jeux"> = {
+  eleve,
+  jeux: [
+    { cle: "tri", titre: "Marché du tri", detail: "Le défi de ta classe", href: cheminJeu("tri") },
+    { cle: "mots", titre: "Forêt des mots", detail: "Le jeu du jour", href: cheminJeu("mots") },
+    { cle: "arbre", titre: "Les parties de l'arbre", detail: "Leçon", href: route("ElvLecon", { id: "exemple" }) },
+  ],
+};
 export const ElvTitre: DonneesTitre = { eleve, titre: "Championne des mots !", mois: "janvier", bourse: true };
 export const ElvEquipe: DonneesEquipe = {
   eleve,

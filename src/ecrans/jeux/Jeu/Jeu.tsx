@@ -35,6 +35,8 @@ export interface Essai {
   jouer: (d: { partie: string; seq: number; geste: Geste }) => Rendu<EtatPartie | GesteRefuse | Refus>;
   /** Où mènent les sorties : jamais un écran privé. */
   sortie: string;
+  /** Une vraie partie, sans réseau : elle a sa page à elle, et ne se joue qu'une fois. */
+  horsLigne?: true;
 }
 
 export interface PropsJeu {
@@ -66,6 +68,7 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
   const file = useRef<Geste | null>(null);
   const verrou = useRef(false);
   const titre = useRef<HTMLHeadingElement>(null);
+  const integre = essai !== undefined && !essai.horsLigne;
   const entree = plateauDe(intro.modele);
   const { etat: presence } = usePresence(partie?.equipe?.id ?? null, null);
   const phase = !partie ? "intro" : partie.etat === "finie" ? "fin" : "jeu";
@@ -76,11 +79,11 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
     if (avant.current !== phase) {
       titre.current?.focus({ preventScroll: true });
       // Dans une page publique, le haut du jeu n'est pas le haut de la page.
-      if (essai) titre.current?.scrollIntoView({ block: "center" });
+      if (integre) titre.current?.scrollIntoView({ block: "center" });
       else window.scrollTo(0, 0);
     }
     avant.current = phase;
-  }, [phase, essai]);
+  }, [phase, integre]);
 
   // Finale : au bout du temps, le serveur ferme la partie et donne le bilan. Aucun chronomètre ne défile devant l'élève.
   const [id, ferme] = [partie?.partie, partie?.etat === "en_cours" ? partie.ferme : undefined];
@@ -175,9 +178,9 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
   const arcade = phase === "jeu" && entree?.arcade === true;
   const enteteMonde = phase === "jeu" && !arcade;
   // Dans une page publique, la page a déjà son titre et sa zone principale.
-  const [Entete, Contenu, Titre, SousTitre] = essai ? (["div", "div", "h2", "h3"] as const) : (["header", "main", "h1", "h2"] as const);
+  const [Entete, Contenu, Titre, SousTitre] = integre ? (["div", "div", "h2", "h3"] as const) : (["header", "main", "h1", "h2"] as const);
   const sortie = essai?.sortie ?? (lieu.equipe ? route("ElvEquipe", { id: lieu.equipe }) : lieu.tournoi ? route("ElvTournoi") : route(entree?.arcade ? "Arcade" : "Monde"));
-  const versIles = t(essai ? "tousLesJeux" : lieu.equipe ? "versEquipe" : lieu.tournoi ? "versTournoi" : "retour");
+  const versIles = t(essai ? (integre ? "tousLesJeux" : "versHors") : lieu.equipe ? "versEquipe" : lieu.tournoi ? "versTournoi" : "retour");
   const enTete = (
     <Entete className={enteteMonde ? base.enteteJeu : css.entete}>
       <Aller href={sortie} className={cx(base.retour, css.lien)}>
@@ -270,13 +273,13 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
             ) : null}
             {alerte}
             <div className={css.actions}>
-              {reste === 0 || lieu.finale ? null : (
+              {reste === 0 || lieu.finale || essai?.horsLigne ? null : (
                 <button type="button" onClick={() => void commencer()} disabled={occupe} className={css.rejouer}>
                   {t("rejouer")}
                 </button>
               )}
               <Aller href={sortie} className={cx(css.autre, css.lien)}>
-                {t(essai ? "tousLesJeux" : lieu.equipe ? "versEquipe" : lieu.tournoi ? "versTournoi" : "autreIle")}
+                {essai || lieu.equipe || lieu.tournoi ? versIles : t("autreIle")}
               </Aller>
             </div>
           </div>

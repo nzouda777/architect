@@ -80,13 +80,17 @@ async function trouver(tx: Tx, qui: Qui, lieu: Lieu): Promise<Cible | Refus> {
   return x ? { jeu: x.jeu, titre: x.titre, architect: x.proprietaire === null, matiere: x.matiere, minutes: x.minutes, defi: null } : { etat: "absent" };
 }
 
-/** Le contenu d'une version, prêt à jouer. `null` : injouable, et l'équipe peut retrouver lequel. */
-async function lireContenu(tx: Tx, regles: Regles, version: string, graine: string, memoire?: () => Promise<Souvenir[]>): Promise<unknown> {
+/** Le contenu d'une version, tel qu'il est en base. */
+export async function lireSource(tx: Tx, version: string): Promise<Source> {
   const [v] = await tx.select({ contenu: t.gameVersions.content }).from(t.gameVersions).where(eq(t.gameVersions.id, version));
   const i = t.gameItems;
-  const lignes = await tx.select({ id: i.id, prompt: i.prompt, answer: sql<string>`${i.answer} #>> '{}'`, choices: i.choices, explanation: i.explanation }).from(i).where(eq(i.gameVersionId, version)).orderBy(asc(i.position));
-  const source = { contenu: v?.contenu, lignes: lignes.map(({ choices, explanation, ...l }) => ({ ...l, ...(choices ? { choices } : {}), ...(explanation ? { explanation } : {}) })) };
   // `answer` est lu comme du texte par la base : Drizzle ferait un nombre de la réponse « 10 ».
+  const lignes = await tx.select({ id: i.id, prompt: i.prompt, answer: sql<string>`${i.answer} #>> '{}'`, choices: i.choices, explanation: i.explanation }).from(i).where(eq(i.gameVersionId, version)).orderBy(asc(i.position));
+  return { contenu: v?.contenu, lignes: lignes.map(({ choices, explanation, ...l }) => ({ ...l, ...(choices ? { choices } : {}), ...(explanation ? { explanation } : {}) })) };
+}
+/** Le contenu d'une version, prêt à jouer. `null` : injouable, et l'équipe peut retrouver lequel. */
+export async function lireContenu(tx: Tx, regles: Regles, version: string, graine: string, memoire?: () => Promise<Souvenir[]>): Promise<unknown> {
+  const source = await lireSource(tx, version);
   const j = regles.lire({ ...source, ...(regles.memoire && memoire ? { memoire: await memoire() } : {}) } as Source, graine);
   if (!j) console.error("Jeu injouable, version", version);
   return j;
@@ -198,7 +202,7 @@ export async function ouvrirPartie(tx: Tx, qui: Qui, lieu: Lieu, recommencer = f
 }
 
 /** La base a refusé : défi fermé, retiré, ou plus aucun essai. */
-function refusee(e: unknown): boolean {
+export function refusee(e: unknown): boolean {
   for (let x = e; x && typeof x === "object"; x = "cause" in x ? x.cause : undefined) if ("code" in x && x.code === "23514") return true;
   return false;
 }

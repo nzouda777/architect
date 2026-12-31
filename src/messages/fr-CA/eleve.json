@@ -38,6 +38,41 @@
       }
     }
   },
+  "ElvHors": {
+    "ongletTitre": "Sans Internet",
+    "horsTitre": "Tu joues sans Internet",
+    "horsTexte": "Tes points partiront dès que la connexion revient.",
+    "limites": "Les tournois et les jeux en équipe demandent Internet.",
+    "jouer": "Jouer",
+    "jouerA": "Jouer : {titre}",
+    "defi": "Le défi de ta classe",
+    "jour": "Le jeu du jour",
+    "jeu": "Un jeu gardé",
+    "joue": "Joué. Tes points attendent Internet.",
+    "pause": "Le temps de jeu est fini pour l'instant. Les défis de ta classe restent ouverts.",
+    "question": "C'est toi, {prenom} ?",
+    "questionTexte": "Les jeux gardés ici sont à une seule personne. Les points iront à sa maison.",
+    "oui": "Oui, c'est moi",
+    "non": "Non",
+    "autre": "Ces jeux sont ceux de quelqu'un d'autre. Tu pourras entrer avec ta carte dès que la connexion revient.",
+    "arrive": "{nombre, plural, one {Ta partie est arrivée} other {Tes # parties sont arrivées}}. Ta maison gagne {briques, plural, =0 {0 brique} one {# brique} other {# briques}}.",
+    "pasCompte": "{nombre, plural, one {Une partie n'a pas pu être comptée} other {# parties n'ont pas pu être comptées}}, peut-être parce que trop de jours ont passé. Tu peux rejouer quand tu veux.",
+    "encoreIci": "Des parties attendent encore dans cet appareil. Elles partiront toutes seules.",
+    "vide": { "titre": "Pas d'Internet", "texte": "Aucun jeu n'est gardé dans cet appareil. Les îles t'attendent dès que la connexion revient." },
+    "garder": {
+      "titre": "Jouer sans Internet",
+      "texte": "Garde quelques jeux dans cet appareil. Ils s'ouvriront même sans connexion.",
+      "rien": "Aucun jeu n'est gardé pour l'instant.",
+      "gardes": "{nombre, plural, one {# jeu gardé} other {# jeux gardés}}, dont {defis, plural, =0 {aucun défi} one {# défi} other {# défis}}. Tu as sept jours pour y jouer.",
+      "bouton": "Garder des jeux",
+      "encore": "Garder les jeux d'aujourd'hui",
+      "garde": "C'est prêt. Sans connexion, ouvre Architect comme d'habitude.",
+      "vide": "Tu as joué à tous les jeux à garder aujourd'hui. Reviens demain, ou va voir les îles.",
+      "impossible": "Cet appareil ne peut pas garder de jeux.",
+      "echec": "Les jeux n'ont pas pu être gardés. Réessaie dans un moment.",
+      "partage": "Si d'autres élèves utilisent cet appareil, déconnecte-toi à la fin : tout ce qui est gardé s'efface."
+    }
+  },
   "ElvTournoi": {
     "ongletTitre": "Tournoi",
     "titre": "Tournoi : {nom}",
@@ -329,6 +364,7 @@
       "grande": "Grande",
       "tres_grande": "Très grande"
     },
+    "horsLigne": "Jouer sans Internet",
     "deconnecter": "Me déconnecter",
     "enregistre": "C'est enregistré.",
     "echec": "Ce choix n'est pas enregistré. Réessaie dans un moment."

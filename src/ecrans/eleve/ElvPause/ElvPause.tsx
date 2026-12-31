@@ -1,9 +1,8 @@
 import { useTranslations } from "next-intl";
-import { FormAction } from "@/ecrans/cpt/FormAction";
 import { route } from "@/routes";
-import { quitterEleve } from "@/server/actions/cpt";
 import { BoutonLien, CoqueEleve, Rang, Texte, Titre } from "@/ui";
 import { MaisonDecors, type Decors } from "../MaisonDecors";
+import { Quitter } from "../Quitter";
 import css from "./ElvPause.module.css";
 
 export interface DonneesPause {
@@ -51,8 +50,4 @@ export function ElvPause({ decors, motif, devoir, parent }: DonneesPause) {
     </CoqueEleve>
   );
 }
-const Changer = ({ children }: { children: string }) => (
-  <FormAction action={quitterEleve} variante="s" grand>
-    {children}
-  </FormAction>
-);
+const Changer = ({ children }: { children: string }) => <Quitter grand>{children}</Quitter>;
