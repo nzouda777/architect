@@ -21,7 +21,8 @@ export interface DonneesAccord extends Required<CadreFamille> {
   derniere: { donne: boolean; date: string; nom: string } | null;
   /** Le texte signé, mot pour mot. */
   exact?: { version: number; textes: Record<Point, string> };
-  liens: { corriger: string; supprimer: string };
+  /** `tournois` : seulement si l'enfant y est inscrit. */
+  liens: { corriger: string; supprimer: string; tournois?: string };
 }
 
 export function FamDonnees({ utilisateur, enfant, accords, derniere, exact, liens }: DonneesAccord) {
@@ -62,6 +63,11 @@ export function FamDonnees({ utilisateur, enfant, accords, derniere, exact, lien
               <Note ton="reussite" icone="coche" annonce>
                 {t(reponse.point === "compte" && !reponse.accorde ? "retireCompte" : "change")}
               </Note>
+            ) : null}
+            {liens.tournois ? (
+              <BoutonLien variante="s" href={liens.tournois}>
+                {t("tournoisVoir")}
+              </BoutonLien>
             ) : null}
             <Souci>{reponse?.r.etat === "ok" && reponse.r.donnees.etat === "compte_requis" ? t("compteRequis") : message(reponse?.r ?? null)}</Souci>
             {exact ? (

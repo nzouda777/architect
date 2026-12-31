@@ -3,6 +3,7 @@ import { and, eq, gt, inArray, isNull, lte, sql } from "drizzle-orm";
 import { createTranslator } from "next-intl";
 import { messages } from "@/messages";
 import { avecSysteme, t, type Tx } from "@/server/db";
+import { cleRefus } from "@/server/fam/tournois";
 import { instantLocal, momentLocal } from "@/server/temps-de-jeu";
 
 // La vie d'un tournoi, heure par heure. Tout se déduit des parties enregistrées, jamais d'un score envoyé.
@@ -86,9 +87,34 @@ async function remettreTitres(tx: Tx): Promise<number> {
   return n;
 }
 
+/**
+ * Un score refusé s'apprend, et se conteste. L'élève reçoit une nouvelle sans détail : les mots sont sur l'écran du tournoi.
+ * Chaque parent reçoit la sienne : son délai de sept jours part de là. Une décision levée retire l'avis, et une nouvelle décision repart de zéro.
+ */
+async function prevenirRefus(tx: Tx): Promise<number> {
+  const r = await tx.execute<{ inscription: string; eleve: string; tournoi: string; id: string; nom: string }>(sql`
+    select e.id as inscription, e.student_id as eleve, x.id, x.name as nom from tournament_entries e join leagues l on l.id = e.league_id join tournaments x on x.id = l.tournament_id
+    where e.check_status = 'refuse' and x.ends_at > now() - interval '60 days'`);
+  let n = 0;
+  for (const y of r.rows) {
+    const parents = await tx.select({ id: t.guardianships.userId }).from(t.guardianships).where(eq(t.guardianships.studentId, y.eleve));
+    const faits = await tx
+      .insert(t.notifications)
+      .values([
+        { studentId: y.eleve, kind: "ligue" as const, title: texte("refusEleve", { tournoi: y.nom }), screen: "ElvTournoi", targetId: y.id, dedupeKey: cleRefus(y.inscription, y.eleve) },
+        ...parents.map((p) => ({ userId: p.id, kind: "ligue" as const, title: texte("refusParent"), screen: "FamDonnees", targetId: y.eleve, dedupeKey: cleRefus(y.inscription, p.id) })),
+      ])
+      .onConflictDoNothing({ target: t.notifications.dedupeKey })
+      .returning({ id: t.notifications.id });
+    n += faits.length;
+  }
+  await tx.execute(sql`delete from notifications n using tournament_entries e where n.dedupe_key like 'refus:' || e.id || ':%' and e.check_status <> 'refuse'`);
+  return n;
+}
+
 export const suivreLigues = (maintenant: Date) =>
   avecSysteme("ouverture et clôture des ligues", async (tx) => {
     const x = t.tournaments;
     const ouverts = await tx.update(x).set({ status: "ouvert" }).where(and(eq(x.status, "programme"), lte(x.startsAt, maintenant))).returning({ id: x.id });
-    return { ouverts: ouverts.length, finalistes: await nommerFinalistes(tx, maintenant), fermes: await fermer(tx, maintenant), titres: await remettreTitres(tx) };
+    return { ouverts: ouverts.length, finalistes: await nommerFinalistes(tx, maintenant), fermes: await fermer(tx, maintenant), titres: await remettreTitres(tx), refus: await prevenirRefus(tx) };
   });

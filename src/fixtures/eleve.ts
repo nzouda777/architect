@@ -2,6 +2,9 @@ import type { DonneesBienvenue } from "@/ecrans/eleve/ElvBienvenue/ElvBienvenue"
 import type { DonneesClasses } from "@/ecrans/eleve/ElvClasses/ElvClasses";
 import type { DonneesDefi } from "@/ecrans/eleve/ElvDefi/ElvDefi";
 import type { DonneesEquipe } from "@/ecrans/eleve/ElvEquipe/ElvEquipe";
+import type { DonneesFinale } from "@/ecrans/eleve/ElvFinale/ElvFinale";
+import type { DonneesTitre } from "@/ecrans/eleve/ElvTitre/ElvTitre";
+import type { DonneesTournoi, LigneClassement } from "@/ecrans/eleve/ElvTournoi/ElvTournoi";
 import type { DonneesLecon } from "@/ecrans/eleve/ElvLecon/ElvLecon";
 import type { Nouvelle } from "@/ecrans/eleve/ElvMessages/ElvMessages";
 import type { DonneesPause } from "@/ecrans/eleve/ElvPause/ElvPause";
@@ -10,6 +13,7 @@ import type { Trouvailles } from "@/ecrans/eleve/ElvRecherche/ElvRecherche";
 import type { DonneesRendu } from "@/ecrans/eleve/ElvRendu/ElvRendu";
 import { dessiner } from "@/ecrans/eleve/avatar";
 import { cheminJeu } from "@/ecrans/eleve/jeux";
+import { route } from "@/routes";
 import type { Reglages } from "@/ecrans/eleve/reglages";
 
 // Les maquettes de l'espace élève, telles quelles. Personnes inventées.
@@ -26,6 +30,16 @@ export const ElvClasses: DonneesClasses = {
   ],
   classes: [{ id: "exemple", nom: "4e A", detail: "Mme Gagnon, 28 élèves", equipe: "exemple" }],
 };
+const CLASSEMENT: LigneClassement[] = (
+  [["Castor12", 290], ["Étoile7", 275], ["Érable", 260], ["Renard-des-neiges", 245], ["Comète", 230], ["Caribou", 215]] as const
+).map(([pseudo, points], i) => ({ rang: i + 1, pseudo, points, moi: i === 3 }));
+export const ElvTournoi: DonneesTournoi = {
+  eleve,
+  maquette: true,
+  tournoi: { id: "exemple", nom: "Trouver le mot", annee: 4, classements: { semaine: CLASSEMENT, mois: CLASSEMENT, annee: CLASSEMENT }, ensemble: 0, jouer: cheminJeu("mots"), finale: { date: "31 décembre", vers: route("ElvFinale"), finaliste: false }, pseudo: "Renard-des-neiges", refuse: false, fini: false, autres: [] },
+};
+export const ElvFinale: DonneesFinale = { eleve, mois: "de décembre", nom: "Trouver le mot", annee: 4, depart: "Départ dans 02:15", finalistes: 10, presents: 8 };
+export const ElvTitre: DonneesTitre = { eleve, titre: "Championne des mots !", mois: "janvier", bourse: true };
 export const ElvEquipe: DonneesEquipe = {
   eleve,
   jeu: cheminJeu("enquete"),

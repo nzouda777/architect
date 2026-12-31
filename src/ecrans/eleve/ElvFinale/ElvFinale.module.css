@@ -1,0 +1,26 @@
+.depart {
+  padding: 14px 22px;
+  border-radius: 16px;
+  background: #FFC21A;
+  font: 800 30px var(--titre);
+}
+
+.colonnes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.regles { flex: 1 1 320px; }
+.salle { flex: 1.4 1 400px; }
+
+.finalistes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.finalistes span { display: flex; justify-content: center; }
+.finalistes span:not([data-la]) { opacity: .35; }
+
+@media (max-width: 480px) {
+  .regles, .salle { flex-basis: 100%; }
+}
