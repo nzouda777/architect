@@ -1,13 +1,16 @@
 import { PrfExport } from "@/ecrans/prof-b/PrfExport/PrfExport";
 import { PageProfB } from "@/ecrans/prof-b/Page";
+import { PrfLimite } from "@/ecrans/prof-b/PrfLimite/PrfLimite";
+import { ecrireCents } from "@/ecrans/site/licence";
 import { titre } from "@/i18n/titre";
+import { route } from "@/routes";
 import { definirPage } from "@/server/acces/cadre";
 import { notFound } from "next/navigation";
 import { mesClasses, monDefi, prof, suitEleve } from "@/server/prof-a/commun";
 import { maintenant } from "@/server/horloge";
 import { tableauBilan, tableauResultats } from "@/server/prof-b/exports";
 import { jeuLisible, lireFicheJeu } from "@/server/prof-b/fiches";
-import { lireOffre, quotaExports } from "@/server/prof-b/offre";
+import { lireOffre, PRIX_PRO_CENTS, quotaExports } from "@/server/prof-b/offre";
 import { estFichier, FABRIQUES } from "@/server/exports/fabrique";
 
 export const metadata = titre("prof-b", "PrfExport");
@@ -30,7 +33,12 @@ export default definirPage({ nom: "prof.PrfExport", acces: { genre: "adulte", es
         }
         const fiche = await lireFicheJeu(tx, id);
         if (!fiche) notFound();
-        return <PrfExport prof={vue} vue={{ id, genre: "jeu", fiche, offerts: Object.keys(FABRIQUES).filter(estFichier), quota: quotaExports(await lireOffre(tx, qui, maintenant())) }} />;
+        const offre = await lireOffre(tx, qui, maintenant());
+        const quota = quotaExports(offre);
+        // `papier=1` : la limite est atteinte, et la personne veut imprimer.
+        if (quota.max !== null && quota.reste <= 0 && recherche.papier !== "1")
+          return <PrfLimite prof={vue} vue={{ jeux: offre.jeux.utilises, repart: quota.repart, prix: ecrireCents(PRIX_PRO_CENTS), jeuxPro: offre.jeuxPro, exports: { faits: quota.max, imprimer: `${route("PrfExport", { id })}?papier=1` } }} />;
+        return <PrfExport prof={vue} vue={{ id, genre: "jeu", fiche, offerts: Object.keys(FABRIQUES).filter(estFichier), quota }} />;
       })
     }
   />

@@ -76,8 +76,10 @@ export const exporterJeu = definirAction({
   entree: z.object({ jeu: uuid, format: z.enum(FORMATS), corrige: caseCochee, gros: caseCochee, niveaux: caseCochee }),
   operation: async ({ tx, qui, entree: { jeu, format, ...options } }) => {
     const r = await exporter(tx, qui, { jeu, format, options });
-    return r.etat === "pret" ? versPage(route("PrfExportOk", { id: r.id })) : r;
+    // À la limite, la même page montre PrfLimite.
+    return r.etat === "pret" ? versPage(route("PrfExportOk", { id: r.id })) : r.etat === "limite" ? versPage(route("PrfExport", { id: jeu })) : r;
   },
+  journal: ({ entree }, r) => ("etat" in r ? null : { action: "jeu.export", cible: { genre: "jeu", id: entree.jeu }, apres: { format: entree.format } }),
 });
 
 /** Le contenu d'un jeu, pour l'imprimer tout de suite. */

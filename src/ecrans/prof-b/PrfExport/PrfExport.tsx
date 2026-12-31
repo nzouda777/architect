@@ -13,6 +13,7 @@ import { route } from "@/routes";
 import { exporterJeu } from "@/server/actions/prof-b";
 import { Bouton, Carte, Case, ChoixCartes, Colonnes, cx, EntetePage, Formulaire, Icone, Lien, Note, Texte, Titre } from "@/ui";
 import { FORMATS, type FicheVue, type Format, type OptionsFiche, type Quota } from "../contrats";
+import { aDeuxNiveaux } from "../composition";
 import { Fiche } from "../Fiche";
 import css from "./PrfExport.module.css";
 
@@ -37,6 +38,8 @@ export function PrfExport({ prof, vue: v }: { prof: Prof; vue: ExportVue }) {
   const [options, setOptions] = useState<OptionsFiche>({ corrige: true, gros: false, niveaux: true });
   const [papier, setPapier] = useState<object | null>(null);
   const jeu = v.genre === "jeu" ? v.fiche : null;
+  // PowerPoint a une seule taille et un seul niveau. Un jeu sans version plus simple ne la propose pas.
+  const coches = COCHES.filter((x) => x === "corrige" || (format !== "pptx" && (x === "gros" || (jeu !== null && aDeuxNiveaux(jeu)))));
   const offert = !v.offerts || (jeu !== null && v.offerts.includes(format));
   const fini = v.quota?.max != null && v.quota.reste <= 0;
   const imprimer = (variante: "s" | "y") => (
@@ -59,9 +62,9 @@ export function PrfExport({ prof, vue: v }: { prof: Prof; vue: ExportVue }) {
               {jeu ? (
                 <>
                   <Titre niveau={2}>{t("contenu")}</Titre>
-                  {COCHES.map((x) => (
+                  {coches.map((x) => (
                     <Case key={x} nom={x} actif={options[x]} onChange={(oui) => setOptions({ ...options, [x]: oui })}>
-                      {t(x)}
+                      {t(x !== "corrige" ? x : format === "pptx" ? "corrigePptx" : jeu.modele === "cartes" ? "corrigeCartes" : x)}
                     </Case>
                   ))}
                 </>
@@ -72,6 +75,7 @@ export function PrfExport({ prof, vue: v }: { prof: Prof; vue: ExportVue }) {
                   <Bouton type="submit" variante="y" grand bloc enCours={enCours} disabled={fini}>
                     {c("exporter")}
                   </Bouton>
+                  <div role="status">{enCours ? <Texte taille={15}>{t("fabrication", { format: t(format) })}</Texte> : null}</div>
                   {v.offerts ? imprimer("s") : null}
                 </>
               ) : (
@@ -80,7 +84,7 @@ export function PrfExport({ prof, vue: v }: { prof: Prof; vue: ExportVue }) {
                   {imprimer("y")}
                 </>
               )}
-              <Souci>{donnees?.etat === "echec" ? t("echec") : donnees?.etat === "pas_offert" ? t("pasOffert", { format: t(format) }) : donnees?.etat === "limite" ? c("quotaFini", { n: donnees.max, date: donnees.repart }) : message(reponse)}</Souci>
+              <Souci>{donnees?.etat === "echec" ? t("echec") : donnees?.etat === "signes" ? t("signes") : donnees?.etat === "pas_offert" ? t("pasOffert", { format: t(format) })  : message(reponse)}</Souci>
             </Formulaire>
           </Carte>
         }

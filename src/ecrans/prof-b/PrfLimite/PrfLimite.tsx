@@ -5,21 +5,22 @@ import { BoutonLien, Carte, EntetePage, Lien, Rang, Texte, Titre } from "@/ui";
 import css from "./PrfLimite.module.css";
 
 /** Chiffres du serveur : le quota de l'offre, sa date de remise à zéro et le prix. */
-export type LimiteVue = { jeux: number; repart: string; prix: string; jeuxPro: number; /** Où relire les cours déjà déposés. Absent : maquette, ou aucun cours. */ cours?: string };
+export type LimiteVue = { jeux: number; repart: string; prix: string; jeuxPro: number; /** Où relire les cours déjà déposés. Absent : maquette, ou aucun cours. */ cours?: string; /** Les exports du mois sont faits : combien, et où imprimer la fiche sans rien compter. */ exports?: { faits: number; imprimer: string } };
 
 export function PrfLimite({ prof, vue: v }: { prof: Prof; vue: LimiteVue }) {
   const t = useTranslations("prof-b.PrfLimite");
+  const x = v.exports;
   return (
-    <CoqueProf prof={prof} actif="CoursIA">
-      <EntetePage retour={<Lien href={route("CoursIA")}>{t("retour")}</Lien>} titre={t("titre", { n: v.jeux })} sousTitre={t("sousTitre", { date: v.repart })} />
+    <CoqueProf prof={prof} actif={x ? "PrfBiblio" : "CoursIA"}>
+      <EntetePage retour={<Lien href={route(x ? "PrfBiblio" : "CoursIA")}>{t(x ? "retourBiblio" : "retour")}</Lien>} titre={x ? t("titreExports", { n: x.faits }) : t("titre", { n: v.jeux })} sousTitre={t("sousTitre", { date: v.repart })} />
       <div className={css.moities}>
         <div className={css.moitie}>
           <Carte>
             <Titre niveau={2}>{t("gratuit")}</Titre>
-            <Texte taille={16}>{t("gratuitTexte", { n: v.jeux })}</Texte>
+            <Texte taille={16}>{x ? t("gratuitExports") : t("gratuitTexte", { n: v.jeux })}</Texte>
             <Rang>
-              <BoutonLien variante="s" href={route("Studio")}>
-                {t("main")}
+              <BoutonLien variante="s" href={x ? x.imprimer : route("Studio")}>
+                {t(x ? "imprimer" : "main")}
               </BoutonLien>
               <BoutonLien variante="s" href={route("PrfBiblio")}>
                 {t("biblio")}

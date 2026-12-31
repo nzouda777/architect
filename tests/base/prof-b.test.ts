@@ -1,9 +1,13 @@
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { chercherBiblio, chercherPartout, donnerLecon, ecrireAClasse, ecrireAuParent, exporterJeu, garderCase, garderJeu, lireFiche, lireFilParent, modifierAvis, modifierLecon, modifierProfil, partagerJeu, quitterPartout, supprimerCase } from "@/server/actions/prof-b";
 import type { QuiAdulte } from "@/server/acces/cadre";
 import { avecAdulte, t, uuidV7 } from "@/server/db";
+import { GET as fichier } from "@/app/enseignant/exporter/[id]/fichier/route";
+import PageExport from "@/app/enseignant/exporter/[id]/page";
 import type { Fabriques } from "@/server/exports/fabrique";
+import { ouvrirArchive } from "@/server/fichiers/archive";
 import { mesClasses } from "@/server/prof-a/commun";
 import { chargerTableau } from "@/server/prof-a/tableau";
 import { bibliotheque, formulairePartage, signature } from "@/server/prof-b/biblio";
@@ -19,7 +23,7 @@ import { confirmerCourriel, demanderCourriel } from "@/server/actions/cpt";
 import { modifierCompte } from "@/server/actions/fam";
 import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from "./monde";
 import { adulteConnecte } from "./sessions";
-import { courrielsDe, jetonDe, type Visiteur } from "./visiteur";
+import { courrielsDe, jetonDe, proprietes, Visiteur } from "./visiteur";
 
 let p: Proprietaire;
 let m: Monde;
@@ -125,34 +129,117 @@ describe("bibliothèque", () => {
 describe("exports", () => {
   const options = { corrige: true, gros: false, niveaux: false };
   const fausse: Fabriques = { docx: async () => ({ contenu: new TextEncoder().encode("fichier"), pages: 3 }) };
-  const compte = async () => (await p.db.select().from(t.usageCounters).where(and(eq(t.usageCounters.userId, m.anne), eq(t.usageCounters.counter, "export"))))[0]?.used ?? 0;
-  it("sans fabrique, le dit et ne compte rien", async () => {
+  const compte = async (qui: "anne" | "bruno" = "anne") => (await p.db.select().from(t.usageCounters).where(and(eq(t.usageCounters.userId, m[qui]), eq(t.usageCounters.counter, "export"))))[0]?.used ?? 0;
+  const lignesDe = (jeu: string) => p.db.select().from(t.exports_).where(eq(t.exports_.gameId, jeu));
+  const oublier = () => p.db.delete(t.usageCounters).where(eq(t.usageCounters.counter, "export"));
+  const demander = (jeu: string, plus: Partial<{ format: "docx" | "pptx" | "pdf"; options: typeof options }> = {}, f?: Fabriques) => comme("anne", (tx) => exporter(tx, q("anne"), { jeu, format: "docx", options, ...plus }, f));
+  const idDe = (vers: string | null) => /exporter\/([\w-]{36})\/pret/.exec(vers ?? "")?.[1] ?? "";
+  beforeEach(oublier);
+
+  it("Google Docs et Canva le disent et ne comptent rien", async () => {
     const jeu = await creer();
-    for (const format of ["docx", "pptx", "pdf", "google_docs", "canva"]) expect(donnees(await anne.action(exporterJeu, { jeu, format }))).toEqual({ etat: "pas_offert" });
+    for (const format of ["google_docs", "canva"]) expect(donnees(await anne.action(exporterJeu, { jeu, format }))).toEqual({ etat: "pas_offert" });
     expect(await compte()).toBe(0);
-    expect(await p.db.select().from(t.exports_).where(eq(t.exports_.gameId, jeu))).toHaveLength(0);
+    expect(await lignesDe(jeu)).toHaveLength(0);
+  });
+  it("par l'écran, dans les trois formats : le fichier s'ouvre, appartient à une personne, et l'export est au journal", async () => {
+    const jeu = await creer({ titre: "Les métiers d'été !" });
+    for (const [format, debut] of [["docx", "PK"], ["pptx", "PK"], ["pdf", "%PDF-"]] as const) {
+      const id = idDe((await anne.action(exporterJeu, { jeu, format, corrige: "oui" })).vers);
+      const r = await anne.route(fichier, { params: { id } });
+      expect([r.status, r.headers.get("content-disposition"), r.headers.get("cache-control")]).toEqual([200, `attachment; filename="les-metiers-d-ete.${format}"`, "private, no-store"]);
+      const octets = Buffer.from(await r.arrayBuffer());
+      expect(octets.toString("latin1").startsWith(debut)).toBe(true);
+      if (format === "docx") expect(ouvrirArchive(octets, 5_000_000)("word/document.xml")).toContain("maçon");
+      // Le même lien, dans une autre session : rien. Pas même son existence.
+      expect((await bruno.route(fichier, { params: { id } })).status).toBe(404);
+      expect((await new Visiteur().route(fichier, { params: { id } })).status).toBe(401);
+      expect(await comme("bruno", (tx) => exportPret(tx, id))).toBeNull();
+    }
+    expect(await compte()).toBe(3);
+    const trace = await p.db.select().from(t.auditLog).where(and(eq(t.auditLog.action, "jeu.export"), eq(t.auditLog.targetId, jeu)));
+    expect(trace.map((x) => x.after)).toEqual([{ format: "docx" }, { format: "pptx" }, { format: "pdf" }]);
+    expect(JSON.stringify(trace)).not.toContain("métiers");
   });
   it("une fabrication ratée ne compte rien", async () => {
     const jeu = await creer();
     const muet = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    expect(await comme("anne", (tx) => exporter(tx, q("anne"), { jeu, format: "docx", options }, { docx: () => Promise.reject(new Error(`Métiers ${m.marque}`)) }))).toEqual({ etat: "echec" });
+    expect(await demander(jeu, {}, { docx: () => Promise.reject(new Error(`Métiers ${m.marque}`)) })).toEqual({ etat: "echec" });
     expect(JSON.stringify(muet.mock.calls)).not.toContain(m.marque);
     muet.mockRestore();
-    expect(await compte()).toBe(0);
+    // Un signe que le PDF ne sait pas dessiner : le dire, ne rien compter, et Word reste possible.
+    const rare = await creer({ titre: "Écriture inuktitut ᐃᓄᒃᑎᑐᑦ" });
+    expect(await demander(rare, { format: "pdf" })).toEqual({ etat: "signes" });
+    expect([await compte(), (await lignesDe(jeu)).length, (await lignesDe(rare)).length]).toEqual([0, 0, 0]);
+    expect((await demander(rare)).etat).toBe("pret");
   });
-  it("huit demandes en même temps : cinq passent, puis le fichier se télécharge par son auteur seulement", async () => {
-    const jeu = await creer({ titre: "Les métiers d'été !" });
-    const r = await Promise.all(Array.from({ length: 8 }, () => comme("anne", (tx) => exporter(tx, q("anne"), { jeu, format: "docx", options }, fausse))));
+  it("une panne après le quota rend tout : ni compte, ni ligne", async () => {
+    const jeu = await creer();
+    await expect(comme("anne", async (tx) => {
+      expect((await exporter(tx, q("anne"), { jeu, format: "docx", options })).etat).toBe("pret");
+      throw new Error("coupure");
+    })).rejects.toThrow("coupure");
+    expect([await compte(), (await lignesDe(jeu)).length]).toEqual([0, 0]);
+  });
+  it("huit clics en même temps sur le même export : un seul fichier, un seul compte", async () => {
+    const jeu = await creer();
+    const r = await Promise.all(Array.from({ length: 8 }, () => anne.action(exporterJeu, { jeu, format: "docx", corrige: "oui" })));
+    expect(new Set(r.map((x) => idDe(x.vers))).size).toBe(1);
+    expect([await compte(), (await lignesDe(jeu)).length]).toEqual([1, 1]);
+    // D'autres options, ou un jeu modifié depuis : c'est un autre fichier.
+    await demander(jeu, { options: { ...options, gros: true } });
+    expect(await compte()).toBe(2);
+    await creer({ jeu, titre: "Changé" });
+    await demander(jeu);
+    expect(await compte()).toBe(3);
+  });
+  it("huit exports différents en même temps : cinq passent, puis l'écran de la limite, et les fichiers déjà faits restent", async () => {
+    const jeux = await Promise.all(Array.from({ length: 8 }, () => creer()));
+    const r = await Promise.all(jeux.map((jeu) => demander(jeu, {}, fausse)));
     expect(r.filter((x) => x.etat === "pret")).toHaveLength(5);
     expect(r.filter((x) => x.etat === "limite")).toHaveLength(3);
     expect(await compte()).toBe(5);
-    const id = (r.find((x) => x.etat === "pret") as { id: string }).id;
-    expect(await comme("anne", (tx) => exportPret(tx, id, fausse))).toMatchObject({ nom: "les-metiers-d-ete.docx", pages: 3, cas: "corrige", adresse: `/enseignant/exporter/${id}/fichier` });
-    const f = await comme("anne", (tx) => telecharger(tx, id, fausse));
-    expect([f.status, f.headers.get("content-disposition"), await f.text()]).toEqual([200, 'attachment; filename="les-metiers-d-ete.docx"', "fichier"]);
-    expect((await comme("bruno", (tx) => telecharger(tx, id, fausse))).status).toBe(404);
+    const refuse = jeux[r.findIndex((x) => x.etat === "limite")]!;
+    expect((await anne.action(exporterJeu, { jeu: refuse, format: "pdf" })).vers).toBe(`/enseignant/exporter/${refuse}`);
+    // Refaire le même ne coûte rien, même à la limite.
+    const [fait, ligne] = [jeux[r.findIndex((x) => x.etat === "pret")]!, r.find((x) => x.etat === "pret")];
+    expect(await demander(fait, {}, fausse)).toEqual(ligne);
+    expect(await compte()).toBe(5);
+    const page = async (recherche: Record<string, string>) => {
+      const { contenu } = proprietes((await anne.page(PageExport, { id: refuse }, recherche)).rendu) as { contenu: () => Promise<ReactNode> };
+      return JSON.stringify(proprietes(await anne.lire(contenu)));
+    };
+    expect(await page({})).toContain("papier=1");
+    expect(await page({ papier: "1" })).not.toContain("papier=1");
+  });
+  it("le lien rend toujours le jeu exporté, expire, et s'éteint avec le jeu", async () => {
+    const jeu = await creer({ titre: "Avant" });
+    const { id } = (await demander(jeu, { format: "docx" })) as { id: string };
+    const lire = async () => ouvrirArchive(Buffer.from(await (await comme("anne", (tx) => telecharger(tx, id))).arrayBuffer()), 5_000_000)("word/document.xml");
+    const avant = await lire();
+    await creer({ jeu, titre: "Avant", lignes: JSON.stringify(LIGNES.map((l) => ({ ...l, indice: `Changé ${l.indice}` }))) });
+    expect(await lire()).toBe(avant);
+    const etat = async () => [(await comme("anne", (tx) => exportPret(tx, id)))?.adresse ?? null, (await comme("anne", (tx) => telecharger(tx, id))).status];
+    expect(await etat()).toEqual([`/enseignant/exporter/${id}/fichier`, 200]);
+    await p.db.update(t.games).set({ deletedAt: new Date() }).where(eq(t.games.id, jeu));
+    expect(await etat()).toEqual([null, 404]);
+    await p.db.update(t.games).set({ deletedAt: null }).where(eq(t.games.id, jeu));
     await p.db.update(t.exports_).set({ expiresAt: dans(-1) }).where(eq(t.exports_.id, id));
-    expect((await comme("anne", (tx) => telecharger(tx, id, fausse))).status).toBe(404);
+    expect(await etat()).toEqual([null, 404]);
+  });
+  it("un prénom de la classe dans le titre ne va pas dans le nom du fichier", async () => {
+    const [eleve] = await p.db.select().from(t.students).where(eq(t.students.id, m.ana));
+    const jeu = await creer({ titre: `Dictée de ${eleve!.firstName}` });
+    await demander(jeu);
+    expect((await lignesDe(jeu))[0]!.fileName).toBe("fiche.docx");
+  });
+  it("ne promet pas une version simple que le jeu n'a pas", async () => {
+    const jeu = await creer({ modele: "cartes" });
+    const tout = { corrige: true, gros: true, niveaux: true };
+    for (const [format, cas] of [["docx", "corrige"], ["pptx", "corrige"]] as const) {
+      const { id } = (await demander(jeu, { format, options: tout })) as { id: string };
+      expect(await comme("anne", (tx) => exportPret(tx, id))).toMatchObject({ cas, format });
+    }
   });
   it("le bilan d'un élève sans partage reste vide, sans la note privée", async () => {
     const b = await comme("anne", async (tx) => tableauBilan(tx, q("anne"), m.cleo, await mesClasses(tx, q("anne"))));
