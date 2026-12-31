@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, gt, gte, inArray, isNotNull, isNull, notExists, or, sql, type SQL } from "drizzle-orm";
 import { melArret, melEchec, melFacture, melLicence, melRecu, melRemb, melRembRefus, melRenouv } from "@/ecrans/mel/contenus";
 import type { Contenu } from "@/ecrans/mel/rendre";
-import { detaillerTaxes, ecrireCents, ecrireTaxe } from "@/ecrans/site/licence";
+import { ecrireCents } from "@/ecrans/site/licence";
 import { ecrireJour, jourMois } from "@/i18n/dates-prof";
 import { dateLongue } from "@/i18n/echeance";
 import { route } from "@/routes";
@@ -15,6 +15,7 @@ import { mesEnfants } from "@/server/fam/lectures";
 import { droits } from "./droits";
 import { avecTaxes, dernierJour } from "./lectures";
 import { rappelsAEnvoyer } from "./rappels";
+import { ecrireCompte } from "./recus";
 import { ecrireEssaisCourts } from "./relances";
 import { DETAIL_ECOLE, lireReponse } from "./refus";
 
@@ -112,17 +113,6 @@ async function destinataire(tx: Tx, client: string, offre?: "famille" | "pro") {
   const enfants = offre === "famille" && x.personne && x.a === x.courriel ? await mesEnfants(tx, x.personne) : [];
   return { ...x, enfant: enfants.length === 1 ? enfants[0]!.prenom : null };
 }
-type Facture = typeof f.$inferSelect;
-const comptes = (x: Facture) => {
-  const montants = { TPS: x.gstCents, TVH: x.hstCents, TVQ: x.qstCents, TVP: x.qstCents };
-  return {
-    sousTotal: ecrireCents(x.subtotalCents),
-    credit: x.creditCents ? `−${ecrireCents(x.creditCents)}` : null,
-    taxes: detaillerTaxes(x.subtotalCents - x.creditCents, x.province).map((y) => ({ nom: ecrireTaxe(y), montant: ecrireCents(montants[y.nom]) })),
-    total: ecrireCents(x.totalCents),
-  };
-};
-
 const CONTENUS: Record<string, { sansCompte?: boolean; preparer: (objet: string) => Promise<Pret | null> }> = {
   recu: {
     preparer: (id) =>
@@ -131,7 +121,7 @@ const CONTENUS: Record<string, { sansCompte?: boolean; preparer: (objet: string)
         const d = x && (await destinataire(tx, x.f.customerId));
         if (!x || !d) return null;
         const suite = x.s.status === "actif" && !x.s.cancelAt ? x.s.currentPeriodEnd : null;
-        return { a: d.a, contenu: melRecu({ ...commun(route("AboRecu", { numero: x.f.number })), ...comptes(x.f), offre: x.s.plan, rythme: x.s.interval, prochain: suite ? ecrireJour(suite) : null }) };
+        return { a: d.a, contenu: melRecu({ ...commun(route("AboRecu", { numero: x.f.number })), ...ecrireCompte(x.f), offre: x.s.plan, rythme: x.s.interval, prochain: suite ? ecrireJour(suite) : null }) };
       }),
   },
   echec: {
@@ -175,7 +165,7 @@ const CONTENUS: Record<string, { sansCompte?: boolean; preparer: (objet: string)
       lire(async (tx) => {
         const [x] = await tx.select({ f, fin: l.endsOn }).from(f).innerJoin(l, eq(l.id, f.licenceId)).where(and(eq(f.id, id), eq(f.status, "payee")));
         const d = x && (await destinataire(tx, x.f.customerId));
-        return x && d ? { a: d.a, contenu: melLicence({ ...commun(route("EcoFacture", { numero: x.f.number })), ...comptes(x.f), numero: x.f.number, ligne: x.f.description, fin: dateLongue(x.fin) }) } : null;
+        return x && d ? { a: d.a, contenu: melLicence({ ...commun(route("EcoFacture", { numero: x.f.number })), ...ecrireCompte(x.f), numero: x.f.number, ligne: x.f.description, fin: dateLongue(x.fin) }) } : null;
       }),
   },
 };

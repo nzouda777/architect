@@ -1,4 +1,5 @@
 import { createTranslator } from "next-intl";
+import type { Credit } from "@/ecrans/site/licence";
 import { messages } from "@/messages";
 import type { Bloc, Contenu } from "./rendre";
 
@@ -39,12 +40,12 @@ export const melBienvenue = (d: Commun): Contenu =>
   faire({ sujet: t("MelBienvenue.sujet"), titre: t("MelBienvenue.titre"), blocs: [{ genre: "lignes", lignes: ["a", "b", "c"].map((x) => ({ nom: t(`MelBienvenue.${x}`), detail: t(`MelBienvenue.${x}Detail`) })) }], bouton: { texte: t("MelBienvenue.bouton"), adresse: d.adresse } }, d.signature);
 
 type Compte = { total: string; taxes: { nom: string; montant: string }[] };
-const lignesDe = (nom: string, sousTotal: string, credit: string | null, d: Compte): Bloc => ({
+const lignesDe = (nom: string, sousTotal: string, credit: Credit | null, d: Compte): Bloc => ({
   genre: "lignes",
-  lignes: [{ nom, valeur: sousTotal }, ...(credit ? [{ nom: t("MelRecu.credit"), valeur: credit }] : []), ...d.taxes.map((x) => ({ nom: x.nom, valeur: x.montant })), { nom: t("MelRecu.total"), valeur: d.total, fort: true }],
+  lignes: [{ nom, valeur: sousTotal }, ...(credit ? [{ nom: t("MelRecu.credit", { genre: credit.genre }), valeur: credit.montant }] : []), ...d.taxes.map((x) => ({ nom: x.nom, valeur: x.montant })), { nom: t("MelRecu.total"), valeur: d.total, fort: true }],
 });
 /** `prochain` nul : l'arrêt est déjà demandé. */
-export const melRecu = (d: Commun & Compte & { offre: "famille" | "pro"; rythme: "mois" | "an"; sousTotal: string; credit: string | null; prochain: string | null }): Contenu =>
+export const melRecu = (d: Commun & Compte & { offre: "famille" | "pro"; rythme: "mois" | "an"; sousTotal: string; credit: Credit | null; prochain: string | null }): Contenu =>
   faire({ sujet: t("MelRecu.sujet", { total: d.total }), titre: t("MelRecu.titre"), blocs: [lignesDe(t("MelRecu.offre", { offre: d.offre, rythme: d.rythme }), d.sousTotal, d.credit, d), p(d.prochain ? t("MelRecu.prochain", { date: d.prochain }) : t("MelRecu.fin"))], bouton: { texte: t("MelRecu.bouton"), adresse: d.adresse } }, d.signature);
 /** La facture acquittée d'une école, promise par EcoPaye. Même forme que le reçu. */
 export const melLicence = (d: Commun & Compte & { numero: string; ligne: string; sousTotal: string; fin: string }): Contenu =>

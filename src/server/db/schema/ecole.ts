@@ -68,6 +68,8 @@ export const classes = pgTable(
     /** « 4e A » ou un petit groupe comme « Soutien lecture ». */
     kind: choix("kind", ["classe", "soutien"]).notNull().default("classe"),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    /** L'enseignant ferme le classement de sa classe, pour tous et tout de suite. */
+    rankingClosed: boolean("ranking_closed").notNull().default(false),
     archivedAt: moment("archived_at"),
     createdAt: creeLe(),
     updatedAt: majLe(),
@@ -191,6 +193,8 @@ export const studentSettings = pgTable(
     extraTime: boolean("extra_time").notNull().default(false),
     sounds: boolean("sounds").notNull().default(true),
     textSize: choix("text_size", ["normale", "grande", "tres_grande"]).notNull().default("normale"),
+    /** L'élève choisit de se comparer à sa classe. Fermé au départ. Lui seul le change : la base refuse un adulte. */
+    classRanking: boolean("class_ranking").notNull().default(false),
     updatedAt: majLe(),
   },
   (t) => [parmi(t.textSize, ["normale", "grande", "tres_grande"])],

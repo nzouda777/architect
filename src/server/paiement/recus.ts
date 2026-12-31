@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 import { createTranslator } from "next-intl";
-import { ecrireCents, ecrireTaxe, detaillerTaxes, PROVINCES_NOMS } from "@/ecrans/site/licence";
+import { ecrireCents, ecrireTaxe, detaillerTaxes, PROVINCES_NOMS, type Credit } from "@/ecrans/site/licence";
 import type { DonneesRecu } from "@/ecrans/pay/AboRecu/AboRecu";
 import { ecrireJour } from "@/i18n/dates-prof";
 import { messages } from "@/messages";
@@ -25,6 +25,24 @@ export function vendeur(): Vendeur {
 /** En ligne, un reçu sans vendeur complet ne sort pas. `env.ts` refuse déjà de démarrer ainsi en production : ceci est la seconde barrière. */
 export const recuPermis = (v: Pick<Vendeur, "complet">): boolean => v.complet || modeLocal();
 
+type Facture = typeof t.invoices.$inferSelect;
+/** Les taxes perçues, chacune sous son nom : la TVP d'une province n'est pas la TVQ. */
+export const taxesPercues = (x: Facture) => {
+  const tvp = x.pstCents ?? 0;
+  return { TPS: x.gstCents, TVH: x.hstCents, TVQ: x.qstCents - tvp, TVP: tvp };
+};
+/** Les lignes d'argent d'une facture, les mêmes sur le reçu, l'écran « merci » et le courriel. */
+export function ecrireCompte(x: Facture): { sousTotal: string; credit: Credit | null; taxes: { nom: string; montant: string }[]; total: string } {
+  const percues = taxesPercues(x);
+  const genre = x.discountCents === x.creditCents ? "rabais" : x.discountCents === 0 ? "temps" : "mixte";
+  return {
+    sousTotal: ecrireCents(x.subtotalCents),
+    credit: x.creditCents ? { genre, montant: `−${ecrireCents(x.creditCents)}` } : null,
+    taxes: detaillerTaxes(x.subtotalCents - x.creditCents, x.province).map((y) => ({ nom: ecrireTaxe(y), montant: ecrireCents(percues[y.nom]) })),
+    total: ecrireCents(x.totalCents),
+  };
+}
+
 /** Le reçu d'une personne. Celui d'une autre n'existe pas pour elle. */
 export async function lireRecu(tx: Tx, qui: { userId: string }, numero: string): Promise<DonneesRecu | null> {
   const [f, c] = [t.invoices, t.billingCustomers];
@@ -39,7 +57,6 @@ export async function lireRecu(tx: Tx, qui: { userId: string }, numero: string):
   const x = l.f;
   const v = vendeur();
   if (!recuPermis(v)) return null;
-  const montants = { TPS: x.gstCents, TVH: x.hstCents, TVQ: x.qstCents, TVP: x.qstCents };
   const rendus = await tx.select({ cents: t.refunds.amountCents }).from(t.refunds).where(and(eq(t.refunds.invoiceId, x.id), eq(t.refunds.status, "rembourse")));
   const rendu = rendus.reduce((n, r) => n + r.cents, 0);
   return {
@@ -49,10 +66,7 @@ export async function lireRecu(tx: Tx, qui: { userId: string }, numero: string):
     client: { nom: l.nom, courriel: l.courriel, lieu: [PROVINCES_NOMS[x.province], l.codePostal].filter(Boolean).join(", ") },
     vendeur: { nom: v.nom, adresse: v.adresse, taxes: v.taxes },
     ligne: x.periodStart && x.periodEnd ? texte("periode", { description: x.description, du: ecrireJour(midi(x.periodStart)), au: ecrireJour(midi(x.periodEnd)) }) : x.description,
-    sousTotal: ecrireCents(x.subtotalCents),
-    credit: x.creditCents ? `−${ecrireCents(x.creditCents)}` : null,
-    taxes: detaillerTaxes(x.subtotalCents - x.creditCents, x.province).map((y) => ({ nom: ecrireTaxe(y), montant: ecrireCents(montants[y.nom]) })),
-    total: ecrireCents(x.totalCents),
+    ...ecrireCompte(x),
     rendu: rendu ? `−${ecrireCents(rendu)}` : null,
     carte: x.cardLast4,
     date: ecrireJour(x.paidAt ?? x.issuedAt),

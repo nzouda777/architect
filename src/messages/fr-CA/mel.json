@@ -36,7 +36,7 @@
     "sujet": "Reçu de {total}",
     "titre": "Merci, votre abonnement est actif",
     "offre": "Offre {offre, select, pro {Pro} other {Famille}}, {rythme, select, an {par an} other {par mois}}",
-    "credit": "Temps rendu et rabais",
+    "credit": "{genre, select, rabais {Rabais} temps {Temps rendu} other {Temps rendu et rabais}}",
     "total": "Total",
     "prochain": "Prochain paiement le {date}. Vous pouvez arrêter avant, en ligne.",
     "fin": "Aucun autre paiement n'est prévu.",

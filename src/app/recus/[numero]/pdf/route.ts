@@ -29,7 +29,7 @@ export const GET = definirRoute({
         { genre: "texte", texte: [r.vendeur.nom, r.vendeur.adresse, r.vendeur.taxes].join("\n") },
         { genre: "espace" },
         { genre: "ligne", nom: r.ligne, valeur: r.sousTotal },
-        ...(r.credit ? [{ genre: "ligne" as const, nom: t("credit"), valeur: r.credit }] : []),
+        ...(r.credit ? [{ genre: "ligne" as const, nom: t("credit", { genre: r.credit.genre }), valeur: r.credit.montant }] : []),
         ...r.taxes.map((x) => ({ genre: "ligne" as const, nom: x.nom, valeur: x.montant })),
         { genre: "ligne", nom: t("total"), valeur: r.total, fort: true },
         ...(r.rendu ? [{ genre: "ligne" as const, nom: t("rendu"), valeur: r.rendu }] : []),

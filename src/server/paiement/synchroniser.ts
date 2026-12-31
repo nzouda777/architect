@@ -117,13 +117,22 @@ async function ecrireFactures(tx: Tx, client: { id: string; province: (typeof t.
       await tx.insert(f).values({
         id, number: await prochainNumero(tx, x.emiseLe), customerId: client.id, subscriptionId: x.abonnement ? (abos.get(x.abonnement) ?? null) : null, stripeInvoiceId: x.id,
         description: abonnement?.offre === "pro" ? "Abonnement Enseignant Pro" : "Abonnement Famille", periodStart: debut, periodEnd: fin < debut ? debut : fin,
-        subtotalCents: x.sousTotal, creditCents: x.credit, gstCents: x.tps, qstCents: x.tvq, hstCents: x.tvh, totalCents: x.total, province: client.province, issuedAt: x.emiseLe, ...etat,
+        subtotalCents: x.sousTotal, creditCents: x.credit, discountCents: rabaisDe(x, lu), gstCents: x.tps, qstCents: x.tvq, hstCents: x.tvh, totalCents: x.total, province: client.province, issuedAt: x.emiseLe, ...etat,
       });
       connues.set(x.id, id);
     }
     if (id) await ecrireRemboursements(tx, id, x);
   }
   return connues;
+}
+
+/** Au plus ce nombre de factures est relu chez Stripe : au-delà, la plus ancienne lue n'est peut-être pas la première. */
+const FACTURES_LUES = 24;
+/** La part « rabais » du crédit. Une première facture n'a pas de temps à rendre : tout son crédit est un rabais. Ensuite, on ne devine pas. */
+function rabaisDe(x: FactureLue, lu: EtatClient): number | null {
+  if (x.credit === 0) return 0;
+  const premiere = x.abonnement !== null && lu.factures.length < FACTURES_LUES && lu.factures.every((f) => f.abonnement !== x.abonnement || f.emiseLe >= x.emiseLe);
+  return premiere ? x.credit : null;
 }
 
 /** ARC-2026-01482 : une suite par année, sans trou ni doublon. Le verrou dure jusqu'à la fin de la transaction. */

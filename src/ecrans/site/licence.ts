@@ -69,6 +69,9 @@ const pourcent = new Intl.NumberFormat("fr-CA", { maximumFractionDigits: 3 });
 /** « TVQ (9,975 %) ». */
 export const ecrireTaxe = (x: Taxe) => `${x.nom} (${pourcent.format(x.taux / 1000)} %)`;
 
+/** Ce qui baisse le prix. `mixte` : le service de paiement ne donne pas le partage entre rabais et temps rendu, et on ne devine pas. */
+export type Credit = { genre: "rabais" | "temps" | "mixte"; montant: string };
+
 const nombre = new Intl.NumberFormat("fr-CA");
 const montant = new Intl.NumberFormat("fr-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** « 1 500 ». */

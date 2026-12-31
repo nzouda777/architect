@@ -5,6 +5,7 @@ import { Client } from "pg";
 import { adresse, hoteLocal } from "../src/server/db/adresses";
 import * as schema from "../src/server/db/schema";
 import { semer } from "../src/server/db/demo";
+import { semerStripeDemo } from "./stripe-demo";
 
 const refuser = (raison: string): never => {
   console.error(`Refusé : ${raison}`);
@@ -24,6 +25,7 @@ try {
   const vrais = await db.execute<{ n: number }>(sql`select count(*)::int as n from users where email not like '%@exemple.ca'`);
   if (vrais.rows[0]!.n > 0) refuser("cette base contient des comptes réels.");
   await db.transaction((tx) => semer(tx));
+  if (hoteLocal(direct)) semerStripeDemo();
   const n = await db.execute<{ eleves: number; adultes: number; parties: number }>(sql`select (select count(*)::int from students) as eleves, (select count(*)::int from users) as adultes, (select count(*)::int from attempts) as parties`);
   console.log(`Démonstration prête : ${n.rows[0]!.eleves} élèves, ${n.rows[0]!.adultes} adultes, ${n.rows[0]!.parties} parties.`);
 } finally {

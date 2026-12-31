@@ -8,6 +8,8 @@ export const DEMO_MAINTENANT = new Date("2026-12-29T23:00:00-05:00");
 /** Heure de Québec en hiver. */
 export const le = (jour: string, heure = "12:00") => new Date(`${jour}T${heure}:00-05:00`);
 
+/** Identifiant de Stripe inventé. Le mot « demo » le distingue d'un vrai et de ceux du double local. */
+export const stripeDemo = (genre: "cus" | "sub" | "in", qui: "nadia" | "melanie") => `${genre}_demo_${qui}`;
 export const demoId = (nom: string): string => idStable("architect-demo", nom);
 
 /** Suite de nombres toujours pareille. */

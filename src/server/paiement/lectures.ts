@@ -9,6 +9,7 @@ import type { QuiAdulte } from "@/server/acces/cadre";
 import { t, type Tx } from "@/server/db";
 import { mesEnfants } from "@/server/fam/lectures";
 import { droits, type AbonnementOuvert } from "./droits";
+import { ecrireCompte } from "./recus";
 import { lireReponse } from "./refus";
 import { ecrireEssais } from "./relances";
 import { resteARendre } from "./remboursements";
@@ -93,16 +94,12 @@ export async function lireDernier(tx: Tx, qui: { userId: string }, offre: Offre,
   const f = (await facturesDe(tx, qui, offre)).find((x) => x.f.status === "payee")?.f;
   const c = await clientLu(tx, qui);
   if (!a?.fin || !f || !c || f.subscriptionId !== a.id) return null;
-  const montants = { TPS: f.gstCents, TVH: f.hstCents, TVQ: f.qstCents, TVP: f.qstCents };
   return {
     numero: f.number,
     rythme: a.rythme,
     courriel: c.billingEmail,
     prochain: ecrireJour(a.fin),
-    total: ecrireCents(f.totalCents),
-    sousTotal: ecrireCents(f.subtotalCents),
-    credit: f.creditCents ? `−${ecrireCents(f.creditCents)}` : null,
-    taxes: detaillerTaxes(f.subtotalCents - f.creditCents, f.province).map((x) => ({ nom: ecrireTaxe(x), montant: ecrireCents(montants[x.nom]) })),
+    ...ecrireCompte(f),
   };
 }
 

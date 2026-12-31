@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { route } from "@/routes";
 import { Aller, cx, RondIcone } from "@/ui";
 import { PagePaiement } from "../Coque";
+import type { Credit } from "@/ecrans/site/licence";
 import type { Offre } from "../prix";
 import css from "./PayOk.module.css";
 
@@ -12,7 +13,7 @@ export interface DernierPaiement {
   prochain: string;
   total: string;
   sousTotal: string;
-  credit: string | null;
+  credit: Credit | null;
   taxes: { nom: string; montant: string }[];
 }
 /** PayOk et ProOk. `courriel` : un reçu part vraiment par courriel. */
@@ -32,8 +33,8 @@ export function PayOk({ offre, paiement: p, enfants, courriel }: { offre: Offre;
             <dd>{p.sousTotal}</dd>
             {p.credit ? (
               <>
-                <dt>{t("credit")}</dt>
-                <dd>{p.credit}</dd>
+                <dt>{t("credit", { genre: p.credit.genre })}</dt>
+                <dd>{p.credit.montant}</dd>
               </>
             ) : null}
             {p.taxes.map((x) => (

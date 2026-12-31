@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { route } from "@/routes";
 import { Bouton, BoutonLien, Carte, Etiquette, Grille, Icone, Lien, Ligne, Pile, Rang, Texte, TitreDetail } from "@/ui";
 import { PagePaiement } from "../Coque";
+import type { Credit } from "@/ecrans/site/licence";
 import type { Offre } from "../prix";
 import css from "./AboRecu.module.css";
 
@@ -13,7 +14,7 @@ export interface DonneesRecu {
   vendeur: { nom: string; adresse: string; taxes: string };
   ligne: string;
   sousTotal: string;
-  credit: string | null;
+  credit: Credit | null;
   taxes: { nom: string; montant: string }[];
   total: string;
   rendu: string | null;
@@ -79,7 +80,7 @@ export function AboRecu({ recu: r, pdf }: { recu: DonneesRecu; pdf?: string }) {
             <Ligne premiere droite={r.sousTotal}>
               {r.ligne}
             </Ligne>
-            {r.credit ? <Ligne droite={r.credit}>{t("credit")}</Ligne> : null}
+            {r.credit ? <Ligne droite={r.credit.montant}>{t("credit", { genre: r.credit.genre })}</Ligne> : null}
             {r.taxes.map((x) => (
               <Ligne key={x.nom} droite={x.montant}>
                 {x.nom}

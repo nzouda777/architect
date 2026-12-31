@@ -111,10 +111,15 @@ export const invoices = pgTable(
     periodStart: date("period_start", { mode: "string" }),
     periodEnd: date("period_end", { mode: "string" }),
     subtotalCents: integer("subtotal_cents").notNull(),
-    /** Temps non utilisé rendu lors d'un changement d'offre. */
+    /** Tout ce qui baisse le prix : rabais et temps non utilisé rendu. */
     creditCents: integer("credit_cents").notNull().default(0),
+    /** La part de `credit_cents` qui est un rabais. Vide : Stripe ne nous a pas dit le partage. Le temps rendu est la différence. */
+    discountCents: integer("discount_cents"),
     gstCents: integer("gst_cents").notNull().default(0),
+    /** Taxe provinciale : TVQ au Québec, TVP ailleurs. */
     qstCents: integer("qst_cents").notNull().default(0),
+    /** La TVP seule, tenue par la base d'après la province. La TVQ seule est `qst_cents - pst_cents`. Déjà dans le total. */
+    pstCents: integer("pst_cents").generatedAlwaysAs(sql`case when province = 'QC' then 0 else qst_cents end`),
     hstCents: integer("hst_cents").notNull().default(0),
     totalCents: integer("total_cents").notNull(),
     currency: choix("currency", ["CAD"]).notNull().default("CAD"),
@@ -140,6 +145,7 @@ export const invoices = pgTable(
     parmi(t.method, ["carte", "debit", "virement"]),
     regle("invoices_montants_ck", sql`least(${t.subtotalCents}, ${t.creditCents}, ${t.gstCents}, ${t.qstCents}, ${t.hstCents}, ${t.totalCents}) >= 0`),
     regle("invoices_total_ck", sql`${t.totalCents} = ${t.subtotalCents} - ${t.creditCents} + ${t.gstCents} + ${t.qstCents} + ${t.hstCents}`),
+    regle("invoices_rabais_ck", sql`${t.discountCents} between 0 and ${t.creditCents}`),
     regle("invoices_payee_ck", sql`${t.status} <> 'payee' or ${t.paidAt} is not null`),
   ],
 );

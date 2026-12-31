@@ -1,7 +1,7 @@
 // Chaque cas de `docs/paiement.md`, joué sur le double local de Stripe et la vraie base. Les messages passent par la vraie route, signés.
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { avecSysteme, t, uuidV7 } from "@/server/db";
+import { avecAdulte, avecSysteme, t, uuidV7 } from "@/server/db";
 import { apercuAnnuel, arreter, arreterPourFermeture, passerAnnuel, preparerAbonnement, reprendre, suivreSession } from "@/server/paiement/abonnement";
 import { finirSessionCarte, preparerCarte } from "@/server/paiement/carte";
 import { droits } from "@/server/paiement/droits";
@@ -9,6 +9,7 @@ import { confirmerEssai, ecrireMessage, outils, signer } from "@/server/paiement
 import { passerelleOuverte } from "@/server/paiement/passerelle";
 import { rappelsAEnvoyer } from "@/server/paiement/rappels";
 import { controler, rattraper } from "@/server/paiement/rattrapage";
+import { lireRecu } from "@/server/paiement/recus";
 import { arreterPourEcole, reserver, transmettre } from "@/server/paiement/remboursements";
 import { synchroniser } from "@/server/paiement/synchroniser";
 import { avecEquipe } from "@/server/db";
@@ -39,11 +40,15 @@ describe("montants d'exemple, au cent près", () => {
     ["famille", "ON", 699, 0, 0, 91, 790],
     ["famille", "NB", 699, 0, 0, 105, 804],
     ["famille", "AB", 699, 35, 0, 0, 734],
+    ["famille", "BC", 699, 35, 49, 0, 783],
   ] as const)("%s, %s : %i + %i + %i + %i = %i", async (offre, province, subtotalCents, gstCents, qstCents, hstCents, totalCents) => {
     const u = await personne(p);
     const r = await abonner(u, { offre, province });
     expect(r.devis.total).toBe(totalCents);
-    expect((await etat(p, u)).factures).toEqual([expect.objectContaining({ subtotalCents, creditCents: 0, gstCents, qstCents, hstCents, totalCents, status: "payee", province, cardLast4: "4242" })]);
+    expect((await etat(p, u)).factures).toEqual([expect.objectContaining({ subtotalCents, creditCents: 0, discountCents: 0, gstCents, qstCents, pstCents: province === "QC" ? 0 : qstCents, hstCents, totalCents, status: "payee", province, cardLast4: "4242" })]);
+    // La TVQ et la TVP ont chacune leur nom sur le reçu, et le reçu tombe juste.
+    const recu = await avecAdulte({ userId: u, espace: offre === "pro" ? "enseignant" : "famille" }, async (tx) => lireRecu(tx, { userId: u }, (await etat(p, u)).factures[0]!.number));
+    expect(recu!.taxes.map((x) => x.nom.split(" ")[0])).toEqual([gstCents && "TPS", hstCents && "TVH", qstCents && (province === "QC" ? "TVQ" : "TVP")].filter(Boolean));
   });
 });
 
@@ -216,7 +221,7 @@ describe("payer", () => {
     const r = await abonner(u, { code: " rentree " });
     // 699 − 140 = 559 ; 27,95 → 28 ; 55,76 → 56.
     expect(r).toMatchObject({ code: "applique", devis: { rabais: 140, total: 643 } });
-    expect((await etat(p, u)).factures[0]).toMatchObject({ subtotalCents: 699, creditCents: 140, gstCents: 28, qstCents: 56, totalCents: 643 });
+    expect((await etat(p, u)).factures[0]).toMatchObject({ subtotalCents: 699, creditCents: 140, discountCents: 140, gstCents: 28, qstCents: 56, totalCents: 643 });
   });
   it("deux reçus au même instant ont deux numéros qui se suivent", async () => {
     debrancher();
@@ -252,7 +257,7 @@ describe("vivre avec son abonnement", () => {
     const e = await etat(p, u);
     expect(e.abonnements).toEqual([expect.objectContaining({ interval: "an", priceCents: 6990 })]);
     expect(e.factures).toHaveLength(2);
-    expect(e.factures[1]).toMatchObject({ subtotalCents: 6990, creditCents: 699, gstCents: 315, qstCents: 628, totalCents: 7234 });
+    expect(e.factures[1]).toMatchObject({ subtotalCents: 6990, creditCents: 699, discountCents: null, gstCents: 315, qstCents: 628, totalCents: 7234 });
     expect(await apercuAnnuel(u, "famille")).toEqual({ etat: "deja" });
   });
   it("changement refusé par la banque : l'abonnement reste comme avant", async () => {
