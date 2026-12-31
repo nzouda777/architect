@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 import { lirePreparation, oublierPreparation, type Preparation } from "@/ecrans/site/preparation";
-import { Bouton, Carte, Note, Rang, Texte, Titre, ZoneTexte } from "@/ui";
+import { route } from "@/routes";
+import { Bouton, BoutonLien, Carte, Note, Rang, Texte, Titre, ZoneTexte } from "@/ui";
 
 const ecouteurs = new Set<() => void>();
 const ecouter = (f: () => void) => {
@@ -18,7 +19,7 @@ export const usePreparation = (): Preparation | null => JSON.parse(useSyncExtern
 
 /**
  * La leçon écrite avant l'inscription. Elle n'est oubliée que sur demande : l'effacer dès la lecture la perdrait au premier rechargement.
- * Rien ne part au serveur. Le moteur la recevra en phase 5.
+ * « Créer des jeux » ouvre le dépôt de cours, déjà rempli : la personne la relit, puis l'envoie. Rien ne part sans ce geste.
  */
 export function Lecon() {
   const t = useTranslations("prof-a.Lecon");
@@ -54,6 +55,9 @@ export function Lecon() {
         </>
       ) : (
         <Rang>
+          <BoutonLien variante="p" href={route("CoursIAAjout")}>
+            {t("jeux")}
+          </BoutonLien>
           <Bouton variante="y" onClick={copier}>
             {t("copier")}
           </Bouton>

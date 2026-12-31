@@ -5,6 +5,7 @@ import { GET as routeAccords } from "@/app/api/taches/accords/route";
 import { GET as routeAnalyses } from "@/app/api/taches/analyses/route";
 import { GET as routeBilans } from "@/app/api/taches/bilans/route";
 import { GET as routeEffacement } from "@/app/api/taches/effacement/route";
+import { GET as routeIA } from "@/app/api/taches/ia/route";
 import { GET as routeLigues } from "@/app/api/taches/ligues/route";
 import { GET as routeMesures } from "@/app/api/taches/mesures/route";
 import { GET as routeNuit } from "@/app/api/taches/nuit/route";
@@ -26,7 +27,7 @@ import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from ".
 import { courrielsDe, Visiteur } from "./visiteur";
 
 const CLE = vi.hoisted(() => (process.env.CRON_SECRET = "cle-inventee-pour-les-essais-0123456789abcdef"));
-const ROUTES = { accords: routeAccords, analyses: routeAnalyses, bilans: routeBilans, effacement: routeEffacement, ligues: routeLigues, mesures: routeMesures, nuit: routeNuit, service: routeService };
+const ROUTES = { accords: routeAccords, analyses: routeAnalyses, bilans: routeBilans, effacement: routeEffacement, ia: routeIA, ligues: routeLigues, mesures: routeMesures, nuit: routeNuit, service: routeService };
 
 let p: Proprietaire;
 let m: Monde;
@@ -394,7 +395,7 @@ describe("chiffres du jour", () => {
     const veille = decalerJour(momentLocal(new Date()).jour, -1);
     const joue = await jeuDe(n, n.notion, ["1"]);
     const jours = async () => (await p.db.select().from(t.metricsDaily).where(eq(t.metricsDaily.day, veille)).orderBy(t.metricsDaily.metric, t.metricsDaily.dimension)).map((x) => [x.metric, x.dimension, x.value]);
-    await p.db.insert(t.metricsDaily).values([{ day: veille, metric: "ia_budget_pourcent", value: 12 }, { day: veille, metric: "ia_secondes_par_jeu", value: 9 }]).onConflictDoNothing();
+    await p.db.insert(t.metricsDaily).values([{ day: veille, metric: "ia_lignes_gardees_pourcent", value: 12 }, { day: veille, metric: "ia_secondes_par_jeu", value: 9 }]).onConflictDoNothing();
     const attendu = await compter("attempts", "status = 'terminee' and (finished_at at time zone 'America/Toronto')::date = $1::date", [veille]);
     const r = await mesurerJour(new Date());
     expect(r).toMatchObject({ jour: veille, jours: 7 });
@@ -402,7 +403,7 @@ describe("chiffres du jour", () => {
     const lire = (l: typeof avant, m: string, d = "") => l.find((x) => x[0] === m && x[1] === d)?.[2];
     expect(lire(avant, "parties_jouees")).toBe(attendu);
     expect(lire(avant, "eleves")).toBe(await compter("students", "erase_by is null", []));
-    expect(lire(avant, "ia_budget_pourcent")).toBe(12); // écrit par quelqu'un d'autre : intouché
+    expect(lire(avant, "ia_lignes_gardees_pourcent")).toBe(12); // écrit par quelqu'un d'autre : intouché
     expect(lire(avant, "ia_secondes_par_jeu")).toBeUndefined(); // aucune IA encore : pas de zéro inventé
     await mesurerJour(new Date());
     expect(await jours()).toEqual(avant);

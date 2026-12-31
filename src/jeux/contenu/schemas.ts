@@ -52,7 +52,7 @@ export const SCHEMAS = {
       .max(20)
       .refine((l) => uniques(l.map((x) => x.prompt)), "Deux calculs sont pareils"),
   }),
-  /** `prompt` : le produit. `answer` : le nom de son étal, un de `etals`. */
+  /** Étal : ce qui tient sur un tiers d'écran de téléphone. `prompt` : le produit. `answer` : le nom de son étal, un de `etals`. */
   tri: z
     .object({
       contenu: z.object({ etals: z.array(texte(40)).min(2).max(4).refine(uniques, "Deux étals sont pareils") }),
@@ -62,7 +62,7 @@ export const SCHEMAS = {
   /** `answer` : la phrase, mots séparés par une espace. `prompt` : les mêmes mots dans le désordre. Le moteur refait le mélange. */
   phrase: z.object({
     contenu: vide,
-    lignes: z.array(ligne.extend({ answer: texte(INDICE_MAX).regex(/^\S+(?: \S+){2,11}$/, "De trois à douze mots") })).min(1).max(12).refine((l) => uniques(l.map((x) => x.answer)), "Deux phrases sont pareilles"),
+    lignes: z.array(ligne.extend({ answer: texte(INDICE_MAX).regex(/^\S+(?: \S+){2,13}$/, "De trois à quatorze mots") })).min(1).max(12).refine((l) => uniques(l.map((x) => x.answer)), "Deux phrases sont pareilles"),
   }),
   /** `prompt` : la phrase, avec un seul trou (`______`). `answer` : le mot du trou. `intrus` : des mots en trop dans la banque. */
   trous: z

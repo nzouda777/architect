@@ -5,7 +5,7 @@ import { BoutonLien, Carte, EntetePage, Lien, Rang, Texte, Titre } from "@/ui";
 import css from "./PrfLimite.module.css";
 
 /** Chiffres du serveur : le quota de l'offre, sa date de remise à zéro et le prix. */
-export type LimiteVue = { jeux: number; repart: string; prix: string; jeuxPro: number };
+export type LimiteVue = { jeux: number; repart: string; prix: string; jeuxPro: number; /** Où relire les cours déjà déposés. Absent : maquette, ou aucun cours. */ cours?: string };
 
 export function PrfLimite({ prof, vue: v }: { prof: Prof; vue: LimiteVue }) {
   const t = useTranslations("prof-b.PrfLimite");
@@ -24,6 +24,11 @@ export function PrfLimite({ prof, vue: v }: { prof: Prof; vue: LimiteVue }) {
               <BoutonLien variante="s" href={route("PrfBiblio")}>
                 {t("biblio")}
               </BoutonLien>
+              {v.cours ? (
+                <BoutonLien variante="s" href={v.cours}>
+                  {t("cours")}
+                </BoutonLien>
+              ) : null}
             </Rang>
           </Carte>
         </div>

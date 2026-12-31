@@ -13,6 +13,7 @@ import admin from "./fr-CA/admin.json";
 import pay from "./fr-CA/pay.json";
 import mel from "./fr-CA/mel.json";
 import jeux from "./fr-CA/jeux.json";
+import ia from "./fr-CA/ia.json";
 
 // Un fichier par lot, pour que plusieurs personnes travaillent sans se gêner. Le nom du lot est l'espace de noms :
 // useTranslations("cpt.CptConnexion") lit src/messages/fr-CA/cpt.json, clé « CptConnexion ».
@@ -31,6 +32,7 @@ export const messages = {
   pay,
   mel,
   jeux,
+  ia,
   /** Lu par le serveur seulement. */
   courriels,
   taches,

@@ -1,0 +1,13 @@
+import { definirRoute } from "@/server/acces/cadre";
+import { ENTREE_FICHIER, lireEnvoi, TAILLE_ENVOI } from "@/server/ia/fichier";
+
+export const maxDuration = 60;
+
+export const POST = definirRoute({
+  nom: "ia.lireFichier",
+  acces: { genre: "adulte", espace: "enseignant" },
+  tailleMax: TAILLE_ENVOI,
+  entree: ENTREE_FICHIER,
+  limite: { action: "fichier", cles: ({ qui }) => ({ compte: qui.userId }) },
+  operation: ({ entree }) => lireEnvoi(entree.contenu),
+});

@@ -149,3 +149,10 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-30 | Partie presque parfaite et trop rapide : `a_verifier`, briques gardées. Temps de jeu : pauses coupées à deux minutes, parties abandonnées comptées | On n'accuse pas un enfant sans qu'une personne ait regardé | `src/server/jeux/parties.ts` |
 | 2026-12-30 | « En équipe » et « Au tableau » annoncent qu'ils ne sont pas prêts, et « Commencer » est désactivé | Aucun bouton sans effet | JeuIntro |
 | 2026-12-30 | `game_items.answer` se lit par `reponseLue`, un geste par `gesteEnTexte` | Drizzle faisait un nombre de « 10 » : le Studio vidait la case. Un numéro de carte ne dit rien à l'enseignant | `src/server/reponses.ts` |
+| 2026-12-31 | Un jeu de l'IA compte pour un dans le quota, pris à la demande et rendu si elle échoue. L'analyse est gratuite, dix demandes par heure | Un échec ne coûte rien à l'enseignant | `src/server/ia/taches.ts` |
+| 2026-12-31 | Trop peu de lignes sûres : l'échec est annoncé. Rien n'est inventé pour finir le compte | Un trou vaut mieux qu'une erreur devant un élève | `src/server/ia/controles.ts` |
+| 2026-12-31 | Le fichier déposé n'est pas gardé. Son texte est montré avant l'envoi. Les photos sont fermées | Un nom d'élève écrit sur une photo partirait sans être vu | `src/server/ia/extraction.ts` |
+| 2026-12-31 | Corriger un jeu validé le remet à relire. S'il est déjà donné ou partagé, sa version en place reste jusqu'à la nouvelle validation | Aucun changement sans relecture | `src/server/ia/cours.ts` |
+| 2026-12-31 | Frise : des années, pas des étapes. Enquête : toujours « À vérifier » | Le code ne peut pas prouver qu'une seule solution est possible | `src/server/ia/controles.ts` |
+| 2026-12-31 | Sans clé, sans modèle ou sans prix (`AI_PRIX_ENTREE`, `AI_PRIX_SORTIE`), l'IA est fermée. Budget par défaut : 50 $ par mois | Une dépense qu'on ne sait pas compter ne part pas | `src/server/ia/reglages.ts` |
+| 2026-12-31 | Le schéma du moteur de parties est la dernière porte d'un jeu de l'IA. Phrase : 14 mots, comme la maquette. Étal : 24 caractères | Un jeu validé doit toujours s'ouvrir chez l'élève | `src/server/ia/schemas.ts` |
