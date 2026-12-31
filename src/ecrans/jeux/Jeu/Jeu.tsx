@@ -10,6 +10,7 @@ import type { DonneesIntro, EtatPartie, GesteRefuse, Lieu, Refus } from "@/jeux/
 import type { Etapes } from "@/jeux/plateau";
 import { plateauDe } from "@/jeux/plateaux";
 import { sonner } from "@/jeux/sons";
+import { usePresence } from "@/jeux/usePresence";
 import { route } from "@/routes";
 import { jouer, ouvrir } from "@/server/actions/jeux";
 import { Aller, Briko, cx, Texte } from "@/ui";
@@ -66,6 +67,7 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
   const verrou = useRef(false);
   const titre = useRef<HTMLHeadingElement>(null);
   const entree = plateauDe(intro.modele);
+  const { etat: presence } = usePresence(partie?.equipe?.id ?? null, null);
   const phase = !partie ? "intro" : partie.etat === "finie" ? "fin" : "jeu";
 
   // Changer de phase retire le bouton touché : le clavier et le lecteur d'écran repartent du nouveau titre.
@@ -79,6 +81,18 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
     }
     avant.current = phase;
   }, [phase, essai]);
+
+  // Finale : au bout du temps, le serveur ferme la partie et donne le bilan. Aucun chronomètre ne défile devant l'élève.
+  const [id, ferme] = [partie?.partie, partie?.etat === "en_cours" ? partie.ferme : undefined];
+  const auBout = useRef<() => void>(() => {});
+  useEffect(() => {
+    auBout.current = () => void commencer();
+  });
+  useEffect(() => {
+    if (!id || ferme === undefined) return;
+    const m = setTimeout(() => auBout.current(), ferme + 1500);
+    return () => clearTimeout(m);
+  }, [id, ferme]);
 
   /** Envoie, et garde de quoi recommencer. Une coupure ne perd rien : le geste porte son numéro, le serveur ne le compte qu'une fois. */
   async function envoyer<R extends { etat: string }>(demander: () => Promise<{ etat: string; donnees?: R; attendreSecondes?: number }>, recevoir: (r: R) => void) {
@@ -162,8 +176,8 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
   const enteteMonde = phase === "jeu" && !arcade;
   // Dans une page publique, la page a déjà son titre et sa zone principale.
   const [Entete, Contenu, Titre, SousTitre] = essai ? (["div", "div", "h2", "h3"] as const) : (["header", "main", "h1", "h2"] as const);
-  const sortie = essai?.sortie ?? route(entree?.arcade ? "Arcade" : "Monde");
-  const versIles = t(essai ? "tousLesJeux" : "retour");
+  const sortie = essai?.sortie ?? (lieu.equipe ? route("ElvEquipe", { id: lieu.equipe }) : lieu.tournoi ? route("ElvTournoi") : route(entree?.arcade ? "Arcade" : "Monde"));
+  const versIles = t(essai ? "tousLesJeux" : lieu.equipe ? "versEquipe" : lieu.tournoi ? "versTournoi" : "retour");
   const enTete = (
     <Entete className={enteteMonde ? base.enteteJeu : css.entete}>
       <Aller href={sortie} className={cx(base.retour, css.lien)}>
@@ -222,6 +236,7 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
             titre={intro.titre}
             dire={(message) => setDit({ seq: partie.seq, message })}
             depart={depart?.plateau}
+            equipe={partie.equipe ? (presence?.membres.length ? presence.membres : partie.equipe.membres) : undefined}
             envoyer={(x, o) => {
               if (!verrou.current) jouerGeste(partie, x);
               else if (o?.file) file.current = x;
@@ -255,13 +270,13 @@ export function Jeu({ lieu, intro, essai, depart }: PropsJeu) {
             ) : null}
             {alerte}
             <div className={css.actions}>
-              {reste === 0 ? null : (
+              {reste === 0 || lieu.finale ? null : (
                 <button type="button" onClick={() => void commencer()} disabled={occupe} className={css.rejouer}>
                   {t("rejouer")}
                 </button>
               )}
               <Aller href={sortie} className={cx(css.autre, css.lien)}>
-                {t(essai ? "tousLesJeux" : "autreIle")}
+                {t(essai ? "tousLesJeux" : lieu.equipe ? "versEquipe" : lieu.tournoi ? "versTournoi" : "autreIle")}
               </Aller>
             </div>
           </div>
@@ -371,19 +386,33 @@ function Intro({ Contenu, SousTitre, intro, enCours, occupe, titreRef, ile, fond
           ) : intro.defi && intro.defi.reste !== null ? (
             <p className={css.regle}>{t("essais", { reste: intro.defi.reste })}</p>
           ) : null}
-          <div role="group" aria-label={t("facon")} className={css.modes}>
-            {MODES.map((m) => (
-              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={css.mode}>
-                {t(`modes.${m}`)}
-              </button>
-            ))}
-          </div>
-          <div aria-live="polite">{mode === "seul" ? null : <Texte taille={17}>{t(`modesInfo.${mode}`)}</Texte>}</div>
+          {intro.choisi ? (
+            intro.choisi === "equipe" ? null : (
+              <Texte taille={17}>{t(intro.choisi)}</Texte>
+            )
+          ) : (
+            <>
+              <div role="group" aria-label={t("facon")} className={css.modes}>
+                {MODES.map((m) => (
+                  <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={css.mode}>
+                    {t(`modes.${m}`)}
+                  </button>
+                ))}
+              </div>
+              <div aria-live="polite">{mode === "seul" ? null : <Texte taille={17}>{t(`modesInfo.${mode === "equipe" && intro.equipe !== undefined ? (intro.equipe ? "avecEquipe" : "sansEquipe") : mode}`)}</Texte>}</div>
+            </>
+          )}
           {alerte}
-          <button type="button" disabled={occupe || mode !== "seul"} onClick={() => commencer()} className={css.commencer}>
-            {t(enCours ? "reprendre" : "commencer")}
-          </button>
-          {enCours && !intro.defi ? (
+          {mode === "equipe" && intro.equipe ? (
+            <Aller href={route("ElvEquipe", { id: intro.equipe })} className={cx(css.commencer, css.lien, css.versEquipe)}>
+              {t("monEquipe")}
+            </Aller>
+          ) : (
+            <button type="button" disabled={occupe || mode !== "seul"} onClick={() => commencer()} className={css.commencer}>
+              {t(enCours ? "reprendre" : "commencer")}
+            </button>
+          )}
+          {enCours && !intro.defi && intro.choisi !== "finale" ? (
             <button type="button" disabled={occupe || mode !== "seul"} onClick={() => commencer(true)} className={css.rejouer}>
               {t("recommencer")}
             </button>

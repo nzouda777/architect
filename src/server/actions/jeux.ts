@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import type { EtatPartie, GesteRefuse, Lieu, Refus } from "@/jeux/partie";
+import { lieuClair, type EtatPartie, type GesteRefuse, type Lieu, type Refus } from "@/jeux/partie";
 import { route } from "@/routes";
 import { definirAction, versPage } from "@/server/acces/cadre";
 import type { Tx } from "@/server/db";
@@ -12,7 +12,7 @@ import { limiter } from "@/server/securite/limiter";
 // Les trois gestes d'une partie. Aucun ne reçoit de points : le navigateur dit ce que l'élève a touché, le serveur en déduit le reste.
 
 const eleve = { genre: "eleve" } as const;
-const lieu = z.strictObject({ modele: z.string().max(32), defi: z.uuid().optional(), jeu: z.uuid().optional(), recommencer: z.boolean().optional() }).refine((l) => !(l.defi && l.jeu));
+const lieu = z.strictObject({ modele: z.string().max(32), defi: z.uuid().optional(), jeu: z.uuid().optional(), equipe: z.uuid().optional(), tournoi: z.uuid().optional(), finale: z.literal(true).optional(), recommencer: z.boolean().optional() }).refine(lieuClair);
 
 export const ouvrir = definirAction({
   nom: "jeux.ouvrir",

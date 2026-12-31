@@ -15,9 +15,11 @@ import { heureCourte, jourProche, joursEntre } from "@/i18n/dates-prof";
 import { echeance } from "@/i18n/echeance";
 import { initiales } from "@/i18n/initiales";
 import { jourPasse, jourPasseTitre } from "@/i18n/jours-passes";
+import { JEUX_EN_EQUIPE } from "@/jeux/equipe";
 import { route } from "@/routes";
 import { t, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
+import { mesEquipes } from "@/server/jeux/equipes";
 import { estActif } from "@/server/modeles";
 import { etatReel } from "@/server/prof-a/commun";
 import { jeuContient, montrable } from "@/server/prof-b/biblio";
@@ -51,9 +53,7 @@ export async function lireMesClasses(tx: Tx, qui: Qui): Promise<DonneesClasses> 
   // Un texte déjà envoyé se suit par son travail, même quand l'enseignant le rouvre.
   const aFaire = defis.filter((d) => !d.fait && etatReel(d, ici) === "ouvert" && !travaux.some((x) => x.defi === d.id));
   const lecons = await leconsALire(tx, qui, classes.map((c) => c.id));
-  const equipes = classes.length
-    ? await tx.select({ id: t.teams.id, classe: t.teams.classId }).from(t.teams).innerJoin(t.teamMembers, and(eq(t.teamMembers.teamId, t.teams.id), eq(t.teamMembers.studentId, qui.eleveId))).where(sql`${t.teams.status} <> 'terminee'`).orderBy(desc(t.teams.createdAt))
-    : [];
+  const equipes = (await mesEquipes(tx, qui)).filter((e) => e.modele !== null && JEUX_EN_EQUIPE.includes(e.modele));
 
   const taches: Tache[] = [
     ...travaux.filter((x) => x.etat === "a_reprendre").map((x) => enTache(x, de.get(x.classe) ?? null, ici)),

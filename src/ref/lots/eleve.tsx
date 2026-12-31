@@ -17,6 +17,10 @@ export const eleve: Registre = {
     const [{ ElvClasses }, f] = await Promise.all([import("@/ecrans/eleve/ElvClasses/ElvClasses"), import("@/fixtures/eleve")]);
     return cadre(<ElvClasses {...f.ElvClasses} />);
   },
+  ElvEquipe: async () => {
+    const [{ ElvEquipe }, f] = await Promise.all([import("@/ecrans/eleve/ElvEquipe/ElvEquipe"), import("@/fixtures/eleve")]);
+    return cadre(<ElvEquipe {...f.ElvEquipe} />);
+  },
   ElvDefi: async () => {
     const [{ ElvDefi }, f] = await Promise.all([import("@/ecrans/eleve/ElvDefi/ElvDefi"), import("@/fixtures/eleve")]);
     return cadre(<ElvDefi {...f.ElvDefi} />);

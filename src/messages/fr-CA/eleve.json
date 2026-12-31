@@ -38,6 +38,23 @@
       }
     }
   },
+  "ElvEquipe": {
+    "ongletTitre": "Mon équipe",
+    "titre": "Ton équipe pour l'enquête",
+    "sousTitre": "On commence quand tout le monde est prêt.",
+    "toi": "Toi",
+    "la": "Déjà là",
+    "arrive": "Arrive bientôt",
+    "seul": "Tes camarades ne sont pas encore là. Tu peux les attendre un peu, ou commencer : tous les indices s'ouvriront.",
+    "sansAttendre": "Vous pouvez commencer sans attendre : les indices d'un camarade absent s'ouvrent aussi.",
+    "dire": "Dire quelque chose",
+    "phrases": "Phrases prêtes",
+    "dites": "Ce que dit ton équipe",
+    "dit": "{nom} : {phrase}",
+    "regle": "Ici, on choisit une phrase. Personne ne peut écrire autre chose.",
+    "coupe": "La connexion est coupée. Ton équipe revient dès qu'elle reprend.",
+    "commencer": "Commencer l'enquête"
+  },
   "commun": {
     "attente": "Ça arrive"
   },

@@ -1,6 +1,7 @@
 import type { DonneesBienvenue } from "@/ecrans/eleve/ElvBienvenue/ElvBienvenue";
 import type { DonneesClasses } from "@/ecrans/eleve/ElvClasses/ElvClasses";
 import type { DonneesDefi } from "@/ecrans/eleve/ElvDefi/ElvDefi";
+import type { DonneesEquipe } from "@/ecrans/eleve/ElvEquipe/ElvEquipe";
 import type { DonneesLecon } from "@/ecrans/eleve/ElvLecon/ElvLecon";
 import type { Nouvelle } from "@/ecrans/eleve/ElvMessages/ElvMessages";
 import type { DonneesPause } from "@/ecrans/eleve/ElvPause/ElvPause";
@@ -24,6 +25,13 @@ export const ElvClasses: DonneesClasses = {
     { cle: "3", genre: "travail", id: "exemple", titre: "Écrire sur la forêt", detail: "Rendu lundi. Mme Gagnon a répondu." },
   ],
   classes: [{ id: "exemple", nom: "4e A", detail: "Mme Gagnon, 28 élèves", equipe: "exemple" }],
+};
+export const ElvEquipe: DonneesEquipe = {
+  eleve,
+  jeu: cheminJeu("enquete"),
+  phrases: [["on-y-va", "On y va !"], ["bien-joue", "Bien joué !"], ["attends-moi", "Attends-moi"], ["idee", "J'ai une idée"]].map(([slug, texte]) => ({ slug: slug!, texte: texte! })),
+  mots: ["Prête", "Prêt", "Prête", "Arrive bientôt"],
+  depart: { membres: ["Naomi", "Samuel", "Aïcha", "Félix"].map((prenom, i) => ({ membre: String(i), prenom, moi: i === 0, la: i < 3, ouverts: [] })), dites: [] },
 };
 export const ElvDefi: DonneesDefi = {
   eleve,
