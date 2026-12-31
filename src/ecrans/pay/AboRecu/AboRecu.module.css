@@ -1,0 +1,5 @@
+.contenu { max-width: 720px; margin: 0 auto; padding: 36px 20px; display: flex; flex-direction: column; gap: 18px; }
+.titre { margin: 0; font: 800 36px/1.1 var(--titre); text-wrap: balance; }
+.nom { margin: 0; font-size: 17px; font-weight: 700; }
+.long { overflow-wrap: anywhere; }
+.total { font: 800 28px var(--titre); }

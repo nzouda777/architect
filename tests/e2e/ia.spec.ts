@@ -113,8 +113,15 @@ test.describe("Mélanie", () => {
     await expect(page).toHaveURL(/#jeux$/);
     await bouton(page, /Paires/).focus();
     await page.keyboard.press("Enter");
+    // Le jeu est prêt avant que la page suivante soit lue : « Précédent » ne doit pas rendre la copie d'avant la préparation.
+    const tard = /\/enseignant\/cours\/nouveau\?.*jeu=paires.*_rsc=/;
+    await page.route(tard, async (r) => {
+      await new Promise((ok) => setTimeout(ok, 4000));
+      await r.continue();
+    });
     await suite("Préparer le jeu");
     await expect(page.getByRole("heading", { name: "Relisez avant de publier" })).toBeVisible({ timeout: 20_000 });
+    await page.unroute(tard);
     await expect(bouton(page, /^Publier pour/)).toBeDisabled();
     await page.goBack();
     await expect(page.getByRole("heading", { name: "Quel jeu pour ce cours ?" })).toBeVisible();

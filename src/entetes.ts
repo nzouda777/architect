@@ -1,7 +1,7 @@
 // En-têtes de sécurité du navigateur. Fonctions simples, partagées par `proxy.ts`, `Aller` et les tests.
 
 /** Pages avec un champ de carte : seules à parler à Stripe. */
-export const PAGES_STRIPE = ["/famille/abonnement/paiement", "/famille/abonnement/carte", "/famille/abonnement/regler", "/enseignant/abonnement/paiement", "/ecole/licence/paiement"] as const;
+export const PAGES_STRIPE = ["/famille/abonnement/paiement", "/famille/abonnement/carte", "/famille/abonnement/regler", "/enseignant/abonnement/paiement", "/enseignant/abonnement/carte", "/ecole/licence/paiement"] as const;
 export const estPageStripe = (chemin: string): boolean => (PAGES_STRIPE as readonly string[]).includes(chemin.split(/[?#]/)[0]!);
 
 /** La carte de l'élève se lit ici. `/connexion`, `/eleve` et `/profils` y mènent sans recharger la page, et la règle d'une page dure jusqu'au prochain chargement. */

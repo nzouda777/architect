@@ -242,7 +242,6 @@ test.describe("Nadia, parent de Naomi", () => {
     }
     const absents: string[] = [];
     for (const h of vus) if (h.startsWith("/") && !h.endsWith("/fichier") && (await request.get(h, { maxRedirects: 0 })).status() === 404) absents.push(h);
-    // Abonnement (paiement) : écran d'un autre lot, pas encore construit. Tout autre lien mort fait échouer le test.
-    expect(absents.filter((h) => h !== "/famille/abonnement")).toEqual([]);
+    expect(absents).toEqual([]);
   });
 });

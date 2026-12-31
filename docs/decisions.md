@@ -161,3 +161,10 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-31 | Enquête jouée seul. Les coéquipiers de la maquette restent dans `/ref`, et la mission d'équipe de l'Arcade devient « Mission du musée ». À revoir avec les équipes | Aucun faux coéquipier | `src/jeux/enquete` |
 | 2026-12-31 | Carte : « Voir l'est de plus près » si le jeu demande NB, NS ou PE. Grandes grilles : « Agrandir la grille » donne des cases de 44 px | Trop petit pour un doigt d'enfant | `src/jeux/carte`, `src/jeux/mots` |
 | 2026-12-31 | Essai public des treize jeux, corrigé dans la page : rien n'est écrit, et les réponses de l'exemple sont visibles dans le navigateur | Contenu public, sans points ni briques | `src/server/jeux/essai.ts` |
+| 2026-12-31 | Paiement : aucun message de Stripe n'est cru sur son contenu, il fait relire tout le client | Doublon, retard ou désordre donnent le même résultat | `src/server/paiement/synchroniser.ts` |
+| 2026-12-31 | Annuel vers mensuel : arrêter, puis reprendre à la fin de l'année payée. Arrêter pendant un retard : fin immédiate, plus rien n'est demandé | Aucun débit surprise | `src/server/paiement/abonnement.ts` |
+| 2026-12-31 | Rendre toute la période en cours arrête l'accès, sauf pour un double paiement. Après un remboursement partiel, un second clic est refusé | L'écran doit montrer le vrai reste avant de rendre encore | `src/server/paiement/remboursements.ts` |
+| 2026-12-31 | École rejointe : l'offre Pro s'arrête et le temps non utilisé est rendu, taxes comprises | Ne jamais payer deux fois | `src/server/paiement/remboursements.ts` |
+| 2026-12-31 | Lien « demander un remboursement » ajouté dans PrfAbonnement, absent de la maquette | L'offre Pro y a droit aussi | `src/ecrans/pay` |
+| 2026-12-31 | Champs de carte : ceux de Stripe, dans son cadre, avec une police de repli | Aucun numéro de carte ne passe par notre code | `src/ecrans/pay` |
+| 2026-12-31 | Clé Stripe réelle interdite hors production, clé d'essai interdite en production, et aucun démarrage en production sans les renseignements du vendeur | Pas de faux paiement, pas de reçu incomplet | `src/server/securite/env.ts` |

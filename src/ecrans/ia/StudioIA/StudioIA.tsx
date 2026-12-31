@@ -63,14 +63,19 @@ export function StudioIA({ prof, vue, gestes, depart = 1 }: { prof: Prof; vue: S
       const i = ETAPES.findIndex((x) => `#${x}` === window.location.hash);
       setVoulue(i < 0 ? 1 : ((i + 1) as Etape));
     };
+    // « Précédent » rend la page gardée par le navigateur, parfois d'avant la préparation du jeu : on la relit.
+    const revenir = () => {
+      lire();
+      router.refresh();
+    };
     lire();
     window.addEventListener("hashchange", lire);
-    window.addEventListener("popstate", lire);
+    window.addEventListener("popstate", revenir);
     return () => {
       window.removeEventListener("hashchange", lire);
-      window.removeEventListener("popstate", lire);
+      window.removeEventListener("popstate", revenir);
     };
-  }, [gestes]);
+  }, [gestes, router]);
   const adresse = (n: Etape, c = cours?.id, jeu = type) => `${route("StudioIA")}${c ? `?cours=${c}${jeu ? `&jeu=${jeu}` : ""}` : ""}#${ETAPES[n - 1]}`;
   const aller = (n: Etape) => {
     setVoulue(n);

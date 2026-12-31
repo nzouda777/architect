@@ -1,8 +1,9 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { and, count, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { jourIso } from "@/i18n/dates-prof";
 import { t, uuidV7, type Tx } from "@/server/db";
+import { droits } from "@/server/paiement/droits";
 import type { Qui } from "./commun";
 
 /** D'août à juillet : « 2026-2027 ». */
@@ -24,19 +25,7 @@ async function monEcole(tx: Tx, qui: Qui): Promise<string | null> {
 }
 
 /** Plusieurs classes : licence d'école en cours, ou abonnement Pro. Sinon, l'offre gratuite en permet une. */
-async function plusieursClasses(tx: Tx, qui: Qui, ecole: string | null): Promise<boolean> {
-  const jour = jourIso(new Date());
-  if (ecole) {
-    const [l] = await tx.select({ n: count() }).from(t.licences).where(and(eq(t.licences.schoolId, ecole), eq(t.licences.status, "active"), sql`${t.licences.startsOn} <= ${jour} and ${t.licences.endsOn} >= ${jour}`));
-    if (l?.n) return true;
-  }
-  const [s] = await tx
-    .select({ n: count() })
-    .from(t.subscriptions)
-    .innerJoin(t.billingCustomers, eq(t.billingCustomers.id, t.subscriptions.customerId))
-    .where(and(eq(t.billingCustomers.userId, qui.userId), eq(t.subscriptions.plan, "pro"), isNull(t.subscriptions.endedAt), or(eq(t.subscriptions.status, "actif"), gt(t.subscriptions.graceUntil, new Date()))));
-  return Boolean(s?.n);
-}
+const plusieursClasses = async (tx: Tx, qui: Qui): Promise<boolean> => (await droits(tx, qui, new Date())).enseignant !== "gratuite";
 
 const MOTS = ["ORIGNAL", "CASTOR", "SAPIN", "ERABLE", "RIVIERE", "HIBOU", "RENARD", "BOULEAU", "HURON", "PHARE", "CARIBOU", "LOUTRE", "GLACIER", "CANOT", "HERON", "MELEZE"] as const;
 
@@ -71,7 +60,7 @@ export async function ajouterClasse(tx: Tx, qui: Qui, c: NouvelleClasse): Promis
   await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`classe:${qui.userId}`}, 0))`);
   const ecole = await monEcole(tx, qui);
   const [n] = await tx.select({ n: count() }).from(t.classes).innerJoin(t.classTeachers, and(eq(t.classTeachers.classId, t.classes.id), eq(t.classTeachers.userId, qui.userId))).where(isNull(t.classes.archivedAt));
-  if ((n?.n ?? 0) >= 1 && !(await plusieursClasses(tx, qui, ecole))) return { etat: "limite" };
+  if ((n?.n ?? 0) >= 1 && !(await plusieursClasses(tx, qui))) return { etat: "limite" };
   const id = uuidV7();
   await tx.insert(t.classes).values({ id, schoolId: ecole, name: c.nom, grade: c.annee, subjects: c.matieres, program: c.programme, schoolYear: anneeScolaire(new Date()), createdBy: qui.userId });
   await tx.insert(t.classTeachers).values({ classId: id, userId: qui.userId });

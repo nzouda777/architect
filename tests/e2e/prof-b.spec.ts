@@ -279,8 +279,8 @@ test.describe("Mélanie", () => {
     }
     const absents: string[] = [];
     for (const h of vus) if (h.startsWith("/") && (await request.get(h, { maxRedirects: 0 })).status() === 404) absents.push(h);
-    // Agents ia et paiement. Tout autre lien mort fait échouer le test.
-    expect(absents.filter((h) => !/^\/enseignant\/(cours|abonnement)/.test(h))).toEqual([]);
+    // Agent ia. Tout autre lien mort fait échouer le test.
+    expect(absents.filter((h) => !/^\/enseignant\/cours/.test(h))).toEqual([]);
     console.log("Liens vers d'autres lots :", [...new Set(absents.map((h) => h.replace(/[0-9a-f-]{36}/g, "[id]")))].sort().join(" "));
   });
 });
