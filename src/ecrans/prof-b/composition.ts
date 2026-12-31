@@ -29,7 +29,7 @@ export interface Feuille {
   blocs: readonly Bloc[];
 }
 
-export const CLES = ["prenom", "date", "corrige", "simple", "standard", "banque", "consigne", "solution", "categories", "indices", "motsCaches", "motsATrouver", "element", "categorie", "ordre", "evenement", "personne", "numero", "personnes", "lettres", "premiereLettre", "premierMot", "groupe", "absente", "cocherCategorie", "question", "reponse", "suite"] as const;
+export const CLES = ["prenom", "date", "corrige", "simple", "standard", "banque", "consigne", "solution", "categories", "indices", "motsCaches", "motsATrouver", "element", "categorie", "ordre", "evenement", "grilleBingo", "personne", "numero", "personnes", "lettres", "premiereLettre", "premierMot", "groupe", "absente", "cocherCategorie", "question", "reponse", "suite"] as const;
 /** Les textes de `prof-b.fiche`. */
 export type Dire = (cle: (typeof CLES)[number], valeurs?: Record<string, string | number>) => string;
 
@@ -135,7 +135,7 @@ export function corps(f: FicheVue, dire: Dire, simple = false): Bloc[] | null {
 const explication = (l: FicheVue["lignes"][number]) => (l.explication && !l.explication.endsWith(l.question) ? l.explication : undefined);
 export function solutions(f: FicheVue, dire: Dire): Bloc[] {
   if (f.modele === "cartes") return versos(f).map((cases) => ({ genre: "cartes", cases }));
-  if (f.modele === "enquete") return [{ genre: "reponses", lignes: [{ texte: dire("reponse", { n: 0 }), reponse: f.lignes[0]?.reponse ?? "" }] }, { genre: "questions", lignes: f.lignes.map((l) => ({ texte: l.question, aide: explication(l) })) }];
+  if (f.modele === "enquete") return [{ genre: "encadre", titre: dire("reponse", { n: 0 }), texte: f.lignes[0]?.reponse ?? "" }, { genre: "questions", lignes: f.lignes.map((l) => ({ texte: l.question, aide: explication(l) })) }];
   const lignes = f.lignes.map((l): Reponse => {
     const absente = f.modele === "bingo" && f.cases && !f.cases.includes(l.reponse) ? dire("absente") : undefined;
     // La phrase mélangée n'apprend rien de plus sur un corrigé.

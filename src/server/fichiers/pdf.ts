@@ -37,11 +37,22 @@ const code = (c: string): number | null => {
 /** Un signe que ces polices ne savent pas dessiner. Il sortirait en « ? » : une fiche ne doit pas le cacher. */
 export const signeAbsent = (texte: string): boolean => [...propre(texte)].some((c) => !SYMBOLES[c] && code(c) === null);
 
-export const largeurDe = (texte: string, police: Police, taille: number): number => {
+const vues: Record<Police, Map<string, number>> = { normal: new Map(), gras: new Map() };
+/** Largeur d'un signe, en millièmes de la taille. */
+function chasse(c: string, police: Police): number {
+  const connue = vues[police].get(c);
+  if (connue !== undefined) return connue;
+  const n = SYMBOLES[c]?.[1] ?? mesures[police][c.normalize("NFD").charCodeAt(0) - 32] ?? (/[…—œŒ]/.test(c) ? 1000 : 600);
+  // Quelques centaines de signes au plus servent vraiment.
+  if (vues[police].size < 2000) vues[police].set(c, n);
+  return n;
+}
+const millemes = (texte: string, police: Police) => {
   let n = 0;
-  for (const c of propre(texte)) n += SYMBOLES[c]?.[1] ?? mesures[police][c.normalize("NFD").charCodeAt(0) - 32] ?? (c === "…" || c === "—" || c === "œ" || c === "Œ" ? 1000 : 600);
-  return (n * taille) / 1000;
+  for (const c of propre(texte)) n += chasse(c, police);
+  return n;
 };
+export const largeurDe = (texte: string, police: Police, taille: number): number => (millemes(texte, police) * taille) / 1000;
 const octet = (o: number) => (o === 40 || o === 41 || o === 92 ? `\\${String.fromCharCode(o)}` : o < 127 ? String.fromCharCode(o) : `\\${o.toString(8).padStart(3, "0")}`);
 /** Les ordres de dessin d'une ligne de texte. Tout caractère passe par un code : un texte ne peut pas ajouter un ordre. */
 export function dessinerTexte(texte: string, x: number, y: number, police: Police, taille: number, couleur: string): string {
@@ -64,24 +75,32 @@ export function dessinerTexte(texte: string, x: number, y: number, police: Polic
 }
 /** Coupe aux espaces, et dans un mot plus long que la ligne. */
 export function couper(texte: string, police: Police, taille: number, largeur: number): string[] {
+  const max = (largeur * 1000) / taille;
+  const espace = chasse(" ", police);
   const lignes: string[] = [];
   for (const paragraphe of texte.split("\n")) {
     let ligne = "";
-    for (let mot of paragraphe.split(" ")) {
-      const essai = ligne ? `${ligne} ${mot}` : mot;
-      if (largeurDe(essai, police, taille) <= largeur) {
-        ligne = essai;
+    let prise = 0;
+    for (const mot of paragraphe.split(" ")) {
+      const l = millemes(mot, police);
+      if (ligne && prise + espace + l <= max) {
+        ligne += ` ${mot}`;
+        prise += espace + l;
         continue;
       }
       if (ligne) lignes.push(ligne);
-      while (largeurDe(mot, police, taille) > largeur && [...mot].length > 1) {
-        const l = [...mot];
-        let n = 1;
-        while (n < l.length && largeurDe(l.slice(0, n + 1).join(""), police, taille) <= largeur) n++;
-        lignes.push(l.slice(0, n).join(""));
-        mot = l.slice(n).join("");
+      [ligne, prise] = [mot, l];
+      if (l <= max) continue;
+      [ligne, prise] = ["", 0];
+      for (const c of mot) {
+        const n = millemes(c, police);
+        if (ligne && prise + n > max) {
+          lignes.push(ligne);
+          [ligne, prise] = ["", 0];
+        }
+        ligne += c;
+        prise += n;
       }
-      ligne = mot;
     }
     lignes.push(ligne);
   }
