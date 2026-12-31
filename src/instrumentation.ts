@@ -4,4 +4,9 @@ export async function register() {
   const { soucisDeReglages } = await import("@/server/securite/env");
   const soucis = soucisDeReglages();
   if (soucis.length) console.warn(`Configuration incomplète, le reste du site marche. ${soucis.map((s) => `${s.nom} : ${s.probleme}`).join(" ; ")}`);
+  // Sans attendre : une base lente ne retarde pas la première page.
+  if (!soucis.some((s) => s.nom.startsWith("DATABASE_URL"))) {
+    const { examinerBase } = await import("@/server/db/diagnostic");
+    void examinerBase().then((l) => l.length && console.error(`Base inutilisable. ${l.join(" ; ")}`));
+  }
 }

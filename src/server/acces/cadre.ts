@@ -380,6 +380,8 @@ interface DefinitionPage<A extends Acces> {
   acces: A;
   /** La page reste ouverte pendant l'entretien : dire pourquoi. */
   entretien?: string;
+  /** Page publique sans aucune donnée de la base : elle s'ouvre même si la base est en panne ou absente. Dire pourquoi c'est sans danger. */
+  sansBase?: A extends { genre: "public" } ? string : never;
   /** Objet de l'adresse. Interdit ou absent : page introuvable. */
   ligne?: Ligne<A>;
 }
@@ -404,9 +406,9 @@ export function definirPage<A extends Acces>(d: DefinitionPage<A>, rendu: (c: Co
   const page = async (props: PropsPage): Promise<ReactNode> => {
     await connection();
     // Un secret ou la base manque : personne ne peut être reconnu, donc rien de privé ne s'ouvre. L'écran de pause, pas une panne.
-    if (!connexionPrete()) return ecranPause(d.acces.genre === "eleve");
+    if (!d.sansBase && !connexionPrete()) return ecranPause(d.acces.genre === "eleve");
     const [visite, params, recherche] = [await visiteCourante(), simples(await props.params), simples(await props.searchParams)];
-    if (await enPause(d)) return ecranPause(d.acces.genre === "eleve");
+    if (d.sansBase ? await enPause(d).catch(() => false) : await enPause(d)) return ecranPause(d.acces.genre === "eleve");
     const s = await reconnaitre(d.acces, params);
     if (!s.ok) {
       if (s.etat === "refuse") await noterRefus();

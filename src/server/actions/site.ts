@@ -61,7 +61,7 @@ export const demanderInscription = definirAction({
     // Le nom n'est pas demandé ici : la personne l'écrit dans son compte.
     const r = await demanderLien(visite, { courriel: entree.courriel, voulu: "enseignant", inscription: { nom: "", espace: "enseignant" } });
     if (r.etat === "bloque") return versPage(CHEMINS.pause);
-    if (r.etat === "arrete") return r;
+    if (r.etat === "arrete" || r.etat === "sans_courriel") return r;
     // Adresse temporaire ou sans serveur : CptMail l'explique, à la même adresse.
     if (r.etat === "refuse") return r.raison === "invalide" ? { etat: "invalide" as const } : versPage(CHEMINS.inscription);
     ensuite(r.finir);

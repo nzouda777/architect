@@ -3,9 +3,9 @@
 import { Client } from "pg";
 
 const REGLES = [
-  { nom: "DATABASE_URL_DIRECT", role: null, pool: false },
-  { nom: "DATABASE_URL", role: "architect_app", pool: true },
-  { nom: "DATABASE_URL_AUTH", role: "architect_auth", pool: true },
+  { nom: "DATABASE_URL_DIRECT", role: null, pool: false, table: "users" },
+  { nom: "DATABASE_URL", role: "architect_app", pool: true, table: "platform_settings" },
+  { nom: "DATABASE_URL_AUTH", role: "architect_auth", pool: true, table: "verifications" },
 ] as const;
 const LOCAUX = ["localhost", "127.0.0.1", "[::1]"];
 const sansPool = (hote: string) => hote.replace("-pooler.", ".");
@@ -53,16 +53,18 @@ if (fautes) {
   console.log(`\n${fautes} point(s) à corriger. Aucune connexion essayée.`);
   process.exitCode = 1;
 } else {
-  for (const { nom, role } of REGLES) {
+  for (const { nom, role, table } of REGLES) {
     const c = new Client({ connectionString: lues.get(nom)!.href, connectionTimeoutMillis: 15_000 });
     try {
       await c.connect();
-      await c.query("select 1");
-      console.log(`Connexion réussie ${nom}`);
+      // Lire une table prouve aussi que la migration est passée et que le rôle a ses droits.
+      await c.query(`select 1 from ${table} limit 1`);
+      console.log(`Connexion et tables bonnes ${nom}`);
     } catch (e) {
       const code = e instanceof Error && "code" in e && typeof e.code === "string" ? e.code : "inconnu";
       process.exitCode = 1;
-      console.log(`Connexion refusée ${nom} (code ${code})${role ? " : normal tant que la migration avec --roles n'a pas été lancée." : " : vérifiez le mot de passe et l'hôte dans Neon."}`);
+      if (code === "42P01") console.log(`Connexion réussie, mais les tables manquent ${nom} : lancez la migration avec --roles.`);
+      else console.log(`Connexion refusée ${nom} (code ${code})${role ? " : normal tant que la migration avec --roles n'a pas été lancée." : " : vérifiez le mot de passe et l'hôte dans Neon."}`);
     } finally {
       await c.end().catch(() => undefined);
     }

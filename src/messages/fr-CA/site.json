@@ -730,6 +730,7 @@
     "retour": "Étape précédente",
     "compte": {
       "titre": "Créez votre premier jeu en trois étapes",
+      "ferme": "La création de compte par courriel n'est pas encore ouverte. Les jeux d'essai sont ouverts à tous.",
       "google": "Continuer avec Google",
       "microsoft": "Continuer avec Microsoft",
       "ou": "Ou avec votre courriel",

@@ -6,6 +6,7 @@ import { Textes } from "@/i18n/Textes";
 import { route } from "@/routes";
 import { fournisseursOuverts } from "@/server/acces/auth";
 import { definirPage } from "@/server/acces/cadre";
+import { courrierPret } from "@/server/courrier";
 import { lireTemoinLien, lireTemoinRefus } from "@/server/acces/liens";
 import { verifierCourriel } from "@/server/securite/courriel";
 import { lireCourrielGarde } from "@/server/site/saisie";
@@ -31,7 +32,7 @@ export default definirPage({ nom: "site.Inscription", acces: { genre: "public", 
   const parti = lien?.inscription?.espace === "enseignant" && (!garde || garde === lien.courriel) ? lien.courriel : null;
   return (
     <TextesSite ecrans={["Inscription"]} jeux formulaire>
-      <Inscription {...fournisseursOuverts()} etape={parti ? 2 : 1} courriel={parti ?? garde} />
+      <Inscription {...fournisseursOuverts()} courrielOuvert={courrierPret()} etape={parti ? 2 : 1} courriel={parti ?? garde} />
     </TextesSite>
   );
 });

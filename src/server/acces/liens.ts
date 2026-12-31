@@ -58,7 +58,7 @@ export interface Demande {
   /** Présent : la personne crée un compte. */
   inscription?: { nom: string; espace: "enseignant" | "famille" } | null;
 }
-export type ResultatDemande = { etat: "envoye"; finir: () => Promise<void> } | { etat: "refuse"; raison: RefusCourriel; domaine: string | null } | { etat: "arrete" } | Bloque;
+export type ResultatDemande = { etat: "envoye"; finir: () => Promise<void> } | { etat: "refuse"; raison: RefusCourriel; domaine: string | null } | { etat: "arrete" } | { etat: "sans_courriel" } | Bloque;
 
 /**
  * Demande un lien. La réponse, sa durée et l'écran sont les mêmes que le compte existe ou non : ce qui dépend du compte
@@ -69,7 +69,7 @@ export async function demanderLien(v: Visite, d: Demande): Promise<ResultatDeman
   const espace = d.voulu ?? d.inscription?.espace ?? "public";
   if (!net) return { etat: "refuse", raison: "invalide", domaine: null };
   // La même réponse pour tout le monde, avant de regarder si un compte existe.
-  if (!courrierPret()) throw new Error("Envoi de courriel non configuré");
+  if (!courrierPret()) return { etat: "sans_courriel" };
   const appareil = navigateur(v);
   if (d.inscription) {
     if (await estArrete("inscription")) return { etat: "arrete" };

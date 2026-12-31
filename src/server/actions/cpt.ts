@@ -49,6 +49,8 @@ const suiteDemande = (r: ResultatDemande | { etat: "oublie" }, ensuite: Ensuite)
       return versPage(CHEMINS.connexion);
     case "arrete":
       return { etat: "arrete" as const };
+    case "sans_courriel":
+      return { etat: "sans_courriel" as const };
   }
 };
 

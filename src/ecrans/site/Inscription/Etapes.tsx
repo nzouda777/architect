@@ -23,10 +23,12 @@ export interface DepartInscription {
   lecon?: string;
   google: boolean;
   microsoft: boolean;
+  /** Faux : aucun courriel ne part, donc aucun compte ne se crée par courriel. */
+  courrielOuvert?: boolean;
 }
 
 /** Les trois étapes, et la promesse de chacune à droite. `apercu` est rendu par la page. */
-export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", google, microsoft, apercu }: DepartInscription & { apercu: React.ReactNode }) {
+export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", google, microsoft, courrielOuvert = true, apercu }: DepartInscription & { apercu: React.ReactNode }) {
   const t = useTranslations("site.Inscription");
   const message = useMessage();
   const [etape, setEtape] = useState<Etape>(premiere);
@@ -117,7 +119,8 @@ export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", g
                 <Souci>{message(externe.reponse)}</Souci>
               </form>
             ) : null}
-            <form action={demande.envoyer} noValidate className={css.courriel}>
+            {courrielOuvert ? null : <Souci>{t("compte.ferme")}</Souci>}
+            {courrielOuvert ? <form action={demande.envoyer} noValidate className={css.courriel}>
               <Piege />
               <ChampVitrine
                 etiquette={t(fournisseurs.length ? "compte.ou" : "compte.seul")}
@@ -133,7 +136,7 @@ export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", g
               <button type="submit" className={vitrine.appel} disabled={demande.enCours} aria-busy={demande.enCours || undefined}>
                 {demande.enCours ? t("envoi") : t("compte.recevoir")}
               </button>
-            </form>
+            </form> : null}
             <p className={css.note}>{t("compte.note")}</p>
           </div>
         ) : null}
