@@ -70,13 +70,13 @@ it("la commande ne montre aucun secret, même quand elle échoue", async () => {
     return { code: r.status, sortie: r.stdout + r.stderr };
   };
   const passe = new URL(direct()).password;
-  const non = lancer(direct(), "commande@exemple.ca\nCommande Essai\nnon\n");
+  const non = lancer(direct(), "commande@exemple.ca\nCommande Essai\ntrois mots faciles\ntrois mots faciles\nnon\n");
   expect([non.code, /Rien n'est fait/.test(non.sortie)]).toEqual([0, true]);
-  const oui = lancer(direct(), "commande@exemple.ca\nCommande Essai\nOUI\n");
+  const oui = lancer(direct(), "commande@exemple.ca\nCommande Essai\ntrois mots faciles\ntrois mots faciles\nOUI\n");
   expect(oui.sortie).toContain("Compte créé");
   const faux = new URL(direct());
   faux.password = "mot-de-passe-invente-1234";
-  const echec = lancer(faux.href, "autre@exemple.ca\nAutre Essai\nOUI\n");
+  const echec = lancer(faux.href, "autre@exemple.ca\nAutre Essai\ntrois mots faciles\ntrois mots faciles\nOUI\n");
   expect(echec.code).toBe(1);
-  for (const { sortie } of [non, oui, echec]) for (const secret of [passe, faux.password, "commande@exemple.ca", "postgres://"]) expect(sortie.includes(secret)).toBe(false);
+  for (const { sortie } of [non, oui, echec]) for (const secret of [passe, faux.password, "commande@exemple.ca", "trois mots faciles", "postgres://"]) expect(sortie.includes(secret)).toBe(false);
 }, 90_000);

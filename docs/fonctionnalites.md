@@ -16,7 +16,7 @@ Les écrans entre parenthèses sont ceux de `docs/ecrans.md`. Tout bouton visibl
 - Aucun traceur publicitaire, donc aucune bannière. Référencement : titres, descriptions, plan du site, données structurées exactes.
 
 ## Compte
-- Adulte : lien par courriel, Google ou Microsoft. Pas de mot de passe.
+- Adulte : courriel et mot de passe, puis code par courriel. Aussi : lien par courriel, Google ou Microsoft.
 - Élève : code de classe ou carte à scanner, prénom, image secrète. Pas de courriel.
 - Profils sur un appareil familial (CptProfils). Quitter un profil élève pour l'espace parent demande la connexion du parent.
 - Accord du parent point par point, avec trace : qui, quand, texte exact accepté, version (CptAccord). Retrait à tout moment. Un refus efface les données saisies.

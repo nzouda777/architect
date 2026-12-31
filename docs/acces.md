@@ -130,16 +130,20 @@ APP_URL=http://localhost:3100 pnpm e2e
 
 `suspendreCompte` (`src/server/actions/suspension.ts`) : administration, motif, code récent. Les sessions et l'appareil familial se ferment dans la même transaction. Pour un membre de l'équipe, la réponse est `equipe` : son rôle se retire d'abord. La base refuse toute autre voie (`docs/base.md`).
 
-## Premier administrateur, en production
+## Compte d'administration
 
-À faire une seule fois, par le propriétaire, depuis son ordinateur, après `pnpm db:migrate` :
-1. Mets `DATABASE_URL_DIRECT` (l'adresse de migration) dans la session du terminal, sans la coller dans un fichier du projet.
-2. Lance `pnpm admin:premier`. La commande dit « EN LIGNE » ou « cet ordinateur », demande le courriel, le nom, puis « OUI ».
-3. Ouvre `/connexion`, demande un lien, puis pose l'application d'authentification. Garde les dix codes de secours.
+Aucun écran ne crée un premier administrateur. Le propriétaire lance `pnpm admin:creer` depuis son ordinateur, après `pnpm db:migrate:neon` :
+1. La commande lit `DATABASE_URL_DIRECT` dans `.env`, dit « EN LIGNE » ou « cet ordinateur », puis demande le courriel, le nom, le mot de passe (invisible) et « OUI ».
+2. S'il y a déjà un administrateur, celui de la démonstration par exemple, elle demande d'écrire AJOUTER.
+3. Entrer sur `/connexion` : courriel, mot de passe, code.
 
-Elle refuse s'il existe déjà un administrateur, ne montre aucun secret et écrit `premier_administrateur` au journal, sans courriel. Un compte existant perd ses sessions et son ancienne application. Aucune route ne fait cela. Les autres membres s'invitent dans AdmEquipe.
+Elle ne montre aucun secret et écrit `premier_administrateur` au journal, sans courriel. Un compte existant perd ses sessions, son application et son ancien mot de passe. Aucune route ne fait cela. Les autres membres s'invitent dans AdmEquipe.
 
-Si le seul administrateur perd son application et ses codes : personne ne peut le remplacer par l'application. Retirer son rôle en base (`staff_roles.revoked_at`), puis relancer la commande.
+## Mot de passe et code
+
+- `src/server/acces/motdepasse.ts`. Mot de passe juste, puis code à 6 chiffres envoyé par courriel, 10 minutes, une fois, dans le même navigateur (témoin `__Host-code`). Même réponse pour un compte inconnu, fermé, sans mot de passe, ou un mauvais mot.
+- Équipe : mot de passe et code valent deux preuves. Un lien seul ne suffit jamais, ni pour changer le mot de passe, ni pour ajouter une application. L'application reste acceptée si elle est déjà posée.
+- Sans Resend, `src/server/courrier/console.ts` écrit dans la console du serveur : le code pour tous, avec l'adresse masquée ; le lien, en ligne, pour `@exemple.ca` seulement. Dès que Resend a ses clés, plus rien ne s'y écrit.
 
 ## Mode entretien
 

@@ -23,3 +23,6 @@ next-env.d.ts
 # Sessions de test ouvertes par Playwright
 .sessions
 .fichiers/
+
+# Mots de passe des comptes d'essai
+COMPTES-ESSAI*.md

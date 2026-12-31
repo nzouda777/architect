@@ -1,0 +1,46 @@
+// Questions posées dans le terminal. Une valeur secrète ne s'affiche pas et ne reste pas dans l'historique.
+import { createInterface, type Interface } from "node:readline";
+import { hoteLocal } from "../src/server/db/adresses";
+
+export interface Terminal {
+  lire: (question: string) => Promise<string>;
+  lireSecret: (question: string) => Promise<string>;
+  fermer: () => void;
+}
+export function ouvrirTerminal(): Terminal {
+  const clavier: Interface & { _writeToOutput?: (texte: string) => void } = createInterface({ input: process.stdin, output: process.stdout, terminal: process.stdin.isTTY });
+  const lignes = clavier[Symbol.asyncIterator]();
+  const normal = clavier._writeToOutput?.bind(clavier);
+  let muet = false;
+  clavier._writeToOutput = (texte) => {
+    if (!muet) normal?.(texte);
+  };
+  const lire = async (question: string) => {
+    process.stdout.write(question);
+    return String((await lignes.next()).value ?? "");
+  };
+  return {
+    lire,
+    async lireSecret(question) {
+      process.stdout.write(question);
+      muet = true;
+      const lu = String((await lignes.next()).value ?? "");
+      muet = false;
+      process.stdout.write("\n");
+      return lu;
+    },
+    fermer: () => clavier.close(),
+  };
+}
+
+/** Quelle base la commande va toucher, sans montrer l'adresse complète. */
+export const nommerBase = (direct: string): string => (hoteLocal(direct) ? "cet ordinateur" : `EN LIGNE (${new URL(direct).hostname.split(".")[0]!.slice(0, 24)}…)`);
+
+/** Un message de Postgres peut contenir l'adresse de la base ou des données : seulement son code. */
+export function direEchec(e: unknown): void {
+  const code = (x: unknown): string | null => (x && typeof x === "object" ? ("code" in x && typeof x.code === "string" ? x.code : "cause" in x ? code(x.cause) : null) : null);
+  const c = code(e);
+  const aide: Record<string, string> = { "42P01": " Les tables manquent : lancez d'abord « pnpm db:migrate:neon ».", "42703": " La base est en retard : lancez d'abord « pnpm db:migrate:neon ».", ECONNREFUSED: " La base ne répond pas.", "28P01": " Le mot de passe de DATABASE_URL_DIRECT est refusé." };
+  console.error(c ? `Échec, rien n'est écrit. Code ${c}.${aide[c] ?? ""}` : e instanceof Error && /^Refusé|manque/.test(e.message) ? e.message : "Échec, rien n'est écrit.");
+  process.exitCode = 1;
+}

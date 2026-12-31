@@ -1,102 +1,69 @@
-# Se connecter avec les comptes d'essai
+# Se connecter et essayer Architect
 
-Architect n'a pas de mot de passe. Un adulte entre avec un **lien** qui sert une fois. Un élève entre avec son prénom et une **image secrète**.
+Un adulte entre avec son **courriel**, son **mot de passe**, puis un **code à 6 chiffres**. Un élève entre avec son prénom et une **image secrète**.
 
-Les comptes d'essai ont des adresses inventées, en `@exemple.ca` : aucun courriel ne peut leur arriver. La commande `pnpm comptes:essai` affiche donc leurs liens dans le terminal. Resend n'est pas nécessaire.
+Le code part par courriel. **Tant que Resend n'a pas ses clés, il s'affiche dans la console du serveur**, sur une ligne qui commence par `[CONNEXION]` :
+- sur votre ordinateur : le terminal où tourne `pnpm dev` ;
+- en ligne : Vercel, votre projet, onglet **Logs**. Cherchez `CONNEXION`.
 
-## 1. Obtenir les liens
+Jamais dans la console du navigateur : n'importe quel visiteur pourrait la lire.
 
-### Sur votre ordinateur
-Dans le dossier `architect-kit` :
+## 1. Les commandes
 
-```
-pnpm db:local
-pnpm db:migrate
-pnpm dev
-```
+Elles lisent le fichier `.env` toutes seules et disent sur quelle base elles travaillent. En ligne, rien ne se fait sans votre confirmation.
 
-`pnpm dev` occupe ce terminal. Dans un **deuxième** terminal :
-
-```
-pnpm comptes:essai
-```
-
-Les liens ouvrent `http://localhost:3100`.
-
-### Sur le site en ligne
-Le fichier `.env` doit contenir `DATABASE_URL_DIRECT` (Neon, adresse sans `-pooler`) et `APP_URL` (l'adresse du site, avec `https://`). La base doit avoir ses tables : voir [previsualisation.md](previsualisation.md).
-
-```
-DEMO_AUTORISEE=1 pnpm exec tsx --env-file=.env scripts/comptes-essai.ts
-```
-
-### Ce que la commande affiche
-Trois lignes par compte : le profil, l'adresse, puis le lien.
-
-```
-Enseignant  (Mélanie Gagnon, classe 4e A)
-melanie.gagnon@exemple.ca
-https://…/connexion/entrer#jeton=…
-```
-
-Si la démonstration (école, classes, élèves inventés) n'existe pas encore, la commande la crée.
-
-### Options
-| Ajouter à la fin | Effet |
+| Commande | Effet |
 |---|---|
-| `neuf` | Crée aussi un enseignant et un parent sans rien, pour essayer les premiers pas |
-| `double` | Oublie l'application d'authentification de l'admin, si vous avez perdu ses codes |
+| `pnpm db:migrate:neon` | Met les tables de Neon à jour. **À lancer avant de mettre une nouvelle version en ligne** |
+| `pnpm admin:creer` | Crée votre vrai compte admin : courriel, nom, mot de passe |
+| `pnpm demo:creer` | Ajoute l'école, les élèves et les comptes inventés, avec un mot de passe chacun |
+| `pnpm demo:retirer` | Enlève tout ce qui est inventé, avant l'ouverture au public |
+| `pnpm comptes:essai` | Comme `demo:creer`, sur la base de votre ordinateur |
 
-Exemple : `pnpm comptes:essai neuf`
+Pour Neon, `.env` doit contenir `DATABASE_URL_DIRECT` (adresse sans `-pooler`) et `APP_URL` (l'adresse du site, avec `https://`). Sans `DATABASE_URL_DIRECT` dans `.env`, ces commandes visent la base de votre ordinateur.
 
-## 2. Ouvrir un lien (enseignant, famille, école)
+Sur votre ordinateur, démarrez d'abord : `pnpm db:local`, `pnpm db:migrate`, `pnpm dev`. Puis, dans un deuxième terminal, `pnpm comptes:essai`.
 
-1. Ouvrez une **fenêtre privée**. Un navigateur garde un seul compte adulte à la fois.
-2. Copiez le lien **en entier**, avec la partie après `#`, et collez-le.
-3. La page demande de confirmer. Cliquez sur **Entrer**.
-4. Vous êtes dans l'espace du compte.
+## 2. Les mots de passe d'essai
 
-Un lien marche **une fois**, pendant **15 minutes**. La session, elle, reste ouverte : jusqu'à 30 jours, ou 7 jours sans visite.
+`demo:creer` et `comptes:essai` les écrivent dans un fichier du dossier du projet, que Git ignore :
+- `COMPTES-ESSAI-EN-LIGNE.md` pour le site en ligne ;
+- `COMPTES-ESSAI.md` pour votre ordinateur.
 
-Un lien ouvre le compte à toute personne qui le possède. Ne le partagez pas.
+Chaque lancement tire de nouveaux mots de passe et réécrit le fichier. Ajoutez `neuf` à la fin pour créer un enseignant et un parent vides de plus.
 
-| Profil | Compte | Vous arrivez sur |
+| Profil | Compte | Arrivée |
 |---|---|---|
 | Enseignant | Mélanie Gagnon, `melanie.gagnon@exemple.ca` | `/enseignant` |
 | Famille | Nadia Keïta, `nadia@exemple.ca`, mère de Naomi et d'Isaac | `/famille` |
 | École | Karim Haddad, `karim.haddad@exemple.ca` | `/ecole` |
-| Admin | Camille Tremblay, `camille.tremblay@exemple.ca` | `/admin/verification`, puis `/admin` |
+| Admin | Camille Tremblay, `camille.tremblay@exemple.ca` | `/admin` |
 | Élève | Naomi K., 4e A | `/eleve`, voir la partie 4 |
 
-## 3. Entrer comme admin
+## 3. Se connecter
 
-L'admin voit les données de tout le monde. Il donne donc deux preuves : le lien, puis un code sur le téléphone.
+### Enseignant, famille, école
+1. Ouvrez une **fenêtre privée**, puis `/connexion`. Un navigateur garde un seul compte adulte à la fois.
+2. Choisissez le profil, tapez le courriel et le mot de passe, puis **Me connecter**.
+3. Tapez le code à 6 chiffres, puis **Entrer**. Il marche une fois, pendant 10 minutes, dans cette fenêtre seulement.
 
-### La première fois
-1. Installez une application d'authentification : Google Authenticator, Microsoft Authenticator ou 1Password.
-2. Ouvrez le lien **Admin** dans une fenêtre privée et cliquez sur **Entrer**.
-3. Page « Protégez votre compte » : cliquez sur **Commencer**.
-4. Dans l'application, ajoutez un compte et lisez le dessin affiché. Sans caméra, tapez la clé écrite dessous.
-5. Notez les **dix codes de secours**. Ils ne reviendront pas.
-6. Cochez « Mes codes sont en lieu sûr », puis cliquez sur **Entrer mon premier code**.
-7. Tapez les six chiffres de l'application et cliquez sur **Ouvrir l'administration**.
+### Admin
+La même page : `/connexion`. Il n'y a pas de bouton Admin : gardez **Enseignant**, tapez le courriel et le mot de passe de l'admin, puis le code. Vous arrivez sur `/admin`. Aucune application sur le téléphone n'est demandée.
 
-### Les fois suivantes
-1. Relancez la commande pour avoir un nouveau lien.
-2. Ouvrez-le, cliquez sur **Entrer**, puis tapez les six chiffres du moment.
+- La session se ferme après 30 minutes sans activité, et toujours après 8 heures.
+- Un geste grave (suspendre un compte, rembourser, offrir un abonnement) redemande le mot de passe si votre dernière preuve a plus de 10 minutes.
 
-### Bon à savoir
-- La session d'admin se ferme après 30 minutes sans activité, et toujours après 8 heures.
-- Un geste grave (suspendre un compte, rembourser, changer un droit) redemande un code si le dernier a plus de 10 minutes.
-- Téléphone perdu : utilisez un code de secours, ou relancez la commande avec `double`.
-- Dès qu'un vrai compte existe dans la base, la commande ne donne plus de lien d'admin.
+### Sans mot de passe, ou oublié
+**Recevoir mon lien de connexion** marche aussi. Une fois entré, choisissez un mot de passe dans `/connexion/mot-de-passe`. Sans Resend, le lien s'affiche dans la console du serveur : pour tous sur votre ordinateur, mais seulement pour les comptes en `@exemple.ca` en ligne, car un lien suffit pour entrer.
+
+Mot de passe admin oublié : relancez `pnpm admin:creer` avec le même courriel, puis écrivez AJOUTER.
 
 ## 4. Entrer comme élève
 
-Un élève n'a ni courriel ni lien. La première fois, il choisit une image secrète avec l'aide de son parent.
+Un élève n'a ni courriel ni mot de passe. La première fois, il choisit une image secrète avec l'aide de son parent.
 
 ### La première fois
-1. Entrez avec le lien **Famille**.
+1. Entrez avec le compte **Famille**.
 2. Dans la même fenêtre, ouvrez `/profils`.
 3. Cliquez sur **Ouvrir cet appareil à mes enfants**.
 4. Touchez **Naomi**, puis une image, par exemple **Sapin**. Retenez-la.
@@ -173,15 +140,26 @@ Naomi a une limite de temps : 30 minutes les jours d'école, 60 la fin de semain
 
 Sans Resend, aucun courriel ne part : créer un compte, inviter un enseignant ou demander un accord par courriel ne va pas jusqu'au bout. Sans Stripe, les abonnements ne s'achètent pas. La liste exacte des clés qui manquent est en haut de `/admin`.
 
-## 6. Si ça ne marche pas
+## 6. Passer en production
+
+1. Dans Neon, créez une branche : c'est votre copie de secours.
+2. `pnpm admin:creer` : votre vrai compte.
+3. `pnpm demo:retirer` : la commande compte et montre d'abord, puis demande d'écrire RETIRER.
+
+Ce qui part : les comptes en `@exemple.ca`, leurs classes, élèves, parties, paiements inventés, et les statistiques de l'administration. Ce qui reste : vos vrais comptes, les jeux, les notions, les textes d'accord et les réglages. Si une vraie personne est liée à la démonstration, par exemple un vrai enseignant dans l'école inventée, la commande refuse et ne touche à rien. Les écoles inscrites par un compte d'essai partent aussi : lisez leurs noms avant de confirmer.
+
+Il faut encore les clés de Resend, pour que les codes et les accords des parents partent vraiment.
+
+## 7. Si ça ne marche pas
 
 | Ce que vous voyez | Pourquoi | Quoi faire |
 |---|---|---|
-| « Ce lien ne marche plus » | Il a déjà servi, ou il a plus de 15 minutes | Relancer la commande |
+| « Ce courriel ou ce mot de passe ne correspond pas » | Les mots de passe changent à chaque lancement de la commande | Relire le fichier `COMPTES-ESSAI` |
+| Aucune ligne `[CONNEXION]` | Resend est branché, ou le mot de passe est faux | Lire le courriel, ou recommencer |
+| « Code 42P01 » ou « Code 42703 » | La base est en retard | `pnpm db:migrate:neon` |
 | Le mauvais compte est ouvert | Un autre compte est dans cette fenêtre | Ouvrir une nouvelle fenêtre privée |
 | Une erreur sur `/connexion` ou `/classe` | La base ne répond pas, ou ses tables manquent | Lancer la vérification dans [previsualisation.md](previsualisation.md) |
 | `ECONNREFUSED 127.0.0.1:54329` | La base de l'ordinateur est arrêtée | `pnpm db:local` |
-| « Refusé : base en ligne » | Protection contre une erreur de base | Ajouter `DEMO_AUTORISEE=1` devant la commande |
 | « Refusé : … APP_URL vise … » | La base et le site ne vont pas ensemble | Corriger `APP_URL` : le site en ligne avec Neon, `localhost` avec la base locale |
 | « Tu n'as pas encore d'image secrète » | L'élève n'a jamais choisi son image | Suivre la partie 4, « La première fois » |
 | Une page de pause avec une durée | Trop d'essais | Attendre la durée affichée |

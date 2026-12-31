@@ -22,7 +22,7 @@ try {
   const db = drizzle(client, { schema });
   const roles = await db.execute<{ ok: boolean }>(sql`select rolsuper or rolbypassrls as ok from pg_roles where rolname = current_user`);
   if (!roles.rows[0]?.ok) refuser("DATABASE_URL_DIRECT doit utiliser le rôle de migration.");
-  const vrais = await db.execute<{ n: number }>(sql`select count(*)::int as n from users where email not like '%@exemple.ca'`);
+  const vrais = await db.execute<{ n: number }>(sql`select count(*)::int as n from users u where email not like '%@exemple.ca' and not exists (select 1 from staff_roles r where r.user_id = u.id and r.revoked_at is null)`);
   if (vrais.rows[0]!.n > 0) refuser("cette base contient des comptes réels.");
   await db.transaction((tx) => semer(tx));
   if (hoteLocal(direct)) semerStripeDemo();

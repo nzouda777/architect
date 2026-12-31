@@ -1,17 +1,23 @@
-// pnpm comptes:essai           comptes de démonstration : famille, enseignant, école, administration. Affiche un lien de connexion pour chacun
-// pnpm comptes:essai neuf      ajoute un enseignant et un parent tout neufs, sans classe ni enfant, pour les premiers pas
-// pnpm comptes:essai double    oublie l'application d'authentification du compte d'administration (téléphone perdu)
+// pnpm comptes:essai           démonstration et comptes d'essai sur l'ordinateur, avec un mot de passe chacun
+// pnpm demo:creer              la même chose dans la base de `.env` (Neon), après confirmation
+//   neuf                       ajoute un enseignant et un parent tout neufs, sans classe ni enfant, pour les premiers pas
+//   double                     oublie l'application d'authentification du compte d'administration (téléphone perdu)
 //
-// Ces adresses sont inventées : aucun courriel ne peut arriver, d'où les liens affichés ici. Seulement pour des comptes en @exemple.ca.
-// Base en ligne : DEMO_AUTORISEE=1. Dès qu'un vrai compte existe dans la base, aucun lien d'administration n'est donné.
-import { createHash, randomBytes } from "node:crypto";
+// Les mots de passe sont tirés au hasard à chaque lancement et écrits dans un fichier que Git ignore, jamais dans le terminal.
+// Seulement pour des adresses inventées en @exemple.ca. Pour tout enlever : pnpm demo:retirer.
+import { createHash, randomBytes, randomInt } from "node:crypto";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { hashPassword } from "better-auth/crypto";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Client } from "pg";
 import { adresse, hoteLocal } from "../src/server/db/adresses";
 import { semer } from "../src/server/db/demo";
 import * as schema from "../src/server/db/schema";
+import { redigerGuide } from "./comptes-essai-guide";
+import { direEchec, nommerBase, ouvrirTerminal } from "./terminal";
 
 const MINUTES = 15;
 type Espace = "enseignant" | "famille" | "ecole";
@@ -19,6 +25,8 @@ export interface CompteEssai {
   profil: string;
   courriel: string;
   detail: string;
+  motDePasse: string;
+  /** Pour les parcours automatiques. La personne, elle, se sert du mot de passe. */
   lien: string;
 }
 const DEMO: { profil: string; courriel: string; detail: string; espace: Espace | null }[] = [
@@ -28,6 +36,10 @@ const DEMO: { profil: string; courriel: string; detail: string; espace: Espace |
   { profil: "Admin", courriel: "camille.tremblay@exemple.ca", detail: "Camille Tremblay, tous les droits", espace: null },
 ];
 
+// Sans 0, 1, i, l ni o : facile à recopier. Soixante bits environ.
+const LETTRES = "abcdefghjkmnpqrstuvwxyz23456789";
+const tirer = () => Array.from({ length: 3 }, () => Array.from({ length: 4 }, () => LETTRES[randomInt(LETTRES.length)]).join("")).join("-");
+
 export async function preparer(direct: string, site: string, o: { neuf?: boolean; double?: boolean } = {}): Promise<{ comptes: CompteEssai[]; vraisComptes: boolean }> {
   const c = new Client({ connectionString: direct });
   await c.connect();
@@ -35,7 +47,7 @@ export async function preparer(direct: string, site: string, o: { neuf?: boolean
     const db = drizzle(c, { schema });
     return await db.transaction(async (tx) => {
       // Un vrai compte dans la base : ce n'est plus une base d'essai. Rien n'y est semé, et personne n'y devient administrateur par un lien affiché.
-      const vraisComptes = (await tx.execute(sql`select 1 from users where email not like '%@exemple.ca' limit 1`)).rows.length > 0;
+      const vraisComptes = (await tx.execute(sql`select 1 from users u where email not like '%@exemple.ca' and not exists (select 1 from staff_roles r where r.user_id = u.id and r.revoked_at is null) limit 1`)).rows.length > 0;
       const semes = (await tx.execute(sql`select 1 from users where email = ${DEMO[0]!.courriel}`)).rows.length > 0;
       if (!semes) {
         if (vraisComptes) throw new Error("Refusé : cette base contient de vrais comptes, et pas la démonstration.");
@@ -54,6 +66,13 @@ export async function preparer(direct: string, site: string, o: { neuf?: boolean
         return `${site}/connexion/entrer#jeton=${jeton}`;
       };
 
+      const motDePasse = async (courriel: string) => {
+        const mot = tirer();
+        await tx.execute(sql`insert into accounts (account_id, provider_id, user_id, password) select id::text, 'credential', id, ${await hashPassword(mot)} from users where email = ${courriel}
+          on conflict (provider_id, account_id) do update set password = excluded.password, updated_at = now()`);
+        return mot;
+      };
+
       const comptes: CompteEssai[] = [];
       for (const { espace, ...d } of DEMO) {
         if (espace === null) {
@@ -62,16 +81,20 @@ export async function preparer(direct: string, site: string, o: { neuf?: boolean
           if (o.double) await tx.execute(sql`delete from two_factor where user_id = (select id from users where email = ${d.courriel})`);
           await tx.execute(sql`update users u set two_factor_enabled = false where email = ${d.courriel} and not exists (select 1 from two_factor f where f.user_id = u.id)`);
         }
-        comptes.push({ ...d, lien: await lien(d.courriel, espace) });
+        comptes.push({ ...d, motDePasse: await motDePasse(d.courriel), lien: await lien(d.courriel, espace) });
       }
-      if (o.neuf) {
+      const neufs = [["enseignant", "Enseignant neuf", "Alex Essai"], ["famille", "Famille neuve", "Dominique Essai"]] as const;
+      if (o.neuf || !(await tx.execute(sql`select 1 from users where email like 'essai.%@exemple.ca' limit 1`)).rows.length) {
         const marque = randomBytes(3).toString("hex");
-        for (const [espace, profil, nom] of [["enseignant", "Enseignant neuf", "Alex Essai"], ["famille", "Famille neuve", "Dominique Essai"]] as const) {
+        for (const [espace, , nom] of neufs) {
           const courriel = `essai.${espace}.${marque}@exemple.ca`;
           await tx.execute(sql`insert into users (name, email, email_canonical, email_verified, status, spaces) values (${nom}, ${courriel}, ${courriel}, true, 'actif', array[${espace}]::text[])`);
-          comptes.push({ profil, courriel, detail: `${nom}, compte vide`, lien: await lien(courriel, espace) });
         }
       }
+      // Les plus récents d'abord.
+      for (const [espace, profil, nom] of neufs)
+        for (const { email } of (await tx.execute<{ email: string }>(sql`select email from users where email like ${`essai.${espace}.%@exemple.ca`} and status = 'actif' order by created_at desc limit 5`)).rows)
+          comptes.push({ profil, courriel: email, detail: `${nom}, compte vide`, motDePasse: await motDePasse(email), lien: await lien(email, espace) });
       return { comptes, vraisComptes };
     });
   } finally {
@@ -84,24 +107,24 @@ async function lancer() {
   if (options.some((x) => x !== "neuf" && x !== "double")) throw new Error("Refusé : les options sont « neuf » et « double ».");
   const direct = adresse("DATABASE_URL_DIRECT");
   const local = hoteLocal(direct);
-  if (!local && process.env.DEMO_AUTORISEE !== "1") throw new Error("Refusé : base en ligne. Pour une base de démonstration, ajoutez DEMO_AUTORISEE=1.");
   const brut = process.env.APP_URL || (local ? "http://localhost:3100" : "");
   if (!URL.canParse(brut)) throw new Error("Refusé : APP_URL doit être l'adresse du site, avec https://");
   const site = new URL(brut).origin;
   if (hoteLocal(site) !== local) throw new Error(`Refusé : la base est ${local ? "sur cet ordinateur" : "en ligne"}, mais APP_URL vise ${local ? "un site en ligne" : "cet ordinateur"}.`);
+  if (!local && process.env.DEMO_AUTORISEE !== "1") {
+    const terminal = ouvrirTerminal();
+    try {
+      console.log(`Base : ${nommerBase(direct)}\nSite : ${site}\nLa commande ajoute l'école, les élèves et les comptes inventés, s'ils manquent, et change les mots de passe d'essai.`);
+      if ((await terminal.lire("Continuer ? Écrivez OUI : ")).trim() !== "OUI") return console.log("Rien n'est fait.");
+    } finally {
+      terminal.fermer();
+    }
+  }
   const { comptes, vraisComptes } = await preparer(direct, site, { neuf: options.includes("neuf"), double: options.includes("double") });
-  console.log(`Site : ${site}\nChaque lien marche une fois, pendant ${MINUTES} minutes. Relancez la commande pour en avoir d'autres.\nUn seul compte à la fois par navigateur : ouvrez chaque lien dans une fenêtre privée différente.`);
-  for (const x of comptes) console.log(`\n${x.profil}  (${x.detail})\n${x.courriel}\n${x.lien}`);
-  if (vraisComptes) console.log("\nAdmin : pas de lien, car cette base contient de vrais comptes. Utilisez « pnpm admin:premier ».");
-  else console.log("\nAdmin : la première entrée demande une application d'authentification (Google Authenticator, 1Password…).");
-  console.log(`\nÉlève : entrez avec le lien Famille, ouvrez ${site}/profils, touchez Naomi, puis une image.\nEnsuite, elle entre aussi par ${site}/classe, code FORET-28, avec la même image.\n\nPas à pas et parcours à essayer : docs/comptes-essai.md`);
+  const fichier = local ? "COMPTES-ESSAI.md" : "COMPTES-ESSAI-EN-LIGNE.md";
+  writeFileSync(join(process.cwd(), fichier), redigerGuide({ site, comptes, local }), { mode: 0o600 });
+  console.log(`${comptes.length} comptes prêts. Courriels, mots de passe et parcours : ${fichier}\nConnexion : ${site}/connexion`);
+  if (vraisComptes) console.log("Pas de compte admin d'essai : cette base contient de vrais comptes. Utilisez « pnpm admin:creer ».");
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await lancer().catch((e: unknown) => {
-    // Un message de Postgres peut contenir l'adresse de la base : seulement son code.
-    const code = e && typeof e === "object" && "code" in e ? String(e.code) : e instanceof Error && e.cause && typeof e.cause === "object" && "code" in e.cause ? String(e.cause.code) : null;
-    console.error(code ? `Échec, rien n'est écrit. Code ${code}.` : e instanceof Error && /^Refusé|manque/.test(e.message) ? e.message : "Échec, rien n'est écrit.");
-    process.exitCode = 1;
-  });
-}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await lancer().catch(direEchec);
