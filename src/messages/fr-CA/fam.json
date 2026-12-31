@@ -31,7 +31,30 @@
     "ajouter": "Ajouter un enfant",
     "aRepondu": "{nom} vous a répondu",
     "aEcrit": "{nom} vous a écrit",
-    "lire": "Lire"
+    "lire": "Lire",
+    "refus": "Un score de tournoi de {prenom} n'a pas été retenu. Vous pouvez demander une nouvelle lecture.",
+    "voir": "Voir le tournoi"
+  },
+  "FamTournois": {
+    "ongletTitre": "Tournois",
+    "retour": "Données et accord",
+    "titre": "Les tournois de {prenom}",
+    "sousTitre": "Votre enfant y joue sous un nom de jeu. Son prénom ne paraît jamais.",
+    "vide": "Votre enfant n'est inscrit à aucun tournoi.",
+    "joue": "Nom de jeu : {pseudo}. Le tournoi est en cours.",
+    "joueFini": "Nom de jeu : {pseudo}. Le tournoi est fini.",
+    "refus": "Une personne de notre équipe a relu ce score et ne l'a pas retenu. Votre enfant n'a rien perdu d'autre, et il peut jouer à tous les jeux.",
+    "motif": "Dites-nous pourquoi, si vous pensez que c'est une erreur",
+    "motifCourt": "Écrivez au moins une phrase.",
+    "delai": "Vous pouvez contester jusqu'au {date}.",
+    "envoyer": "Demander une nouvelle lecture",
+    "deja": "Votre demande est déjà partie.",
+    "tard": "Le délai de sept jours pour contester est passé.",
+    "demande": {
+      "ouverte": "Votre demande est partie. Une personne de notre équipe va relire ce score et vous répondre.",
+      "acceptee": "Votre demande a été acceptée.",
+      "refusee": "Votre demande a été étudiée. La décision reste la même."
+    }
   },
   "FamBilan": {
     "ongletTitre": "Bilan de la semaine",
@@ -106,6 +129,7 @@
     "vous": "Vous"
   },
   "FamDonnees": {
+    "tournoisVoir": "Voir ses tournois",
     "ongletTitre": "Accord et données",
     "titre": "Accord et données de {prenom}",
     "texte": "Changez d'avis quand vous voulez.",

@@ -16,10 +16,11 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - [x] Administration A : vue d'ensemble, utilisateurs, écoles, paiements, journal, fiches et équipe.
   - [x] Administration B : contenus, relecture, modèles, tournois, scores, support et annonces
   - Écrans confiés à d'autres phases : moteur IA côté enseignant et AdminIA à `ia` ; abonnements, EcoCarte et EcoPaye à `paiement`
-- [ ] 4. Jeux (agent `jeux`)
+- [ ] 4. Jeux (agent `jeux`). Restent les badges et le classement
   - [x] Moteur de parties et six premiers jeux, avec l'accueil et la fin. Ajouter un jeu : en-tête de `src/jeux/moteur.ts`
   - [x] Sept autres jeux, Arcade et essai public des treize jeux
-  - [ ] Maison, équipe, tournois, hors ligne
+  - [x] Maison, équipe, tournois, hors ligne
+  - [ ] Badges à l'effort et classement au choix : règles dans `docs/badges.md`
 - [ ] 5. IA et exports (agent `ia`)
   - [x] Moteur IA, relecture, quotas et budget, avec le faux modèle seulement
   - [ ] Exports Word, PowerPoint et PDF, PrfExport
@@ -40,7 +41,6 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
 - Ni Docker ni Postgres sur la machine : `embedded-postgres` sert de base locale.
 
 - Guide des composants : `docs/composants.md`. Galerie : `/ref/composants`. Brouillon d'un écran : `node scripts/convertir.mjs <Écran>`.
-- Pas encore de vraie route : ElvMaison.
 
 - Base de données faite (phase 2, première partie) : guide, rôles et table écran par écran dans `docs/base.md`. Reste dans la phase 2 : `controle-securite`.
 - Tâches planifiées faites : neuf routes `/api/taches/…`, cadre commun `src/server/taches/cadre.ts`, tableau dans `docs/base.md`. Les sept nouvelles sont jouées deux fois dans `tests/base/taches.test.ts`. `nuit` et `defis` (déjà là) ne le sont pas par leur route.
@@ -104,7 +104,6 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - « Écrire » dans AdmFiche ouvre le support sans viser la personne. Un document déjà fabriqué reste téléchargeable après la désactivation de son modèle.
 
 - `jeux` : aucun écran ne montre les parties `a_verifier` jouées en classe ou à la maison ; seuls les tournois en ont un.
-- Badges : leurs conditions ne sont écrites nulle part, donc aucun n'est donné. À décider.
 - `jeux` : le réglage `temps` n'a pas d'effet, faute de chronomètre. La démo `Monde` garde ses propres règles, en double du moteur.
 - Jeux non essayés avec un vrai lecteur d'écran ni sur une vieille tablette.
 
@@ -130,6 +129,11 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - Piège : « Précédent » rend la page gardée par le navigateur, pas l'état du serveur. Un écran qui change des données puis avance avec `router.push` doit relire (`router.refresh()`) sur `popstate`. Exemple et test : `StudioIA`, `tests/e2e/ia.spec.ts`.
 
 - Parcours sur machine chargée : le navigateur de test peut rester près de cinq secondes sans dessiner d'image (mesuré sur `/eleve/pause`, 31 décembre). React attend une image pour remplacer « Ça arrive » : le parcours échoue alors que la page est livrée. Avant de conclure, comparer les heures des photos dans `screencast/` de l'enregistrement.
+
+- `donnees`, **avant l'ouverture** : retirer l'accord d'un parent doit retirer l'enfant du classement (`app.classement`). Aujourd'hui son pseudo y reste.
+- `donnees`, demandes des jeux : `app.mon_accord(portee)` ; `enrollments.left_at` dans `app.mon_equipe` et `app.equipes_de_l_eleve` ; lire un jeu privé de l'enseignant par son équipe ; plus de pseudos (243 par ligue, trop peu pour un tournoi public).
+- Équipe : un écran pour accepter ou refuser une contestation (`appeals`).
+- Hors ligne : Safari et iPad jamais essayés, réseau coupé par Playwright seulement. Une session périmée laisse le prénom dans l'appareil jusqu'à la prochaine ouverture.
 
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.

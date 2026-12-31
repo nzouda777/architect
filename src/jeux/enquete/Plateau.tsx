@@ -2,12 +2,13 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { cx } from "@/ui";
 import arcade from "../Arcade.module.css";
+import { ouvrable, porteur } from "../equipe";
 import { dire as message } from "../moteur";
 import type { PropsPlateau } from "../plateau";
 import css from "./Plateau.module.css";
 import type { VueEnquete } from "./regles";
 
-/** État de départ de la maquette : une équipe de quatre. En vrai, l'enquête se mène seul, et personne n'invente de camarades. */
+/** État de départ de la maquette : une équipe de quatre. En vrai, `equipe` vient du serveur, et personne n'invente de camarades. */
 export interface DepartEnquete {
   equipe: string[];
   ecartes: string[];
@@ -27,7 +28,7 @@ const VISAGES = [
   { peau: "#D99A6C", cheveux: "#6A7194", habit: "#0F6E7C", coiffure: "M30 40H94L88 34Q84 18 60 18T32 34Z" },
 ];
 
-export default function PlateauEnquete({ vue, envoyer, dire, retour, depart }: PropsPlateau) {
+export default function PlateauEnquete({ vue, envoyer, dire, retour, depart, equipe }: PropsPlateau) {
   const t = useTranslations("jeux.Plateaux.enquete");
   const v = vue as VueEnquete;
   const o = depart as DepartEnquete | undefined;
@@ -44,11 +45,15 @@ export default function PlateauEnquete({ vue, envoyer, dire, retour, depart }: P
   return (
     <div className={css.musee}>
       <div className={css.equipe}>
-        <h2 className={css.titre}>{t(o ? "equipe" : "indices")}</h2>
+        <h2 className={css.titre}>{t(o || equipe ? "equipe" : "indices")}</h2>
         {v.indices.map((texte, k) => {
-          const p = PORTEURS[k % PORTEURS.length]!;
+          const de = equipe ? porteur(equipe, k) : null;
+          const p = PORTEURS[(de && equipe ? equipe.indexOf(de) : k) % PORTEURS.length]!;
+          const attend = texte === null && equipe !== undefined && !ouvrable(equipe, k);
+          const nom = de ? t(de.moi ? "tonIndice" : "indiceDe", { nom: de.prenom, rang: k + 1 }) : (o?.equipe[k] ?? t("indice", { rang: k + 1 }));
+          const invite = !equipe ? t(o ? "ouvrir" : "ouvrirSeul") : attend ? t("attends", { nom: de?.prenom ?? "" }) : t(de?.moi ? "lireATous" : "ouvrir");
           return (
-            <button key={k} type="button" onClick={() => (texte === null ? envoyer({ indice: k }) : dire(message("dit", { texte })))} aria-expanded={texte !== null} data-ouvert={texte === null ? undefined : ""} className={css.indice}>
+            <button key={k} type="button" onClick={() => (texte !== null ? dire(message("dit", { texte })) : attend ? undefined : envoyer({ indice: k }))} aria-disabled={attend || undefined} aria-expanded={texte !== null} data-ouvert={texte === null ? undefined : ""} className={css.indice}>
               <svg width="48" height="48" viewBox="0 0 44 44" aria-hidden="true">
                 <circle cx="22" cy="22" r="22" fill={p.fond} />
                 <circle cx="22" cy="24" r="12" fill={p.peau} />
@@ -57,8 +62,8 @@ export default function PlateauEnquete({ vue, envoyer, dire, retour, depart }: P
                 <circle cx="26" cy="26" r="1.7" fill="#141B3D" />
               </svg>
               <span>
-                <strong className={css.nom}>{o?.equipe[k] ?? t("indice", { rang: k + 1 })}</strong>
-                {texte ?? t(o ? "ouvrir" : "ouvrirSeul")}
+                <strong className={css.nom}>{nom}</strong>
+                {texte ?? invite}
               </span>
             </button>
           );

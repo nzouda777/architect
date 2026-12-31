@@ -3,20 +3,19 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
-import { FormAction } from "@/ecrans/cpt/FormAction";
 import { useMessage } from "@/ecrans/cpt/useEnvoi";
 import type { Reponse } from "@/server/acces/cadre";
-import { quitterEleve } from "@/server/actions/cpt";
 import { regler } from "@/server/actions/eleve";
-import { Carte, ChoixSegmente, CoqueEleve, Interrupteur, Texte, Titre, type Eleve } from "@/ui";
+import { BoutonLien, Carte, ChoixSegmente, CoqueEleve, Interrupteur, Texte, Titre, type Eleve } from "@/ui";
 import commun from "../commun.module.css";
 import { Entete } from "../Entete";
 import { usePret, useReglages } from "../Espace";
 import { TAILLES, type Bascule, type Reglages } from "../reglages";
+import { Quitter } from "../Quitter";
 import css from "./ElvReglages.module.css";
 
 /** Chaque choix s'applique tout de suite à l'écran, puis s'enregistre pour tous les appareils de l'élève. */
-export function ElvReglages({ eleve }: { eleve: Eleve }) {
+export function ElvReglages({ eleve, horsLigne }: { eleve: Eleve; /** Absent sur la maquette. */ horsLigne?: string }) {
   const t = useTranslations("eleve.ElvReglages");
   const message = useMessage();
   const pret = usePret();
@@ -67,9 +66,12 @@ export function ElvReglages({ eleve }: { eleve: Eleve }) {
           <ChoixSegmente etiquette={t("tailleCourte")} options={TAILLES.map((x) => ({ valeur: x, texte: t(`tailles.${x}`), disabled: !pret }))} valeur={reglages.taille} onChange={(taille) => choisir({ ...reglages, taille })} />
           {bascule("temps")}
           {bascule("sons")}
-          <FormAction action={quitterEleve} variante="s">
-            {t("deconnecter")}
-          </FormAction>
+          {horsLigne ? (
+            <BoutonLien variante="s" href={horsLigne}>
+              {t("horsLigne")}
+            </BoutonLien>
+          ) : null}
+          <Quitter>{t("deconnecter")}</Quitter>
           {retour?.etat === "ok" ? (
             <Texte taille={16} role="status">
               {t("enregistre")}

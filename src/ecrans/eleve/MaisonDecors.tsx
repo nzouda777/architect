@@ -1,5 +1,6 @@
 export const DECORS = ["erable", "cloture", "drapeau", "chat", "serre"] as const;
-export type Decors = Record<(typeof DECORS)[number], boolean>;
+export type Decor = (typeof DECORS)[number];
+export type Decors = Record<Decor, boolean>;
 
 /** La maison de l'élève et ce qu'il y a posé. Sert à ElvMaison et à ElvPause. */
 export function MaisonDecors({ decors, etiquette, className }: { decors: Decors; etiquette: string; className?: string }) {

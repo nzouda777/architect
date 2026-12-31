@@ -1,5 +1,6 @@
 import "server-only";
-import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { JEUX_EN_EQUIPE, ouvrable, porteur } from "@/jeux/equipe";
 import { avancer, briquesDe, estSuite, rejouer, suspecte, type Regles, type Rejeu, type Retour, type Source, type Souvenir } from "@/jeux/moteur";
 import type { DonneesIntro, EtatPartie, GesteRefuse, Lieu, Refus } from "@/jeux/partie";
 import { reglesDe } from "@/jeux/regles";
@@ -8,7 +9,10 @@ import type { Qui } from "@/server/eleve/commun";
 import { anneeDe, jeuxOuverts, monDefi } from "@/server/eleve/lectures";
 import { maintenant } from "@/server/horloge";
 import { etatReel } from "@/server/prof-a/commun";
+import { estArrete } from "@/server/securite/drapeaux";
 import { instantLocal, momentLocal, peutJouer, type DroitDeJouer } from "@/server/temps-de-jeu";
+import { coequipiers, lireEquipe, mesEquipes, ouvrirPourTous, reprendre } from "./equipes";
+import { FINALE_MS, graineFinale, laFinale, lireInscription } from "./tournois";
 
 // Le moteur de parties, côté serveur. Une partie est la suite de ses gestes : elle est rejouée à chaque geste, jamais crue sur parole.
 // Rien ici ne connaît un jeu en particulier : les règles viennent de `src/jeux/regles.ts`.
@@ -26,6 +30,8 @@ interface Cible {
   matiere: string;
   minutes: number | null;
   defi: { id: string; classe: string; max: number | null } | null;
+  equipe?: { id: string; classe: string };
+  tournoi?: { id: string; classe: string | null; ligue: string; finale: boolean; finalAt: Date | null };
 }
 
 /** Le jeu demandé, s'il est permis à cet élève maintenant. Ne dit pas pourquoi un jeu est absent. */
@@ -48,6 +54,21 @@ async function trouver(tx: Tx, qui: Qui, lieu: Lieu): Promise<Cible | Refus> {
     if (etatReel(x, maintenant()) !== "ouvert") return { etat: "ferme" };
     return { jeu: x.jeu, titre: x.titre, architect: x.proprietaire === null, matiere: x.matiere, minutes: x.minutes, defi: { id: lieu.defi, classe: x.classe, max: x.max } };
   }
+  if (lieu.equipe) {
+    const q = await lireEquipe(tx, lieu.equipe, qui);
+    const [x] = q?.jeu && q.modele === lieu.modele ? await tx.select(colonnes).from(g).innerJoin(t.gameTemplates, eq(t.gameTemplates.slug, g.templateSlug)).where(and(eq(g.id, q.jeu), actif, eq(g.status, "pret"), isNull(g.deletedAt))) : [];
+    return q && x ? { jeu: x.jeu, titre: x.titre, architect: x.proprietaire === null, matiere: x.matiere, minutes: x.minutes, defi: null, equipe: { id: q.id, classe: q.classe } } : { etat: "absent" };
+  }
+  if (lieu.tournoi) {
+    const i = await lireInscription(tx, qui, lieu.tournoi);
+    if (!i || (lieu.finale && !i.finaliste)) return { etat: "absent" };
+    const ici = maintenant();
+    // Dès l'heure de la finale, le tournoi ordinaire s'arrête : une partie de plus se mêlerait à celles des finalistes.
+    const ouvert = i.etat === "ouvert" && ici >= i.debut && ici <= i.fin && (lieu.finale ? i.finale !== null && ici >= i.finale : i.finale === null || ici < i.finale);
+    if (!ouvert || i.refuse || (await estArrete("tournois"))) return { etat: "ferme" };
+    const [x] = await tx.select(colonnes).from(g).innerJoin(t.gameTemplates, eq(t.gameTemplates.slug, g.templateSlug)).where(and(eq(g.id, i.jeu), actif, eq(g.status, "pret"), isNull(g.deletedAt)));
+    return x ? { jeu: x.jeu, titre: x.titre, architect: x.proprietaire === null, matiere: x.matiere, minutes: x.minutes, defi: null, tournoi: { id: lieu.tournoi, classe: i.classe, ligue: i.ligue, finale: lieu.finale === true, finalAt: i.finale } } : { etat: "absent" };
+  }
   // Sans jeu précis, celui d'Architect pour toutes les années, puis celui de son année.
   const [x] = await tx
     .select(colonnes)
@@ -59,13 +80,17 @@ async function trouver(tx: Tx, qui: Qui, lieu: Lieu): Promise<Cible | Refus> {
   return x ? { jeu: x.jeu, titre: x.titre, architect: x.proprietaire === null, matiere: x.matiere, minutes: x.minutes, defi: null } : { etat: "absent" };
 }
 
-/** Le contenu d'une version, prêt à jouer. `null` : injouable, et l'équipe peut retrouver lequel. */
-async function lireContenu(tx: Tx, regles: Regles, version: string, graine: string, memoire?: () => Promise<Souvenir[]>): Promise<unknown> {
+/** Le contenu d'une version, tel qu'il est en base. */
+export async function lireSource(tx: Tx, version: string): Promise<Source> {
   const [v] = await tx.select({ contenu: t.gameVersions.content }).from(t.gameVersions).where(eq(t.gameVersions.id, version));
   const i = t.gameItems;
-  const lignes = await tx.select({ id: i.id, prompt: i.prompt, answer: sql<string>`${i.answer} #>> '{}'`, choices: i.choices, explanation: i.explanation }).from(i).where(eq(i.gameVersionId, version)).orderBy(asc(i.position));
-  const source = { contenu: v?.contenu, lignes: lignes.map(({ choices, explanation, ...l }) => ({ ...l, ...(choices ? { choices } : {}), ...(explanation ? { explanation } : {}) })) };
   // `answer` est lu comme du texte par la base : Drizzle ferait un nombre de la réponse « 10 ».
+  const lignes = await tx.select({ id: i.id, prompt: i.prompt, answer: sql<string>`${i.answer} #>> '{}'`, choices: i.choices, explanation: i.explanation }).from(i).where(eq(i.gameVersionId, version)).orderBy(asc(i.position));
+  return { contenu: v?.contenu, lignes: lignes.map(({ choices, explanation, ...l }) => ({ ...l, ...(choices ? { choices } : {}), ...(explanation ? { explanation } : {}) })) };
+}
+/** Le contenu d'une version, prêt à jouer. `null` : injouable, et l'équipe peut retrouver lequel. */
+export async function lireContenu(tx: Tx, regles: Regles, version: string, graine: string, memoire?: () => Promise<Souvenir[]>): Promise<unknown> {
+  const source = await lireSource(tx, version);
   const j = regles.lire({ ...source, ...(regles.memoire && memoire ? { memoire: await memoire() } : {}) } as Source, graine);
   if (!j) console.error("Jeu injouable, version", version);
   return j;
@@ -86,19 +111,30 @@ const lireMemoire = async (tx: Tx, eleve: string, jeu: string, partie: string | 
   ).rows;
 };
 
+/** Les parties de cet endroit, et d'aucun autre : une partie d'équipe ne se reprend pas seul, ni une finale en partie ordinaire. */
+const endroit = (c: Cible) =>
+  c.defi
+    ? eq(a.assignmentId, c.defi.id)
+    : c.equipe
+      ? eq(a.teamId, c.equipe.id)
+      : c.tournoi
+        ? and(eq(a.tournamentId, c.tournoi.id), c.tournoi.finalAt ? (c.tournoi.finale ? gte(a.startedAt, c.tournoi.finalAt) : lt(a.startedAt, c.tournoi.finalAt)) : undefined)
+        : and(isNull(a.assignmentId), eq(a.context, "maison"));
 /** Une partie en cours au même endroit. */
 const enCoursIci = async (tx: Tx, qui: Qui, c: Cible) =>
   (
     await tx
       .select()
       .from(a)
-      .where(and(eq(a.studentId, qui.eleveId), eq(a.gameId, c.jeu), eq(a.status, "en_cours"), c.defi ? eq(a.assignmentId, c.defi.id) : and(isNull(a.assignmentId), eq(a.context, "maison"))))
+      .where(and(eq(a.studentId, qui.eleveId), eq(a.gameId, c.jeu), eq(a.status, "en_cours"), endroit(c)))
       .orderBy(desc(a.startedAt))
       .limit(1)
   )[0] ?? null;
 type Partie = NonNullable<Awaited<ReturnType<typeof enCoursIci>>>;
 
 const essaisFaits = async (tx: Tx, qui: Qui, defi: string) => (await tx.select({ n: sql<number>`count(*)::int` }).from(a).where(and(eq(a.assignmentId, defi), eq(a.studentId, qui.eleveId))))[0]?.n ?? 0;
+/** Une finale se joue une fois, même abandonnée. */
+const finaleJouee = async (tx: Tx, qui: Qui, c: Cible) => c.tournoi?.finale === true && (await tx.select({ id: a.id }).from(a).where(and(eq(a.studentId, qui.eleveId), endroit(c))).limit(1)).length > 0;
 const reste = (max: number | null, faits: number) => (max === null ? null : Math.max(0, max - faits));
 
 type Arret = Extract<DroitDeJouer, { peut: false }>;
@@ -110,8 +146,11 @@ export async function lireIntro(tx: Tx, qui: Qui, lieu: Lieu): Promise<{ etat: "
   if (!droit.peut) return { etat: "pause", arret: droit };
   const encore = c.defi ? reste(c.defi.max, await essaisFaits(tx, qui, c.defi.id)) : null;
   const enCours = (await enCoursIci(tx, qui, c)) !== null;
-  if (encore === 0 && !enCours) return { etat: "epuise" };
-  return { etat: "pret", intro: { modele: lieu.modele, titre: c.titre, architect: c.architect, matiere: c.matiere, minutes: c.minutes, enCours, defi: c.defi ? { reste: encore } : null } };
+  if (!enCours && (encore === 0 || (await finaleJouee(tx, qui, c)))) return { etat: "epuise" };
+  const seul = !c.defi && !c.equipe && !c.tournoi;
+  const equipe = seul && JEUX_EN_EQUIPE.includes(lieu.modele) ? { equipe: (await mesEquipes(tx, qui)).find((q) => q.modele === lieu.modele)?.id ?? null } : {};
+  const choisi = c.equipe ? { choisi: "equipe" as const } : c.tournoi ? { choisi: c.tournoi.finale ? ("finale" as const) : ("tournoi" as const) } : {};
+  return { etat: "pret", intro: { modele: lieu.modele, titre: c.titre, architect: c.architect, matiere: c.matiere, minutes: c.minutes, enCours, defi: c.defi ? { reste: encore } : null, ...equipe, ...choisi } };
 }
 
 // ---------------------------------------------------------------- Ouvrir
@@ -129,26 +168,33 @@ export async function ouvrirPartie(tx: Tx, qui: Qui, lieu: Lieu, recommencer = f
 
   const p = await enCoursIci(tx, qui, c);
   if (p) {
-    const lue = recommencer && !c.defi ? null : await relire(tx, regles, p);
-    if (lue) return montrer(regles, lue.j, p, lue.partie, null);
+    const lue = recommencer && !c.defi && !c.tournoi?.finale ? null : await relire(tx, regles, p);
+    if (lue && tempsFini(lue)) {
+      await terminer(tx, qui, p, lue.partie, regles);
+      return montrer(regles, lue.j, { ...p, status: "terminee" }, lue.partie, null);
+    }
+    if (lue) return avecEquipe(tx, p, { ...montrer(regles, lue.j, p, lue.partie, null), ...fermeDans(lue) });
     // Recommencer, ou contenu devenu illisible : cette partie s'arrête là.
     await arreter(tx, p.id);
   }
 
   const [v] = await tx.select({ id: t.gameVersions.id }).from(t.gameVersions).where(and(eq(t.gameVersions.gameId, c.jeu), isNotNull(t.gameVersions.validatedAt))).orderBy(desc(t.gameVersions.version)).limit(1);
   const id = uuidV7();
-  const j = v ? await lireContenu(tx, regles, v.id, id, c.defi ? undefined : () => lireMemoire(tx, qui.eleveId, c.jeu, null)) : null;
+  // Les finalistes ont la même grille : le hasard part de leur ligue, pas de leur partie.
+  const j = v ? await lireContenu(tx, regles, v.id, c.tournoi?.finale ? graineFinale(c.tournoi.ligue) : id, c.defi || c.equipe || c.tournoi ? undefined : () => lireMemoire(tx, qui.eleveId, c.jeu, null)) : null;
   if (!v || !j) return { etat: "absent" };
   if (c.defi && reste(c.defi.max, await essaisFaits(tx, qui, c.defi.id)) === 0) return { etat: "epuise" };
+  if (await finaleJouee(tx, qui, c)) return { etat: "epuise" };
   try {
     // La base revérifie le défi et le nombre d'essais. Dans un point de reprise : son refus ne perd pas la transaction.
     const [nouvelle] = await tx.transaction((ici) =>
       ici
         .insert(a)
-        .values({ id, studentId: qui.eleveId, gameId: c.jeu, gameVersionId: v.id, context: c.defi ? "classe" : "maison", classId: c.defi?.classe ?? null, assignmentId: c.defi?.id ?? null, maxPoints: regles.max(j), itemCount: regles.questions(j) })
+        .values({ id, studentId: qui.eleveId, gameId: c.jeu, gameVersionId: v.id, context: c.tournoi ? "tournoi" : c.defi || c.equipe ? "classe" : "maison", classId: c.defi?.classe ?? c.equipe?.classe ?? c.tournoi?.classe ?? null, tournamentId: c.tournoi?.id ?? null, teamId: c.equipe?.id ?? null, mode: c.equipe ? "equipe" : "seul", assignmentId: c.defi?.id ?? null, maxPoints: regles.max(j), itemCount: regles.questions(j) })
         .returning(),
     );
-    return montrer(regles, j, nouvelle!, rejouer(regles, j, [])!, null);
+    if (c.equipe) await reprendre(tx, qui, c.equipe.id);
+    return avecEquipe(tx, nouvelle!, { ...montrer(regles, j, nouvelle!, rejouer(regles, j, [])!, null), ...(c.tournoi?.finale ? { ferme: FINALE_MS } : {}) });
   } catch (e) {
     if (refusee(e)) return { etat: "ferme" };
     throw e;
@@ -156,7 +202,7 @@ export async function ouvrirPartie(tx: Tx, qui: Qui, lieu: Lieu, recommencer = f
 }
 
 /** La base a refusé : défi fermé, retiré, ou plus aucun essai. */
-function refusee(e: unknown): boolean {
+export function refusee(e: unknown): boolean {
   for (let x = e; x && typeof x === "object"; x = "cause" in x ? x.cause : undefined) if ("code" in x && x.code === "23514") return true;
   return false;
 }
@@ -184,11 +230,20 @@ export async function jouerGeste(tx: Tx, qui: Qui, d: { partie: string; seq: num
   const lue = regles && (await relire(tx, regles, p));
   if (!regles || !lue || p.status === "abandonnee") return rien({ etat: "absent" });
   // Déjà finie, ou geste déjà compté : on redit où on en est, sans rien ajouter.
-  if (p.status === "terminee" || d.seq !== lue.partie.gestes) return rien(montrer(regles, lue.j, p, lue.partie, null));
+  if (p.status === "terminee" || d.seq !== lue.partie.gestes) return rien(await avecEquipe(tx, p, { ...montrer(regles, lue.j, p, lue.partie, null), ...fermeDans(lue) }));
+  // Le temps de la finale est passé : la partie se ferme avec les points déjà gagnés, et ce geste ne compte pas.
+  if (tempsFini(lue)) {
+    await terminer(tx, qui, p, lue.partie, regles);
+    return { reponse: montrer(regles, lue.j, { ...p, status: "terminee" }, lue.partie, null), suite: { minutes: null, finie: { classe: p.classId, jeu: p.gameId } } };
+  }
 
   const suite = avancer(regles, lue.j, lue.partie, d.geste);
   if (!suite) return rien({ etat: "impossible" });
   const { coup, partie } = suite;
+  // En équipe, l'indice d'un camarade présent attend que lui l'ouvre.
+  const rang = p.teamId && d.geste && typeof d.geste === "object" && "indice" in d.geste && typeof d.geste.indice === "number" ? d.geste.indice : null;
+  const membres = p.teamId && rang !== null ? await coequipiers(tx, p.teamId) : [];
+  if (rang !== null && !ouvrable(membres, rang)) return rien({ etat: "impossible" });
   // Le premier geste n'attend pas : l'élève a déjà lu la question pendant l'ouverture.
   if (lue.partie.gestes > 0 && lue.depuisMs < regles.delai) return rien({ etat: "trop_vite", attendre: Math.ceil(regles.delai - lue.depuisMs) });
   const finie = regles.finie(lue.j, partie.etat);
@@ -201,6 +256,7 @@ export async function jouerGeste(tx: Tx, qui: Qui, d: { partie: string; seq: num
   await tx.insert(t.attemptEvents).values(
     [{ ...e, geste: d.geste }, ...(coup.autres ?? []).map((x) => ({ ...x, geste: { suite: x.reponse } }))].map((x, i) => ({ attemptId: p.id, seq: d.seq + i, kind: x.genre, gameItemId: x.ligne, answer: x.geste, correct: x.juste, firstTry: x.premier, points: x.points })),
   );
+  if (p.teamId && rang !== null && porteur(membres, rang)?.moi) await ouvrirPourTous(tx, qui, p.teamId, rang);
   const temps = await tempsDe(tx, qui, p, d.seq);
   if (finie) {
     const louche = suspecte(regles, { reponses: temps.reponses, justes: partie.justes, questions: p.itemCount, duree: temps.brut * 1000 });
@@ -210,7 +266,7 @@ export async function jouerGeste(tx: Tx, qui: Qui, d: { partie: string; seq: num
       .where(eq(a.id, p.id));
   }
   return {
-    reponse: montrer(regles, lue.j, finie ? { ...p, status: "terminee" } : p, partie, coup.retour),
+    reponse: await avecEquipe(tx, p, { ...montrer(regles, lue.j, finie ? { ...p, status: "terminee" } : p, partie, coup.retour), ...(finie ? {} : fermeDans(lue)) }),
     suite: { minutes: temps.plus > 0 ? { jour: temps.jour, classe: p.classId, plus: temps.plus } : null, finie: finie ? { classe: p.classId, jeu: p.gameId } : null },
   };
 }
@@ -221,14 +277,32 @@ export const abandonnerPartie = async (tx: Tx, qui: Qui, id: string): Promise<bo
 
 // ---------------------------------------------------------------- Relire et montrer
 
+interface Lue {
+  j: unknown;
+  partie: Rejeu<unknown>;
+  depuisMs: number;
+  /** Finale : âge de la partie, en millisecondes. */
+  finale: number | null;
+}
+const tempsFini = (l: Lue) => l.finale !== null && l.finale > FINALE_MS;
+const fermeDans = (l: Lue) => (l.finale === null ? {} : { ferme: Math.max(0, FINALE_MS - l.finale) });
+/** Ferme une partie au bout du temps, avec ses points. */
+async function terminer(tx: Tx, qui: Qui, p: Partie, partie: Rejeu<unknown>, regles: Regles): Promise<void> {
+  const temps = await tempsDe(tx, qui, p, partie.gestes);
+  const louche = suspecte(regles, { reponses: temps.reponses, justes: partie.justes, questions: p.itemCount, duree: temps.brut * 1000 });
+  await tx.update(a).set({ status: "terminee", finishedAt: sql`now()`, durationSeconds: FINALE_MS / 1000, points: partie.points, firstTryCorrect: partie.justes, ...(louche ? { checkStatus: "a_verifier" as const, checkReason: "trop_rapide" } : {}) }).where(and(eq(a.id, p.id), eq(a.status, "en_cours")));
+}
+const avecEquipe = async (tx: Tx, p: Pick<Partie, "teamId">, e: EtatPartie): Promise<EtatPartie> => (p.teamId ? { ...e, equipe: { id: p.teamId, membres: await coequipiers(tx, p.teamId) } } : e);
+
 /** Rejoue la partie depuis ses gestes. `null` : contenu illisible. */
-async function relire(tx: Tx, regles: Regles, p: Partie): Promise<{ j: unknown; partie: Rejeu<unknown>; depuisMs: number } | null> {
-  const j = await lireContenu(tx, regles, p.gameVersionId, p.id, p.context === "maison" ? () => lireMemoire(tx, p.studentId, p.gameId, p.id) : undefined);
+async function relire(tx: Tx, regles: Regles, p: Partie): Promise<Lue | null> {
+  const f = p.context === "tournoi" ? await laFinale(tx, p) : null;
+  const j = await lireContenu(tx, regles, p.gameVersionId, f ? graineFinale(f.ligue) : p.id, p.context === "maison" ? () => lireMemoire(tx, p.studentId, p.gameId, p.id) : undefined);
   if (!j) return null;
   const e = t.attemptEvents;
   const gestes = await tx.select({ geste: e.answer, depuis: sql<number>`(extract(epoch from now() - ${e.createdAt}) * 1000)::float8` }).from(e).where(eq(e.attemptId, p.id)).orderBy(asc(e.seq));
   const partie = rejouer(regles, j, gestes.map((x) => x.geste).filter((g) => !estSuite(g)));
-  return partie && { j, partie, depuisMs: gestes.at(-1)?.depuis ?? Infinity };
+  return partie && { j, partie, depuisMs: gestes.at(-1)?.depuis ?? Infinity, finale: f?.age ?? null };
 }
 
 /** Ce qui part au navigateur. En tournoi, ni explication ni « À retenir » : ils diraient les réponses aux autres. */

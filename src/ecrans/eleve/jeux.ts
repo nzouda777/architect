@@ -18,7 +18,7 @@ const ECRANS = {
   enquete: "JeuEnquete",
 } as const;
 
-export function cheminJeu(modele: string, precis?: { defi: string } | { jeu: string }): string {
+export function cheminJeu(modele: string, precis?: { defi: string } | { jeu: string } | { equipe: string } | { tournoi: string; finale?: "1" }): string {
   const ecran = modele in ECRANS ? ECRANS[modele as keyof typeof ECRANS] : null;
   return `${ecran ? route(ecran) : route("Arcade")}${precis ? `?${new URLSearchParams(precis)}` : ""}`;
 }

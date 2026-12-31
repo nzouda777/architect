@@ -1,9 +1,19 @@
+import type { Coequipier } from "./equipe";
 import type { Message, Retour } from "./moteur";
 
 // Ce que le serveur dit d'une partie. Le navigateur l'affiche et n'y change rien.
 
-/** Où l'élève joue : le jeu d'Architect de cette île, un jeu précis, ou un devoir. */
-export type Lieu = { modele: string } & ({ defi: string; jeu?: undefined } | { jeu: string; defi?: undefined } | { defi?: undefined; jeu?: undefined });
+/** Où l'élève joue : le jeu d'Architect de cette île, ou un seul de ces endroits. `finale` va avec `tournoi`. */
+export interface Lieu {
+  modele: string;
+  defi?: string;
+  jeu?: string;
+  equipe?: string;
+  tournoi?: string;
+  finale?: true;
+}
+const ENDROITS = ["defi", "jeu", "equipe", "tournoi"] as const;
+export const lieuClair = (l: Partial<Record<(typeof ENDROITS)[number] | "finale", unknown>>): boolean => ENDROITS.filter((k) => l[k]).length <= 1 && (!l.finale || Boolean(l.tournoi));
 
 export interface EtatPartie {
   etat: "en_cours" | "finie";
@@ -19,6 +29,10 @@ export interface EtatPartie {
   accueil: Message | null;
   /** `libre` : hors tournoi. La phrase « À retenir » de la maquette peut alors s'afficher quand le contenu n'en a pas. */
   fin: { max: number; briques: number; retenir: string | null; libre?: true } | null;
+  /** En équipe : qui porte quel indice, et qui est là. */
+  equipe?: { id: string; membres: Coequipier[] };
+  /** Finale : millisecondes avant que le serveur ferme la partie. Rien ne défile à l'écran. */
+  ferme?: number;
 }
 /** Pourquoi une partie ne s'ouvre pas. `absent` : jeu inconnu, retiré, pas relu, ou donné à quelqu'un d'autre. */
 export type Refus = { etat: "absent" | "ferme" | "epuise" };
@@ -36,11 +50,22 @@ export interface DonneesIntro {
   enCours: boolean;
   /** Devoir seulement. `reste` : essais, ou `null` sans limite. */
   defi: { reste: number | null } | null;
+  /** Mon équipe pour ce jeu, formée par l'enseignant. `null` : pas d'équipe. Absent : ce jeu se joue seul. */
+  equipe?: string | null;
+  /** On y vient d'une équipe ou d'un tournoi : la façon de jouer est déjà choisie. */
+  choisi?: "equipe" | "tournoi" | "finale" | "hors";
 }
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /** Ce que demande une adresse. `null` : elle est mal formée. */
-export function lieuDe(modele: string, { defi, jeu }: Record<string, string | undefined>): Lieu | null {
-  if ((defi && jeu) || [defi, jeu].some((x) => x !== undefined && !UUID.test(x))) return null;
-  return defi ? { modele, defi } : jeu ? { modele, jeu } : { modele };
+export function lieuDe(modele: string, r: Record<string, string | undefined>): Lieu | null {
+  const l: Lieu = { modele };
+  for (const k of ENDROITS) {
+    const v = r[k];
+    if (v === undefined) continue;
+    if (!UUID.test(v)) return null;
+    l[k] = v;
+  }
+  if (r.finale) l.finale = true;
+  return lieuClair(l) ? l : null;
 }
