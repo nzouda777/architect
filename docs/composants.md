@@ -40,6 +40,7 @@ Lots : `site`, `cpt`, `sys`, `eleve`, `prof-a`, `prof-b`, `fam`, `ecole`, `admin
 | Composant | À savoir |
 |---|---|
 | `Bouton`, `BoutonLien` | `variante` p, s, y, d, r, g ; `grand` (58 px) ; `bloc` (toute la largeur) ; `enCours` |
+| `useNavigation` | `pousser(adresse)` remplace `router.push` et montre la barre d’attente. Les liens (`Aller`, `Lien`, `BoutonLien`) la montrent seuls ; un `<button>` nu porte `aria-busy` pendant son envoi |
 | `Lien`, `Aller` | `Lien` : action de 44 px. `Aller` : lien interne sans style, sans préchargement |
 | `Titre`, `Texte`, `TitreDetail` | `niveau` donne la balise, `aspect` le style |
 | `Carte` | `fond`, `marge`, `ecart` |

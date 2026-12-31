@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
@@ -10,7 +9,7 @@ import { route } from "@/routes";
 import type { Reponse } from "@/server/acces/cadre";
 import { enregistrerEquipes } from "@/server/actions/equipes-classe";
 import type { Forme } from "@/server/prof-a/equipes";
-import { Bouton, Carte, EntetePage, Formulaire, Lien, Liste, Note, Rang, Texte } from "@/ui";
+import { Bouton, Carte, EntetePage, Formulaire, Lien, Liste, Note, Rang, Texte, useNavigation } from "@/ui";
 import { cheminEquipes } from "../contrats";
 import { CoqueProf, type Prof } from "../commun";
 import css from "./PrfEquipes.module.css";
@@ -27,7 +26,7 @@ export interface EquipesVue {
 export function PrfEquipes({ prof, vue: v }: { prof: Prof; vue: EquipesVue }) {
   const t = useTranslations("prof-a.PrfEquipes");
   const message = useMessage();
-  const router = useRouter();
+  const { pousser } = useNavigation();
   const [places, setPlaces] = useState(() => Object.fromEntries(v.eleves.map((e) => [e.id, e.equipe])));
   const [reponse, setReponse] = useState<Reponse<Forme> | null>(null);
   const [enCours, lancer] = useTransition();
@@ -59,7 +58,7 @@ export function PrfEquipes({ prof, vue: v }: { prof: Prof; vue: EquipesVue }) {
             }}
             className={css.form}
           >
-            <Liste etiquette={t("jeu")} value={v.jeu} onChange={(e) => router.push(`${cheminEquipes(v.classe.id)}?jeu=${e.target.value}`)}>
+            <Liste etiquette={t("jeu")} value={v.jeu} onChange={(e) => pousser(`${cheminEquipes(v.classe.id)}?jeu=${e.target.value}`)}>
               {v.jeux.map((j) => (
                 <option key={j.id} value={j.id}>
                   {j.nom}

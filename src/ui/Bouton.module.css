@@ -36,6 +36,24 @@
   .bouton:disabled { opacity: .5; cursor: not-allowed; }
   .bouton[aria-busy="true"] { opacity: 1; cursor: progress; }
 
+  /* Un bouton qui mène à une autre page : la roue prend la place du texte, sans changer la taille. */
+  a.bouton:has([data-attente]) { --attente-lien: 1; position: relative; color: transparent; }
+  a.bouton:has([data-attente])::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 10px) auto auto calc(50% - 10px);
+    width: 20px;
+    height: 20px;
+    box-sizing: border-box;
+    border: 3px solid var(--roue, #2340C8);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: tourne 1.1s linear infinite;
+  }
+  .p, .d { --roue: #FFFFFF; }
+  .s, .y { --roue: #141B3D; }
+  .r { --roue: #A32E0E; }
+
   .roue {
     width: 20px;
     height: 20px;
@@ -49,6 +67,6 @@
   @keyframes tourne { to { transform: rotate(360deg); } }
 
   @media (prefers-reduced-motion: reduce) {
-    .roue { animation: none; }
+    .roue, a.bouton:has([data-attente])::after { animation: none; }
   }
 }

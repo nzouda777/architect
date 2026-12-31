@@ -39,7 +39,7 @@ export function CptImage({ prenom, personnage, mode = "toucher", retour = route(
           <form action={envoyer} className={cx(commun.form)}>
             <div className={css.images}>
               {NOMS_IMAGES.map((nom) => (
-                <button key={nom} type="submit" name="image" value={nom} aria-label={t(`images.${nom}`)} className={cx(css.image, css[nom])} disabled={enCours}>
+                <button key={nom} type="submit" name="image" value={nom} aria-label={t(`images.${nom}`)} className={cx(css.image, css[nom])} disabled={enCours} aria-busy={enCours || undefined}>
                   <svg viewBox="0 0 60 60" width="62%" aria-hidden="true">
                     {DESSINS[nom]}
                   </svg>

@@ -1,0 +1,41 @@
+/* Hors des couches : l'attente passe devant le style de chaque écran. */
+.marque, .rien { display: none !important; }
+
+.barre {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  inset: 0 0 auto;
+  height: 5px;
+  overflow: hidden;
+  background: #0D1B55;
+  pointer-events: none;
+}
+.barre::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: 3px;
+  background: #FFC21A;
+  animation: glisse 1.1s ease-in-out infinite;
+}
+/* Un dixième de seconde d'avance : une réponse immédiate ne fait rien clignoter. */
+:root:has(.marque) .barre,
+:root[data-attente] .barre,
+:root:has(button[aria-busy="true"]) .barre {
+  display: block;
+  animation: parait .1s .1s backwards;
+}
+
+/* Le lien touché répond tout de suite. */
+/* `Bouton.module.css` met 1 : la roue suffit. */
+a:has(.marque) { opacity: var(--attente-lien, .6); cursor: progress; }
+
+@keyframes parait { from { opacity: 0; } }
+@keyframes glisse { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .barre::after { width: 100%; animation: none; }
+}
+@media print { .barre { display: none !important; } }

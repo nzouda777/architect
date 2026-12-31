@@ -16,7 +16,7 @@ export function Essai() {
   return (
     <form action={envoyer} noValidate className={css.essai}>
       <input type="email" name="courriel" autoComplete="email" maxLength={254} aria-label={t("courriel")} placeholder={t("courriel")} className={css.essaiCourriel} />
-      <button type="submit" disabled={enCours} className={cx(css.appel, css.essaiBouton)}>
+      <button type="submit" disabled={enCours} aria-busy={enCours || undefined} className={cx(css.appel, css.essaiBouton)}>
         {t("bouton")}
       </button>
     </form>

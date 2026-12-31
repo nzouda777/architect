@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
@@ -8,7 +7,7 @@ import { useMessage } from "@/ecrans/cpt/useEnvoi";
 import { route } from "@/routes";
 import type { Reponse } from "@/server/acces/cadre";
 import { compterAuTableau } from "@/server/actions/prof-a";
-import { Bouton, BoutonLien, Carte, ChoixSegmente, cx, Ligne, Logo, Rang, Texte, Titre } from "@/ui";
+import { Bouton, BoutonLien, Carte, ChoixSegmente, cx, Ligne, Logo, Rang, Texte, Titre, useNavigation } from "@/ui";
 import { ESTIMATIONS, FORMES } from "../contrats";
 import css from "./PrfDirect.module.css";
 
@@ -28,7 +27,7 @@ export type Tableau = {
 export function PrfDirect({ partie: p, revelee = false, estimation = "" }: { partie: Tableau; revelee?: boolean; estimation?: Estimation | "" }) {
   const t = useTranslations("prof-a.PrfDirect");
   const message = useMessage();
-  const router = useRouter();
+  const { pousser } = useNavigation();
   const titre = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState(p.id);
   const [n, setN] = useState(p.position);
@@ -56,7 +55,7 @@ export function PrfDirect({ partie: p, revelee = false, estimation = "" }: { par
       setSession(r.donnees.partie);
       if (q && choix) setComptes({ ...comptes, [q.id]: choix });
       if (terminer) {
-        if (p.defi) router.push(route("PrfResultats", { id: p.defi }));
+        if (p.defi) pousser(route("PrfResultats", { id: p.defi }));
         else setFini(true);
         return;
       }

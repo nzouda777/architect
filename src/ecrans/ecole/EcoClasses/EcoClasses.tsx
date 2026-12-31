@@ -1,13 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
 import { useMessage } from "@/ecrans/cpt/useEnvoi";
 import { route } from "@/routes";
 import type { Reponse } from "@/server/acces/cadre";
-import { Bouton, BoutonLien, Carte, CoqueEspace, EntetePage, Note, Pile, Rang, Tableau, Texte, Titre } from "@/ui";
+import { Bouton, BoutonLien, Carte, CoqueEspace, EntetePage, Note, Pile, Rang, Tableau, Texte, Titre, useNavigation } from "@/ui";
 import type { CadreEcole } from "../types";
 import css from "./EcoClasses.module.css";
 
@@ -31,7 +30,7 @@ const enBase64 = (f: File) =>
 export function EcoClasses({ utilisateur, nombre, classes, enCours }: DonneesClasses) {
   const t = useTranslations("ecole.EcoClasses");
   const message = useMessage();
-  const router = useRouter();
+  const { pousser } = useNavigation();
   const fichier = useRef<HTMLInputElement>(null);
   const [lecture, setLecture] = useState(false);
   const [souci, setSouci] = useState<string | null>(null);
@@ -46,7 +45,7 @@ export function EcoClasses({ utilisateur, nombre, classes, enCours }: DonneesCla
     try {
       const r = await fetch(`${route("EcoClasses")}/import`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nom: f.name.slice(0, 120), contenu: await enBase64(f) }) });
       const d = (await r.json()) as { etat: "lu"; id: string } | { etat: "refus"; raison: (typeof REFUS)[number] } | Reponse<unknown>;
-      if (d.etat === "lu" && "id" in d) return router.push(route("EcoImport", { id: d.id }));
+      if (d.etat === "lu" && "id" in d) return pousser(route("EcoImport", { id: d.id }));
       setSouci(d.etat === "refus" && "raison" in d && REFUS.includes(d.raison) ? t(`refus.${d.raison}`) : (message(d as Reponse<unknown>) ?? t("refus.illisible")));
     } catch {
       setSouci(t("reseau"));

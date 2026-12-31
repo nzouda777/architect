@@ -27,7 +27,7 @@ export function CptProfils({ enfants }: { enfants: EnfantProfil[] }) {
       <form action={envoyer} className={commun.form}>
         <div className={css.profils}>
           {enfants.map((e, i) => (
-            <button key={e.id} type="submit" name="eleve" value={e.id} className={cx(css.profil, FONDS[i % FONDS.length])} disabled={enCours}>
+            <button key={e.id} type="submit" name="eleve" value={e.id} className={cx(css.profil, FONDS[i % FONDS.length])} disabled={enCours} aria-busy={enCours || undefined}>
               <Portrait taille={86} personnage={e.personnage ?? personnageDe(e.id)} />
               {e.prenom}
               <span className={css.detail}>{t("annee", { annee: e.annee })}</span>

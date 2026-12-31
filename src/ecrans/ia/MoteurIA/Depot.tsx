@@ -1,12 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
 import { usePreparation } from "@/ecrans/prof-a/Lecon";
 import { oublierPreparation } from "@/ecrans/site/preparation";
-import { Texte } from "@/ui";
+import { Texte, useNavigation } from "@/ui";
 import { COURS_MAX, TITRE_COURS_MAX, type EtatIA, type NomTrouve } from "../contrats";
 import { ChampFichier, NomsTrouves, useFichier } from "../Fichiers";
 import { useLancer, type GestesIA } from "../gestes";
@@ -33,7 +32,7 @@ export function DepotAvecLecon(props: { ia: EtatIA; gestes: GestesIA; vers: (cou
 export function Depot({ ia, gestes, depart, vers, enregistre }: { enregistre?: (texte: string) => void; ia: EtatIA; gestes?: GestesIA; depart?: Depart; vers: (cours: string) => string }) {
   const t = useTranslations("ia.MoteurIA.form");
   const tia = useTranslations("ia");
-  const router = useRouter();
+  const { pousser } = useNavigation();
   const [titre, setTitre] = useState(depart?.titre ?? "");
   const [texte, setTexte] = useState(depart?.texte ?? "");
   const [matiere, setMatiere] = useState<string>("sciences");
@@ -55,7 +54,7 @@ export function Depot({ ia, gestes, depart, vers, enregistre }: { enregistre?: (
       else if (r?.etat === "depose") {
         setParti(true);
         enregistre?.(texte);
-        router.push(vers(r.cours));
+        pousser(vers(r.cours));
       }
     });
   return (

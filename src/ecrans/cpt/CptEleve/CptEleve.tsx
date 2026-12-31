@@ -54,7 +54,7 @@ export function CptEleve({ code: depart = "", eleves = [], camera: ouverte = fal
           <strong id="qui">{t("quiEsTu")}</strong>
           <form action={choix.envoyer} className={css.eleves} aria-labelledby="qui">
             {liste.map((e) => (
-              <button key={e.id} type="submit" name="eleve" value={e.id} className={css.eleve} disabled={choix.enCours}>
+              <button key={e.id} type="submit" name="eleve" value={e.id} className={css.eleve} disabled={choix.enCours} aria-busy={choix.enCours || undefined}>
                 <Portrait taille={64} personnage={e.personnage ?? personnageDe(e.id)} />
                 {e.nom}
               </button>

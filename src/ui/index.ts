@@ -1,5 +1,6 @@
 // Tout le socle visuel. Guide : docs/composants.md.
 export * from "./Aller";
+export * from "./Attente";
 export * from "./Bouton";
 export * from "./Carte";
 export * from "./Champ";

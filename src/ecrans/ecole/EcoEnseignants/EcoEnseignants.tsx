@@ -68,7 +68,7 @@ function Relancer({ invitation, nom }: { invitation: string; nom: string }) {
       {donnees ? (
         <span role="status">{t(donnees.etat)}</span>
       ) : (
-        <button type="submit" className={commun.lien} disabled={enCours} aria-label={t("relancerNom", { nom })}>
+        <button type="submit" className={commun.lien} disabled={enCours} aria-busy={enCours || undefined} aria-label={t("relancerNom", { nom })}>
           {t("relancer")}
         </button>
       )}

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
 import { route } from "@/routes";
-import { Aller, cx, Texte } from "@/ui";
+import { Aller, cx, Texte, useNavigation } from "@/ui";
 import { AvisIA } from "../AvisIA";
 import { BORNES_IA, type CarteCours, type ClasseVue, type CoursVue, type EtatIA, type TypeJeu, type TypeVue } from "../contrats";
 import { DESSINS } from "../dessins";
@@ -90,6 +90,7 @@ function Ouvert({ admin, cours: c, vue, gestes }: { admin: boolean; cours: Cours
   const t = useTranslations("ia.MoteurIA");
   const tia = useTranslations("ia");
   const router = useRouter();
+  const { pousser } = useNavigation();
   const erreur = useErreurTache();
   const [type, setType] = useState<TypeJeu>(() => vue.type ?? c.types.find((x) => x.fit === 2 && x.lignes.length)?.type ?? c.types.find((x) => x.lignes.length)?.type ?? c.types.find((x) => x.fit > 0)?.type ?? "mots");
   const [lu, setLu] = useState(false);
@@ -120,7 +121,7 @@ function Ouvert({ admin, cours: c, vue, gestes }: { admin: boolean; cours: Cours
       if (r?.etat === "ferme") setSouci(tia(`etat.${r.raison}`));
       else if (r) router.refresh();
     });
-  const supprimer = () => gestes && lancer(async () => void ((await demander(gestes.effacer, { cours: c.id })) && router.push(route(admin ? "AdminIA" : "CoursIA"))));
+  const supprimer = () => gestes && lancer(async () => void ((await demander(gestes.effacer, { cours: c.id })) && pousser(route(admin ? "AdminIA" : "CoursIA"))));
   const envoyer = () => gestes?.envoyer && lancer(async () => void ((await demander(gestes.envoyer!, { cours: c.id })) && router.refresh()));
 
   const pret = valides.length > 0 && !fait;

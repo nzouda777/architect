@@ -112,7 +112,7 @@ export function Etapes({ etape: premiere = 1, courriel: tape = "", lecon = "", g
               <form action={externe.envoyer} className={css.fournisseurs}>
                 <input type="hidden" name="espace" value="enseignant" />
                 {fournisseurs.map((f) => (
-                  <button key={f} type="submit" name="fournisseur" value={f} disabled={externe.enCours} className={css.fournisseur}>
+                  <button key={f} type="submit" name="fournisseur" value={f} disabled={externe.enCours} aria-busy={externe.enCours || undefined} className={css.fournisseur}>
                     {t(`compte.${f}`)}
                   </button>
                 ))}

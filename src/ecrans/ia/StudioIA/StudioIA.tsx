@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
 import { CoqueProf, type Prof } from "@/ecrans/prof-a/commun";
 import { route } from "@/routes";
-import { Aller, Rang, Texte } from "@/ui";
+import { Aller, Rang, Texte, useNavigation } from "@/ui";
 import { AvisIA } from "../AvisIA";
 import { COURS_MAX, type ClasseVue, type CoursVue, type EtatIA, type NomTrouve, type TypeJeu } from "../contrats";
 import { DESSINS_STUDIO } from "../dessins";
@@ -36,6 +36,7 @@ export function StudioIA({ prof, vue, gestes, depart = 1 }: { prof: Prof; vue: S
   const t = useTranslations("ia.StudioIA");
   const tia = useTranslations("ia");
   const router = useRouter();
+  const { pousser } = useNavigation();
   const erreur = useErreurTache();
   const { cours } = vue;
   const [voulue, setVoulue] = useState<Etape>(depart);
@@ -106,7 +107,7 @@ export function StudioIA({ prof, vue, gestes, depart = 1 }: { prof: Prof; vue: S
           setNotions({});
           setChoisi(null);
           setVoulue(2);
-          router.push(adresse(2, r.cours, null));
+          pousser(adresse(2, r.cours, null));
         }
       });
     }
@@ -131,7 +132,7 @@ export function StudioIA({ prof, vue, gestes, depart = 1 }: { prof: Prof; vue: S
       else {
         // L'étape 4 s'ouvre d'elle-même quand les lignes arrivent.
         setVoulue(4);
-        router.push(adresse(4, cours!.id, v!.type));
+        pousser(adresse(4, cours!.id, v!.type));
       }
     });
   };
@@ -315,7 +316,7 @@ export function StudioIA({ prof, vue, gestes, depart = 1 }: { prof: Prof; vue: S
           modifiable={cours.modifiable}
           classe={vue.classes.find((c) => c.id === classe) ?? null}
           precedent={() => aller(3)}
-          publier={(jeu) => router.push(classe ? `${route("PrfDefi")}?jeu=${jeu}&classe=${classe}` : route("PrfNouvelle"))}
+          publier={(jeu) => pousser(classe ? `${route("PrfDefi")}?jeu=${jeu}&classe=${classe}` : route("PrfNouvelle"))}
         />
       ) : (
         <>

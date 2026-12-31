@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 import { Souci } from "@/ecrans/cpt/Commun";
@@ -10,7 +9,7 @@ import { soumettre } from "@/ecrans/prof-a/soumettre";
 import { apresDeuxPoints } from "@/i18n/deux-points";
 import { route } from "@/routes";
 import { creerCode, donnerAdapte } from "@/server/actions/prof-a";
-import { Aller, BoutonLien, Formulaire, Icone, Note, Texte } from "@/ui";
+import { Aller, BoutonLien, Formulaire, Icone, Note, Texte, useNavigation } from "@/ui";
 import { cheminEquipes, CLE_RECHERCHE } from "../contrats";
 import { ChoixClasse, CoqueProf, useNotion, type ClasseCourte, type Notion, type Prof } from "../commun";
 import css from "./Classe.module.css";
@@ -58,7 +57,7 @@ const Titre = ({ vers, children }: { vers?: string; children: string }) =>
 export function Classe({ prof, classes = [], classe: c }: { prof: Prof; classes?: readonly ClasseCourte[]; classe: ClasseVue }) {
   const t = useTranslations("prof-a.Classe");
   const notion = useNotion();
-  const router = useRouter();
+  const { pousser } = useNavigation();
   const menu = useId();
   const [ouvert, setOuvert] = useState(false);
   const chercher = (e: FormEvent<HTMLFormElement>) => {
@@ -70,7 +69,7 @@ export function Classe({ prof, classes = [], classe: c }: { prof: Prof; classes?
     } catch {
       // Navigation privée stricte : la page de recherche s'ouvre vide.
     }
-    router.push(route("PrfRecherche"));
+    pousser(route("PrfRecherche"));
   };
   const etat = (e: Etat) => ("quand" in e ? e.quand : t(e.cle));
   const suite = (s: Suite) => ("groupe" in s ? t("groupe", { notion: s.groupe }) : t(s.cle));
