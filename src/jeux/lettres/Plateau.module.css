@@ -1,0 +1,72 @@
+/* reference/html/JeuLettres.html */
+.atelier { width: 100%; max-width: 920px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.indice {
+  padding: 20px 30px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  color: #141B3D;
+  text-align: center;
+  font: 800 clamp(24px, 3vw, 36px)/1.15 var(--titre);
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.indice[data-long] { font-size: clamp(19px, 2.2vw, 26px); padding: 18px 20px; }
+.mot {
+  display: flex;
+  justify-content: center;
+  gap: clamp(4px, 1vw, 12px);
+  padding: 18px clamp(10px, 2vw, 26px);
+  border-radius: 20px;
+  background: #6B3417;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.case {
+  width: clamp(32px, 9vw, 78px);
+  height: clamp(50px, 11vw, 92px);
+  padding: 0;
+  border: 3px dashed #FFE3B0;
+  border-radius: 12px;
+  background: #8A4A24;
+  color: #141B3D;
+  font: 800 clamp(24px, 5vw, 46px) var(--titre);
+  cursor: pointer;
+}
+.case[data-pleine] { border-color: transparent; background: #FFC21A; }
+.case[data-juste] { background: #BFE8CB; }
+.tuiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(8px, 1.4vw, 18px); max-width: 760px; }
+.tuile { display: flex; flex-direction: column; align-items: center; }
+.fil { width: 4px; height: 26px; background: #6B3417; }
+.lettre {
+  width: clamp(56px, 7vw, 76px);
+  height: clamp(56px, 7vw, 76px);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: #C8401A;
+  color: #FFFFFF;
+  font: 800 38px var(--titre);
+  cursor: pointer;
+  box-shadow: inset 0 -7px 0 #94290C;
+  transform-origin: 50% -26px;
+  animation: pend 2.4s ease-in-out infinite alternate;
+}
+.lettre[aria-disabled] { opacity: .18; cursor: default; animation: none; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* Un mot de dix à douze lettres passe sur deux rangées au téléphone, au lieu de cases trop étroites. */
+@media (max-width: 480px) {
+  .mot[data-long] { flex-wrap: wrap; row-gap: 8px; }
+  .mot[data-long] .case { width: 40px; }
+}
+@media (max-width: 389px) {
+  .mot { padding-inline: 8px; gap: 3px; }
+}
+@keyframes pend {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lettre { animation: none; }
+}

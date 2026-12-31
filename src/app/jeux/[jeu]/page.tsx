@@ -4,22 +4,22 @@ import { cheminEssai, jeuDuCatalogue } from "@/ecrans/site/SitJeux/jeux";
 import { TextesSite } from "@/ecrans/site/TextesSite";
 import { metaPublique } from "@/i18n/referencement";
 import { messages } from "@/messages";
+import { definirPage } from "@/server/acces/cadre";
+import { lireEssai } from "@/server/jeux/essai";
 
-type Props = { params: Promise<{ jeu: string }> };
-const trouver = async ({ params }: Props) => jeuDuCatalogue((await params).jeu) ?? notFound();
-
-export async function generateMetadata(props: Props) {
-  const { cle, essai } = await trouver(props);
+export async function generateMetadata({ params }: { params: Promise<{ jeu: string }> }) {
+  const { cle } = jeuDuCatalogue((await params).jeu) ?? notFound();
   const { nom } = messages.site.SitJeux.jeux[cle];
-  // Une page d'attente n'a rien à montrer dans un moteur de recherche.
-  return { ...metaPublique({ titre: nom, description: messages.site.EssaiJeu.description.replace("{jeu}", nom), chemin: cheminEssai(cle) }), ...(essai ? {} : { robots: { index: false } }) };
+  return metaPublique({ titre: nom, description: messages.site.EssaiJeu.description.replace("{jeu}", nom), chemin: cheminEssai(cle) });
 }
 
-export default async function PageEssai(props: Props) {
-  const { cle } = await trouver(props);
+/** Rien d'autre que le contenu public et l'état du modèle n'est lu : ni session, ni élève. */
+export default definirPage({ nom: "jeux.Essai", acces: { genre: "public", raison: "Essai d'un jeu avec un exemple, sans compte et sans rien écrire" } }, async ({ params }) => {
+  const x = jeuDuCatalogue(params.jeu ?? "");
+  if (!x) notFound();
   return (
     <TextesSite jeux>
-      <EssaiJeu jeu={cle} />
+      <EssaiJeu jeu={x.cle} contenu={await lireEssai(x.essai)} />
     </TextesSite>
   );
-}
+});

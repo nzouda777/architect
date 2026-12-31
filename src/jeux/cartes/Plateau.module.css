@@ -1,0 +1,42 @@
+/* reference/html/JeuCartes.html */
+.serre { width: 100%; max-width: 860px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.carte {
+  width: 100%;
+  max-width: 520px;
+  min-height: 270px;
+  box-sizing: border-box;
+  padding: 26px;
+  border: 0;
+  border-radius: 28px;
+  background: #FFFFFF;
+  color: #141B3D;
+  box-shadow: 0 12px 0 #1B6B3C;
+  font: 600 18px var(--texte-bouton);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.carte[data-verso] { background: #FFF0C2; }
+.carte > * { max-width: 100%; }
+.texte { font: 800 clamp(40px, 6vw, 62px)/1.05 var(--titre); }
+.texte[data-long] { font-size: clamp(24px, 3.4vw, 34px); line-height: 1.15; }
+.notes { width: 100%; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.note { min-height: 72px; border: 0; border-radius: 18px; font: 500 16px/1.35 var(--texte-bouton); cursor: pointer; }
+.note[data-note="oublie"] { background: #C8401A; color: #FFFFFF; }
+.note[data-note="hesite"] { background: #FFC21A; color: #141B3D; }
+.note[data-note="trouve"] { background: #1B6B3C; color: #FFFFFF; }
+.note:active { transform: scale(.985); }
+.nom { display: block; font: 800 21px var(--titre); }
+.retourner { margin-top: 12px; }
+.pots { display: flex; justify-content: center; gap: clamp(6px, 2vw, 22px); padding: 0 16px; border-bottom: 14px solid #8A4A24; }
+.pots > svg { max-width: 17vw; }
+.pots[data-serre] { gap: 3px; max-width: 100%; box-sizing: border-box; }
+.pots[data-serre] > svg { flex: 0 1 66px; min-width: 0; }
+
+@media (max-width: 389px) {
+  .pots { padding: 0 6px; }
+}

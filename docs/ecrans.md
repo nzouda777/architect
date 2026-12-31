@@ -79,15 +79,15 @@ Généré depuis `reference/ecrans.json`, qui fait foi. Pour chaque écran : ré
 | [x] | JeuTri | Le marché du tri | `/eleve/jeux/marche-du-tri` | eleve |
 | [x] | JeuPaires | La ferme des paires | `/eleve/jeux/ferme-des-paires` | eleve |
 | [x] | JeuPhrase | Le pont des phrases | `/eleve/jeux/pont-des-phrases` | eleve |
-| [ ] | Arcade | L'archipel du savoir, jouable | `/eleve/archipel-du-savoir` | eleve |
+| [x] | Arcade | L'archipel du savoir, jouable | `/eleve/archipel-du-savoir` | eleve |
 | [x] | JeuIntro | Avant de jouer : règle et mode | `/eleve/jeux/[jeu]#regle` | eleve |
-| [ ] | JeuLettres | L'atelier des lettres | `/eleve/jeux/atelier-des-lettres` | eleve |
-| [ ] | JeuBingo | La fête du bingo | `/eleve/jeux/fete-du-bingo` | eleve |
-| [ ] | JeuCartes | La serre des souvenirs | `/eleve/jeux/serre-des-souvenirs` | eleve |
-| [ ] | JeuTrous | Le grand livre de la mer | `/eleve/jeux/grand-livre-de-la-mer` | eleve |
-| [ ] | JeuFrise | La gare du temps | `/eleve/jeux/gare-du-temps` | eleve |
-| [ ] | JeuGeo | La baie des cartes | `/eleve/jeux/baie-des-cartes` | eleve |
-| [ ] | JeuEnquete | Le musée des énigmes | `/eleve/jeux/musee-des-enigmes` | eleve |
+| [x] | JeuLettres | L'atelier des lettres | `/eleve/jeux/atelier-des-lettres` | eleve |
+| [x] | JeuBingo | La fête du bingo | `/eleve/jeux/fete-du-bingo` | eleve |
+| [x] | JeuCartes | La serre des souvenirs | `/eleve/jeux/serre-des-souvenirs` | eleve |
+| [x] | JeuTrous | Le grand livre de la mer | `/eleve/jeux/grand-livre-de-la-mer` | eleve |
+| [x] | JeuFrise | La gare du temps | `/eleve/jeux/gare-du-temps` | eleve |
+| [x] | JeuGeo | La baie des cartes | `/eleve/jeux/baie-des-cartes` | eleve |
+| [x] | JeuEnquete | Le musée des énigmes | `/eleve/jeux/musee-des-enigmes` | eleve |
 | [x] | JeuFin | Fin de partie | `/eleve/jeux/[jeu]#fin` | eleve |
 | [x] | ElvBienvenue | Élève : créer son avatar | `/eleve/bienvenue` | eleve |
 | [ ] | ElvMaison | Élève : ma maison à construire | `/eleve/maison` | eleve |

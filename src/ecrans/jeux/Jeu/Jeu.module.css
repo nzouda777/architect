@@ -150,10 +150,24 @@
   cursor: pointer;
 }
 
+/* L'archipel du savoir : reference/html/JeuLettres.html et les autres. */
+.pas { display: flex; gap: 6px; }
+.pas > span { width: 24px; height: 12px; border-radius: 6px; background: rgba(20, 27, 61, .35); }
+.pas > span[data-fait] { background: #FFC21A; }
+.pas[data-clair] > span { background: rgba(20, 27, 61, .25); }
+.pas[data-clair] > span[data-fait] { background: #C8401A; }
+/* Vingt cartes tiennent sur une ligne, même à 320 px. */
+.pas[data-serre] { gap: 3px; }
+.pas[data-serre] > span { width: 10px; }
+.guide[data-arcade] { min-height: 72px; }
+.guide[data-arcade] > p { padding: 13px 20px; }
+.plateau { padding-bottom: 34px; }
+
 /* Une longue explication ne pousse pas Briko hors de l'écran. */
 .guide > p { min-width: 0; overflow-wrap: anywhere; }
 
 @media (max-width: 700px) {
   .entete .titre { order: 5; }
+  .pas { order: 6; }
   .ecouter { margin-left: auto; }
 }

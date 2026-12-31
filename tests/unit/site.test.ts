@@ -58,7 +58,7 @@ describe("catalogue", () => {
     for (const f of FILTRES) expect(jeuxDuFiltre(f).length, f).toBeGreaterThan(0);
   });
   it("un jeu inconnu n'existe pas", () => {
-    expect(jeuDuCatalogue("tri")?.essai).toBe("tri");
+    expect(jeuDuCatalogue("phare")?.essai).toBe("quiz");
     expect(jeuDuCatalogue("constructor")).toBeUndefined();
   });
 });

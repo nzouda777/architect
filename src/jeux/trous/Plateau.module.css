@@ -1,0 +1,36 @@
+/* reference/html/JeuTrous.html */
+.livre { width: 100%; max-width: 1080px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.pages { width: 100%; display: flex; flex-wrap: wrap; border-radius: 22px; overflow: hidden; background: #FFFDF5; color: #141B3D; box-shadow: 0 14px 0 #8A4A24; }
+.gauche { flex: 1 1 320px; min-width: 0; box-sizing: border-box; padding: clamp(18px, 2.6vw, 34px); display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.titre { font: 800 clamp(26px, 3vw, 36px)/1.1 var(--titre); overflow-wrap: anywhere; }
+.dessin { display: block; width: 100%; }
+.beluga { transition: opacity .5s; }
+.droite { flex: 1 1 380px; min-width: 0; box-sizing: border-box; padding: clamp(18px, 2.6vw, 36px); background: #FFF8E8; font-size: clamp(18px, 1.9vw, 23px); line-height: 2.1; }
+.trou {
+  min-width: 118px;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0 5px;
+  padding: 0 12px;
+  border: 3px dashed #8A94C4;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #141B3D;
+  font: 700 clamp(17px, 1.8vw, 21px) var(--texte-bouton);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.trou[aria-pressed="true"] { border-color: #C8401A; background: #FFE08A; }
+.trou[data-fait] { border: 3px solid transparent; background: #BFE8CB; cursor: default; }
+.mots { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.mot { min-height: 56px; max-width: 100%; padding: 0 22px; border: 0; border-radius: 28px; background: #FFC21A; color: #141B3D; font: 700 20px var(--titre); overflow-wrap: anywhere; cursor: pointer; }
+.mot[aria-disabled] { opacity: .25; cursor: default; }
+.mot[data-envoi] { opacity: .75; }
+.mot:not([aria-disabled]):active { transform: scale(.97); }
+
+@media (max-width: 389px) {
+  .trou { margin: 0 2px; min-width: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beluga { transition: none; }
+}

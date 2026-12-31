@@ -1,0 +1,27 @@
+/* Ce que plusieurs plateaux de l'archipel du savoir partagent. Seuls `transform` et `opacity` bougent. */
+.blanc {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: #FFFFFF;
+  color: #141B3D;
+  font: 700 16px var(--texte-bouton);
+  cursor: pointer;
+}
+.fort {
+  min-height: 56px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 18px;
+  background: #141B3D;
+  color: #FFFFFF;
+  font: 700 18px var(--texte-bouton);
+  cursor: pointer;
+}
+/* Prêt seulement quand tout est en place : gris avant, jaune après. */
+.partir { background: #DDE1F3; color: #4A5275; }
+.partir[data-pret] { background: #FFC21A; color: #141B3D; }
+.cible:focus { outline: none; }
+.blanc:active, .fort:active { transform: scale(.985); }
+.blanc[aria-disabled], .fort[aria-disabled] { cursor: default; }

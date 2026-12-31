@@ -1,0 +1,37 @@
+/* reference/html/JeuGeo.html */
+.baie { width: 100%; max-width: 1180px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px 36px; }
+.cote { flex: 1 1 290px; max-width: 400px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.cible { padding: 22px 24px; border-radius: 22px; background: #FFFFFF; color: #141B3D; overflow-wrap: anywhere; }
+.trouve { font-weight: 600; }
+.nom { display: block; font: 800 clamp(28px, 3vw, 38px)/1.1 var(--titre); }
+.indice { margin: 8px 0 0; }
+.passeport { padding: 18px 20px; border-radius: 22px; background: #FFF8E8; color: #141B3D; }
+.titre { font: 700 20px var(--titre); }
+.visas { margin-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.visa {
+  min-height: 58px;
+  box-sizing: border-box;
+  padding: 5px;
+  border: 3px dashed #C9B98A;
+  border-radius: 12px;
+  color: #94290C;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.visa[data-tampon] { border: 3px solid #C8401A; }
+.carte { flex: 1.5 1 340px; min-width: 0; width: 100%; max-width: 700px; max-height: 620px; }
+.cadre { flex: 1.5 1 340px; min-width: 0; max-width: 700px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cadre .carte { flex: none; }
+.lieu { cursor: pointer; }
+.lieu:hover { filter: brightness(1.08); }
+.lieu:focus-visible { outline: 4px solid #141B3D; }
+.lieu[aria-disabled] { cursor: default; }
+
+@media (max-width: 389px) {
+  .visa { font-size: 12px; overflow-wrap: anywhere; }
+}

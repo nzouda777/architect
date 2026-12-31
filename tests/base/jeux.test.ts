@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { EtatPartie } from "@/jeux/partie";
-import { avancer, depart, type Source } from "@/jeux/moteur";
+import { avancer, depart, estSuite, type Source } from "@/jeux/moteur";
 import { MODELES_JOUABLES, reglesDe } from "@/jeux/regles";
 import { abandonner, jouer, ouvrir } from "@/server/actions/jeux";
 import { avecAdulte, avecEleve, t, uuidV7 } from "@/server/db";
@@ -9,6 +9,7 @@ import { lireBriques } from "@/server/eleve/niveau";
 import { lireDefi, lireMesClasses } from "@/server/eleve/lectures";
 import { jouerGeste, lireIntro, ouvrirPartie } from "@/server/jeux/parties";
 import { gesteEnTexte } from "@/server/reponses";
+import { momentLocal } from "@/server/temps-de-jeu";
 import { JOUEURS, type Geste } from "../aide/joueurs";
 import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from "./monde";
 import { eleveConnecte } from "./sessions";
@@ -61,7 +62,7 @@ async function finir(v: Visiteur, e: Etat, faux = 0): Promise<{ fin: Etat; atten
   const s = await solution(e.partie);
   let q = depart(s.regles, s.j);
   let etat = e;
-  for (const g of await gestesDe(e.partie)) q = avancer(s.regles, s.j, q, g.answer)!.partie;
+  for (const g of await gestesDe(e.partie)) if (!estSuite(g.answer)) q = avancer(s.regles, s.j, q, g.answer)!.partie;
   let reste = faux;
   while (etat.etat === "en_cours") {
     const f = reste > 0 ? s.faux(s.j as never, q.etat as never) : null;
@@ -113,10 +114,10 @@ describe("chaque jeu contre la vraie base", () => {
   it.each(MODELES_JOUABLES)("%s : quittée puis reprise au même endroit, puis abandonnée", async (modele) => {
     const un = await commencer(ben, { modele });
     const s = await solution(un.partie);
-    const suite = await geste(ben, un.partie, 0, s.juste(s.j as never, s.regles.debut(s.j) as never));
+    const suite = await geste(ben, un.partie, 0, (modele === "frise" ? s.faux : s.juste)(s.j as never, s.regles.debut(s.j) as never)!);
     // Un autre appareil : même partie, même mélange, mêmes points.
     const repris = await commencer((await eleveConnecte(m.ben)).v, { modele });
-    expect(repris).toMatchObject({ partie: un.partie, seq: 1, points: suite.points, vue: suite.vue });
+    expect(repris).toMatchObject({ partie: un.partie, seq: suite.seq, points: suite.points, vue: suite.vue });
     expect(donnees(await ben.action(abandonner, { partie: un.partie })).etat).toBe("abandonnee");
     expect(donnees(await ben.action(abandonner, { partie: un.partie })).etat).toBe("deja_finie");
     expect(await partieDe(un.partie)).toMatchObject({ status: "abandonnee", points: 0 });
@@ -130,6 +131,16 @@ describe("chaque jeu contre la vraie base", () => {
     expect((await partieDe(neuf.partie)).status).toBe("abandonnee");
   }, 30_000);
 });
+
+const TRICHES: Record<string, Geste[]> = {
+  lettres: [{ mot: "MAÇO" }, { mot: "MAÇONS" }, { mot: "ZZZZZ" }, { mot: "" }, { aide: "MAÇON" }, { aide: "XYZ" }, { mot: "MAÇON", points: 40 }, { mot: "PLOMBIER" }],
+  bingo: [{ coche: "Bonus" }, { coche: "81" }, { coche: "1000" }, { coche: 42 }, { absente: false }, { coche: "42", absente: true }, { coche: "42", points: 60 }],
+  cartes: [{ note: "trouve" }, { note: "oublie" }, { retourner: true, note: "trouve" }, { retourner: false }, { note: "parfait" }, { verso: true }],
+  trous: [{ trou: 0, mot: "inventé" }, { trou: 9, mot: "mammifère" }, { trou: -1, mot: "mammifère" }, { trou: 0.5, mot: "mammifère" }, { trou: 0 }, { trou: 0, mot: "Saint-Laurent", juste: true }],
+  frise: [{ train: [] }, { train: Array(5).fill("Fondation de Québec") }, { train: ["1608", "1642", "1867", "1885", "1965"] }, { train: ["Fondation de Québec", "Fondation de Montréal", "Naissance de la Confédération", "Fin du chemin de fer vers le Pacifique"] }, { train: null }],
+  carte: [{ lieu: "XX" }, { lieu: "bc" }, { lieu: "toString" }, { lieu: ["BC", "AB"] }, { lieu: "BC", rang: 5 }],
+  enquete: [{ accuser: "Théo" }, { accuser: "Personne" }, { indice: 4 }, { indice: -1 }, { indice: 0, accuser: "Théo" }, { ecarter: "Luce" }],
+};
 
 describe("triche", () => {
   it("les champs ajoutés à la demande sont refusés", async () => {
@@ -150,6 +161,42 @@ describe("triche", () => {
     expect((await avecEleve(m.ben, (tx) => jouerGeste(tx, { eleveId: m.ben }, { partie: e.partie, seq: 0, geste: { etal: "Fruits" } }, async () => null))).reponse).toEqual({ etat: "absent" });
     expect((await avecEleve(m.ben, (tx) => jouerGeste(tx, { eleveId: m.ana }, { partie: e.partie, seq: 0, geste: { etal: "Fruits" } }, async () => null))).reponse).toEqual({ etat: "absent" });
     expect(await gestesDe(e.partie)).toEqual([]);
+  });
+
+  // Des gestes propres à chaque jeu : annoncer sa note, sauter une étape, toucher ce qui n'existe pas. Rien n'est écrit, aucun point.
+  it.each(Object.entries(TRICHES))("%s : ses gestes trafiqués sont refusés", async (modele, gestes) => {
+    const e = await commencer(ana, { modele, recommencer: true });
+    for (const g of gestes) expect(donnees(await ana.action(jouer, { partie: e.partie, seq: 0, geste: g })).etat, JSON.stringify(g)).toBe("impossible");
+    expect(await gestesDe(e.partie)).toEqual([]);
+    expect(await partieDe(e.partie)).toMatchObject({ status: "en_cours", points: 0 });
+  });
+
+  it("frise : une correction écrit une ligne par wagon ; les réécrire ou les sauter ne donne rien", async () => {
+    const e = await commencer(ana, { modele: "frise", recommencer: true });
+    const s = await solution(e.partie);
+    const [un, deux] = [s.faux(s.j as never, s.regles.debut(s.j) as never)!, s.juste(s.j as never, s.regles.debut(s.j) as never)];
+    const apres = await geste(ana, e.partie, 0, un);
+    const lignes = await gestesDe(e.partie);
+    expect(lignes).toHaveLength(6);
+    expect(apres.seq).toBe(6);
+    expect(lignes.reduce((n, x) => n + x.points, 0)).toBe(apres.points);
+    // Le même départ renvoyé, au même numéro ou au milieu de la correction, ne se rejoue pas.
+    for (const seq of [0, 1, 5]) expect(donnees(await ana.action(jouer, { partie: e.partie, seq, geste: deux })).points).toBe(apres.points);
+    expect(await gestesDe(e.partie)).toHaveLength(6);
+    const { fin } = await finir(ana, apres);
+    const a = await partieDe(e.partie);
+    expect(fin.points).toBe(a.points);
+    expect((await gestesDe(e.partie)).filter((x) => x.correct)).toHaveLength(5);
+  });
+
+  it("enquête : l'accusation juste envoyée dix fois ensemble paie une fois", async () => {
+    let e = await commencer(ana, { modele: "enquete", recommencer: true });
+    for (const k of [0, 1, 2, 3]) e = await geste(ana, e.partie, e.seq, { indice: k });
+    await p.db.delete(t.rateLimits);
+    await attendre(400);
+    await Promise.all(Array.from({ length: 10 }, () => ana.action(jouer, { partie: e.partie, seq: e.seq, geste: { accuser: "Théo" } })));
+    expect(await partieDe(e.partie)).toMatchObject({ status: "terminee", points: 40, maxPoints: 40, firstTryCorrect: 4, itemCount: 4 });
+    expect(await briquesDe(e.partie)).toEqual([8]);
   });
 
   it("dix envois simultanés du même dernier geste donnent les briques une fois", async () => {
@@ -191,10 +238,14 @@ describe("triche", () => {
   it("trop vite pour une main : refusé, et une partie parfaite trop rapide attend une personne sans perdre ses briques", async () => {
     const e = await commencer(ana, { modele: "calcul", recommencer: true });
     await geste(ana, e.partie, 0, { choix: "56" });
+    // Le geste d'avant est daté dans une minute : le suivant est trop rapide, même sur une machine lente.
+    const dater = (quand: ReturnType<typeof sql>) => p.db.update(t.attemptEvents).set({ createdAt: quand }).where(eq(t.attemptEvents.attemptId, e.partie));
+    await dater(sql`now() + interval '1 minute'`);
     const vite = donnees(await ana.action(jouer, { partie: e.partie, seq: 1, geste: { choix: "83" } }));
     expect(vite.etat).toBe("trop_vite");
     expect(vite.attendre).toBeGreaterThan(0);
     expect(await gestesDe(e.partie)).toHaveLength(1);
+    await dater(sql`now()`);
     await finir(ana, { ...e, seq: 1 });
     expect(await partieDe(e.partie)).toMatchObject({ checkStatus: "a_verifier", checkReason: "trop_rapide", points: 50 });
     expect(await briquesDe(e.partie)).toEqual([10]);
@@ -213,7 +264,7 @@ describe("triche", () => {
 describe("ce qui ne s'ouvre pas", () => {
   const refus = async (v: Visiteur, lieu: object) => donnees(await v.action(ouvrir, lieu)).etat as string;
   it("modèle inconnu, jeu non relu, jeu supprimé, défi d'un autre, défi fermé", async () => {
-    expect(await refus(ana, { modele: "bingo" })).toBe("absent");
+    expect(await refus(ana, { modele: "inconnu" })).toBe("absent");
     expect(await refus(ana, { modele: "constructor" })).toBe("absent");
     expect(await refus(ana, { modele: "tri", jeu: uuidV7() })).toBe("absent");
     const pasRelu = await devoir("tri", { publie: false });
@@ -238,6 +289,8 @@ describe("ce qui ne s'ouvre pas", () => {
   });
   it("temps de jeu fini : la pause, sauf pour un devoir", async () => {
     await p.db.insert(t.playLimits).values({ studentId: m.ana, updatedBy: m.parentAna, schoolDayMinutes: 15, weekendMinutes: 15 });
+    // Le jour de Toronto : le soir, celui d'UTC est déjà demain.
+    await p.db.insert(t.playTime).values({ studentId: m.ana, day: momentLocal(new Date()).jour, classId: null, activity: "jeu", minutes: 60 }).onConflictDoUpdate({ target: [t.playTime.studentId, t.playTime.day, t.playTime.classId, t.playTime.activity], set: { minutes: 60 } });
     try {
       expect((await ana.action(ouvrir, { modele: "tri" })).vers).toBe("/eleve/pause");
       const { defi } = await devoir("tri");
@@ -313,6 +366,29 @@ it("ouvrir depuis le serveur sans élève connu ne donne rien", async () => {
 });
 
 it("dit à l'enseignant ce que l'élève a répondu, jamais un numéro de carte ou de case", () => {
-  expect([{ choix: "10" }, { etal: "Fruits" }, { mots: ["Le", "chat", "dort"] }, "le sapin", 7].map(gesteEnTexte)).toEqual(["10", "Fruits", "Le chat dort", "le sapin", "7"]);
-  for (const g of [{ carte: 5 }, { de: 3, a: 9 }, { passer: true }, null, true]) expect(gesteEnTexte(g)).toBe("");
+  expect([{ choix: "10" }, { etal: "Fruits" }, { mots: ["Le", "chat", "dort"] }, { mot: "MAÇNO" }, { suite: "wagon 3" }, { coche: "42" }, { absente: true }, { trou: 1, mot: "blanc" }, { lieu: "MB" }, { note: "hesite" }, { accuser: "Rose" }, "le sapin", 7].map(gesteEnTexte)).toEqual(["10", "Fruits", "Le chat dort", "MAÇNO", "wagon 3", "42", "Je ne l'ai pas sur ma carte", "blanc", "le Manitoba", "Hésité", "Rose", "le sapin", "7"]);
+  for (const g of [{ carte: 5 }, { de: 3, a: 9 }, { passer: true }, { aide: "MA" }, { retourner: true }, { indice: 2 }, { train: ["a", "b"] }, { lieu: "toString" }, null, true]) expect(gesteEnTexte(g)).toBe("");
+});
+
+describe("serre des souvenirs : les cartes reviennent au bon moment", () => {
+  it("à la maison, les cartes oubliées d'abord ; un devoir les montre toutes, sans promesse", async () => {
+    type Vue = { recto: string; total: number; suivi: boolean };
+    let e = await commencer(ben, { modele: "cartes", recommencer: true });
+    const premier = (e.vue as unknown as Vue).recto;
+    for (let i = 0; i < 5; i++) {
+      e = await geste(ben, e.partie, e.seq, { retourner: true });
+      e = await geste(ben, e.partie, e.seq, { note: i === 0 ? "trouve" : i === 1 ? "hesite" : "oublie" });
+    }
+    const deux = (await commencer(ben, { modele: "cartes" })).vue as unknown as Vue;
+    expect(deux).toMatchObject({ total: 3, suivi: true });
+    expect(deux.recto).not.toBe(premier);
+    // Trois jours plus tard, la carte hésitée revient ; huit jours plus tard, toutes.
+    for (const [jours, total] of [[3, 4], [5, 5]] as const) {
+      await p.db.execute(sql`update attempt_events set created_at = created_at - make_interval(days => ${jours}) where attempt_id = ${e.partie}`);
+      await p.db.execute(sql`update attempts set started_at = started_at - make_interval(days => ${jours}) where id = ${e.partie}`);
+      expect(((await commencer(ben, { modele: "cartes", recommencer: true })).vue as unknown as Vue).total).toBe(total);
+    }
+    const { defi } = await devoir("cartes");
+    expect((await commencer(ana, { modele: "cartes", defi })).vue).toMatchObject({ total: 5, suivi: false });
+  }, 30_000);
 });

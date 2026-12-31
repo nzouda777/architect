@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import base from "@/ecrans/jeux/Monde/Monde.module.css";
 import { cx, Texte } from "@/ui";
 import css from "../Plateau.module.css";
@@ -14,6 +14,12 @@ export default function PlateauMots({ vue, envoyer, occupe, architect }: PropsPl
   const [ici, setIci] = useState(0);
   const grille = useRef<HTMLDivElement>(null);
   const rangees = v.grille.length / v.colonnes;
+  // Douze colonnes donnent des cases de 24 à 29 px sur un téléphone. De près, elles en font 44, dans un cadre qui défile.
+  const large = v.colonnes > 8;
+  const [pres, setPres] = useState(false);
+  useEffect(() => {
+    if (pres) grille.current?.querySelector('[tabindex="0"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [pres]);
 
   const toucher = (n: number) => {
     setIci(n);
@@ -43,23 +49,35 @@ export default function PlateauMots({ vue, envoyer, occupe, architect }: PropsPl
     setIci(n);
     grille.current?.querySelector<HTMLElement>(`[data-n="${n}"]`)?.focus();
   };
+  const lettres = (
+    <div ref={grille} role="grid" aria-label={t("Partie.grille")} onKeyDown={clavier} className={cx(base.grille, css.grille)} style={{ gridTemplateColumns: `repeat(${v.colonnes}, minmax(0, 1fr))` }} data-large={large || undefined}>
+      {Array.from({ length: rangees }, (_, y) => (
+        <div key={y} role="row" className={css.rangee}>
+          {[...v.grille.slice(y * v.colonnes, (y + 1) * v.colonnes)].map((lettre, x) => {
+            const n = y * v.colonnes + x;
+            const etat = depuis === n ? "depart" : v.theme.includes(n) ? "theme" : v.extra.includes(n) ? "bonus" : undefined;
+            return (
+              <button key={n} type="button" role="gridcell" data-n={n} tabIndex={n === ici ? 0 : -1} onClick={() => toucher(n)} aria-label={t("Partie.case", { lettre, ligne: y + 1, colonne: x + 1, etat: etat ?? "aucun" })} data-etat={etat} className={cx(base.lettre, css.lettre)}>
+                {lettre}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
   return (
     <div className={base.mots}>
-      <div ref={grille} role="grid" aria-label={t("Partie.grille")} onKeyDown={clavier} className={cx(base.grille, css.grille)} style={{ gridTemplateColumns: `repeat(${v.colonnes}, minmax(0, 1fr))` }} data-large={v.colonnes > 8 || undefined}>
-        {Array.from({ length: rangees }, (_, y) => (
-          <div key={y} role="row" className={css.rangee}>
-            {[...v.grille.slice(y * v.colonnes, (y + 1) * v.colonnes)].map((lettre, x) => {
-              const n = y * v.colonnes + x;
-              const etat = depuis === n ? "depart" : v.theme.includes(n) ? "theme" : v.extra.includes(n) ? "bonus" : undefined;
-              return (
-                <button key={n} type="button" role="gridcell" data-n={n} tabIndex={n === ici ? 0 : -1} onClick={() => toucher(n)} aria-label={t("Partie.case", { lettre, ligne: y + 1, colonne: x + 1, etat: etat ?? "aucun" })} data-etat={etat} className={cx(base.lettre, css.lettre)}>
-                  {lettre}
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+      {large ? (
+        <div className={css.loupe} data-pres={pres || undefined} style={{ "--colonnes": v.colonnes } as CSSProperties}>
+          <button type="button" onClick={() => setPres(!pres)} className={css.agrandir}>
+            {t(pres ? "Partie.toute" : "Partie.agrandir")}
+          </button>
+          <div className={css.cadreGrille}>{lettres}</div>
+        </div>
+      ) : (
+        lettres
+      )}
       <div className={base.liste}>
         <h2 className={base.listeTitre}>{architect ? t("Monde.motsForet") : t("Partie.mots")}</h2>
         {v.mots.some((m) => m.indice !== null) ? (
