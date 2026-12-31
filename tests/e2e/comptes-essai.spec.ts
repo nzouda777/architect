@@ -2,7 +2,6 @@
 import { expect, test } from "@playwright/test";
 import { preparer } from "../../scripts/comptes-essai";
 import { adresse } from "../../src/server/db/adresses";
-import { oublierLesEssais } from "./aide/base";
 
 const ARRIVEES: Record<string, RegExp> = { Enseignant: /^\/enseignant/, Famille: /^\/famille/, École: /^\/ecole/, Admin: /^\/admin\/verification/, "Enseignant neuf": /^\/enseignant/, "Famille neuve": /^\/famille|^\/inscription\/parent|^\/accord/ };
 
@@ -11,7 +10,6 @@ test("comptes d'essai : chaque lien ouvre le bon espace, une seule fois", async 
   const { comptes } = await preparer(adresse("DATABASE_URL_DIRECT"), new URL(baseURL!).origin, { neuf: true });
   expect(comptes.map((c) => c.profil)).toEqual(Object.keys(ARRIVEES));
   for (const c of comptes) {
-    await oublierLesEssais();
     const contexte = await browser.newContext({ locale: "fr-CA" });
     const page = await contexte.newPage();
     await page.goto(c.lien);
