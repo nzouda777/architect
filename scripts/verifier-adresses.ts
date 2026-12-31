@@ -1,0 +1,70 @@
+// pnpm exec tsx --env-file=.env scripts/verifier-adresses.ts
+// Vérifie les trois adresses de la base en ligne. N'écrit rien dans la base, n'affiche jamais une adresse, un mot de passe ou un message brut.
+import { Client } from "pg";
+
+const REGLES = [
+  { nom: "DATABASE_URL_DIRECT", role: null, pool: false },
+  { nom: "DATABASE_URL", role: "architect_app", pool: true },
+  { nom: "DATABASE_URL_AUTH", role: "architect_auth", pool: true },
+] as const;
+const LOCAUX = ["localhost", "127.0.0.1", "[::1]"];
+const sansPool = (hote: string) => hote.replace("-pooler.", ".");
+
+const lues = new Map<string, URL>();
+let fautes = 0;
+const dire = (nom: string, probleme: string) => {
+  fautes++;
+  console.log(`À corriger  ${nom} : ${probleme}`);
+};
+
+for (const { nom, role, pool } of REGLES) {
+  const valeur = process.env[nom]?.trim();
+  if (!valeur) {
+    dire(nom, "vide ou absente.");
+    continue;
+  }
+  if (!/^postgres(ql)?:\/\//.test(valeur) || !URL.canParse(valeur)) {
+    dire(nom, "doit commencer par postgresql:// et être une adresse complète, sans « psql » ni texte autour.");
+    continue;
+  }
+  const u = new URL(valeur);
+  lues.set(nom, u);
+  const avant = fautes;
+  if (LOCAUX.includes(u.hostname)) dire(nom, "vise votre ordinateur, pas la base en ligne.");
+  else {
+    if (pool && !u.hostname.includes("-pooler.")) dire(nom, "il manque « -pooler » dans l'hôte.");
+    if (!pool && u.hostname.includes("-pooler.")) dire(nom, "retirez « -pooler » de l'hôte.");
+    if (!["require", "verify-full"].includes(u.searchParams.get("sslmode") ?? "")) dire(nom, "il manque « ?sslmode=require » à la fin.");
+  }
+  if (role && u.username !== role) dire(nom, `le rôle doit être ${role}.`);
+  if (!role && ["architect_app", "architect_auth"].includes(u.username)) dire(nom, "utilisez le rôle propriétaire de Neon.");
+  if (!u.password) dire(nom, "il manque le mot de passe.");
+  else if (role && u.password.length < 16) dire(nom, "mot de passe de 16 caractères au moins.");
+  if (u.pathname.length < 2) dire(nom, "il manque le nom de la base après l'hôte.");
+  if (fautes === avant) console.log(`Forme juste ${nom}`);
+}
+
+const [direct, app, auth] = REGLES.map((r) => lues.get(r.nom));
+for (const [nom, u] of [["DATABASE_URL", app], ["DATABASE_URL_AUTH", auth]] as const)
+  if (direct && u && (sansPool(u.hostname) !== sansPool(direct.hostname) || u.pathname !== direct.pathname)) dire(nom, "ne vise pas la même base que DATABASE_URL_DIRECT.");
+if (app?.password && app.password === auth?.password) dire("DATABASE_URL_AUTH", "choisissez un autre mot de passe que celui de DATABASE_URL.");
+
+if (fautes) {
+  console.log(`\n${fautes} point(s) à corriger. Aucune connexion essayée.`);
+  process.exitCode = 1;
+} else {
+  for (const { nom, role } of REGLES) {
+    const c = new Client({ connectionString: lues.get(nom)!.href, connectionTimeoutMillis: 15_000 });
+    try {
+      await c.connect();
+      await c.query("select 1");
+      console.log(`Connexion réussie ${nom}`);
+    } catch (e) {
+      const code = e instanceof Error && "code" in e && typeof e.code === "string" ? e.code : "inconnu";
+      process.exitCode = 1;
+      console.log(`Connexion refusée ${nom} (code ${code})${role ? " : normal tant que la migration avec --roles n'a pas été lancée." : " : vérifiez le mot de passe et l'hôte dans Neon."}`);
+    } finally {
+      await c.end().catch(() => undefined);
+    }
+  }
+}
