@@ -4,7 +4,6 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { ROLES, ROLES_PAR_GESTE } from "@/ecrans/admin/roles";
 import { dateLongue } from "@/i18n/echeance";
-import { route } from "@/routes";
 import { definirAction } from "@/server/acces/cadre";
 import { creerLien } from "@/server/acces/auth";
 import { CHEMINS } from "@/server/acces/chemins";
@@ -14,6 +13,7 @@ import { existe } from "@/server/admin/commun";
 import { aUnParent, estEnfantDe, lireDossier } from "@/server/admin/comptes";
 import { adresseEcole, factureAPayer, noter, prolonger } from "@/server/admin/ecoles";
 import { annulerInvitation, changerRoles, estCollegue, estInvitationEquipe, inviter } from "@/server/admin/equipe";
+import { envoyerFactureEcole } from "@/server/paiement/courriels";
 import { avecDossier, t, uuidV7 } from "@/server/db";
 import { masquerCourriel, verifierCourriel } from "@/server/securite/courriel";
 import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
@@ -141,9 +141,9 @@ export const envoyerFacture = definirAction({
   operation: async ({ tx, entree, ensuite }) => {
     const facture = await factureAPayer(tx, entree.ecole);
     if (!facture) return { etat: "sans_facture" as const };
-    const { nom, courriel } = await adresseEcole(tx, entree.ecole);
+    const { courriel } = await adresseEcole(tx, entree.ecole);
     if (!courriel) return { etat: "sans_adresse" as const };
-    ensuite(async () => void (await ecrire("factureEcole", courriel, { ecole: nom, numero: facture.numero, adresse: adressePage(route("EcoFacture", { numero: facture.numero })) })));
+    ensuite(() => envoyerFactureEcole(facture.id, courriel));
     return { etat: "envoyee" as const, courriel: masquerCourriel(courriel), numero: facture.numero };
   },
   journal: ({ entree }, r) => (r.etat === "envoyee" ? { action: "facture_envoyee", cible: { genre: "ecole", id: entree.ecole }, apres: { numero: r.numero } } : null),

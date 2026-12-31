@@ -9,6 +9,7 @@ import type { QuiAdulte } from "@/server/acces/cadre";
 import { t, type Tx } from "@/server/db";
 import { mesEnfants } from "@/server/fam/lectures";
 import { droits, type AbonnementOuvert } from "./droits";
+import { lireReponse } from "./refus";
 import { ecrireEssais } from "./relances";
 import { resteARendre } from "./remboursements";
 
@@ -121,7 +122,7 @@ export async function lireRemboursables(tx: Tx, qui: { userId: string }): Promis
 }
 export async function lireDemande(tx: Tx, qui: { userId: string }) {
   const [r, f] = [t.refunds, t.invoices];
-  const [l] = await tx.select({ cents: r.amountCents, etat: r.status, le: f.paidAt, emise: f.issuedAt }).from(r).innerJoin(f, eq(f.id, r.invoiceId)).where(eq(r.requestedBy, qui.userId)).orderBy(desc(r.createdAt)).limit(1);
-  return l ? { cents: l.cents, etat: l.etat, paye: l.le ?? l.emise } : null;
+  const [l] = await tx.select({ cents: r.amountCents, etat: r.status, detail: r.details, le: f.paidAt, emise: f.issuedAt }).from(r).innerJoin(f, eq(f.id, r.invoiceId)).where(eq(r.requestedBy, qui.userId)).orderBy(desc(r.createdAt)).limit(1);
+  return l ? { cents: l.cents, etat: l.etat, reponse: l.etat === "refuse" ? lireReponse(l.detail) : null, paye: l.le ?? l.emise } : null;
 }
 export const prixAffiches = (offre: Offre) => ({ mois: ecrireCents(PRIX[offre].mois), an: ecrireCents(PRIX[offre].an), parMois: ecrireCents(Math.round(PRIX[offre].an / 12)) });

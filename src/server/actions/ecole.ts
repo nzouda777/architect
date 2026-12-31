@@ -2,16 +2,20 @@
 
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
+import { melInvite } from "@/ecrans/mel/contenus";
 import { ELEVES_MAX } from "@/ecrans/site/licence";
 import { route } from "@/routes";
 import { definirAction, versPage, type QuiAdulte } from "@/server/acces/cadre";
-import { adressePage, ecrire } from "@/server/acces/courriels";
+import { adressePage } from "@/server/acces/courriels";
+import { signature } from "@/server/courrier/habits";
+import { poster } from "@/server/courrier/poster";
 import { avecAdulte, avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { relancerParents } from "@/server/ecole/accords";
 import { annuler, confirmer, corriger } from "@/server/ecole/importer";
 import { NOUVEAU, SANS_CLASSE } from "@/server/ecole/import";
 import { classesDe, ecoleCourante, estImportIci, estInvitationIci, estMembreIci, type Ecole } from "@/server/ecole/lectures";
 import { demanderFacture } from "@/server/ecole/licences";
+import { annoncerSansBloquer } from "@/server/paiement/courriels";
 import { fermerSessionsEcole, relireEcole } from "@/server/paiement/ecoles";
 import { nettoyerCourriel, verifierCourriel } from "@/server/securite/courriel";
 import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
@@ -25,7 +29,8 @@ const JOURS = 14;
 const dansJours = (n: number) => new Date(Date.now() + n * 86_400_000);
 
 type Role = "enseignant" | "direction";
-const inviter = (ecole: Ecole, courriel: string, role: Role, jeton: string, id: string) => ecrire("invitationEcole", courriel, { ecole: ecole.name, role, jours: JOURS, adresse: adressePage("/invitation/ouvrir", jeton) }, `invitation-${id}-${empreinteJeton(jeton).slice(0, 8)}`);
+const inviter = (ecole: Ecole, par: string, courriel: string, role: Role, jeton: string, id: string) =>
+  poster("invitationEcole", courriel, melInvite({ par, nom: null, ecole: ecole.name, role, jours: JOURS, signature: signature(), adresse: adressePage("/invitation/ouvrir", jeton) }), `invitation-${id}-${empreinteJeton(jeton).slice(0, 8)}`);
 
 // ---------------------------------------------------------------- Équipe
 
@@ -57,7 +62,7 @@ export const inviterEquipe = definirAction({
       await tx.insert(i).values({ id, kind: entree.role, email: v.courriel, schoolId: ecole.id, invitedBy: qui.userId, tokenHash: empreinteJeton(jeton), expiresAt: dansJours(JOURS), lastSentAt: new Date() });
       envois.push({ id, courriel: v.courriel, jeton });
     }
-    ensuite(async () => void (await Promise.all(envois.map((x) => inviter(ecole, x.courriel, entree.role, x.jeton, x.id)))));
+    ensuite(async () => void (await Promise.all(envois.map((x) => inviter(ecole, qui.nom, x.courriel, entree.role, x.jeton, x.id)))));
     return { etat: "invites" as const, envoyees: envois.length, refuses };
   },
   journal: ({ entree }, r) => (r.envoyees ? { action: "equipe_invitee", apres: { role: entree.role, nombre: r.envoyees } } : null),
@@ -80,7 +85,7 @@ export const relancerInvitation = definirAction({
       .returning({ id: i.id, courriel: i.email, role: i.kind });
     if (!r) return { etat: "deja" as const };
     const ecole = await ecoleCourante(tx, qui);
-    ensuite(async () => void (await inviter(ecole, r.courriel, r.role === "direction" ? "direction" : "enseignant", jeton, r.id)));
+    ensuite(async () => void (await inviter(ecole, qui.nom, r.courriel, r.role === "direction" ? "direction" : "enseignant", jeton, r.id)));
     return { etat: "relance" as const };
   },
 });
@@ -196,13 +201,14 @@ export const recevoirFacture = definirAction({
   horsTransaction: true,
   entree: z.object({ eleves: z.coerce.number().int().min(1).max(ELEVES_MAX), moyen: z.enum(["facture", "carte"]).default("facture") }),
   limite: sensible,
-  operation: async ({ entree, qui }) => {
+  operation: async ({ entree, qui, ensuite }) => {
     const ecole = await avecAdulte(qui, (tx) => ecoleCourante(tx, qui));
     // Un paiement par carte dont le message tarde compte déjà.
     await relireEcole(ecole.id);
     const r = await demanderFacture(ecole, qui.courriel, entree.eleves);
     if (r.etat !== "prete") return r;
     await fermerSessionsEcole(ecole.id, r.id);
+    ensuite(() => annoncerSansBloquer({ facture: r.id }));
     return versPage(entree.moyen === "carte" ? route("EcoCarte") : route("EcoFacture", { numero: r.numero }));
   },
   journal: ({ entree }, r) => ("etat" in r ? null : { action: "facture_demandee", apres: { eleves: entree.eleves } }),

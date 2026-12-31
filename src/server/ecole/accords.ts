@@ -1,6 +1,9 @@
 import "server-only";
 import { sql, type SQL } from "drizzle-orm";
-import { adressePage, ecrire } from "@/server/acces/courriels";
+import { melAccord } from "@/ecrans/mel/contenus";
+import { adressePage } from "@/server/acces/courriels";
+import { signature } from "@/server/courrier/habits";
+import { poster } from "@/server/courrier/poster";
 import { avecSysteme } from "@/server/db";
 import { cadenceCourrier, parPaquets } from "@/server/taches/paquets";
 import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
@@ -24,7 +27,7 @@ type Relance = { nombre: number; envoyer: () => Promise<number> };
  */
 async function relancer(raison: string, choix: SQL, o: { limite: number; taille: number; pause: number } = { limite: LOT, taille: 10, pause: 0 }): Promise<Relance> {
   const envois = await avecSysteme(raison, async (tx) => {
-    const l = (await tx.execute<{ id: string; courriel: string; ancien: string; relance: string | null; expire: string }>(sql`select q.id, q.parent_email as courriel, q.token_hash as ancien, q.last_reminder_at::text as relance, q.expires_at::text as expire ${choix} order by q.sent_at limit ${o.limite} for update of q skip locked`)).rows;
+    const l = (await tx.execute<{ id: string; courriel: string; ancien: string; relance: string | null; expire: string; nom: string | null; ecole: string | null }>(sql`select q.id, (select u.name from users u where u.id = q.requested_by) as nom, (select sc.name from classes k join schools sc on sc.id = k.school_id where k.id = q.class_id) as ecole, q.parent_email as courriel, q.token_hash as ancien, q.last_reminder_at::text as relance, q.expires_at::text as expire ${choix} order by q.sent_at limit ${o.limite} for update of q skip locked`)).rows;
     const prets = l.map((x) => ({ ...x, jeton: nouveauJeton() }));
     for (const x of prets) await tx.execute(sql`update consent_requests set token_hash = ${empreinteJeton(x.jeton)}, last_reminder_at = now(), expires_at = now() + interval '30 days' where id = ${x.id}::uuid`);
     return prets;
@@ -34,7 +37,7 @@ async function relancer(raison: string, choix: SQL, o: { limite: number; taille:
     envoyer: async () => {
       let partis = 0;
       await parPaquets(envois, o.taille, async (x) => {
-        if (await ecrire("accordDemande", x.courriel, { adresse: adressePage("/accord/ouvrir", x.jeton) }, `accord-relance-${empreinteJeton(x.jeton)}`)) partis++;
+        if (await poster("accordDemande", x.courriel, melAccord({ qui: x.nom ?? x.ecole ?? "Architect", nom: x.nom ?? x.ecole ?? "Architect", ecole: x.nom ? x.ecole : null, signature: signature(), adresse: adressePage("/accord/ouvrir", x.jeton) }), `accord-relance-${empreinteJeton(x.jeton)}`)) partis++;
         else await avecSysteme(raison, (tx) => tx.execute(sql`update consent_requests set token_hash = ${x.ancien}, last_reminder_at = ${x.relance}::timestamptz, expires_at = ${x.expire}::timestamptz where id = ${x.id}::uuid and token_hash = ${empreinteJeton(x.jeton)}`));
       }, o.pause);
       return partis;

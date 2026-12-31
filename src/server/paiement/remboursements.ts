@@ -3,6 +3,7 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { noterRaison, relieDe } from "./client";
 import { passerelleOuverte } from "./passerelle";
+import { DETAIL_ECOLE, joindreReponse } from "./refus";
 import { relire } from "./ecoles";
 import { synchroniser } from "./synchroniser";
 
@@ -34,6 +35,15 @@ export async function reserver(tx: Tx, qui: { userId: string }, d: { facture: st
   const id = uuidV7();
   await tx.insert(r).values({ id, invoiceId: d.facture, reason: d.raison, details: d.motif, ...suivi });
   return { etat: "transmis", id };
+}
+
+/** Sous l'identité de l'équipe. Même verrou que `reserver` : une demande est acceptée ou refusée, jamais les deux. */
+export async function refuser(tx: Tx, qui: { userId: string }, facture: string, reponse: string): Promise<{ cents: number } | null> {
+  await tx.select({ id: t.invoices.id }).from(t.invoices).where(eq(t.invoices.id, facture)).for("update");
+  const [d] = await tx.select({ id: r.id, detail: r.details, cents: r.amountCents }).from(r).where(and(eq(r.invoiceId, facture), eq(r.status, "demande"))).for("update");
+  if (!d) return null;
+  await tx.update(r).set({ status: "refuse", handledBy: qui.userId, handledAt: new Date(), details: joindreReponse(d.detail, reponse) }).where(eq(r.id, d.id));
+  return { cents: d.cents };
 }
 
 /** Demande l'argent à Stripe. Se rejoue : le numéro de la demande retrouve un remboursement déjà fait. */
@@ -90,4 +100,3 @@ export async function arreterPourEcole(userId: string): Promise<{ rendu: number 
   if (id) await transmettre(id);
   return { rendu };
 }
-export const DETAIL_ECOLE = "Licence d'école : temps non utilisé";

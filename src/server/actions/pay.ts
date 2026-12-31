@@ -9,6 +9,7 @@ import { route } from "@/routes";
 import { definirAction, versPage } from "@/server/acces/cadre";
 import type { Adulte } from "@/server/acces/identite";
 import { t, type Tx } from "@/server/db";
+import { annoncerSansBloquer } from "@/server/paiement/courriels";
 import { arreter, paiementOuvert, passerAnnuel, preparerAbonnement, reprendre, suivreSession } from "@/server/paiement/abonnement";
 import { preparerCarte, sessionDe } from "@/server/paiement/carte";
 import { relieDe } from "@/server/paiement/client";
@@ -52,7 +53,11 @@ export const suivre = definirAction({
   acces: connecte,
   horsTransaction: true,
   entree: z.object({ session, offre }),
-  operation: ({ qui, entree }) => suivreSession(qui.userId, entree.session, entree.offre),
+  operation: ({ qui, entree, ensuite }) => {
+    // Le reçu part même si le message de Stripe se perd. Sans rien de neuf, ce n'est qu'une lecture.
+    ensuite(() => annoncerSansBloquer({ personne: qui.userId }));
+    return suivreSession(qui.userId, entree.session, entree.offre);
+  },
 });
 
 /** Une session pour enregistrer une carte, ou pour régler un paiement en retard. Rien n'est débité ici. */
@@ -93,8 +98,9 @@ export const annuel = definirAction({
   horsTransaction: true,
   entree: z.object({ offre, vu: z.coerce.number().int().min(0).max(1_000_000) }),
   limite: paiement,
-  operation: async ({ qui, entree }) => {
+  operation: async ({ qui, entree, ensuite }) => {
     if (!permise(qui, entree.offre)) return refusee;
+    ensuite(() => annoncerSansBloquer({ personne: qui.userId }));
     const r = await passerAnnuel(qui.userId, entree.offre, entree.vu);
     return r.etat === "fait" || r.etat === "deja" ? versPage(entree.offre === "pro" ? route("ProOk") : route("AboChange")) : r;
   },
@@ -105,8 +111,9 @@ export const arreterAbonnement = definirAction({
   acces: connecte,
   horsTransaction: true,
   entree: z.object({ offre, raison: z.preprocess((v) => v || null, z.enum(["prix", "peu_utilise", "manque", "autre"]).nullable()) }),
-  operation: async ({ qui, entree }) => {
+  operation: async ({ qui, entree, ensuite }) => {
     if (!permise(qui, entree.offre)) return refusee;
+    ensuite(() => annoncerSansBloquer({ personne: qui.userId }));
     const r = await arreter(qui.userId, entree.offre, entree.raison);
     return r.etat === "fait" ? versPage(route(entree.offre === "pro" ? "PrfArrete" : "AboArrete")) : { etat: "absent" as const };
   },
@@ -155,7 +162,10 @@ export const rejoindreEcole = definirAction({
   operation: async ({ tx, qui, entree, ensuite }) => {
     const r = await tx.execute<{ id: string | null }>(sql`select app.rejoindre_ecole(${entree.code}) as id`);
     if (!r.rows[0]?.id) return { etat: "inconnu" as const };
-    ensuite(async () => void (await arreterPourEcole(qui.userId)));
+    ensuite(async () => {
+      await arreterPourEcole(qui.userId);
+      await annoncerSansBloquer({ personne: qui.userId });
+    });
     return { etat: "entre" as const };
   },
 });

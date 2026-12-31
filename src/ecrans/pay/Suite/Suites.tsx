@@ -72,11 +72,11 @@ export function PrfArrete({ cadre, jusquAu, courriel }: { cadre: CadreAbo; jusqu
   );
 }
 
-export function AboRembOk({ cadre, montant, date, etat, courriel }: { cadre: CadreAbo; montant: string; date: string; etat: "demande" | "transmis" | "rembourse" | "refuse"; courriel: boolean }) {
+export function AboRembOk({ cadre, montant, date, etat, reponse, courriel }: { cadre: CadreAbo; montant: string; date: string; etat: "demande" | "transmis" | "rembourse" | "refuse"; reponse?: string | null; courriel: boolean }) {
   const t = useTranslations("pay.AboRembOk");
   const c = useTranslations("pay.commun");
   return (
-    <Suite cadre={cadre} retour={c("retour")} titre={t("titre")} sousTitre={t(courriel ? "sousTitre" : "sansCourriel")} attente fait={t("ligne", { montant, date })} detail={t(`statuts.${etat}`)}>
+    <Suite cadre={cadre} retour={c("retour")} titre={t(reponse ? "titreRefus" : "titre")} sousTitre={t(reponse ? "sousTitreRefus" : courriel ? "sousTitre" : "sansCourriel")} attente fait={t("ligne", { montant, date })} detail={reponse ? t("raison", { reponse }) : t(`statuts.${etat}`)}>
       <BoutonLien href={route("AboGestion")}>{t("retour")}</BoutonLien>
     </Suite>
   );

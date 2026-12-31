@@ -3,8 +3,11 @@ import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Accords, Attente, LigneLue } from "@/ecrans/prof-a/PrfEleves/PrfEleves";
 import type { CartesVue } from "@/ecrans/prof-a/PrfCartes/PrfCartes";
 import { jourCourt } from "@/i18n/dates-prof";
-import { adressePage, ecrire } from "@/server/acces/courriels";
+import { melAccord } from "@/ecrans/mel/contenus";
+import { adressePage } from "@/server/acces/courriels";
 import { nouvelleCarte } from "@/server/acces/eleves";
+import { signature } from "@/server/courrier/habits";
+import { poster } from "@/server/courrier/poster";
 import { t, uuidV7, type Tx } from "@/server/db";
 import { verifierCourriel } from "@/server/securite/courriel";
 import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
@@ -108,7 +111,10 @@ const neuve = () => {
 };
 type Ensuite = (f: () => Promise<void>) => void;
 const adresse = (jeton: string) => adressePage("/accord/ouvrir", jeton);
-const poster = (ensuite: Ensuite, courriel: string, jeton: string, cle: string) => ensuite(async () => void (await ecrire("accordDemande", courriel, { adresse: adresse(jeton) }, cle)));
+/** Le parent lit qui lui écrit : le nom de l'enseignant et l'école. Pas celui de l'enfant : cette adresse a été tapée, pas vérifiée. */
+const envoyeur = (ensuite: Ensuite, qui: Qui, ecole: string | null) => (courriel: string, jeton: string, cle: string) =>
+  ensuite(async () => void (await poster("accordDemande", courriel, melAccord({ qui: qui.nom, nom: qui.nom, ecole, signature: signature(), adresse: adresse(jeton) }), cle)));
+const ecoleDe = async (tx: Tx, classe: string): Promise<string | null> => (await tx.select({ nom: t.schools.name }).from(t.classes).innerJoin(t.schools, eq(t.schools.id, t.classes.schoolId)).where(eq(t.classes.id, classe)))[0]?.nom ?? null;
 
 /** Remplace la demande ouverte : un seul lien vivant par élève. */
 async function poserDemande(tx: Tx, qui: Qui, classe: string, eleve: string, courriel: string | null) {
@@ -127,7 +133,7 @@ export async function demander(tx: Tx, qui: Qui, classe: string, eleve: string, 
   const limite = await limiter("accord.demande", { compte: qui.userId, courriel: c.canonique });
   if (!limite.autorise) return { etat: "bloque", attendreSecondes: limite.attendreSecondes };
   const { id, jeton } = await poserDemande(tx, qui, classe, eleve, c.courriel);
-  poster(ensuite, c.courriel, jeton, `accord:${id}`);
+  envoyeur(ensuite, qui, await ecoleDe(tx, classe))(c.courriel, jeton, `accord:${id}`);
   return { etat: "envoyee" };
 }
 
@@ -135,6 +141,7 @@ export async function demander(tx: Tx, qui: Qui, classe: string, eleve: string, 
 export async function relancer(tx: Tx, qui: Qui, classe: string, ensuite: Ensuite): Promise<{ envoyes: number }> {
   const maintenant = new Date();
   let envoyes = 0;
+  const envoyer = envoyeur(ensuite, qui, await ecoleDe(tx, classe));
   for (const e of (await sansAccord(tx, classe)).lignes) {
     if (!relancable(e, maintenant.getTime())) continue;
     const o = e.ouverte!;
@@ -147,7 +154,7 @@ export async function relancer(tx: Tx, qui: Qui, classe: string, ensuite: Ensuit
       .where(and(eq(t.consentRequests.id, o.id), eq(t.consentRequests.status, "envoyee"), sql`coalesce(${t.consentRequests.lastReminderAt}, ${t.consentRequests.sentAt}) <= ${new Date(maintenant.getTime() - ENTRE_RELANCES).toISOString()}::timestamptz`))
       .returning({ id: t.consentRequests.id });
     if (!fait.length) continue;
-    poster(ensuite, o.courriel!, jeton, `accord:${o.id}:${maintenant.getTime()}`);
+    envoyer(o.courriel!, jeton, `accord:${o.id}:${maintenant.getTime()}`);
     envoyes++;
   }
   return { envoyes };

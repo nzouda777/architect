@@ -2,8 +2,11 @@ import "server-only";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { createTranslator } from "next-intl";
 import { messages } from "@/messages";
-import { adressePage, ecrire } from "@/server/acces/courriels";
+import { melBilan } from "@/ecrans/mel/contenus";
+import { adressePage } from "@/server/acces/courriels";
 import { mettreEnFile, viderFile } from "@/server/courrier/file";
+import { signature } from "@/server/courrier/habits";
+import { poster } from "@/server/courrier/poster";
 import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { decalerJour, instantLocal, lundiDe, momentLocal } from "@/server/temps-de-jeu";
 import { jouer } from "./cadre";
@@ -103,7 +106,7 @@ const envoyerBilans = () =>
         .where(eq(t.weeklyReports.id, c.objet!)),
     );
     if (!l[0] || l[0].avis?.bilan === false) return null;
-    return ecrire("bilan", c.courriel, { adresse: adressePage(`/famille/enfants/${l[0].eleve}/bilan`), compte: adressePage("/famille/compte") }, c.cle);
+    return poster("bilan", c.courriel, melBilan({ detail: null, signature: signature(), adresse: adressePage(`/famille/enfants/${l[0].eleve}/bilan`), arreter: adressePage("/famille/compte") }), c.cle);
   });
 
 /**

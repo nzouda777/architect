@@ -402,7 +402,10 @@
       "rembourse": "Statut : remboursé",
       "refuse": "Statut : refusé"
     },
-    "retour": "Retour à l'abonnement"
+    "retour": "Retour à l'abonnement",
+    "titreRefus": "Nous ne pouvons pas rembourser ce paiement",
+    "sousTitreRefus": "Votre accès continue comme avant. Vous pouvez nous écrire à la page « Nous joindre ».",
+    "raison": "Pourquoi : {reponse}"
   },
   "PrfAbonnement": {
     "ongletTitre": "Mon abonnement Pro",

@@ -569,7 +569,8 @@
     "paiement_rembourse": "Paiement remboursé",
     "litige_recu": "Litige reçu de Stripe",
     "virement_recu": "Virement d'école reçu",
-    "paiement_en_trop_rendu": "Paiement en trop rendu"
+    "paiement_en_trop_rendu": "Paiement en trop rendu",
+    "remboursement_refuse": "Remboursement refusé"
   },
   "AdmFiche": {
     "ongletTitre": "Fiche d'un utilisateur",
@@ -707,8 +708,8 @@
       "panne": "Panne du service"
     },
     "prevenu": "L'accès s'arrête aussitôt pour un remboursement total. Le parent est prévenu.",
-    "prevenir": "L'accès s'arrête aussitôt pour un remboursement total. Aucun courriel ne part encore : prévenez la personne.",
-    "prevenirDouble": "Double paiement : l'accès continue. Aucun courriel ne part encore : prévenez la personne.",
+    "prevenir": "L'accès s'arrête aussitôt pour un remboursement total. La personne est prévenue par courriel.",
+    "prevenirDouble": "Double paiement : l'accès continue. La personne est prévenue par courriel.",
     "motif": "Motif, inscrit au journal",
     "motifFaux": "Écrivez un motif de trois lettres ou plus.",
     "montantFaux": "Écrivez un montant, comme 4,50.",
@@ -737,6 +738,15 @@
       "confirmer": "Oui, c'est reçu",
       "deja": "Cette facture est déjà payée. Rien n'a changé.",
       "annulee": "Cette facture est annulée. L'école en a demandé une autre."
+    },
+    "refus": {
+      "ouvrir": "Refuser la demande",
+      "titre": "Refuser cette demande ?",
+      "reponse": "Ce que la personne lira",
+      "aide": "Des mots simples et polis. Pas de nom d'enfant.",
+      "reponseFausse": "Écrivez une phrase de dix lettres ou plus.",
+      "confirmer": "Oui, refuser",
+      "absente": "Cette demande a déjà une réponse. Rechargez la page."
     }
   },
   "AdmEcole": {

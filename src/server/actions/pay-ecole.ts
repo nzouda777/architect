@@ -4,6 +4,7 @@ import { z } from "zod";
 import { definirAction, type QuiAdulte } from "@/server/acces/cadre";
 import { avecAdulte } from "@/server/db";
 import { ecoleCourante } from "@/server/ecole/lectures";
+import { annoncerSansBloquer } from "@/server/paiement/courriels";
 import { preparerLicence as preparer, suivreLicence as suivre } from "@/server/paiement/ecoles";
 
 // La direction paie la licence de son école par carte. Aucun montant, aucune facture et aucune école ne viennent de la demande.
@@ -27,5 +28,9 @@ export const suivreLicence = definirAction({
   acces: direction,
   horsTransaction: true,
   entree: z.object({ session: z.string().max(120).regex(/^cs_[A-Za-z0-9_]+$/) }),
-  operation: async ({ qui, entree }) => suivre(await monEcole(qui), entree.session),
+  operation: async ({ qui, entree, ensuite }) => {
+    const ecole = await monEcole(qui);
+    ensuite(() => annoncerSansBloquer({ ecole }));
+    return suivre(ecole, entree.session);
+  },
 });

@@ -3,6 +3,7 @@ import { route } from "@/routes";
 import { Carte, Colonnes, CoqueEspace, EntetePage, Etiquette, Lien, Ligne, Tableau, Texte, Titre, TitreDetail, type Ton } from "@/ui";
 import type { PropsCadre } from "../types";
 import css from "./AdmPaiement.module.css";
+import { Refuser } from "./Refuser";
 import { Rembourser, type PropsRembourser } from "./Rembourser";
 import { Virement } from "./Virement";
 
@@ -65,7 +66,14 @@ export function AdmPaiement({ utilisateur, visibles, ...p }: PropsCadre & Donnee
             </Carte>
           </>
         }
-        etroite={p.rendre ? <Rembourser id={p.id} client={p.client} {...p.rendre} exemple={p.exemple} /> : p.virement ? <Virement id={p.id} client={p.client} total={p.virement} /> : null}
+        etroite={
+          p.rendre ? (
+            <>
+              <Rembourser id={p.id} client={p.client} {...p.rendre} exemple={p.exemple} />
+              {p.rendre.demande ? <Refuser id={p.id} /> : null}
+            </>
+          ) : p.virement ? <Virement id={p.id} client={p.client} total={p.virement} /> : null
+        }
       />
     </CoqueEspace>
   );

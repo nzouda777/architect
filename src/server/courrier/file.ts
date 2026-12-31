@@ -8,7 +8,8 @@ import { attendre, cadenceCourrier } from "@/server/taches/paquets";
 
 export interface AEnvoyer {
   gabarit: string;
-  personne: string;
+  /** `null` : un destinataire sans compte, comme la comptabilité d'une école. Son gabarit passe alors `sansCompte` à `viderFile`. */
+  personne: string | null;
   /** L'objet du courriel : un bilan, une facture. */
   objet?: string;
   /** Même clé, même courriel. */
@@ -26,6 +27,7 @@ export async function mettreEnFile(tx: Tx, l: readonly AEnvoyer[]): Promise<numb
 
 export interface EnFile {
   id: string;
+  /** Vides avec `sansCompte` : l'adresse se lit alors avec l'objet. */
   personne: string;
   courriel: string;
   objet: string | null;
@@ -41,7 +43,7 @@ const DUREE_MS = 40_000;
  * Envoie ce qui attend pour un gabarit. Deux passages en même temps ne prennent pas les mêmes lignes.
  * Une ligne prise et jamais finie repart après dix minutes : la clé donnée au service d'envoi évite alors un double.
  */
-export async function viderFile(gabarit: string, envoyer: Envoyeur, o: { duree?: number } = {}): Promise<{ envoyes: number; echecs: number }> {
+export async function viderFile(gabarit: string, envoyer: Envoyeur, o: { duree?: number; sansCompte?: boolean } = {}): Promise<{ envoyes: number; echecs: number }> {
   const e = t.emailLog;
   const bilan = { envoyes: 0, echecs: 0 };
   const { taille, pause } = cadenceCourrier();
@@ -64,7 +66,7 @@ export async function viderFile(gabarit: string, envoyer: Envoyeur, o: { duree?:
       nouveaux.map(async (x) => {
         vus.add(x.id);
         // Compte fermé ou effacé depuis : rien à envoyer.
-        const r = x.personne && x.courriel ? await envoyer({ id: x.id, personne: x.personne, courriel: x.courriel, objet: x.objet, cle: x.cle }).catch(() => false) : null;
+        const r = o.sansCompte || (x.personne && x.courriel) ? await envoyer({ id: x.id, personne: x.personne ?? "", courriel: x.courriel ?? "", objet: x.objet, cle: x.cle }).catch(() => false) : null;
         return { id: x.id, r };
       }),
     );

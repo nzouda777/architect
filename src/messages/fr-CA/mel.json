@@ -1,1 +1,214 @@
-{}
+{
+  "commun": {
+    "de": "De : Architect. Objet :",
+    "bonjour": "{prenom, select, aucun {Bonjour,} other {Bonjour {prenom},}}",
+    "compte": "Vous recevez ce message parce qu'il concerne votre compte."
+  },
+  "MelLien": {
+    "sujet": "Votre lien pour entrer",
+    "titre": "Entrez dans Architect",
+    "texte": "{bonjour} ce bouton marche une fois, pendant 15 minutes.",
+    "ignorez": "Vous n'avez rien demandé ? Ignorez ce message, personne n'est entré.",
+    "bouton": "Entrer"
+  },
+  "MelAccord": {
+    "sujet": "{qui} a besoin de votre accord",
+    "titre": "{prenom, select, aucun {Votre enfant peut-il utiliser Architect ?} other {{prenom} peut-elle utiliser Architect ?}}",
+    "texte": "{prenom, select, aucun {Bonjour, la classe de votre enfant révise ses leçons avec des jeux. Votre enfant a moins de 14 ans : votre accord est nécessaire avant de créer son compte.} other {Bonjour, la classe {classe} révise ses leçons avec des jeux. {prenom} a moins de 14 ans : votre accord est nécessaire avant de créer son compte.}}",
+    "choix": "{prenom, select, aucun {Vous choisissez ce que vous acceptez, et vous pouvez refuser. Votre enfant aura alors les mêmes exercices sur papier.} other {Vous choisissez ce que vous acceptez, et vous pouvez refuser. {prenom} aura alors les mêmes exercices sur papier.}}",
+    "delai": "Ce lien marche pendant 30 jours. Sans réponse, aucun compte n'est ouvert.",
+    "bouton": "Lire et répondre",
+    "pied": "Demande envoyée par {nom}, {ecole}.",
+    "piedSeul": "Demande envoyée par {nom}."
+  },
+  "MelBienvenue": {
+    "sujet": "Votre classe est prête",
+    "titre": "Votre premier jeu en 5 minutes",
+    "a": "1. Ajoutez vos élèves",
+    "aDetail": "Une liste de prénoms suffit",
+    "b": "2. Choisissez un jeu prêt",
+    "bDetail": "Ou donnez votre leçon",
+    "c": "3. Imprimez les cartes d'accès",
+    "cDetail": "Une par élève",
+    "bouton": "Commencer"
+  },
+  "MelRecu": {
+    "sujet": "Reçu de {total}",
+    "titre": "Merci, votre abonnement est actif",
+    "offre": "Offre {offre, select, pro {Pro} other {Famille}}, {rythme, select, an {par an} other {par mois}}",
+    "credit": "Temps rendu et rabais",
+    "total": "Total",
+    "prochain": "Prochain paiement le {date}. Vous pouvez arrêter avant, en ligne.",
+    "fin": "Aucun autre paiement n'est prévu.",
+    "bouton": "Voir le reçu"
+  },
+  "MelLicence": {
+    "sujet": "Facture acquittée {numero}",
+    "titre": "Merci, votre licence est active",
+    "fin": "Licence active jusqu'au {date}.",
+    "bouton": "Voir la facture"
+  },
+  "MelEchec": {
+    "sujet": "Votre paiement n'est pas passé",
+    "titre": "Votre carte a été refusée",
+    "texte": "{bonjour} le paiement de {total} du {date} a été refusé par votre banque. {acces} continue jusqu'au {jusque}.",
+    "essais": "Nous réessayons {essais}.",
+    "bouton": "Changer de carte"
+  },
+  "MelRenouv": {
+    "sujet": "Votre abonnement se renouvelle le {date}",
+    "titre": "Votre année se renouvelle bientôt",
+    "texte": "{bonjour} {total} seront pris le {dateLongue} sur la carte qui finit par {fin}, taxes comprises.",
+    "sansCarte": "{bonjour} {total} seront pris le {dateLongue}, taxes comprises.",
+    "arret": "Pour arrêter, un clic suffit avant cette date.",
+    "bouton": "Gérer mon abonnement",
+    "pied": "Rappel envoyé 30 jours avant chaque renouvellement annuel."
+  },
+  "MelArret": {
+    "sujet": "Votre abonnement est arrêté",
+    "titre": "C'est confirmé",
+    "texte": "{bonjour} aucun autre paiement ne sera pris. Vous gardez tout jusqu'au {jusque}, puis {compte} devient gratuit avec {possessif, select, ses {ses} other {vos}} progrès.",
+    "fini": "{bonjour} aucun autre paiement ne sera pris. Votre compte est maintenant gratuit. Rien n'est effacé.",
+    "ecole": "{bonjour} votre école paie maintenant votre accès. Aucun autre paiement ne sera pris, et rien n'est effacé.",
+    "bouton": "Voir mon espace"
+  },
+  "MelBilan": {
+    "sujet": "{prenom, select, aucun {La semaine de votre enfant} other {La semaine de {prenom}}}",
+    "titre": "Le bilan de la semaine est prêt",
+    "attend": "Bonjour, un progrès, une difficulté et une activité à faire ensemble vous attendent dans votre espace.",
+    "bien": "Ce qui va bien :",
+    "resiste": "Ce qui résiste :",
+    "ensemble": "À faire ensemble : {activite}",
+    "bouton": "Voir le bilan",
+    "pied": "Vous recevez ce bilan chaque dimanche. Vous pouvez l'arrêter dans votre compte.",
+    "arreter": "Pour l'arrêter : {adresse}"
+  },
+  "MelInvite": {
+    "sujet": "{nom} vous invite",
+    "titre": "Votre école a choisi Architect",
+    "texte": "{bonjour} votre compte est inclus dans la licence {deEcole}. {role, select, direction {Vous aurez la vue de direction.} other {Il vous reste à créer votre classe.}}",
+    "delai": "L'invitation est valable {jours} jours, pour cette adresse seulement. Vous ne connaissez pas cette école ? Ignorez ce message.",
+    "bouton": "Accepter l'invitation"
+  },
+  "MelFacture": {
+    "sujet": "Facture {numero}, {ecole}",
+    "titre": "Votre facture de {total}",
+    "texte": "{bonjour} voici la facture de la licence {annee} pour {eleves, plural, one {# élève} other {# élèves}}. Elle est à payer avant le {date}, par carte ou par virement.",
+    "bouton": "Voir et payer"
+  },
+  "MelRemb": {
+    "sujet": "{montant} remboursés",
+    "titre": "Votre remboursement est parti",
+    "texte": "{bonjour} {montant} reviennent sur la carte qui finit par {fin}, dans un délai visé de 10 jours ouvrables.",
+    "sansCarte": "{bonjour} {montant} reviennent sur votre carte, dans un délai visé de 10 jours ouvrables.",
+    "gratuit": "{compte} est maintenant gratuit.",
+    "garde": "Votre abonnement continue.",
+    "licence": "La licence de l'école est arrêtée.",
+    "bouton": "Voir mon compte"
+  },
+  "MelRembRefus": {
+    "sujet": "Votre demande de remboursement",
+    "titre": "Nous ne pouvons pas rembourser ce paiement",
+    "texte": "{bonjour} nous avons lu votre demande pour le paiement de {montant} du {date}. Nous ne pouvons pas l'accepter.",
+    "raison": "Pourquoi :",
+    "suite": "Rien d'autre ne change : votre accès continue comme avant. Vous n'êtes pas d'accord ? Écrivez-nous, une personne vous répond.",
+    "bouton": "Nous écrire"
+  },
+  "MelSoumission": {
+    "sujet": "Votre soumission Architect",
+    "titre": "Votre soumission de {total}",
+    "texte": "Bonjour, voici la soumission demandée pour une licence d'école, numéro {numero}. Elle est jointe en PDF, valable jusqu'au {date}, et n'engage à rien.",
+    "sansPdf": "Bonjour, voici la soumission demandée pour une licence d'école, numéro {numero}. Elle est valable jusqu'au {date} et n'engage à rien.",
+    "eleves": "{nombre} élèves à 5 $",
+    "total": "Total par an",
+    "inclus": "Tous les enseignants, la vue de direction et la formation sont inclus.",
+    "ignorez": "Vous n'avez rien demandé ? Ignorez ce message.",
+    "bouton": "Voir les offres"
+  },
+  "phrases": {
+    "accesDe": "L'accès de {prenom}",
+    "acces": "Votre accès",
+    "compteDe": "le compte de {prenom}",
+    "compte": "votre compte",
+    "CompteDe": "Le compte de {prenom}",
+    "Compte": "Votre compte"
+  },
+  "habillage": {
+    "bienvenue": {
+      "titre": "Confirmez votre adresse",
+      "bouton": "Ouvrir mon compte"
+    },
+    "sansCompte": {
+      "titre": "Aucun compte à cette adresse",
+      "bouton": "Créer un compte"
+    },
+    "autreAdresse": {
+      "titre": "Vous avez déjà un compte",
+      "bouton": "Entrer"
+    },
+    "compteFerme": {
+      "titre": "Ce compte est fermé",
+      "bouton": "Nous écrire"
+    },
+    "nouvelAppareil": {
+      "titre": "Un nouvel appareil est connecté",
+      "bouton": "Voir mes appareils"
+    },
+    "codeSecours": {
+      "titre": "Un code de secours a servi",
+      "bouton": ""
+    },
+    "accord": {
+      "titre": "La copie de votre accord",
+      "bouton": "Accord et données"
+    },
+    "compteSupprime": {
+      "titre": "Votre compte est fermé",
+      "bouton": "Nous écrire"
+    },
+    "changerCourriel": {
+      "titre": "Confirmez votre nouvelle adresse",
+      "bouton": "Confirmer"
+    },
+    "courrielChange": {
+      "titre": "Votre adresse a changé",
+      "bouton": "Nous écrire"
+    },
+    "messageRecu": {
+      "titre": "Un message vous attend",
+      "bouton": "Lire le message"
+    },
+    "copiePrete": {
+      "titre": "La copie est prête",
+      "bouton": "Télécharger"
+    },
+    "eleveSupprime": {
+      "titre": "Le compte de votre enfant est fermé",
+      "bouton": "Nous écrire"
+    },
+    "invitationParent": {
+      "titre": "Un parent vous invite",
+      "bouton": "Ouvrir l'invitation"
+    },
+    "invitationEquipe": {
+      "titre": "Rejoignez l'équipe Architect",
+      "bouton": "Ouvrir l'invitation"
+    },
+    "contenuPublie": {
+      "titre": "Votre jeu est publié",
+      "bouton": "Voir la bibliothèque"
+    },
+    "contenuCorrection": {
+      "titre": "Un petit changement à faire",
+      "bouton": "Corriger le jeu"
+    },
+    "contenuRefuse": {
+      "titre": "Votre jeu n'est pas publié",
+      "bouton": "Voir mes jeux"
+    },
+    "reponseSupport": {
+      "titre": "Notre réponse",
+      "bouton": "Nous écrire"
+    }
+  }
+}
