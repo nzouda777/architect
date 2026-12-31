@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, date, foreignKey, index, integer, jsonb, pgTable, smallint, text, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, foreignKey, index, integer, jsonb, pgTable, primaryKey, smallint, text, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { choix, creeLe, identifiant, indexe, longueur, majLe, moment, parmi, regle } from "./outils";
 import { users } from "./identite";
 import { classes, classGroups, enrollments, students } from "./ecole";
@@ -77,6 +77,17 @@ export const lessonReads = pgTable(
     readAt: moment("read_at").notNull().defaultNow(),
   },
   (t) => [...indexe(t.lessonId, t.studentId), uniqueIndex("lesson_reads_uq").on(t.lessonId, t.studentId)],
+);
+
+/** Une leçon ouverte, pas encore finie. Sert à compter les minutes sans croire le navigateur. Écrite par `app.ouvrir_lecon()`, effacée par `app.finir_lecon()`. */
+export const lessonOpenings = pgTable(
+  "lesson_openings",
+  {
+    studentId: uuid("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
+    lessonId: uuid("lesson_id").notNull().references(() => lessons.id, { onDelete: "cascade" }),
+    openedAt: moment("opened_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.studentId, t.lessonId] }), ...indexe(t.lessonId)],
 );
 
 export const teams = pgTable(
@@ -169,6 +180,8 @@ export const attempts = pgTable(
     /** Un score étrange attend une personne, il n'est jamais annulé tout seul. */
     checkStatus: choix("check_status", ["ok", "a_verifier", "valide", "refuse"]).notNull().default("ok"),
     checkReason: text("check_reason"),
+    /** Partie d'équipe finie avec au moins un indice ouvert pour les autres. Écrit par la base à la fin : `team_members.clue` s'efface à la partie suivante. */
+    clueShared: boolean("clue_shared").notNull().default(false),
     createdAt: creeLe(),
   },
   (t) => [

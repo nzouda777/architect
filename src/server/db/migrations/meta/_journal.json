@@ -64,6 +64,13 @@
       "when": 1798645013327,
       "tag": "0008_suspension",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798719415987,
+      "tag": "0009_badges_classement",
+      "breakpoints": true
     }
   ]
 }
