@@ -2,8 +2,8 @@ import { useTranslations } from "next-intl";
 import { personnageDe } from "@/ecrans/cpt/personnages";
 import { duree } from "@/i18n/duree";
 import { route } from "@/routes";
-import { BoutonLien, Carte, Colonnes, CoqueEspace, EntetePage, Grille, Ligne, Pile, Portrait, Rang, Statistique, Texte, Titre, TitreDetail, type Personnage } from "@/ui";
-import type { CadreFamille } from "../types";
+import { BoutonLien, Carte, Colonnes, CoqueEspace, EntetePage, Grille, Lien, Ligne, Note, Pile, Portrait, Rang, Statistique, Texte, Titre, TitreDetail, type Personnage } from "@/ui";
+import { cheminTournois, type CadreFamille } from "../types";
 import css from "./FamAccueil.module.css";
 
 export interface SemaineFamille {
@@ -19,9 +19,11 @@ export interface DonneesAccueil extends CadreFamille {
   semaine: SemaineFamille | null;
   enfants: { id: string; prenom: string; annee: number; personnage?: Personnage }[];
   message: { de: string; reponse: boolean; detail: string } | null;
+  /** Un score de tournoi refusé, encore contestable. */
+  refus?: { id: string; prenom: string } | null;
 }
 
-export function FamAccueil({ utilisateur, enfant, prenom, semaine: s, enfants, message }: DonneesAccueil) {
+export function FamAccueil({ utilisateur, enfant, prenom, semaine: s, enfants, message, refus }: DonneesAccueil) {
   const t = useTranslations("fam.FamAccueil");
   const commun = useTranslations("fam");
   const mesEnfants = (
@@ -55,6 +57,11 @@ export function FamAccueil({ utilisateur, enfant, prenom, semaine: s, enfants, m
   return (
     <CoqueEspace espace="famille" actif="FamAccueil" enfant={enfant} utilisateur={utilisateur}>
       <EntetePage titre={t("titre", { prenom })} sousTitre={enfant ? t("semaine", { prenom: enfant.prenom }) : t("bienvenue")} />
+      {refus ? (
+        <Note ton="attente">
+          {t("refus", { prenom: refus.prenom })} <Lien href={cheminTournois(refus.id)}>{t("voir")}</Lien>
+        </Note>
+      ) : null}
       {s ? (
         <Grille min={200}>
           <Statistique nom={t("temps")} valeur={duree(s.minutes)} detail={s.prevues === null ? undefined : t("prevues", { duree: duree(s.prevues) })} />

@@ -153,6 +153,7 @@
     "ajouterLecon": "Une leçon",
     "ajouterDefi": "Un défi",
     "ajouterQuiz": "Un quiz",
+    "ajouterEquipes": "Des équipes",
     "ajouterFichier": "Un fichier",
     "ouEnSont": "Où en sont les élèves",
     "eleve": "Élève",
@@ -482,6 +483,27 @@
     "sansJeu": "Aucun jeu prêt sur {notion}. Créez-en un avec votre cours.",
     "sansPartage": "Le parent n'a pas accepté de partager les progrès.",
     "aucunResultat": "Les résultats apparaissent dès que vos élèves ont joué en classe."
+  },
+  "PrfEquipes": {
+    "ongletTitre": "Équipes",
+    "retour": "Retour à {classe}",
+    "titre": "Équipes de {classe}",
+    "sousTitre": "Vos élèves jouent ensemble. Ils se parlent avec des phrases prêtes seulement.",
+    "jeu": "Le jeu",
+    "regle": "Une équipe compte de {min} à {max} élèves. Un élève sans équipe joue seul au même jeu. Un absent ne bloque pas les autres.",
+    "hasard": "Former les équipes au hasard",
+    "vider": "Tout retirer",
+    "sans": "Sans équipe",
+    "equipe": "Équipe {n}",
+    "enregistrer": "Enregistrer les équipes",
+    "forme": "{n, plural, =0 {C'est enregistré. Aucune équipe pour ce jeu.} one {C'est enregistré. L'équipe est dans « Mes classes » de vos élèves.} other {C'est enregistré. Les # équipes sont dans « Mes classes » de vos élèves.}}",
+    "aucunJeu": "Aucun jeu d'équipe n'est prêt pour cette année scolaire.",
+    "peuDEleves": "Il faut au moins deux élèves dans la classe.",
+    "erreurs": {
+      "taille": "Chaque équipe compte de {min} à {max} élèves.",
+      "jeu": "Ce jeu n'est plus prêt. Choisissez-en un autre.",
+      "eleve": "La liste de la classe a changé. Rechargez la page."
+    }
   },
   "PrfTournoi": {
     "ongletTitre": "Tournoi de classe",

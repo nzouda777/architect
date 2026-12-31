@@ -17,6 +17,26 @@ export const eleve: Registre = {
     const [{ ElvClasses }, f] = await Promise.all([import("@/ecrans/eleve/ElvClasses/ElvClasses"), import("@/fixtures/eleve")]);
     return cadre(<ElvClasses {...f.ElvClasses} />);
   },
+  ElvTournoi: async () => {
+    const [{ ElvTournoi }, f] = await Promise.all([import("@/ecrans/eleve/ElvTournoi/ElvTournoi"), import("@/fixtures/eleve")]);
+    return cadre(<ElvTournoi {...f.ElvTournoi} />);
+  },
+  ElvFinale: async () => {
+    const [{ ElvFinale }, f] = await Promise.all([import("@/ecrans/eleve/ElvFinale/ElvFinale"), import("@/fixtures/eleve")]);
+    return cadre(<ElvFinale {...f.ElvFinale} />);
+  },
+  ElvHors: async () => {
+    const [{ ElvHors }, f, { texteEleve }] = await Promise.all([import("@/ecrans/eleve/ElvHors/ElvHors"), import("@/fixtures/eleve"), import("@/server/eleve/commun")]);
+    return cadre(<ElvHors {...f.ElvHors} titre={texteEleve("ElvHors.horsTitre")} texte={texteEleve("ElvHors.horsTexte")} />);
+  },
+  ElvTitre: async () => {
+    const [{ ElvTitre }, f] = await Promise.all([import("@/ecrans/eleve/ElvTitre/ElvTitre"), import("@/fixtures/eleve")]);
+    return cadre(<ElvTitre {...f.ElvTitre} />);
+  },
+  ElvEquipe: async () => {
+    const [{ ElvEquipe }, f] = await Promise.all([import("@/ecrans/eleve/ElvEquipe/ElvEquipe"), import("@/fixtures/eleve")]);
+    return cadre(<ElvEquipe {...f.ElvEquipe} />);
+  },
   ElvDefi: async () => {
     const [{ ElvDefi }, f] = await Promise.all([import("@/ecrans/eleve/ElvDefi/ElvDefi"), import("@/fixtures/eleve")]);
     return cadre(<ElvDefi {...f.ElvDefi} />);

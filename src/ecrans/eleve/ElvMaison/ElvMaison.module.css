@@ -53,3 +53,13 @@
 .prix {
   font: 500 15px var(--texte-bouton);
 }
+
+/* La vraie maison : un décor montré avant d'être pris. */
+.voulu { border-color: #FFC21A; }
+.decor:disabled { cursor: default; }
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
