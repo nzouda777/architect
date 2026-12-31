@@ -1,0 +1,12 @@
+.contenu { max-width: 760px; margin: 0 auto; padding: 56px 20px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.haut { text-align: center; }
+.titre { margin: 0; font: 800 46px/1.1 var(--titre); text-wrap: balance; }
+.merci { margin: 8px 0 0; font-size: 19px; }
+.recu { width: 100%; box-sizing: border-box; padding: 24px; border-radius: 22px; background: #FFFFFF; }
+.lignes { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.lignes dd { margin: 0; text-align: right; }
+.fort { font-weight: 700; }
+.courriel { margin: 0; font-size: 17px; text-align: center; }
+.suite { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.bouton { display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 0 24px; border-radius: 16px; font: 700 19px var(--texte-bouton); box-sizing: border-box; background: #FFFFFF; color: #141B3D; text-decoration: none; }
+.jaune { background: #FFC21A; }

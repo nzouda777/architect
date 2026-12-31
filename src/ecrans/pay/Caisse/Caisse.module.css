@@ -1,0 +1,19 @@
+.zone { font-family: var(--texte); font-size: 16px; line-height: 1.45; color: #141B3D; display: flex; flex-direction: column; gap: 14px; }
+.moyens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.moyen { min-height: 58px; box-sizing: border-box; padding: 6px; border: 2px solid #C9D0F5; border-radius: 13px; background: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; }
+.choisi { border-color: #2340C8; background: #EDF0FF; }
+.champs { display: flex; flex-direction: column; gap: 12px; }
+.boite { margin-top: 6px; min-height: 52px; box-sizing: border-box; padding: 0 14px; border: 2px solid #AEB8E6; border-radius: 13px; background: #FFFFFF; display: flex; align-items: center; font-size: 17px; }
+.fausse { border-color: #C8401A; }
+.entre { justify-content: space-between; gap: 10px; }
+.pale { color: #666E92; }
+.deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.faute { margin: 6px 0 0; color: #A32E0E; font-weight: 600; }
+.fauteDate { margin-top: -4px; }
+.discretion { margin: 0; color: #4A5275; font-size: 15px; display: flex; gap: 8px; }
+.discretion svg { flex: none; }
+.essai { margin: 0; padding: 14px 16px; border: 2px dashed #8A94C4; border-radius: 16px; display: grid; gap: 10px; }
+.essai legend { font-weight: 700; padding: 0 6px; }
+.essai label { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.essai input { width: 22px; height: 22px; flex: none; accent-color: #2340C8; }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

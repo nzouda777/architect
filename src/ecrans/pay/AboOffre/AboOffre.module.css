@@ -1,0 +1,11 @@
+.contenu { max-width: 1120px; margin: 0 auto; padding: 40px 20px; display: flex; flex-direction: column; gap: 26px; }
+.haut { text-align: center; }
+.titre { margin: 0; font: 800 clamp(32px, 4vw, 48px)/1.1 var(--titre); text-wrap: balance; }
+.sousTitre { margin: 0; font-size: 19px; text-align: center; }
+.choix { align-self: center; }
+.nom { margin: 0; font: 700 28px/1.2 var(--titre); }
+.prix { font: 800 50px/1 var(--titre); }
+.ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 13px 0; border-top: 1px solid #4A63DB; }
+.ligneTexte { flex: 1 1 200px; min-width: 0; }
+.ligneIcone { display: flex; align-items: center; gap: 10px; }
+.autres { margin: 0; text-align: center; }
