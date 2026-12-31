@@ -24,11 +24,12 @@ export const ROLES_PAR_ECRAN = {
   AdmScores: ["administration"],
   AdminPaiements: ["administration", "support", "finance"],
   AdmPaiement: ["administration", "support", "finance"],
+  AdmRembourse: ["administration", "finance"],
   AdmSupport: ["administration", "support"],
   AdmAnnonces: ["administration"],
   AdmEquipe: ["administration"],
   AdminJournal: ["administration"],
-} as const satisfies Record<EntreeAdministration | "AdmFiche" | "AdmEcole" | "AdmPaiement" | "AdmRelecture" | "AdmModele" | "AdmTournoi" | "AdmScores" | "AdminIAAjout" | "AdminIATypes" | "AdminIAReglages", readonly Role[]>;
+} as const satisfies Record<EntreeAdministration | "AdmFiche" | "AdmEcole" | "AdmPaiement" | "AdmRembourse" | "AdmRelecture" | "AdmModele" | "AdmTournoi" | "AdmScores" | "AdminIAAjout" | "AdminIATypes" | "AdminIAReglages", readonly Role[]>;
 export type EcranAdmin = keyof typeof ROLES_PAR_ECRAN;
 
 /** Gestes réservés à certains rôles, à l'intérieur d'un écran que d'autres peuvent lire. */
