@@ -179,3 +179,5 @@ Ajoute ici : date, choix, raison, comment revenir en arrière.
 | 2026-12-31 | Refaire le même export est gratuit tant que le jeu n'a pas changé. Un export raté ne compte pas | Le quota compte des fichiers, pas des clics | `src/server/prof-b/exports.ts` |
 | 2026-12-31 | Un titre qui contient le prénom d'un élève donne un fichier nommé « fiche » | Le nom d'un fichier circule | `src/server/prof-b/exports.ts` |
 | 2026-12-31 | PowerPoint : une seule taille et un seul niveau, et l'écran ne propose pas le reste. Google Docs et Canva restent fermés | Aucune option sans effet | `src/ecrans/prof-b` |
+| 2026-12-31 | Demande du propriétaire : une clé qui manque n'arrête plus le site. Sa fonction se ferme, et le nom de la variable s'affiche dans l'administration, pour le rôle administration seulement | Présenter le site avant d'avoir toutes les clés. Un secret absent ferme la connexion : il n'est jamais inventé | `src/server/securite/env.ts` |
+| 2026-12-31 | Sans service de courriel, `/connexion` cache le formulaire du lien et le dit | Ne jamais annoncer un courriel qui ne part pas | `src/app/connexion/page.tsx` |

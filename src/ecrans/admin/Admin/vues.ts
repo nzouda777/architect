@@ -50,3 +50,10 @@ export type Accueil = {
   perte?: string;
   services: { nom: string; etat: string; enService: boolean }[];
 };
+
+/** Une fonction fermée parce que des variables du serveur manquent ou sont fausses. */
+export interface ReglageManquant {
+  effet: "adresse" | "connexion" | "courriels" | "taches" | "paiement" | "google" | "microsoft" | "ia" | "essai";
+  texte: string;
+  noms: string[];
+}

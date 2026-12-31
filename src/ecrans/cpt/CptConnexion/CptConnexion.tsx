@@ -23,6 +23,7 @@ export function CptConnexion({
   google = true,
   microsoft = true,
   entretien,
+  lienOuvert = true,
 }: {
   profil?: Profil;
   courriels?: Courriels;
@@ -34,6 +35,8 @@ export function CptConnexion({
   microsoft?: boolean;
   /** Le service est en pause : seule l'équipe entre. */
   entretien?: boolean;
+  /** Faux tant que l'envoi de courriels n'est pas réglé. */
+  lienOuvert?: boolean;
 }) {
   const t = useTranslations("cpt.CptConnexion");
   const message = useMessage();
@@ -46,7 +49,7 @@ export function CptConnexion({
   return (
     <CarteCentree largeur={640}>
       <Titre>{t("titre")}</Titre>
-      {entretien ? <Note icone="engrenage">{t("entretien")}</Note> : null}
+      {entretien ? <Note icone="engrenage">{t("entretien")}</Note> : !lienOuvert && profil !== "eleve" ? <Note icone="engrenage">{t("lienFerme")}</Note> : null}
       <ChoixCartes etiquette={t("profil")} options={options} valeur={profil} onChange={setProfil} />
       {refus ? <Souci>{t(`suiteGoogle.${refus}`)}</Souci> : null}
       {profil === "eleve" ? (
@@ -55,7 +58,7 @@ export function CptConnexion({
         </BoutonLien>
       ) : (
         <>
-          <form action={lien.envoyer} className={css.form} noValidate>
+          {lienOuvert ? <form action={lien.envoyer} className={css.form} noValidate>
             <input type="hidden" name="espace" value={ESPACES[profil]} />
             {suite ? <input type="hidden" name="suite" value={suite} /> : null}
             <Piege />
@@ -73,7 +76,7 @@ export function CptConnexion({
             <Bouton type="submit" variante="y" grand bloc enCours={lien.enCours}>
               {t("recevoirLien")}
             </Bouton>
-          </form>
+          </form> : null}
           {google || microsoft ? (
             <form action={externe.envoyer} className={css.form}>
               <input type="hidden" name="espace" value={ESPACES[profil]} />
@@ -93,9 +96,11 @@ export function CptConnexion({
               <Souci>{message(externe.reponse)}</Souci>
             </form>
           ) : null}
-          <Texte taille={16} gris>
-            {t("sansMotDePasse")}
-          </Texte>
+          {lienOuvert ? (
+            <Texte taille={16} gris>
+              {t("sansMotDePasse")}
+            </Texte>
+          ) : null}
         </>
       )}
       <Texte>

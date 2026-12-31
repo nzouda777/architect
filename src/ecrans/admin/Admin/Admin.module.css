@@ -443,3 +443,7 @@
 .boutonLien { display: inline-flex; box-sizing: border-box; align-items: center; justify-content: center; text-decoration: none; }
 .trouveesTitre { margin: 8px 14px 12px; font: 700 21px var(--titre); }
 .trouvee { padding: 8px 14px; }
+
+/* Ajout : réglages du serveur absents. */
+.manques { margin: 8px 0; padding-left: 20px; }
+.variables { font-size: 14px; overflow-wrap: anywhere; }

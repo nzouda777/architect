@@ -36,6 +36,7 @@
       "ferme": "Ce compte est fermé ou suspendu. Écrivez-nous pour en parler.",
       "panne": "La connexion n'a pas abouti. Réessayez, ou recevez un lien par courriel."
     },
+    "lienFerme": "Le lien par courriel n'est pas encore offert. Notre équipe termine l'installation.",
     "entretien": "Architect fait une courte pause. Vos classes et vos jeux sont en sécurité. Revenez dans quelques minutes : seule notre équipe peut entrer pour le moment."
   },
   "commun": {

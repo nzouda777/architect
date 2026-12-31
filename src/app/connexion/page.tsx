@@ -4,6 +4,7 @@ import { fournisseursOuverts } from "@/server/acces/auth";
 import { Textes } from "@/i18n/Textes";
 import { titre } from "@/i18n/titre";
 import { definirPage } from "@/server/acces/cadre";
+import { courrierPret } from "@/server/courrier";
 import { enEntretien } from "@/server/securite/drapeaux";
 
 export const metadata = titre("cpt", "CptConnexion");
@@ -16,7 +17,7 @@ export default definirPage({ nom: "cpt.CptConnexion", acces: { genre: "public", 
   const refus = REFUS.find((r) => r === recherche.refus);
   return (
     <Textes lots={["cpt"]}>
-      <CptConnexion {...fournisseursOuverts()} suite={suite} refus={refus} entretien={await enEntretien()} profil={espace && espace !== "admin" ? PROFILS[espace] : undefined} />
+      <CptConnexion {...fournisseursOuverts()} suite={suite} refus={refus} entretien={await enEntretien()} lienOuvert={courrierPret()} profil={espace && espace !== "admin" ? PROFILS[espace] : undefined} />
     </Textes>
   );
 });

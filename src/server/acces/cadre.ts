@@ -8,7 +8,7 @@ import { avecAdulte, avecEleve, avecEquipe, t, type EspaceAdulte, type Tx } from
 import { noterRefus } from "@/server/securite/alertes";
 import { empreinteJeton, nouveauJeton } from "@/server/securite/empreintes";
 import { enEntretien } from "@/server/securite/drapeaux";
-import { modeLocal, reglages } from "@/server/securite/env";
+import { connexionPrete, modeLocal, reglages } from "@/server/securite/env";
 import { limiter, type ActionLimitee, type Cles } from "@/server/securite/limiter";
 import { CHEMINS, cheminInterne } from "./chemins";
 import { adulteCourant, confirmationRecente, eleveCourant, type Adulte, type Eleve, type RoleEquipe } from "./identite";
@@ -403,6 +403,8 @@ async function ecranPause(eleve: boolean): Promise<ReactNode> {
 export function definirPage<A extends Acces>(d: DefinitionPage<A>, rendu: (c: ContextePage<A>) => Promise<ReactNode> | ReactNode) {
   const page = async (props: PropsPage): Promise<ReactNode> => {
     await connection();
+    // Un secret ou la base manque : personne ne peut être reconnu, donc rien de privé ne s'ouvre. L'écran de pause, pas une panne.
+    if (!connexionPrete()) return ecranPause(d.acces.genre === "eleve");
     const [visite, params, recherche] = [await visiteCourante(), simples(await props.params), simples(await props.searchParams)];
     if (await enPause(d)) return ecranPause(d.acces.genre === "eleve");
     const s = await reconnaitre(d.acces, params);

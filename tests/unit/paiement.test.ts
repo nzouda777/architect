@@ -5,7 +5,7 @@ import { calculerLicence } from "@/ecrans/site/licence";
 import { passerelleEssai } from "@/server/paiement/essai";
 import { PaiementRefuse, TYPES_MESSAGES } from "@/server/paiement/passerelle";
 import { passerelleStripe, VERSION_API } from "@/server/paiement/stripe";
-import { lireReglages, type Reglages } from "@/server/securite/env";
+import { examiner, lireReglages, type Reglages } from "@/server/securite/env";
 
 const S = (c: string) => c.repeat(40);
 // Des clés inventées, assemblées ici : aucune ne ressemble à un secret dans le dépôt.
@@ -36,13 +36,20 @@ describe("clés de Stripe au démarrage", () => {
   });
   it("une clé d'essai sert hors production, jamais en production", () => {
     expect(message({ ...local, ...stripe("test") })).toBe("");
-    expect(message({ ...enLigne, ...stripe("test"), ...vendeur })).toContain("interdite en production");
+    const { reglages, soucis } = examiner({ ...enLigne, ...stripe("test"), ...vendeur });
+    expect(reglages.STRIPE_SECRET_KEY).toBeUndefined();
+    expect(soucis.find((s) => s.nom === "STRIPE_SECRET_KEY")?.probleme).toContain("interdite en production");
   });
   it("en production : tout ou rien, et le vendeur obligatoire", () => {
-    expect(message(enLigne)).toBe("");
-    expect(message({ ...enLigne, ...stripe("live"), ...vendeur })).toBe("");
-    expect(message({ ...enLigne, ...stripe("live") })).toContain("VENDEUR_TPS");
-    expect(message({ ...enLigne, ...stripe("live"), ...vendeur, STRIPE_WEBHOOK_SECRET: "" })).toContain("STRIPE_WEBHOOK_SECRET");
+    const lire = (plus: Record<string, string>) => {
+      const { reglages, soucis } = examiner({ ...enLigne, ...plus });
+      return { cle: reglages.STRIPE_SECRET_KEY, manques: soucis.filter((s) => s.effet === "paiement").map((s) => s.nom) };
+    };
+    expect(lire({}).cle).toBeUndefined();
+    expect(lire({ ...stripe("live"), ...vendeur })).toEqual({ cle: cle("sk", "live"), manques: [] });
+    // Incomplet : le paiement reste fermé, le site démarre.
+    expect(lire({ ...stripe("live") })).toEqual({ cle: undefined, manques: ["VENDEUR_NOM", "VENDEUR_ADRESSE", "VENDEUR_TPS", "VENDEUR_TVQ"] });
+    expect(lire({ ...stripe("live"), ...vendeur, STRIPE_WEBHOOK_SECRET: "" })).toEqual({ cle: undefined, manques: ["STRIPE_WEBHOOK_SECRET"] });
   });
   it("le double ne s'ouvre pas en ligne", async () => {
     const avant = { ...process.env };

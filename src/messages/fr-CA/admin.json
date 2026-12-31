@@ -1,4 +1,17 @@
 {
+  "reglages": {
+    "effets": {
+      "adresse": "L'adresse du site est devinée par Vercel.",
+      "connexion": "La connexion est fermée.",
+      "courriels": "Aucun courriel ne part, donc aucun lien de connexion.",
+      "taches": "Les tâches automatiques sont arrêtées.",
+      "paiement": "Le paiement est fermé.",
+      "google": "Le bouton Google est caché.",
+      "microsoft": "Le bouton Microsoft est caché.",
+      "ia": "La préparation de jeux par l'IA est fermée.",
+      "essai": "Réglage d'essai à retirer."
+    }
+  },
   "Admin": {
     "navigation": "Navigation administration",
     "nom": "Architect",
@@ -14,6 +27,10 @@
       "titre": "Parties jouées par jour",
       "ceMois": "Ce mois",
       "moisPrecedent": "Mois précédent"
+    },
+    "manques": {
+      "titre": "{nombre, plural, one {# réglage manque ou est à corriger} other {# réglages manquent ou sont à corriger}}",
+      "suite": "Ajoutez-les dans Vercel, à Settings, Environment Variables, puis redéployez. Le reste du site fonctionne."
     },
     "aTraiter": "À traiter aujourd'hui",
     "parcours": {

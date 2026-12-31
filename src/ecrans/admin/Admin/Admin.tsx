@@ -7,9 +7,9 @@ import { useMessage } from "@/ecrans/cpt/useEnvoi";
 import { route } from "@/routes";
 import type { Reponse } from "@/server/acces/cadre";
 import { chercher } from "@/server/actions/admin-listes";
-import { Aller, BoutonLien, cx, Formulaire, Icone, MaisonLogo, type EntreeAdministration, type Utilisateur } from "@/ui";
+import { Aller, BoutonLien, cx, Formulaire, Icone, MaisonLogo, Note, type EntreeAdministration, type Utilisateur } from "@/ui";
 import { CourbeParties, CourbeReelle, DecorAdmin } from "./dessins";
-import { cheminScores, ENTREES, VUES, type Accueil, type Contenu, type Rangee, type Vue } from "./vues";
+import { cheminScores, ENTREES, VUES, type Accueil, type Contenu, type Rangee, type ReglageManquant, type Vue } from "./vues";
 import css from "./Admin.module.css";
 
 type Props = {
@@ -26,6 +26,8 @@ type Props = {
   contenu: Contenu;
   /** Seulement pour la vue d'ensemble. */
   accueil?: Accueil;
+  /** Réglages du serveur absents. Seulement pour le rôle administration. */
+  manques?: readonly ReglageManquant[];
   /** Ajoute « extrait d'exemple » sous la liste : maquettes et démonstrations. */
   exemple?: boolean;
   /** Vue `ai` : le moteur IA. */
@@ -188,7 +190,7 @@ function Trouvees({ rangees }: { rangees: Rangee[] }) {
   );
 }
 
-export function Admin({ vue = "home", utilisateur, visibles, phrases, suite, pastilles = {}, contenu, accueil, exemple, children }: Props) {
+export function Admin({ vue = "home", utilisateur, visibles, phrases, suite, pastilles = {}, contenu, accueil, manques = [], exemple, children }: Props) {
   const t = useTranslations("admin.Admin");
   const [filtre, setFiltre] = useState("");
   /** Réponse de la base pour le texte cherché. Tant que rien n'est envoyé, on filtre les lignes déjà là. */
@@ -292,6 +294,19 @@ export function Admin({ vue = "home", utilisateur, visibles, phrases, suite, pas
           </div>
         </header>
         <div className={css.corps}>
+          {manques.length ? (
+            <Note ton="alerte">
+              <strong>{t("manques.titre", { nombre: manques.reduce((n, m) => n + m.noms.length, 0) })}</strong>
+              <ul className={css.manques}>
+                {manques.map((m) => (
+                  <li key={m.effet}>
+                    {m.texte} <code className={css.variables}>{m.noms.join(", ")}</code>
+                  </li>
+                ))}
+              </ul>
+              {t("manques.suite")}
+            </Note>
+          ) : null}
           <div className={css.chiffres}>
             {contenu.chiffres.map((x, i) => x && (
               <div key={noms[i]} className={css.chiffre}>

@@ -11,7 +11,7 @@ import { resumerAppareil } from "@/server/securite/appareil";
 import { verifierCourriel } from "@/server/securite/courriel";
 import { estArrete } from "@/server/securite/drapeaux";
 import { nouveauJeton } from "@/server/securite/empreintes";
-import { reglages } from "@/server/securite/env";
+import { reglages, secretServeur } from "@/server/securite/env";
 import { lireReseau } from "@/server/securite/reseau";
 
 /**
@@ -44,7 +44,7 @@ function creer() {
     appName: "Architect",
     baseURL: r.APP_URL,
     basePath: "/api/auth",
-    secret: r.AUTH_SECRET,
+    secret: secretServeur("AUTH_SECRET"),
     trustedOrigins: [r.APP_URL],
     telemetry: { enabled: false },
     // Ses messages peuvent contenir une adresse ou un courriel : on n'écrit que leur niveau.

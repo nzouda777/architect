@@ -9,7 +9,11 @@ L'offre Hobby refuse toute tâche qui passe plus d'une fois par jour, et le dép
 - Vercel ne lance les tâches que sur le déploiement de production, et n'importe quand dans l'heure prévue.
 
 ## Réglages dans Vercel
-Projet, Settings, Environment Variables. Ne jamais écrire une valeur dans Git ni dans une conversation. Sans les six premiers, l'application refuse de démarrer et nomme ce qui manque dans les journaux.
+Projet, Settings, Environment Variables. Ne jamais écrire une valeur dans Git ni dans une conversation. Une clé absente ou fausse ferme seulement sa fonction. Le reste du site marche.
+
+- Les noms des réglages en cause s'affichent en haut de `/admin`, pour le rôle administration, et dans les journaux de Vercel à la ligne « Configuration incomplète ».
+- Sans secret, sans base ou sans courriel, personne ne peut entrer, donc `/admin` non plus : lire alors les journaux. Un secret absent n'est jamais remplacé par une valeur de rechange.
+- L'application refuse encore de démarrer dans trois cas dangereux : une vraie clé Stripe hors production, `BASE_LOCALE=1` en ligne, un secret dans une variable `NEXT_PUBLIC_`. Aussi quand `APP_URL` manque et que Vercel ne donne aucune adresse.
 
 | Variable | Valeur |
 |---|---|
@@ -17,9 +21,9 @@ Projet, Settings, Environment Variables. Ne jamais écrire une valeur dans Git n
 | `AUTH_SECRET`, `HMAC_SECRET` | Deux valeurs différentes : `openssl rand -base64 32` |
 | `DATABASE_URL`, `DATABASE_URL_AUTH` | Neon, avec pool, rôles `architect_app` et `architect_auth` |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Resend, pour les liens de connexion |
-| `CRON_SECRET` | `openssl rand -base64 32`, exigé en production |
+| `CRON_SECRET` | `openssl rand -base64 32`, sans lui, les tâches automatiques sont arrêtées |
 
-Stripe et l'IA sont facultatifs : sans clé, ces écrans disent que le service est fermé. Une clé Stripe d'essai est refusée si `VERCEL_ENV` vaut `production` : la branche de démonstration doit être une prévisualisation (Settings, Environments, Production : choisir `main`).
+Stripe et l'IA sont facultatifs. Une clé Stripe d'essai est ignorée, et signalée, si `VERCEL_ENV` vaut `production` : la branche de démonstration doit être une prévisualisation (Settings, Environments, Production : choisir `main`).
 
 ## Base Neon, une seule fois
 `pnpm db:migrate` seul ne lit aucun fichier `.env` : il vise la base locale, à démarrer avant avec `pnpm db:local`. Pour Neon, mettre dans `.env` (hors Git) `DATABASE_URL_DIRECT` (adresse sans pool, rôle propriétaire de Neon), `DATABASE_URL` et `DATABASE_URL_AUTH` (adresses avec pool, rôles `architect_app` et `architect_auth`, avec deux mots de passe de 16 caractères au moins, à inventer). Contrôle, sans rien écrire ni afficher de secret : `pnpm exec tsx --env-file=.env scripts/verifier-adresses.ts`. Puis :

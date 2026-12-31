@@ -42,6 +42,12 @@ async function envoyerParResend(c: Courriel): Promise<void> {
   if (!r.ok) throw new Error(`Envoi de courriel refusé (${r.status})`);
 }
 
+/** Sans clé, aucun écran ne doit dire « courriel envoyé ». */
+export function courrierPret(): boolean {
+  const { RESEND_API_KEY, EMAIL_FROM } = reglages();
+  return modeLocal() || Boolean(RESEND_API_KEY && EMAIL_FROM);
+}
+
 /** Envoie un courriel. L'erreur ne contient ni adresse ni texte. */
 export const envoyer = (c: Courriel): Promise<void> => (modeLocal() && !reglages().RESEND_API_KEY ? ecrireEnLocal(c) : envoyerParResend(c));
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
+import { courrierPret } from "@/server/courrier";
 import { avecAdulte, baseAuth, t } from "@/server/db";
 import { masquerCourriel, nettoyerCourriel, verifierCourriel, type RefusCourriel } from "@/server/securite/courriel";
 import { enEntretien, estArrete } from "@/server/securite/drapeaux";
@@ -67,6 +68,8 @@ export async function demanderLien(v: Visite, d: Demande): Promise<ResultatDeman
   const net = nettoyerCourriel(d.courriel);
   const espace = d.voulu ?? d.inscription?.espace ?? "public";
   if (!net) return { etat: "refuse", raison: "invalide", domaine: null };
+  // La même réponse pour tout le monde, avant de regarder si un compte existe.
+  if (!courrierPret()) throw new Error("Envoi de courriel non configuré");
   const appareil = navigateur(v);
   if (d.inscription) {
     if (await estArrete("inscription")) return { etat: "arrete" };
