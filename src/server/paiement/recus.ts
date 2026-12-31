@@ -39,7 +39,8 @@ export async function lireRecu(tx: Tx, qui: { userId: string }, numero: string):
   const x = l.f;
   const v = vendeur();
   if (!recuPermis(v)) return null;
-  const montants = { TPS: x.gstCents, TVH: x.hstCents, TVQ: x.qstCents, TVP: x.qstCents };
+  const tvp = x.pstCents ?? 0;
+  const montants = { TPS: x.gstCents, TVH: x.hstCents, TVQ: x.qstCents - tvp, TVP: tvp };
   const rendus = await tx.select({ cents: t.refunds.amountCents }).from(t.refunds).where(and(eq(t.refunds.invoiceId, x.id), eq(t.refunds.status, "rembourse")));
   const rendu = rendus.reduce((n, r) => n + r.cents, 0);
   return {

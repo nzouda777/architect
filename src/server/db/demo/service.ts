@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
 import * as t from "../schema";
 import { MODELES, REGLAGES } from "../socle";
-import { ajouter, demoId, hasard, le, type BaseDemo } from "./outils";
+import { ajouter, demoId, hasard, le, stripeDemo, type BaseDemo } from "./outils";
 import { c, e, ec, u, type EleveDemo } from "./personnes";
 
 export async function semerService(db: BaseDemo, eleves: EleveDemo[]) {
@@ -37,8 +37,8 @@ export async function semerService(db: BaseDemo, eleves: EleveDemo[]) {
   const fa = (n: string) => demoId(`facture:${n}`);
   const carte = { paymentMethod: "carte" as const, cardBrand: "visa", cardLast4: "4242", cardExpMonth: 12, cardExpYear: 2029 };
   await ajouter(db, t.billingCustomers, [
-    { id: cl("nadia"), userId: u("nadia"), billingEmail: "nadia@exemple.ca", province: "QC" as const, postalCode: "H2X 1Y4", ...carte },
-    { id: cl("melanie"), userId: u("melanie.gagnon"), billingEmail: "melanie.gagnon@exemple.ca", province: "QC" as const, ...carte },
+    { id: cl("nadia"), userId: u("nadia"), billingEmail: "nadia@exemple.ca", province: "QC" as const, postalCode: "H2X 1Y4", stripeCustomerId: stripeDemo("cus", "nadia"), ...carte },
+    { id: cl("melanie"), userId: u("melanie.gagnon"), billingEmail: "melanie.gagnon@exemple.ca", province: "QC" as const, stripeCustomerId: stripeDemo("cus", "melanie"), ...carte },
     { id: cl("julie"), userId: u("julie.b"), billingEmail: "julie.b@exemple.ca", province: "QC" as const, ...carte, cardLast4: "0002" },
     { id: cl("marcandre"), userId: u("marcandre.cote"), billingEmail: "marcandre.cote@exemple.ca", province: "ON" as const, ...carte },
     { id: cl("sophie"), userId: u("sophie.roy.fleuve"), billingEmail: "sophie.roy.fleuve@exemple.ca", province: "QC" as const, paymentMethod: "debit" as const },
@@ -47,8 +47,8 @@ export async function semerService(db: BaseDemo, eleves: EleveDemo[]) {
   ]);
   const mois = { interval: "mois" as const, currentPeriodStart: le("2026-12-29", "20:30"), currentPeriodEnd: le("2027-01-29", "20:30") };
   await ajouter(db, t.subscriptions, [
-    { id: ab("nadia"), customerId: cl("nadia"), plan: "famille" as const, priceCents: 699, status: "actif" as const, ...mois },
-    { id: ab("melanie"), customerId: cl("melanie"), plan: "pro" as const, priceCents: 899, status: "actif" as const, ...mois },
+    { id: ab("nadia"), customerId: cl("nadia"), plan: "famille" as const, priceCents: 699, stripeSubscriptionId: stripeDemo("sub", "nadia"), status: "actif" as const, ...mois },
+    { id: ab("melanie"), customerId: cl("melanie"), plan: "pro" as const, priceCents: 899, stripeSubscriptionId: stripeDemo("sub", "melanie"), status: "actif" as const, ...mois },
     { id: ab("julie"), customerId: cl("julie"), plan: "famille" as const, priceCents: 699, status: "echec" as const, interval: "mois" as const, currentPeriodStart: le("2026-12-27"), currentPeriodEnd: le("2027-01-27"), graceUntil: le("2027-01-10"), nextRetryAt: le("2027-01-01") },
     { id: ab("marcandre"), customerId: cl("marcandre"), plan: "famille" as const, priceCents: 699, status: "actif" as const, ...mois },
     { id: ab("sophie"), customerId: cl("sophie"), plan: "pro" as const, priceCents: 899, status: "incomplet" as const, interval: "mois" as const },
@@ -67,8 +67,8 @@ export async function semerService(db: BaseDemo, eleves: EleveDemo[]) {
   const pro = { description: "Abonnement Enseignant Pro", subtotalCents: 899, gstCents: 45, qstCents: 90, totalCents: 1034, ...qc, periodStart: "2026-12-29", periodEnd: "2027-01-28" };
   const paye = { status: "payee" as const, method: "carte" as const, cardLast4: "4242", issuedAt: le("2026-12-29", "20:30"), paidAt: le("2026-12-29", "20:31") };
   await ajouter(db, t.invoices, [
-    { id: fa("nadia"), number: "ARC-2026-01482", customerId: cl("nadia"), subscriptionId: ab("nadia"), ...famille, gstCents: 35, qstCents: 70, totalCents: 804, ...qc, ...paye },
-    { id: fa("melanie"), number: "ARC-2026-01481", customerId: cl("melanie"), subscriptionId: ab("melanie"), ...pro, ...paye },
+    { id: fa("nadia"), number: "ARC-2026-01482", customerId: cl("nadia"), subscriptionId: ab("nadia"), ...famille, gstCents: 35, qstCents: 70, totalCents: 804, stripeInvoiceId: stripeDemo("in", "nadia"), ...qc, ...paye },
+    { id: fa("melanie"), number: "ARC-2026-01481", customerId: cl("melanie"), subscriptionId: ab("melanie"), stripeInvoiceId: stripeDemo("in", "melanie"), ...pro, ...paye },
     { id: fa("marcandre"), number: "ARC-2026-01480", customerId: cl("marcandre"), subscriptionId: ab("marcandre"), ...famille, hstCents: 91, totalCents: 790, province: "ON" as const, ...paye },
     { id: fa("julie"), number: "ARC-2026-01455", customerId: cl("julie"), subscriptionId: ab("julie"), ...famille, periodStart: "2026-12-27", periodEnd: "2027-01-26", gstCents: 35, qstCents: 70, totalCents: 804, ...qc, status: "echec" as const, method: "carte" as const, cardLast4: "0002", issuedAt: le("2026-12-27", "10:00") },
     { id: fa("sophie"), number: "ARC-2026-01479", customerId: cl("sophie"), subscriptionId: ab("sophie"), ...pro, status: "en_attente" as const, method: "debit" as const, issuedAt: le("2026-12-29", "19:00") },
