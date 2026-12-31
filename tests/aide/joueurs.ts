@@ -1,11 +1,20 @@
+import { bingo } from "@/jeux/bingo/regles";
+import { CODES } from "@/jeux/carte/lieux";
+import { carte } from "@/jeux/carte/regles";
+import { cartes } from "@/jeux/cartes/regles";
+import { BONUS } from "@/jeux/contenu/modeles";
+import { enquete } from "@/jeux/enquete/regles";
+import { frise } from "@/jeux/frise/regles";
 import { mots } from "@/jeux/mots/regles";
 import { trouverPartout } from "@/jeux/contenu/grille";
+import { atelier } from "@/jeux/lettres/regles";
 import { avancer, depart, type LigneSource, type Regles, type Rejeu, type Source } from "@/jeux/moteur";
 import { paires } from "@/jeux/paires/regles";
 import { phrase } from "@/jeux/phrase/regles";
 import { calcul } from "@/jeux/calcul/regles";
 import { quiz } from "@/jeux/quiz/regles";
 import { tri } from "@/jeux/tri/regles";
+import { trous } from "@/jeux/trous/regles";
 import type { Jeu, Ligne } from "@/server/db/socle";
 
 // Un joueur par jeu : il connaît les réponses (le contenu lu par le serveur) et dit le prochain geste. `faux` : il se trompe exprès.
@@ -50,6 +59,44 @@ export const JOUEURS: Record<string, Joueur> = {
       if (o === undefined) return { carte: libres.find((i) => !e.vues.includes(i)) ?? libres.find((i) => !e.manquees.includes(j.cartes[i]!.paire)) ?? libres[0]! };
       return { carte: libres.find((i) => i !== o && j.cartes[i]!.paire !== j.cartes[o]!.paire && !e.vues.includes(i)) ?? libres.find((i) => i !== o && j.cartes[i]!.paire !== j.cartes[o]!.paire)! };
     },
+  ),
+  lettres: joueur(
+    atelier,
+    (j, e) => ({ mot: j.mots[e.rang]!.mot }),
+    (j, e) => (e.erreur ? null : { mot: j.mots[e.rang]!.tuiles.join("") }),
+  ),
+  bingo: joueur(
+    bingo,
+    (j, e) => (j.carte.includes(j.boules[e.rang]!.reponse) ? { coche: j.boules[e.rang]!.reponse } : { absente: true }),
+    (j, e) => {
+      const sorties = j.boules.slice(0, e.rang + 1).map((b) => b.reponse);
+      const autre = j.carte.find((c) => c !== BONUS && !sorties.includes(c));
+      return e.erreur || !autre ? null : { coche: autre };
+    },
+  ),
+  cartes: joueur(cartes, (_, e) => (e.retournee ? { note: "trouve" } : { retourner: true }), (_, e) => (e.retournee ? { note: "oublie" } : { retourner: true })),
+  trous: joueur(
+    trous,
+    (j, e) => {
+      const trou = j.phrases.findIndex((_, k) => !e.faites.includes(k));
+      return { trou, mot: j.phrases[trou]!.mot };
+    },
+    (j, e) => {
+      const trou = j.phrases.findIndex((_, k) => !e.faites.includes(k));
+      const mot = j.banque.find((m) => m !== j.phrases[trou]!.mot && !e.faites.some((k) => j.phrases[k]!.mot === m));
+      return e.erreur || !mot ? null : { trou, mot };
+    },
+  ),
+  frise: joueur(frise, (j) => ({ train: j.evenements.map((x) => x.texte) }), (j, e) => (e.essais ? null : { train: j.melange })),
+  carte: joueur(
+    carte,
+    (j, e) => ({ lieu: j.lieux[e.rang]!.lieu }),
+    (j, e) => (e.erreur ? null : { lieu: CODES.find((c) => !j.lieux.slice(0, e.rang + 1).some((x) => x.lieu === c))! }),
+  ),
+  enquete: joueur(
+    enquete,
+    (j, e) => (e.ouverts.length < j.indices.length ? { indice: j.indices.findIndex((_, k) => !e.ouverts.includes(k)) } : { accuser: j.solution }),
+    (j, e) => (e.manque !== null || e.ouverts.length < j.indices.length ? null : { accuser: j.suspects.find((s) => s.nom !== j.solution)!.nom }),
   ),
   phrase: joueur(phrase, (j, e) => ({ mots: j.phrases[e.rang]!.reponse.split(" ") }), (j, e) => (e.erreur ? null : { mots: j.phrases[e.rang]!.mots })),
   mots: joueur(

@@ -1,0 +1,27 @@
+/* reference/html/Arcade.html */
+.archipel { min-height: 800px; box-sizing: border-box; position: relative; overflow: hidden; color: #FFFFFF; font-family: var(--texte); font-size: 17px; line-height: 1.4; display: flex; flex-direction: column; }
+.contenu { position: relative; flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 30px clamp(16px, 3vw, 40px) 24px; }
+.haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.titre { margin: 0; font: 800 clamp(30px, 3.6vw, 44px)/1.05 var(--titre); }
+.briques { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-radius: 14px; background: #3E1230; font-weight: 700; }
+.iles { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(150px, 22%), 1fr)); gap: 22px 12px; }
+.ile { color: #FFFFFF; font: 500 15px var(--texte-bouton); text-align: center; text-decoration: none; display: flex; flex-direction: column; justify-content: center; }
+/* Dans la maquette, un bouton plus court que sa rangée se centre ; le lien vers le premier archipel reste en haut. */
+.ile:last-child { justify-content: flex-start; }
+.ile:hover { color: #FFFFFF; filter: brightness(1.12); }
+.ile svg { display: block; width: 100%; max-width: 230px; margin: 0 auto; animation: flotte 3.4s ease-in-out infinite alternate; }
+.ile:nth-child(even) svg { animation-duration: 4.2s; }
+.nom { display: block; font: 700 19px var(--titre); }
+.mission { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 18px; border-radius: 18px; background: #FFC21A; color: #141B3D; }
+.missionTexte { margin: 0; flex: 1 1 200px; }
+.missionTitre { font-size: 18px; }
+.partir { min-height: 48px; padding: 0 26px; border-radius: 18px; background: #141B3D; color: #FFFFFF; font: 700 16px var(--texte-bouton); display: inline-flex; align-items: center; text-decoration: none; }
+.partir:hover { color: #FFFFFF; }
+
+@keyframes flotte {
+  from { transform: translateY(0); }
+  to { transform: translateY(-9px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ile svg { animation: none; }
+}

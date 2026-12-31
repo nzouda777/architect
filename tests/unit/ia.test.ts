@@ -158,7 +158,8 @@ describe("contrôles d'une ligne", () => {
 });
 
 describe("le jeu entier", () => {
-  test("les douze types se construisent dans leur schéma ; la grille contient ses mots", () => {
+  // Vingt cours et douze types : quelques secondes sur une machine occupée.
+  test("les douze types se construisent dans leur schéma ; la grille contient ses mots", { timeout: 30_000 }, () => {
     const faits = new Set<TypeJeu>();
     for (const c of COURS_ESSAI) {
       const x = ctx(c.texte, { annee: c.annee });

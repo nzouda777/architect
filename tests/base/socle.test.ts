@@ -72,8 +72,8 @@ describe("textes d'accord", () => {
 describe("contenus des jeux", () => {
   const tous = [...JEUX_ARCHITECT, ...JEUX];
   const avecSchema = (m: string): m is keyof typeof SCHEMAS => m in SCHEMAS;
-  it("les modèles sans schéma sont connus : l'agent `jeux` les ajoute, et ce test suit", () => {
-    expect(MODELES.map((m) => m[0]).filter((m) => !avecSchema(m))).toEqual(["trous", "frise", "carte", "enquete"]);
+  it("chaque modèle a son schéma", () => {
+    expect(MODELES.map((m) => m[0]).filter((m) => !avecSchema(m))).toEqual([]);
     expect(new Set(JEUX_ARCHITECT.map((x) => x.modele))).toEqual(new Set(MODELES.map((m) => m[0])));
   });
   it.each(tous.filter((x) => avecSchema(x.modele)).map((x) => [x.cle, x] as const))("%s suit le schéma de son modèle", (_, x) => {

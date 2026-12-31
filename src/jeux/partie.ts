@@ -17,7 +17,8 @@ export interface EtatPartie {
   retour: Retour | null;
   /** Ce que dit le guide quand il n'y a pas de réponse à commenter. `null` : la consigne du jeu. */
   accueil: Message | null;
-  fin: { max: number; briques: number; retenir: string | null } | null;
+  /** `libre` : hors tournoi. La phrase « À retenir » de la maquette peut alors s'afficher quand le contenu n'en a pas. */
+  fin: { max: number; briques: number; retenir: string | null; libre?: true } | null;
 }
 /** Pourquoi une partie ne s'ouvre pas. `absent` : jeu inconnu, retiré, pas relu, ou donné à quelqu'un d'autre. */
 export type Refus = { etat: "absent" | "ferme" | "epuise" };

@@ -18,7 +18,8 @@ Pour reprendre : lire ce fichier, puis continuer `PROMPT.md` à la première pha
   - Écrans confiés à d'autres phases : moteur IA côté enseignant et AdminIA à `ia` ; abonnements, EcoCarte et EcoPaye à `paiement`
 - [ ] 4. Jeux (agent `jeux`)
   - [x] Moteur de parties et six premiers jeux, avec l'accueil et la fin. Ajouter un jeu : en-tête de `src/jeux/moteur.ts`
-  - [ ] Sept autres jeux, Arcade, maison, équipe, tournois, hors ligne
+  - [x] Sept autres jeux, Arcade et essai public des treize jeux
+  - [ ] Maison, équipe, tournois, hors ligne
 - [ ] 5. IA et exports (agent `ia`)
   - [x] Moteur IA, relecture, quotas et budget, avec le faux modèle seulement
   - [ ] Exports Word, PowerPoint et PDF, PrfExport
@@ -69,7 +70,6 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - `vercel.json` : dix entrées, dont `service` toutes les quinze minutes. Une offre Vercel gratuite limite les tâches à une par jour : à vérifier avant la phase 8.
 - Lecteur .xlsx maison : l'essayer avec un vrai fichier sorti d'Excel.
 - Clavier : seuls PrfDefi, PrfDirect et l'inscription ont un vrai essai.
-- `jeux` : essai public direct dans un jeu, sans menu privé, et 7 essais sur 13 manquants dans `/jeux`.
 - `paiement` : soumission d'école en PDF jointe au courriel, exemple de facture public (lien caché dans EcoDevisOk).
 - Sept aperçus redessinés dans `src/ecrans/site/apercus/index.tsx`, à remplacer par les vrais écrans. FamBilan, FamTemps et EcoRapport le sont déjà.
 - FamBilan et les moyennes de l'école lisent `weekly_reports` et `skill_progress` : sans le moteur de jeux, un vrai parent voit « Le premier bilan se prépare ».
@@ -102,7 +102,7 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 
 - `jeux` : aucun écran ne montre les parties `a_verifier` jouées en classe ou à la maison ; seuls les tournois en ont un.
 - Badges : leurs conditions ne sont écrites nulle part, donc aucun n'est donné. À décider.
-- `jeux` : une grille de 12 colonnes donne des cases de 29 px à 390 px et de 24 px à 320 px, petites au doigt. Le réglage `temps` n'a pas d'effet, faute de chronomètre. La démo `Monde` garde ses propres règles, en double du moteur.
+- `jeux` : le réglage `temps` n'a pas d'effet, faute de chronomètre. La démo `Monde` garde ses propres règles, en double du moteur.
 - Jeux non essayés avec un vrai lecteur d'écran ni sur une vieille tablette.
 
 - IA : la qualité, le coût et les délais réels ne sont pas mesurés. Les prix du faux modèle sont inventés.
@@ -111,6 +111,12 @@ Neon, Stripe (test), Resend, Google, Microsoft, Vercel Blob, fournisseur d'IA, c
 - IA : l'application accepte 20 Mo, Vercel coupe vers 4,5 Mo. Prévoir un envoi direct vers le stockage, ou baisser la limite affichée.
 - IA : photos, Google Drive et difficulté adaptée ne sont pas ouverts, et l'écran le dit. Aucune sonde ne mesure l'état du service.
 - `donnees` : règle pour que l'équipe écrive ses lignes d'`ai_jobs` (aujourd'hui `avecSysteme` après contrôle) ; colonne de difficulté dans `assignments` ; `ia.budget_cents` dans le socle.
+
+- `/jeux` montre encore la carte d'un modèle désactivé ; son essai dit qu'il est fermé.
+- Enquête : un indice en mots libres ne se vérifie pas par le code. L'unicité de la solution repose sur la relecture de l'enseignant.
+
+- À surveiller : au Musée des énigmes, à 320 px, « Accuser » n'a pas fini la partie en cinq secondes, une fois sur 22 passages, sans message (31 décembre). Jamais reproduit, cause inconnue : lenteur ou toucher perdu. À reprendre en phase 7 sur un vrai téléphone.
+- Tests et parcours complets ensemble, plus un autre agent, saturent la machine de 8 Go : un échec de délai se rejoue avant d'être cru, jamais ignoré.
 
 ## Ports
 L'application écoute sur 3100. **Le port 3000 de cette machine sert à un autre projet du propriétaire : ne jamais l'arrêter ni le viser.** Copies isolées : `PORT_BASE_LOCALE` et port d'application différents pour chaque agent.

@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
-import { avancer, briquesDe, rejouer, suspecte, type Regles, type Rejeu, type Retour, type Source } from "@/jeux/moteur";
+import { avancer, briquesDe, estSuite, rejouer, suspecte, type Regles, type Rejeu, type Retour, type Source, type Souvenir } from "@/jeux/moteur";
 import type { DonneesIntro, EtatPartie, GesteRefuse, Lieu, Refus } from "@/jeux/partie";
 import { reglesDe } from "@/jeux/regles";
 import { t, uuidV7, type Tx } from "@/server/db";
@@ -60,16 +60,31 @@ async function trouver(tx: Tx, qui: Qui, lieu: Lieu): Promise<Cible | Refus> {
 }
 
 /** Le contenu d'une version, prêt à jouer. `null` : injouable, et l'équipe peut retrouver lequel. */
-async function lireContenu(tx: Tx, regles: Regles, version: string, graine: string): Promise<unknown> {
+async function lireContenu(tx: Tx, regles: Regles, version: string, graine: string, memoire?: () => Promise<Souvenir[]>): Promise<unknown> {
   const [v] = await tx.select({ contenu: t.gameVersions.content }).from(t.gameVersions).where(eq(t.gameVersions.id, version));
   const i = t.gameItems;
   const lignes = await tx.select({ id: i.id, prompt: i.prompt, answer: sql<string>`${i.answer} #>> '{}'`, choices: i.choices, explanation: i.explanation }).from(i).where(eq(i.gameVersionId, version)).orderBy(asc(i.position));
   const source = { contenu: v?.contenu, lignes: lignes.map(({ choices, explanation, ...l }) => ({ ...l, ...(choices ? { choices } : {}), ...(explanation ? { explanation } : {}) })) };
   // `answer` est lu comme du texte par la base : Drizzle ferait un nombre de la réponse « 10 ».
-  const j = regles.lire(source as Source, graine);
+  const j = regles.lire({ ...source, ...(regles.memoire && memoire ? { memoire: await memoire() } : {}) } as Source, graine);
   if (!j) console.error("Jeu injouable, version", version);
   return j;
 }
+
+/**
+ * La dernière réponse de l'élève à chaque ligne de ce jeu, avant cette partie. Bornée au début de la partie : une reprise relit la même chose.
+ * `partie` : `null` pour celle qui s'ouvre, dont le début est l'heure de la transaction.
+ */
+const lireMemoire = async (tx: Tx, eleve: string, jeu: string, partie: string | null): Promise<Souvenir[]> => {
+  const debut = partie ? sql`(select started_at from attempts where id = ${partie}::uuid)` : sql`now()`;
+  return (
+    await tx.execute<{ ligne: string; geste: unknown; jours: number }>(sql`
+      select distinct on (e.game_item_id) e.game_item_id as ligne, e.answer as geste, (${debut} at time zone 'America/Toronto')::date - (e.created_at at time zone 'America/Toronto')::date as jours
+      from attempt_events e join attempts x on x.id = e.attempt_id
+      where x.student_id = ${eleve}::uuid and x.game_id = ${jeu}::uuid and e.kind = 'reponse' and e.game_item_id is not null and e.created_at < ${debut} and x.id is distinct from ${partie}::uuid
+      order by e.game_item_id, e.created_at desc`)
+  ).rows;
+};
 
 /** Une partie en cours au même endroit. */
 const enCoursIci = async (tx: Tx, qui: Qui, c: Cible) =>
@@ -122,7 +137,7 @@ export async function ouvrirPartie(tx: Tx, qui: Qui, lieu: Lieu, recommencer = f
 
   const [v] = await tx.select({ id: t.gameVersions.id }).from(t.gameVersions).where(and(eq(t.gameVersions.gameId, c.jeu), isNotNull(t.gameVersions.validatedAt))).orderBy(desc(t.gameVersions.version)).limit(1);
   const id = uuidV7();
-  const j = v ? await lireContenu(tx, regles, v.id, id) : null;
+  const j = v ? await lireContenu(tx, regles, v.id, id, c.defi ? undefined : () => lireMemoire(tx, qui.eleveId, c.jeu, null)) : null;
   if (!v || !j) return { etat: "absent" };
   if (c.defi && reste(c.defi.max, await essaisFaits(tx, qui, c.defi.id)) === 0) return { etat: "epuise" };
   try {
@@ -183,8 +198,10 @@ export async function jouerGeste(tx: Tx, qui: Qui, d: { partie: string; seq: num
   }
 
   const e = coup.trace;
-  await tx.insert(t.attemptEvents).values({ attemptId: p.id, seq: d.seq, kind: e.genre, gameItemId: e.ligne, answer: d.geste, correct: e.juste, firstTry: e.premier, points: e.points });
-  const temps = await tempsDe(tx, qui, p);
+  await tx.insert(t.attemptEvents).values(
+    [{ ...e, geste: d.geste }, ...(coup.autres ?? []).map((x) => ({ ...x, geste: { suite: x.reponse } }))].map((x, i) => ({ attemptId: p.id, seq: d.seq + i, kind: x.genre, gameItemId: x.ligne, answer: x.geste, correct: x.juste, firstTry: x.premier, points: x.points })),
+  );
+  const temps = await tempsDe(tx, qui, p, d.seq);
   if (finie) {
     const louche = suspecte(regles, { reponses: temps.reponses, justes: partie.justes, questions: p.itemCount, duree: temps.brut * 1000 });
     await tx
@@ -206,11 +223,11 @@ export const abandonnerPartie = async (tx: Tx, qui: Qui, id: string): Promise<bo
 
 /** Rejoue la partie depuis ses gestes. `null` : contenu illisible. */
 async function relire(tx: Tx, regles: Regles, p: Partie): Promise<{ j: unknown; partie: Rejeu<unknown>; depuisMs: number } | null> {
-  const j = await lireContenu(tx, regles, p.gameVersionId, p.id);
+  const j = await lireContenu(tx, regles, p.gameVersionId, p.id, p.context === "maison" ? () => lireMemoire(tx, p.studentId, p.gameId, p.id) : undefined);
   if (!j) return null;
   const e = t.attemptEvents;
   const gestes = await tx.select({ geste: e.answer, depuis: sql<number>`(extract(epoch from now() - ${e.createdAt}) * 1000)::float8` }).from(e).where(eq(e.attemptId, p.id)).orderBy(asc(e.seq));
-  const partie = rejouer(regles, j, gestes.map((x) => x.geste));
+  const partie = rejouer(regles, j, gestes.map((x) => x.geste).filter((g) => !estSuite(g)));
   return partie && { j, partie, depuisMs: gestes.at(-1)?.depuis ?? Infinity };
 }
 
@@ -227,7 +244,7 @@ function montrer(regles: Regles, j: unknown, p: Pick<Partie, "id" | "status" | "
     vue: regles.vue(j, partie.etat),
     retour: retour && tournoi ? { ton: retour.ton, message: retour.message } : retour,
     accueil: regles.accueil?.(j, partie.etat) ?? null,
-    fin: finie ? { max: regles.max(j), briques: briquesDe(partie.points), retenir: tournoi ? null : (regles.retenir?.(j, partie.etat) ?? null) } : null,
+    fin: finie ? { max: regles.max(j), briques: briquesDe(partie.points), retenir: tournoi ? null : (regles.retenir?.(j, partie.etat) ?? null), ...(tournoi ? {} : { libre: true as const }) } : null,
   };
 }
 
@@ -235,9 +252,9 @@ function montrer(regles: Regles, j: unknown, p: Pick<Partie, "id" | "status" | "
 
 /**
  * Durée de la partie, pauses coupées à deux minutes, et minutes pleines ajoutées à la journée par ce geste.
- * Les parties abandonnées comptent aussi : le temps d'écran est passé.
+ * Les parties abandonnées comptent aussi : le temps d'écran est passé. `seq` : première ligne écrite par ce geste.
  */
-async function tempsDe(tx: Tx, qui: Qui, p: Partie) {
+async function tempsDe(tx: Tx, qui: Qui, p: Partie, seq: number) {
   const { jour } = momentLocal(maintenant());
   const r = await tx.execute<{ duree: number; brut: number; reponses: number; avant: number; apres: number }>(sql`
     with g as (
@@ -247,7 +264,7 @@ async function tempsDe(tx: Tx, qui: Qui, p: Partie) {
     ), s as (select *, least(greatest(brut, 0), ${PAUSE_MAX}) as s from g)
     select coalesce(sum(s) filter (where attempt_id = ${p.id}::uuid), 0) as duree, coalesce(sum(brut) filter (where attempt_id = ${p.id}::uuid), 0) as brut,
       count(*) filter (where attempt_id = ${p.id}::uuid and kind in ('reponse', 'bonus'))::int as reponses,
-      coalesce(sum(s) - (array_agg(s order by seq desc) filter (where attempt_id = ${p.id}::uuid))[1], 0) as avant, coalesce(sum(s), 0) as apres
+      coalesce(sum(s) filter (where attempt_id <> ${p.id}::uuid or seq < ${seq}), 0) as avant, coalesce(sum(s), 0) as apres
     from s`);
   const x = r.rows[0]!;
   return { jour, duree: x.duree, brut: x.brut, reponses: x.reponses, plus: Math.floor(x.apres / 60) - Math.floor(x.avant / 60) };

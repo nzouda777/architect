@@ -1,5 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
+import { estLieu, LIEUX } from "@/jeux/carte/lieux";
+import { messages } from "@/messages";
 import { t } from "@/server/db";
 
 /**
@@ -13,8 +15,12 @@ export function gesteEnTexte(geste: unknown): string {
   if (typeof geste === "string") return geste;
   if (typeof geste === "number") return String(geste);
   if (!geste || typeof geste !== "object") return "";
-  const [choix, etal, mots] = ["choix", "etal", "mots"].map((cle) => (geste as Record<string, unknown>)[cle]);
-  if (typeof choix === "string") return choix;
-  if (typeof etal === "string") return etal;
+  const { mots, ...g } = geste as Record<string, unknown>;
+  // `suite` : une ligne écrite par un geste qui corrige plusieurs questions, déjà en mots.
+  for (const cle of ["choix", "etal", "mot", "suite", "coche", "accuser"]) if (typeof g[cle] === "string") return g[cle];
+  const { cartes, bingo } = messages.jeux.Plateaux;
+  if (estLieu(g.lieu)) return LIEUX[g.lieu].nom;
+  if (g.note === "oublie" || g.note === "hesite" || g.note === "trouve") return cartes[g.note];
+  if (g.absente === true) return bingo.absent;
   return Array.isArray(mots) ? mots.filter((m) => typeof m === "string").join(" ") : "";
 }

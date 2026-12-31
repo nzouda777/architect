@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   return [
     ...PAGES.map((e) => route(e)),
-    ...CATALOGUE.flatMap((j) => (j.essai ? [cheminEssai(j.cle)] : [])),
+    ...CATALOGUE.map((j) => cheminEssai(j.cle)),
     ...ARTICLES.map((article) => route("SitArticle", { article })),
     ...DOCUMENTS.map((document) => route("Legal", { document })),
   ].map((chemin) => ({ url: adressePublique(chemin) }));
