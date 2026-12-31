@@ -9,6 +9,7 @@ import { lireBriques } from "@/server/eleve/niveau";
 import { lireDefi, lireMesClasses } from "@/server/eleve/lectures";
 import { jouerGeste, lireIntro, ouvrirPartie } from "@/server/jeux/parties";
 import { gesteEnTexte } from "@/server/reponses";
+import { momentLocal } from "@/server/temps-de-jeu";
 import { JOUEURS, type Geste } from "../aide/joueurs";
 import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from "./monde";
 import { eleveConnecte } from "./sessions";
@@ -284,6 +285,8 @@ describe("ce qui ne s'ouvre pas", () => {
   });
   it("temps de jeu fini : la pause, sauf pour un devoir", async () => {
     await p.db.insert(t.playLimits).values({ studentId: m.ana, updatedBy: m.parentAna, schoolDayMinutes: 15, weekendMinutes: 15 });
+    // Le jour de Toronto : le soir, celui d'UTC est déjà demain.
+    await p.db.insert(t.playTime).values({ studentId: m.ana, day: momentLocal(new Date()).jour, classId: null, activity: "jeu", minutes: 60 }).onConflictDoUpdate({ target: [t.playTime.studentId, t.playTime.day, t.playTime.classId, t.playTime.activity], set: { minutes: 60 } });
     try {
       expect((await ana.action(ouvrir, { modele: "tri" })).vers).toBe("/eleve/pause");
       const { defi } = await devoir("tri");

@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { avecEleve, t, uuidV7 } from "@/server/db";
 import { ouvrirPartie } from "@/server/jeux/parties";
 import { proprietaire, type Monde } from "../base/monde";
@@ -5,6 +6,9 @@ import type { CasDuLot } from "./types";
 
 /** Une partie de tri en cours, ouverte par le vrai moteur. */
 const partie = async (m: Monde, a: "ana" | "ben") => {
+  // Le cas de `fam` pose une heure limite de 19 h 30 : sans ceci, la suite échoue le soir.
+  const p = await proprietaire();
+  await p.db.delete(t.playLimits).where(eq(t.playLimits.studentId, m[a])).finally(() => p.fermer());
   const r = await avecEleve(m[a], (tx) => ouvrirPartie(tx, { eleveId: m[a] }, { modele: "tri" }, true));
   if (r.etat !== "en_cours") throw new Error(`Partie non ouverte : ${r.etat}`);
   return r.partie;
