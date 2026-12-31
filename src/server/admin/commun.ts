@@ -43,6 +43,7 @@ export const existe = {
   tournoi: async (tx: Tx, id: string) => (await tx.select({ id: t.tournaments.id }).from(t.tournaments).where(and(eq(t.tournaments.id, id), isNull(t.tournaments.classId)))).length > 0,
   demande: async (tx: Tx, id: string) => (await tx.select({ id: t.supportTickets.id }).from(t.supportTickets).where(eq(t.supportTickets.id, id))).length > 0,
   annonce: async (tx: Tx, id: string) => (await tx.select({ id: t.announcements.id }).from(t.announcements).where(eq(t.announcements.id, id))).length > 0,
+  cadeau: async (tx: Tx, id: string) => (await tx.select({ id: t.offeredPlans.id }).from(t.offeredPlans).where(eq(t.offeredPlans.id, id))).length > 0,
   facture: async (tx: Tx, id: string) => (await tx.select({ id: t.invoices.id }).from(t.invoices).where(eq(t.invoices.id, id))).length > 0,
 };
 

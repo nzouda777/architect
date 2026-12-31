@@ -16,17 +16,23 @@ export type AbonnementVu = {
   prochainPaiement: string;
   etat: { genre: "actif" } | { genre: "arret" | "echec"; jusquAu: string };
 };
-export type VueAbonnement = { abonnement: AbonnementVu | null; carte: { fin: string; expiration: string } | null; recus: Recu[] };
+export type VueAbonnement = {
+  /** Offert par Architect jusqu'à cette date. Nul si un abonnement payé passe avant. */
+  offert?: string | null;
+  /** Le site n'a pas encore de paiement : aucun bouton ne peut marcher. */
+  bientot?: boolean;
+  abonnement: AbonnementVu | null; carte: { fin: string; expiration: string } | null; recus: Recu[];
+};
 export const TON_RECU = { payee: "reussite", remboursee: "neutre", echec: "alerte" } as const;
 
 export function AboGestion({ cadre, enfants, vue, carteChangee }: { cadre: CadreFamille; enfants: { prenom: string; nombre: number }; vue: VueAbonnement; carteChangee?: boolean }) {
   const t = useTranslations("pay.AboGestion");
-  const { abonnement: a, carte, recus } = vue;
-  const etat = a?.etat.genre ?? "aucun";
+  const { abonnement: a, carte, recus, offert, bientot } = vue;
+  const etat = a?.etat.genre ?? (offert ? "offert" : "aucun");
   const offre = t(`offres.${a?.offre ?? "famille"}`);
   return (
     <CoqueAbo cadre={cadre}>
-      <EntetePage titre={etat === "actif" ? t("titre") : t(`titres.${etat}`)} sousTitre={!a ? t("sousTitres.aucun") : a.etat.genre === "arret" ? t("sousTitres.arret", { offre, date: a.etat.jusquAu }) : t("sousTitre", { offre, rythme: a.rythme })} />
+      <EntetePage titre={etat === "actif" ? t("titre") : t(`titres.${etat}`)} sousTitre={!a ? (offert ? t("sousTitres.offert") : t("sousTitres.aucun")) : a.etat.genre === "arret" ? t("sousTitres.arret", { offre, date: a.etat.jusquAu }) : t("sousTitre", { offre, rythme: a.rythme })} />
       {carteChangee ? (
         <Note ton="reussite" annonce>
           {t("carteChangee")}
@@ -34,9 +40,10 @@ export function AboGestion({ cadre, enfants, vue, carteChangee }: { cadre: Cadre
       ) : null}
       {a?.etat.genre === "echec" ? (
         <Note ton="alerte" annonce>
-          {t("echec", { date: a.etat.jusquAu })} <Lien href={route("AboEchec")}>{t("regler")}</Lien>
+          {t("echec", { date: a.etat.jusquAu })} {bientot ? null : <Lien href={route("AboEchec")}>{t("regler")}</Lien>}
         </Note>
       ) : null}
+      {bientot && !offert ? <Note ton="attente">{t(a ? "bientotAbonne" : "bientot")}</Note> : null}
       {a ? (
         <Grille min={300}>
           <Carte>
@@ -45,17 +52,21 @@ export function AboGestion({ cadre, enfants, vue, carteChangee }: { cadre: Cadre
               <>
                 <strong className={css.montant}>{t("aucunPaiement")}</strong>
                 <Texte taille={16}>{t("arretPrevu", { date: a.etat.jusquAu })}</Texte>
-                <FormAction action={reprendreAbonnement} champs={{ offre: a.offre }}>
-                  {t("reprendre")}
-                </FormAction>
+                {bientot ? null : (
+                  <FormAction action={reprendreAbonnement} champs={{ offre: a.offre }}>
+                    {t("reprendre")}
+                  </FormAction>
+                )}
               </>
             ) : (
               <>
                 <strong className={css.montant}>{a.montant}</strong>
                 <Texte taille={16}>{t("date", { date: a.prochainPaiement })}</Texte>
-                <BoutonLien variante="s" href={route("AboChanger")}>
-                  {t("changerOffre")}
-                </BoutonLien>
+                {bientot ? null : (
+                  <BoutonLien variante="s" href={route("AboChanger")}>
+                    {t("changerOffre")}
+                  </BoutonLien>
+                )}
               </>
             )}
           </Carte>
@@ -74,11 +85,18 @@ export function AboGestion({ cadre, enfants, vue, carteChangee }: { cadre: Cadre
             ) : (
               <Texte>{t("sansCarte")}</Texte>
             )}
-            <BoutonLien variante="s" href={route(a.etat.genre === "echec" ? "AboEchec" : "AboCarte")}>
-              {t("changerCarte")}
-            </BoutonLien>
+            {bientot ? null : (
+              <BoutonLien variante="s" href={route(a.etat.genre === "echec" ? "AboEchec" : "AboCarte")}>
+                {t("changerCarte")}
+              </BoutonLien>
+            )}
           </Carte>
         </Grille>
+      ) : offert ? (
+        <Carte>
+          <Titre niveau={2}>{offre}</Titre>
+          <Texte taille={16}>{t("offert", { date: offert })}</Texte>
+        </Carte>
       ) : (
         <Carte>
           <Rang repartir="entre">
@@ -115,7 +133,7 @@ export function AboGestion({ cadre, enfants, vue, carteChangee }: { cadre: Cadre
           )}
         </Carte>
       ) : null}
-      {a && a.etat.genre !== "arret" ? (
+      {a && a.etat.genre !== "arret" && !bientot ? (
         <Carte>
           <Rang repartir="entre">
             <Pile ecart={4} className={css.arret}>

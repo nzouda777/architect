@@ -17,10 +17,12 @@ export interface DonneesLicence extends CadreEcole {
   province: Province;
   eleves: number;
   licence: { fin: string; etat: "active" | "bientot" | "finie" } | null;
+  /** Le site n'a pas encore de paiement par carte. La facture et le virement restent possibles. */
+  bientot?: boolean;
   factures: { numero: string; date: string; statut: StatutFacture }[];
 }
 
-export function EcoLicence({ utilisateur, province, eleves, licence, factures }: DonneesLicence) {
+export function EcoLicence({ utilisateur, province, eleves, licence, bientot, factures }: DonneesLicence) {
   const t = useTranslations("ecole.EcoLicence");
   const message = useMessage();
   const [saisie, setSaisie] = useState(String(eleves));
@@ -54,9 +56,11 @@ export function EcoLicence({ utilisateur, province, eleves, licence, factures }:
                 <Bouton type="submit" name="moyen" value="facture" variante="y" grand enCours={enCours} disabled={!bon}>
                   {t("facture")}
                 </Bouton>
-                <Bouton type="submit" name="moyen" value="carte" variante="s" grand disabled={!bon || enCours}>
-                  {t("carte")}
-                </Bouton>
+                {bientot ? null : (
+                  <Bouton type="submit" name="moyen" value="carte" variante="s" grand disabled={!bon || enCours}>
+                    {t("carte")}
+                  </Bouton>
+                )}
               </Rang>
               <Souci>
                 {donnees?.etat === "adresse"

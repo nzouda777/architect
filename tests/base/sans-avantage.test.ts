@@ -4,6 +4,7 @@ import { dirname, join, relative } from "node:path";
 import { eq, like } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { EtatPartie } from "@/jeux/partie";
+import { ajouterJours, jourIso } from "@/i18n/dates-prof";
 import { depart, avancer, type Source } from "@/jeux/moteur";
 import { reglesDe } from "@/jeux/regles";
 import { jouer, ouvrir } from "@/server/actions/jeux";
@@ -43,12 +44,12 @@ describe("aucun avantage payant", () => {
     const fautes = depart.filter((f) => {
       const code = readFileSync(f, "utf8");
       const vers = [...code.matchAll(/from\s*["']([^"']+)["']/g)].map(([, x]) => (x!.startsWith("@/") ? trouver(join(SRC, x!.slice(2))) : x!.startsWith(".") ? trouver(join(dirname(f), x!)) : undefined));
-      return vers.some((x) => x && relative(SRC, x).startsWith("server/paiement/")) || /\bt\.(?:subscriptions|licences|billingCustomers|invoices)\b|\b(?:from|join) (?:subscriptions|licences|billing_customers|invoices)\b/.test(code);
+      return vers.some((x) => x && relative(SRC, x).startsWith("server/paiement/")) || /\bt\.(?:subscriptions|offeredPlans|licences|billingCustomers|invoices)\b|\b(?:from|join) (?:subscriptions|offered_plans|licences|billing_customers|invoices)\b/.test(code);
     });
     expect(fautes.map((f) => relative(SRC, f))).toEqual([]);
   });
   it("aucune fonction, règle ou déclencheur de la base ne relie une offre aux points, aux briques ou aux tournois", async () => {
-    const OFFRE = /\b(?:subscriptions|licences|billing_customers)\b/;
+    const OFFRE = /\b(?:subscriptions|offered_plans|licences|billing_customers)\b/;
     const JEU = /\b(?:attempts|attempt_events|brick_ledger|tournaments|tournament_\w+|leagues)\b/;
     const fonctions = await p.client.query<{ nom: string; code: string }>("select p.proname as nom, p.prosrc as code from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('app', 'public')");
     expect(fonctions.rows.length).toBeGreaterThan(5);
@@ -95,8 +96,12 @@ describe("aucun avantage payant", () => {
     const [ana, ben] = [(await eleveConnecte(m.ana)).v, (await eleveConnecte(m.ben)).v];
     const offre = async (u: string) => (await avecSysteme("droits d'essai", (tx) => droits(tx, { userId: u }, new Date()))).famille;
     const avant = await parfaite(ana);
-    await abonner(m.parentAna);
+    // Offert par l'équipe, puis payé par-dessus : la même partie donne la même chose.
+    const jour = jourIso(new Date());
+    await p.db.insert(t.offeredPlans).values({ userId: m.parentAna, plan: "famille", startsOn: jour, endsOn: ajouterJours(jour, 30), reason: "Essai", offeredBy: m.admin });
     expect([await offre(m.parentAna), await offre(m.parentBen)]).toEqual(["famille", "gratuite"]);
+    expect(await parfaite(ana)).toEqual(avant);
+    await abonner(m.parentAna);
     const [paye, gratuit] = [await parfaite(ana), await parfaite(ben)];
     expect(avant.points).toBeGreaterThan(0);
     expect(paye).toEqual(avant);

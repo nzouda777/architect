@@ -74,6 +74,40 @@ export const subscriptions = pgTable(
   ],
 );
 
+/**
+ * Un abonnement offert par l'administration. Jamais une ligne de `subscriptions` : il n'a ni prix, ni facture, ni Stripe,
+ * et ne compte dans aucun revenu, reçu, relance ou courriel de paiement.
+ */
+export const offeredPlans = pgTable(
+  "offered_plans",
+  {
+    id: identifiant(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    plan: choix("plan", OFFRES).notNull(),
+    startsOn: date("starts_on", { mode: "string" }).notNull(),
+    /** Dernier jour compris, à l'heure de Toronto. */
+    endsOn: date("ends_on", { mode: "string" }).notNull(),
+    /** Écrit par l'équipe, pour l'équipe : aucun écran de la personne ne le montre. */
+    reason: text("reason").notNull(),
+    offeredBy: uuid("offered_by").references(() => users.id, { onDelete: "set null" }),
+    withdrawnAt: moment("withdrawn_at"),
+    withdrawnBy: uuid("withdrawn_by").references(() => users.id, { onDelete: "set null" }),
+    /** La place est libre pour un autre cadeau : celui-ci est retiré, ou fini et remplacé. */
+    closedAt: moment("closed_at"),
+    createdAt: creeLe(),
+  },
+  (t) => [
+    // Un seul cadeau vivant par compte et par offre, même si deux personnes de l'équipe cliquent ensemble.
+    uniqueIndex("offered_plans_vivant_uq").on(t.userId, t.plan).where(sql`${t.closedAt} is null`),
+    ...indexe(t.offeredBy, t.withdrawnBy),
+    index("offered_plans_compte_idx").on(t.userId, t.createdAt),
+    parmi(t.plan, OFFRES),
+    regle("offered_plans_dates_ck", sql`${t.startsOn} <= ${t.endsOn} and ${t.endsOn} <= ${t.startsOn} + 1100`),
+    longueur(t.reason, 300),
+    regle("offered_plans_retrait_ck", sql`${t.withdrawnAt} is null or ${t.closedAt} is not null`),
+  ],
+);
+
 export const licences = pgTable(
   "licences",
   {

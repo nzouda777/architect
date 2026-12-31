@@ -12,7 +12,8 @@ import { ChampsExemple, Discretion } from "./ChampsExemple";
 import { EnCours, ParDessus, Verification } from "./Etapes";
 
 /** D'où viennent les champs. `null` : l'image de la maquette, pour `/ref`. */
-export type Encaisse = { genre: "stripe"; cle: string } | { genre: "essai" } | { genre: "ferme" } | null;
+/** `bientot` : le site n'a pas encore de clés de paiement. Sans lui, `ferme` est un arrêt passager. */
+export type Encaisse = { genre: "stripe"; cle: string } | { genre: "essai" } | { genre: "ferme"; bientot?: boolean } | null;
 
 export type CaisseProps = {
   encaisse: Encaisse;

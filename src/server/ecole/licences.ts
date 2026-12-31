@@ -9,6 +9,7 @@ import { avecSysteme, t, uuidV7, type Tx } from "@/server/db";
 import { maintenant } from "@/server/horloge";
 import { decalerJour, momentLocal } from "@/server/temps-de-jeu";
 import { enRetard, factureOuverte } from "@/server/paiement/ecoles";
+import { sansStripe } from "@/server/paiement/passerelle";
 import { recuPermis, taxesPercues, vendeur } from "@/server/paiement/recus";
 import { BIENTOT, cadreEcole, ecoleCourante, licenceActuelle, lireSynthese, type Ecole } from "./lectures";
 
@@ -26,6 +27,7 @@ export async function lireLicence(tx: Tx, qui: QuiAdulte): Promise<DonneesLicenc
   return {
     ...cadreEcole(qui),
     province: ecole.province,
+    bientot: await sansStripe(),
     eleves: Math.max(1, s.eleves || (l?.places ?? 1)),
     licence: l && jours !== null ? { fin: dateLongue(l.fin), etat: jours < 0 ? "finie" : jours <= BIENTOT ? "bientot" : "active" } : null,
     factures: (await facturesDe(tx, ecole.id)).map(({ f }) => ({ numero: f.number, date: dateLongue(f.issuedAt), statut: enRetard(f) ? "retard" : f.status })),

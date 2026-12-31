@@ -26,7 +26,7 @@ const calcul = (jour: string) => sql`
   ), abos as materialized (
     select s.plan, s.status, case s.interval when 'an' then s.price_cents / 12.0 else s.price_cents end as par_mois from subscriptions s where s.status in ('actif', 'echec')
   ), lic as materialized (
-    select l.school_id, l.seats * l.price_per_seat_cents / 12.0 as par_mois, l.ends_on, c.province from licences l join schools c on c.id = l.school_id, b where l.status = 'active' and l.starts_on <= b.j and l.ends_on >= b.j
+    select l.school_id, l.price_per_seat_cents > 0 as payee, l.seats * l.price_per_seat_cents / 12.0 as par_mois, l.ends_on, c.province from licences l join schools c on c.id = l.school_id, b where l.status = 'active' and l.starts_on <= b.j and l.ends_on >= b.j
   ), ouvertes as materialized (
     select c.id, (select count(*) from enrollments e where e.class_id = c.id and e.left_at is null) as n from classes c where c.archived_at is null and c.kind = 'classe'
   ), jeux as materialized (
@@ -38,8 +38,8 @@ const calcul = (jour: string) => sql`
   ), m (metric, dimension, value) as (
     select 'eleves_actifs_7j', '', (select count(*) from (select a.student_id from attempts a, b where a.started_at >= b.semaine and a.started_at < b.fin union select p.student_id from play_time p, b where p.day between b.j - 6 and b.j) x)::numeric
     union all select 'enseignants_actifs_7j', '', (select count(*) from profs p, b where p.last_seen_at >= b.semaine)
-    union all select 'ecoles_abonnees', '', (select count(distinct school_id) from lic)
-    union all select 'ecoles_abonnees', province, count(distinct school_id) from lic group by province
+    union all select 'ecoles_abonnees', '', (select count(distinct school_id) from lic where payee)
+    union all select 'ecoles_abonnees', province, count(distinct school_id) from lic where payee group by province
     union all select 'familles_abonnees', '', (select count(*) from abos where plan = 'famille' and status = 'actif')
     union all select 'revenu_familles_cents', '', (select round(coalesce(sum(par_mois), 0)) from abos where plan = 'famille' and status = 'actif')
     union all select 'revenu_pro_cents', '', (select round(coalesce(sum(par_mois), 0)) from abos where plan = 'pro' and status = 'actif')

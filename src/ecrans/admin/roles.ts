@@ -37,6 +37,7 @@ export const ROLES_PAR_GESTE = {
   envoyerLien: ["administration", "support"],
   ouvrirDossier: ["administration", "support"],
   suspendre: ["administration"],
+  offrirAbonnement: ["administration"],
   relancerEcole: ["administration", "support"],
   noterAppel: ["administration", "support"],
   // La finance peut écrire une licence, mais pas `school_followups` : la trace du geste manquerait.

@@ -5,7 +5,7 @@ import { BoutonLien, Carte, EntetePage, Lien, Rang, Texte, Titre } from "@/ui";
 import css from "./PrfLimite.module.css";
 
 /** Chiffres du serveur : le quota de l'offre, sa date de remise à zéro et le prix. */
-export type LimiteVue = { jeux: number; repart: string; prix: string; jeuxPro: number; /** Où relire les cours déjà déposés. Absent : maquette, ou aucun cours. */ cours?: string; /** Les exports du mois sont faits : combien, et où imprimer la fiche sans rien compter. */ exports?: { faits: number; imprimer: string } };
+export type LimiteVue = { jeux: number; repart: string; prix: string; jeuxPro: number; /** Le site n'a pas encore de paiement. */ bientot?: boolean; /** Où relire les cours déjà déposés. Absent : maquette, ou aucun cours. */ cours?: string; /** Les exports du mois sont faits : combien, et où imprimer la fiche sans rien compter. */ exports?: { faits: number; imprimer: string } };
 
 export function PrfLimite({ prof, vue: v }: { prof: Prof; vue: LimiteVue }) {
   const t = useTranslations("prof-b.PrfLimite");
@@ -38,9 +38,13 @@ export function PrfLimite({ prof, vue: v }: { prof: Prof; vue: LimiteVue }) {
             <Titre niveau={2}>{t("pro")}</Titre>
             <div>{t.rich("prix", { montant: v.prix, fort: (x) => <strong className={css.prix}>{x}</strong> })}</div>
             <Texte taille={16}>{t("proTexte", { n: v.jeuxPro })}</Texte>
-            <BoutonLien variante="y" grand bloc href={route("ProPaiement")}>
-              {t("passer")}
-            </BoutonLien>
+            {v.bientot ? (
+              <Texte taille={16}>{t("bientot")}</Texte>
+            ) : (
+              <BoutonLien variante="y" grand bloc href={route("ProPaiement")}>
+                {t("passer")}
+              </BoutonLien>
+            )}
           </Carte>
         </div>
       </div>

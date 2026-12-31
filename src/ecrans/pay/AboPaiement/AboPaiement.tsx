@@ -7,7 +7,7 @@ import { useMessage } from "@/ecrans/cpt/useEnvoi";
 import { ecrireCents, ecrireTaxe, PROVINCES_NOMS, type Province } from "@/ecrans/site/licence";
 import { route } from "@/routes";
 import { preparer } from "@/server/actions/pay";
-import { Aller, cx, Icone, Note, Titre } from "@/ui";
+import { Aller, BoutonLien, cx, Icone, Note, Rang, Titre } from "@/ui";
 import { lireCodePostal, vaEnsemble } from "../adresse";
 import { Caisse, type Encaisse } from "../Caisse/Caisse";
 import { PagePaiement } from "../Coque";
@@ -24,6 +24,8 @@ export type PropsPaiement = {
   offres: readonly Offre[];
   provinces: readonly Province[];
   depart: { courriel: string; province: Province; codePostal: string };
+  /** Offre déjà donnée par Architect, et sa date de fin. */
+  offerts?: Record<Offre, string | null>;
   /** Date du paiement suivant, écrite par le serveur. */
   prochain: Record<Rythme, string>;
   encaisse: Encaisse;
@@ -87,6 +89,22 @@ export function AboPaiement(p: PropsPaiement) {
   const conditions = { lien: (mots: React.ReactNode) => <Aller href={route("Legal", { document: "conditions" })}>{mots}</Aller> };
   const gestion = route(offre === "pro" ? "PrfAbonnement" : "AboGestion");
 
+  // Rien à remplir quand rien ne peut être payé.
+  if (p.encaisse?.genre === "ferme")
+    return (
+      <PagePaiement>
+        <main className={css.contenu}>
+          <div className={css.gauche}>
+            <Titre>{t(p.encaisse.bientot ? "bientotTitre" : "fermeTitre")}</Titre>
+            <Note ton="attente">{p.encaisse.bientot ? t("bientot") : commun("ferme")}</Note>
+            <Rang>
+              <BoutonLien href={gestion}>{t("voirAbonnement")}</BoutonLien>
+            </Rang>
+          </div>
+        </main>
+      </PagePaiement>
+    );
+  const offert = p.offerts?.[offre];
   return (
     <PagePaiement>
       <main className={css.contenu}>
@@ -105,7 +123,8 @@ export function AboPaiement(p: PropsPaiement) {
               </div>
             </div>
           ) : null}
-          {p.encaisse?.genre === "ferme" || dit === "ferme" ? (
+          {offert ? <Note>{t("dejaOffert", { date: offert })}</Note> : null}
+          {dit === "ferme" ? (
             <Note ton="attente" annonce>
               {commun("ferme")}
             </Note>

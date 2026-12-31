@@ -3,12 +3,14 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { RetardVu } from "@/ecrans/pay/AboEchec/AboEchec";
 import type { VueAbonnement } from "@/ecrans/pay/AboGestion/AboGestion";
 import { PRIX, type Offre } from "@/ecrans/pay/prix";
-import { calculerTaxes, detaillerTaxes, ecrireCents, ecrireTaxe, type Province } from "@/ecrans/site/licence";
+import { calculerTaxes, ecrireCents, type Province } from "@/ecrans/site/licence";
+import { dateLongue } from "@/i18n/echeance";
 import { ecrireJour, jourCourt, jourIso, jourMois, moisIso } from "@/i18n/dates-prof";
 import type { QuiAdulte } from "@/server/acces/cadre";
 import { t, type Tx } from "@/server/db";
 import { mesEnfants } from "@/server/fam/lectures";
 import { droits, type AbonnementOuvert } from "./droits";
+import { sansStripe } from "./passerelle";
 import { ecrireCompte } from "./recus";
 import { lireReponse } from "./refus";
 import { ecrireEssais } from "./relances";
@@ -43,10 +45,15 @@ export const ouvertDe = async (tx: Tx, qui: { userId: string }, offre: Offre, ma
 };
 
 export async function lireAbonnement(tx: Tx, qui: { userId: string }, offre: Offre, maintenant: Date): Promise<VueAbonnement> {
-  const a = await ouvertDe(tx, qui, offre, maintenant);
+  const d = await droits(tx, qui, maintenant);
+  const a = offre === "pro" ? d.pro : d.abonnementFamille;
+  // Un abonnement payé, ou la licence de l'école, passe avant un cadeau.
+  const cadeau = a || (offre === "pro" && d.enseignant === "ecole") ? null : d.offerts[offre];
   const c = await clientLu(tx, qui);
   const recus = (await facturesDe(tx, qui, offre)).map(({ f }) => ({ numero: f.number, date: jourAnnee(f.paidAt ?? f.issuedAt), montant: ecrireCents(f.totalCents), etat: f.status as "payee" | "remboursee" | "echec" }));
   return {
+    offert: cadeau ? dateLongue(cadeau.fin) : null,
+    bientot: await sansStripe(),
     recus,
     carte: a && c?.cardLast4 && c.cardExpMonth && c.cardExpYear ? { fin: c.cardLast4, expiration: `${String(c.cardExpMonth).padStart(2, "0")} / ${String(c.cardExpYear % 100).padStart(2, "0")}` } : null,
     abonnement:

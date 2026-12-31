@@ -182,6 +182,8 @@ export function passerelle(): Promise<Passerelle | null> {
     return null;
   })());
 }
+/** En ligne sans les clés de Stripe : l'abonnement n'est pas encore ouvert. Différent d'un arrêt décidé par l'équipe. */
+export const sansStripe = async (): Promise<boolean> => (await passerelle()) === null;
 export async function passerelleOuverte(): Promise<Passerelle> {
   const p = await passerelle();
   if (!p) throw new Error("Paiement non configuré");

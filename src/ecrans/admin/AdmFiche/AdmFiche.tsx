@@ -8,6 +8,7 @@ import { envoyerLienConnexion, ouvrirDossier } from "@/server/actions/administra
 import { Bouton, BoutonLien, Carte, Colonnes, CoqueEspace, EntetePage, Lien, Ligne, Liste, Note, Texte, Titre, TitreDetail } from "@/ui";
 import { Geste } from "../Geste/Geste";
 import type { PropsCadre } from "../types";
+import { Abonnement, type AbonnementFiche } from "./Abonnement";
 
 export interface DonneesFiche {
   id: string;
@@ -21,6 +22,8 @@ export interface DonneesFiche {
   paiement: string | null;
   /** Identifiants seulement : aucun prénom avant l'ouverture d'un dossier. */
   enfants: string[];
+  /** Absent dans la maquette. `null` : ni enseignant ni parent, ou un membre de l'équipe. */
+  abonnement?: AbonnementFiche | null;
   peut: { lien: boolean; suspendre: boolean };
 }
 export interface Dossier {
@@ -90,6 +93,7 @@ export function AdmFiche({ utilisateur, visibles, ...f }: PropsCadre & DonneesFi
                 {t("journal")}
               </Texte>
             </Carte>
+            {f.abonnement ? <Abonnement compte={f.id} {...f.abonnement} /> : null}
             {f.enfants.length ? <OuvrirDossier compte={f.id} enfants={f.enfants} /> : null}
           </>
         }
