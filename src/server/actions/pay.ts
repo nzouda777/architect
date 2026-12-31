@@ -31,6 +31,7 @@ const refusee = { etat: "espace" as const };
 export const preparer = definirAction({
   nom: "pay.preparer",
   acces: connecte,
+  horsTransaction: true,
   entree: z
     .object({
       offre,
@@ -49,6 +50,7 @@ export const preparer = definirAction({
 export const suivre = definirAction({
   nom: "pay.suivre",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ session, offre }),
   operation: ({ qui, entree }) => suivreSession(qui.userId, entree.session, entree.offre),
 });
@@ -57,6 +59,7 @@ export const suivre = definirAction({
 export const ouvrirCarte = definirAction({
   nom: "pay.ouvrirCarte",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ offre, but: z.enum(["carte", "regler"]) }),
   limite: sensible,
   operation: async ({ qui, entree }) => {
@@ -74,6 +77,7 @@ export const ouvrirCarte = definirAction({
 export const confirmerEssai = definirAction({
   nom: "pay.confirmerEssai",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ secret: z.string().max(200).regex(/^cs_essai_[a-z0-9]+_secret_[a-z0-9]+$/), carte: z.enum(["accepte", "verifie", "refuse", "echoue_ensuite"]), approuve: z.enum(["oui", "non"]) }),
   operation: async ({ qui, entree }) => {
     if (!modeLocal() || (await passerelle())?.genre !== "essai") return { etat: "ferme" as const };
@@ -86,6 +90,7 @@ export const confirmerEssai = definirAction({
 export const annuel = definirAction({
   nom: "pay.annuel",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ offre, vu: z.coerce.number().int().min(0).max(1_000_000) }),
   limite: paiement,
   operation: async ({ qui, entree }) => {
@@ -98,6 +103,7 @@ export const annuel = definirAction({
 export const arreterAbonnement = definirAction({
   nom: "pay.arreterAbonnement",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ offre, raison: z.preprocess((v) => v || null, z.enum(["prix", "peu_utilise", "manque", "autre"]).nullable()) }),
   operation: async ({ qui, entree }) => {
     if (!permise(qui, entree.offre)) return refusee;
@@ -109,6 +115,7 @@ export const arreterAbonnement = definirAction({
 export const reprendreAbonnement = definirAction({
   nom: "pay.reprendreAbonnement",
   acces: connecte,
+  horsTransaction: true,
   entree: z.object({ offre }),
   operation: async ({ qui, entree }) => {
     if (!permise(qui, entree.offre)) return refusee;

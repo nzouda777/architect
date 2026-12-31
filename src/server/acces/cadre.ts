@@ -61,6 +61,8 @@ export interface Fiche {
   machine?: "tache" | "signature";
   /** Reste ouverte pendant l'entretien : pourquoi. */
   entretien?: string;
+  /** Aucune connexion de base gardée pendant l'opération. */
+  horsTransaction?: boolean;
 }
 const recenser = <F extends object>(f: F, fiche: Fiche): F => Object.defineProperty(f, RECENSEMENT, { value: fiche });
 
@@ -153,10 +155,24 @@ interface Commun<A extends Acces, S extends z.ZodType, R> {
   limite?: LimiteAction<z.output<S>, Qui<A>>;
   /** La porte reste ouverte pendant l'entretien : dire pourquoi. Les portes de l'équipe et des machines le sont toujours. */
   entretien?: string;
-  operation: (c: Contexte<A, z.output<S>>) => Promise<R>;
+  /**
+   * L'opération appelle un service lent (Stripe) : elle ne garde aucune connexion de base pendant ce temps, et `tx` est `null`.
+   * L'ordre ne change pas. Le droit sur la ligne se lit dans une transaction courte, fermée avant la validation.
+   * Pour écrire sous l'identité de la personne, l'opération rend `dansTransaction(…)` : ce dernier geste et le journal sont écrits ensemble, ou pas du tout.
+   */
+  horsTransaction?: boolean;
+  operation: (c: Contexte<A, z.output<S>>) => Promise<R | DernierGeste<A, R>>;
   /** Actions sensibles : qui, quoi, motif, avant et après. */
   journal?: (c: { entree: z.output<S>; qui: Qui<A> }, resultat: R) => Trace | null;
 }
+
+const GESTE = Symbol("geste");
+interface DernierGeste<A extends Acces, R> {
+  readonly [GESTE]: (tx: TxDe<A>) => Promise<R>;
+}
+/** À rendre par une opération `horsTransaction`. */
+export const dansTransaction = <A extends Acces, R>(faire: (tx: TxDe<A>) => Promise<R>): DernierGeste<A, R> => ({ [GESTE]: faire });
+const estGeste = <A extends Acces, R>(v: R | DernierGeste<A, R>): v is DernierGeste<A, R> => typeof v === "object" && v !== null && GESTE in v;
 
 const champsFaux = (e: z.ZodError): Record<string, string> => Object.fromEntries(e.issues.map((i) => [i.path.join(".") || "_", i.message]));
 
@@ -173,28 +189,56 @@ async function executer<A extends Acces, S extends z.ZodType, R>(d: Commun<A, S,
       return { etat: session.etat };
     }
     const qui = session.qui as Qui<A>;
-    const reponse = await sousIdentite(d.acces, session.qui, async (tx): Promise<Reponse<R>> => {
-      if (d.ligne) {
-        const id = lireCle(d.ligne, brut[d.ligne.champ]);
-        if (!tx || !id.success || !(await d.ligne.droit(tx, id.data, qui))) return { etat: "refuse" };
-      }
+    // Les cinq étapes, écrites une seule fois : seule change la transaction qui les porte.
+    const droit = async (tx: Tx | null): Promise<boolean> => {
+      if (!d.ligne) return true;
+      const id = lireCle(d.ligne, brut[d.ligne.champ]);
+      return Boolean(tx && id.success && (await d.ligne.droit(tx, id.data, qui)));
+    };
+    const admettre = async (): Promise<{ refus: Exclude<Reponse<never>, { etat: "ok" }> } | { entree: z.output<S> }> => {
       const lu = d.entree.safeParse(brut);
-      if (!lu.success) return { etat: "invalide", champs: champsFaux(lu.error) };
+      if (!lu.success) return { refus: { etat: "invalide", champs: champsFaux(lu.error) } };
       const entree = lu.data;
       if (!d.limite || "action" in d.limite) {
         const l = d.limite ? await limiter(d.limite.action, d.limite.cles({ entree, qui, visite: v }) as Cles<ActionLimitee>) : await limiter("ecriture", { session: cleSession(session.qui, v) });
         if (!l.autorise) {
           v.poser("pause", String(Date.now() + l.attendreSecondes * 1000));
-          return { etat: "bloque", attendreSecondes: l.attendreSecondes };
+          return { refus: { etat: "bloque", attendreSecondes: l.attendreSecondes } };
         }
       }
-      const donnees = await d.operation({ tx: tx as TxDe<A>, qui, entree, visite: v, demande, ensuite: (f) => void suites.push(f) });
+      return { entree };
+    };
+    const operer = (tx: Tx | null, entree: z.output<S>) => d.operation({ tx: tx as TxDe<A>, qui, entree, visite: v, demande, ensuite: (f) => void suites.push(f) });
+    const noter = async (tx: Tx | null, entree: z.output<S>, donnees: R): Promise<void> => {
       const trace = d.journal?.({ entree, qui }, donnees);
       if (trace && tx && session.qui && "userId" in session.qui) {
         await tx.insert(t.auditLog).values({ actorKind: d.acces.genre === "equipe" ? "equipe" : "adulte", actorId: session.qui.userId, action: trace.action, reason: trace.motif, targetKind: trace.cible?.genre, targetId: trace.cible?.id, before: trace.avant, after: trace.apres, requestId: v.requete.slice(0, 80) });
       }
+    };
+    const finir = async (tx: Tx | null, entree: z.output<S>, rendu: R | DernierGeste<A, R>): Promise<Reponse<R>> => {
+      const donnees = estGeste(rendu) ? await rendu[GESTE](tx as TxDe<A>) : rendu;
+      await noter(tx, entree, donnees);
       return { etat: "ok", donnees };
-    });
+    };
+    const sous = <T>(faire: (tx: Tx | null) => Promise<T>) => sousIdentite(d.acces, session.qui, faire);
+    let reponse: Reponse<R>;
+    if (d.horsTransaction) {
+      if (d.ligne && !(await sous(droit))) reponse = { etat: "refuse" };
+      else {
+        const a = await admettre();
+        if ("refus" in a) reponse = a.refus;
+        else {
+          const rendu = await operer(null, a.entree);
+          reponse = estGeste(rendu) || d.journal ? await sous((tx) => finir(tx, a.entree, rendu)) : { etat: "ok", donnees: rendu };
+        }
+      }
+    } else {
+      reponse = await sous(async (tx): Promise<Reponse<R>> => {
+        if (!(await droit(tx))) return { etat: "refuse" };
+        const a = await admettre();
+        return "refus" in a ? a.refus : finir(tx, a.entree, await operer(tx, a.entree));
+      });
+    }
     if (reponse.etat === "refuse") await noterRefus();
     if (reponse.etat === "ok") for (const f of suites) plusTard(f);
     return reponse;
@@ -284,12 +328,13 @@ function enObjet(v: unknown): Record<string, unknown> {
   return v && typeof v === "object" && !Array.isArray(v) ? { ...v } : {};
 }
 
-const fiche = (sorte: Fiche["sorte"], d: { nom: string; acces: Acces; ligne?: unknown; entretien?: string; limite?: { action: string } | { interne: string } }): Fiche => ({
+const fiche = (sorte: Fiche["sorte"], d: { nom: string; horsTransaction?: boolean; acces: Acces; ligne?: unknown; entretien?: string; limite?: { action: string } | { interne: string } }): Fiche => ({
   sorte,
   nom: d.nom,
   acces: d.acces,
   ligne: Boolean(d.ligne),
   entretien: d.entretien,
+  horsTransaction: d.horsTransaction ?? false,
   limite: d.limite ? ("action" in d.limite ? d.limite.action : d.limite.interne) : "ecriture",
 });
 
