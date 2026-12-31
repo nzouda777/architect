@@ -23,6 +23,8 @@ export const assignments = pgTable(
     opensAt: moment("opens_at"),
     dueAt: moment("due_at"),
     maxAttempts: smallint("max_attempts"),
+    /** « La même pour tous » ou « Adaptée à chaque élève » (StudioIA). */
+    difficulty: choix("difficulty", ["meme", "adaptee"]).notNull().default("meme"),
     showLessonFirst: boolean("show_lesson_first").notNull().default(true),
     remindDayBefore: boolean("remind_day_before").notNull().default(false),
     /** Rempli : l'activité fait partie d'une séquence et s'affiche dans la classe, pas dans la liste des défis. */
@@ -37,6 +39,7 @@ export const assignments = pgTable(
     unique("assignments_id_class_uq").on(t.id, t.classId),
     longueur(t.title, 160),
     parmi(t.kind, ["defi", "quiz", "texte"]),
+    parmi(t.difficulty, ["meme", "adaptee"]),
     parmi(t.audience, ["classe", "groupe", "eleves"]),
     parmi(t.status, ["brouillon", "programme", "ouvert", "termine"]),
     regle("assignments_dates_ck", sql`${t.opensAt} < ${t.dueAt}`),

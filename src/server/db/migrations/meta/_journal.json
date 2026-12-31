@@ -71,6 +71,13 @@
       "when": 1798719415987,
       "tag": "0009_badges_classement",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798719999238,
+      "tag": "0010_contestations_reglages",
+      "breakpoints": true
     }
   ]
 }

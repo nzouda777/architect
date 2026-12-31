@@ -29,6 +29,8 @@ export const REGLAGES: Record<string, unknown> = {
   "ia.quota_gratuit": 5,
   "ia.quota_pro": 60,
   "ia.alerte_budget": 80,
+  // 50 $ par mois : la même valeur prudente que `BUDGET_DEFAUT_CENTS`. L'équipe la règle dans AdminIAReglages.
+  "ia.budget_cents": 5000,
   "ia.relecture_obligatoire": true,
   "ia.source_affichee": true,
   "ia.noms_bloques": true,
