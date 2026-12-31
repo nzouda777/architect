@@ -124,6 +124,8 @@ Ajouté par `0008_suspension` : `app.changer_suspension(compte, suspendre)`, adm
 
 Une route par tâche, un module dans `src/server/taches/`. `routeTache` vérifie `CRON_SECRET`. `jouer(tâche, période, faire)` empêche deux passages en même temps et laisse reprendre après un échec (`job_runs`). Heures en UTC.
 
+Horaire de l'offre Pro (`docs/vercel-pro.json`). `vercel.json` suit pour l'instant l'offre gratuite, une fois par jour au plus : `docs/previsualisation.md`.
+
 | Tâche | Quand | Ce qu'elle fait |
 |---|---|---|
 | `defis` | chaque heure | Rappels et ouverture des défis |

@@ -62,6 +62,9 @@ describe("le cadre", () => {
     expect((await new Visiteur().route(route, { entetes: { authorization: "Bearer faux" } })).status).toBe(401);
     expect(crons.crons.some((c) => c.path === `/api/taches/${nom}`)).toBe(true);
   });
+  it("aucune tâche ne passe plus d'une fois par jour : l'offre gratuite de Vercel refuserait le déploiement", () => {
+    for (const c of crons.crons) expect(c.schedule, c.path).toMatch(/^\d{1,2} \d{1,2} /);
+  });
   it.each(Object.entries(ROUTES).filter(([nom]) => nom !== "nuit"))("%s : répond deux fois à Vercel, sans donner autre chose que des nombres", async (_, route) => {
     for (let i = 0; i < 2; i++) {
       const r = await new Visiteur().route(route, { entetes: { authorization: `Bearer ${CLE}` } });
