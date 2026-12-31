@@ -23,6 +23,7 @@ import { jouer } from "@/server/taches/cadre";
 import { effacer } from "@/server/taches/effacement";
 import { suivreLigues } from "@/server/taches/ligues";
 import { mesurerJour } from "@/server/taches/mesures";
+import { essayerExports, FABRIQUES } from "@/server/exports/fabrique";
 import { mesurerServices } from "@/server/taches/service";
 import { decalerJour, instantLocal, momentLocal } from "@/server/temps-de-jeu";
 import { creerMonde, dans, proprietaire, type Monde, type Proprietaire } from "./monde";
@@ -326,11 +327,14 @@ describe("relance des accords", () => {
 describe("état du service", () => {
   it("écrit ce qui est mesuré, et rien d'autre", async () => {
     await p.db.delete(t.serviceChecks);
-    expect(await mesurerServices()).toMatchObject({ mesures: 3, pannes: 0 });
+    expect(await mesurerServices()).toMatchObject({ mesures: 4, pannes: 0 });
     await mesurerServices();
-    expect((await p.db.select({ s: t.serviceChecks.service }).from(t.serviceChecks)).map((x) => x.s).sort()).toEqual(["connexion", "jeux", "paiements"]);
+    expect((await p.db.select({ s: t.serviceChecks.service }).from(t.serviceChecks)).map((x) => x.s).sort()).toEqual(["connexion", "exports", "jeux", "paiements"]);
     await mesurerServices({ jeux: { nom: "Jeux", position: 0, public: true, sondes: [async () => 1, () => Promise.reject(new Error("panne"))] } });
     expect((await p.db.select().from(t.serviceChecks).where(eq(t.serviceChecks.service, "jeux")))[0]!.status).toBe("en_panne");
+    // Un seul format cassé, ou un fichier vide, suffit à le voir.
+    await expect(essayerExports({ ...FABRIQUES, pptx: () => Promise.reject(new Error("panne")) })).rejects.toThrow();
+    await expect(essayerExports({ ...FABRIQUES, pdf: async () => ({ contenu: new Uint8Array(), pages: 1 }) })).rejects.toThrow("pdf");
   });
 });
 

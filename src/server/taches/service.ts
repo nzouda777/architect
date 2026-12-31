@@ -2,13 +2,14 @@ import "server-only";
 import { eq, sql } from "drizzle-orm";
 import { verifierCourrier } from "@/server/courrier";
 import { avecSysteme, sansIdentite, t } from "@/server/db";
+import { essayerExports } from "@/server/exports/fabrique";
 import { passerelle } from "@/server/paiement/passerelle";
 import { reseauBloque } from "@/server/securite/limiter";
 import { mesurer } from "@/server/site/statut";
 
 // Toutes les quinze minutes : l'état des services, mesuré pour vrai. Une sonde fait travailler le service et regarde sa réponse.
 // Un service sans sonde n'a pas de ligne neuve : `/statut` dit alors « Non mesuré ». On n'écrit jamais « en service » par supposition.
-// L'IA, les exports et la sauvegarde ajoutent leur sonde ici quand ils existent.
+// L'IA et la sauvegarde ajoutent leur sonde ici quand elles existent.
 
 interface Sonde {
   nom: string;
@@ -26,6 +27,8 @@ const SONDES: Record<string, Sonde> = {
   },
   // La base des connexions, et le service qui envoie les liens. Les deux, sinon personne n'entre.
   connexion: { nom: "Connexion et courriels", position: 2, public: true, sondes: [() => reseauBloque("mesure du service"), verifierCourrier] },
+  // Un petit fichier de chaque format, fabriqué pour vrai puis jeté. Aucun jeu d'enseignant n'est lu.
+  exports: { nom: "Exports Word et PowerPoint", position: 4, public: true, sondes: [essayerExports] },
 };
 /** Stripe répond-il, avec un prix que l'application connaît ? Sans clé, pas de sonde : la page dit « Non mesuré ». */
 async function toutesLesSondes(): Promise<Record<string, Sonde>> {
