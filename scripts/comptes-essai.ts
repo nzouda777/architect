@@ -1,5 +1,5 @@
-// pnpm comptes:essai           démonstration et comptes d'essai sur l'ordinateur, avec un mot de passe chacun
-// pnpm demo:creer              la même chose dans la base de `.env` (Neon), après confirmation
+// pnpm demo:creer              démonstration et comptes d'essai dans Neon (adresse lue dans `.env`), après confirmation
+// pnpm demo:creer --dev        la même chose dans la base de l'ordinateur. `pnpm comptes:essai` est son autre nom
 //   neuf                       ajoute un enseignant et un parent tout neufs, sans classe ni enfant, pour les premiers pas
 //   double                     oublie l'application d'authentification du compte d'administration (téléphone perdu)
 //
@@ -13,11 +13,11 @@ import { hashPassword } from "better-auth/crypto";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Client } from "pg";
-import { adresse, hoteLocal } from "../src/server/db/adresses";
+import { hoteLocal } from "../src/server/db/adresses";
 import { semer } from "../src/server/db/demo";
 import * as schema from "../src/server/db/schema";
 import { redigerGuide } from "./comptes-essai-guide";
-import { direEchec, nommerBase, ouvrirTerminal, resumerBase } from "./terminal";
+import { choisirBase, direEchec, nommerBase, ouvrirTerminal, resumerBase } from "./terminal";
 
 const MINUTES = 15;
 type Espace = "enseignant" | "famille" | "ecole";
@@ -103,10 +103,8 @@ export async function preparer(direct: string, site: string, o: { neuf?: boolean
 }
 
 async function lancer() {
-  const options = process.argv.slice(2);
-  if (options.some((x) => x !== "neuf" && x !== "double")) throw new Error("Refusé : les options sont « neuf » et « double ».");
-  const direct = adresse("DATABASE_URL_DIRECT");
-  const local = hoteLocal(direct);
+  const { direct, dev: local, reste: options } = choisirBase(process.argv.slice(2));
+  if (options.some((x) => x !== "neuf" && x !== "double")) throw new Error("Refusé : les options sont « --dev », « neuf » et « double ».");
   const brut = process.env.APP_URL || (local ? "http://localhost:3100" : "");
   if (!URL.canParse(brut)) throw new Error("Refusé : APP_URL doit être l'adresse du site, avec https://");
   const site = new URL(brut).origin;

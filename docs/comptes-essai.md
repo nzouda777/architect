@@ -4,6 +4,8 @@ Le guide complet : créer un compte, remplir la base, se connecter, essayer, pui
 
 **Pour aller vite, en ligne :** `pnpm db:migrate:neon`, puis `pnpm admin:creer`, puis `pnpm demo:creer`. L'admin entre sur `/magicboard`, les autres sur `/connexion`.
 
+**Pour aller vite, sur votre ordinateur :** `pnpm db:local`, `pnpm db:migrate`, `pnpm admin:creer --dev`, `pnpm demo:creer --dev`, puis `pnpm dev`.
+
 Un adulte entre avec son **courriel**, son **mot de passe**, puis un **code à 6 chiffres**. Un élève entre avec son prénom et une **image secrète**.
 
 Le code part par courriel. **Tant que Resend n'a pas ses clés, il s'affiche dans la console du serveur**, sur une ligne qui commence par `[CONNEXION]` :
@@ -14,23 +16,23 @@ Jamais dans la console du navigateur : n'importe quel visiteur pourrait la lire.
 
 ## 1. Les commandes
 
-Elles lisent le fichier `.env` toutes seules et disent sur quelle base elles travaillent. En ligne, rien ne se fait sans votre confirmation.
+**Sans option, elles écrivent dans Neon. Avec `--dev`, dans la base de votre ordinateur.** Jamais l'une à la place de l'autre : si `.env` ne vise pas Neon, la commande refuse.
 
-| Commande | Base | Effet |
+| Effet | Neon, en ligne | Votre ordinateur |
 |---|---|---|
-| `pnpm db:ou` | celle de `.env` | Dit quelle base est utilisée et combien de comptes elle contient. N'écrit rien |
-| `pnpm db:migrate:neon` | Neon | Met les tables à jour. **À lancer avant de mettre une nouvelle version en ligne** |
-| `pnpm admin:creer` | celle de `.env` | Crée votre vrai compte admin |
-| `pnpm demo:creer` | celle de `.env` | Le seed : l'école, les classes, les élèves et les comptes inventés, avec un mot de passe par adulte |
-| `pnpm demo:retirer` | celle de `.env` | L'inverse du seed : enlève tout ce qui est inventé |
-| `pnpm db:local` | votre ordinateur | Démarre la base. `pnpm db:local arret` l'arrête |
-| `pnpm db:migrate` | votre ordinateur | Met les tables à jour |
-| `pnpm comptes:essai` | votre ordinateur | Comme `demo:creer` |
-| `pnpm db:seed` | votre ordinateur | Le même seed, sans mot de passe. Sert surtout aux tests |
+| Démarrer la base | toujours prête | `pnpm db:local` |
+| Mettre les tables à jour | `pnpm db:migrate:neon` | `pnpm db:migrate` |
+| Créer un compte admin | `pnpm admin:creer` | `pnpm admin:creer --dev` |
+| Seed : école, élèves et comptes inventés | `pnpm demo:creer` | `pnpm demo:creer --dev` |
+| Retirer le seed | `pnpm demo:retirer` | `pnpm demo:retirer --dev` |
+| Voir quelle base est utilisée et ce qu'elle contient | `pnpm db:ou` | `pnpm db:ou --dev` |
+| Ouvrir le site | l'adresse de Vercel | `pnpm dev`, puis `http://localhost:3100` |
 
-Pour Neon, `.env` doit contenir `DATABASE_URL_DIRECT` (adresse sans `-pooler`) et `APP_URL` (l'adresse du site, avec `https://`). Sans `DATABASE_URL_DIRECT` dans `.env`, ces commandes visent la base de votre ordinateur.
-
-Sur votre ordinateur, démarrez d'abord : `pnpm db:local`, `pnpm db:migrate`, `pnpm dev`. Puis, dans un deuxième terminal, `pnpm comptes:essai`.
+- **Ce sont deux bases séparées.** Un compte créé dans Neon n'existe pas dans celle de l'ordinateur, et l'inverse.
+- `pnpm dev` utilise toujours la base de l'ordinateur. `pnpm dev:neon` ouvre le site sur votre ordinateur avec les données de Neon : ce que vous changez là change en ligne.
+- Pour Neon, `.env` doit contenir `DATABASE_URL_DIRECT` (adresse sans `-pooler`) et `APP_URL` (l'adresse du site, avec `https://`).
+- Mettez les tables à jour **avant** de mettre une nouvelle version en ligne.
+- `pnpm comptes:essai` est l'autre nom de `pnpm demo:creer --dev`. `pnpm db:seed` sème l'ordinateur sans mots de passe, pour les tests.
 
 ## 2. Créer un compte
 
@@ -78,7 +80,7 @@ Dans `/admin/utilisateurs`, ouvrez la fiche de la personne, puis offrez Pro (ens
 
 ### Les mots de passe
 
-`demo:creer` et `comptes:essai` les écrivent dans un fichier du dossier du projet, que Git ignore :
+La commande les écrit dans un fichier du dossier du projet, que Git ignore :
 - `COMPTES-ESSAI-EN-LIGNE.md` pour le site en ligne ;
 - `COMPTES-ESSAI.md` pour votre ordinateur.
 
@@ -217,10 +219,10 @@ Il faut encore les clés de Resend, pour que les codes et les accords des parent
 
 | Ce que vous voyez | Pourquoi | Quoi faire |
 |---|---|---|
-| « Ce courriel ou ce mot de passe ne correspond pas » | Les mots de passe changent à chaque lancement de la commande | Relire le fichier `COMPTES-ESSAI` |
+| « Ce courriel ou ce mot de passe ne correspond pas » | Le compte est dans l'autre base, ou les mots de passe d'essai ont changé | Vérifier la base avec `pnpm db:ou`, ou relire le fichier `COMPTES-ESSAI` |
 | Aucune ligne `[CONNEXION]` | Resend est branché, ou le mot de passe est faux | Lire le courriel, ou recommencer |
 | « Code 42P01 » ou « Code 42703 » | La base est en retard | `pnpm db:migrate:neon` |
-| « Cette action n'est pas possible avec ce compte » à la connexion | Le site est ouvert à une autre adresse que `APP_URL` | En local, lancer le site avec `pnpm dev`. En ligne, mettre l'adresse exacte du site dans `APP_URL` sur Vercel |
+| « Cette action n'est pas possible avec ce compte » à la connexion | Le site est ouvert à une autre adresse que `APP_URL` | En local, lancer le site avec `pnpm dev` ou `pnpm dev:neon`. En ligne, mettre l'adresse exacte du site dans `APP_URL` sur Vercel |
 | Neon semble vide | Vous regardez une autre branche ou une autre base que celle de `.env` | `pnpm db:ou`, puis choisir dans Neon la branche et la base affichées |
 | Le mauvais compte est ouvert | Un autre compte est dans cette fenêtre | Ouvrir une nouvelle fenêtre privée |
 | Une erreur sur `/connexion` ou `/classe` | La base ne répond pas, ou ses tables manquent | Lancer la vérification dans [previsualisation.md](previsualisation.md) |

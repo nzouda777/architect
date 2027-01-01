@@ -1,7 +1,7 @@
 // Questions posées dans le terminal. Une valeur secrète ne s'affiche pas et ne reste pas dans l'historique.
 import { createInterface, type Interface } from "node:readline";
 import { Client } from "pg";
-import { hoteLocal } from "../src/server/db/adresses";
+import { adresse, hoteLocal } from "../src/server/db/adresses";
 
 export interface Terminal {
   lire: (question: string) => Promise<string>;
@@ -32,6 +32,26 @@ export function ouvrirTerminal(): Terminal {
     },
     fermer: () => clavier.close(),
   };
+}
+
+const NOMS = ["DATABASE_URL_DIRECT", "DATABASE_URL", "DATABASE_URL_AUTH"] as const;
+/**
+ * La base d'une commande. Sans option : Neon, lu dans `.env`. Avec `--dev` : la base de cet ordinateur.
+ * Jamais l'une à la place de l'autre : une adresse qui manque arrête la commande.
+ */
+export function choisirBase(options: readonly string[]): { direct: string; dev: boolean; reste: string[] } {
+  const dev = options.includes("--dev");
+  const reste = options.filter((x) => x !== "--dev");
+  if (dev) {
+    // `.env` peut contenir Neon et l'adresse du site en ligne : ils ne servent pas ici.
+    for (const nom of NOMS) if (process.env[nom] && !(URL.canParse(process.env[nom]) && hoteLocal(process.env[nom]))) delete process.env[nom];
+    if (process.env.APP_URL && !(URL.canParse(process.env.APP_URL) && hoteLocal(process.env.APP_URL))) delete process.env.APP_URL;
+    return { direct: adresse("DATABASE_URL_DIRECT"), dev, reste };
+  }
+  const direct = process.env.DATABASE_URL_DIRECT?.trim();
+  if (!direct) throw new Error("Refusé : DATABASE_URL_DIRECT manque dans .env. Cette commande écrit dans Neon. Pour la base de cet ordinateur, ajoutez --dev.");
+  if (!URL.canParse(direct) || hoteLocal(direct)) throw new Error("Refusé : DATABASE_URL_DIRECT ne vise pas Neon. Pour la base de cet ordinateur, ajoutez --dev.");
+  return { direct, dev, reste };
 }
 
 /** Quelle base la commande va toucher, sans montrer l'adresse complète. */

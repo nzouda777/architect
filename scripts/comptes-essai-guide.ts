@@ -8,7 +8,7 @@ interface Infos {
 }
 
 export function redigerGuide({ site, comptes, local }: Infos): string {
-  const commande = local ? "pnpm comptes:essai" : "pnpm demo:creer";
+  const commande = local ? "pnpm demo:creer --dev" : "pnpm demo:creer";
   const lignes = comptes.map((c) => `| ${c.profil} | \`${c.courriel}\` | \`${c.motDePasse}\` | ${c.detail} |`).join("\n");
   const console = local ? "le terminal où tourne `pnpm dev`" : "les journaux de Vercel (projet, onglet **Logs**)";
   return `# Comptes d'essai

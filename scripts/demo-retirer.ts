@@ -1,4 +1,5 @@
-// pnpm demo:retirer    enlève la démonstration et les comptes d'essai, avant l'ouverture au public. Montre tout, puis demande confirmation.
+// pnpm demo:retirer --dev    la même chose dans la base de l'ordinateur
+// pnpm demo:retirer    dans Neon, enlève la démonstration et les comptes d'essai, avant l'ouverture au public. Montre tout, puis demande confirmation.
 //
 // Ce qui part : les lignes semées, les comptes en @exemple.ca et tout ce qui dépend d'eux.
 // Ce qui reste : les vrais comptes, les tables de référence (jeux, notions, textes d'accord), les réglages et le journal des vrais gestes.
@@ -7,11 +8,10 @@ import { getTableConfig } from "drizzle-orm/pg-core";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { pathToFileURL } from "node:url";
 import { Client } from "pg";
-import { adresse } from "../src/server/db/adresses";
 import { semer } from "../src/server/db/demo";
 import type { BaseDemo } from "../src/server/db/demo/outils";
 import { versionModele } from "../src/server/db/socle";
-import { direEchec, nommerBase, ouvrirTerminal } from "./terminal";
+import { choisirBase, direEchec, nommerBase, ouvrirTerminal } from "./terminal";
 
 const q = (nom: string) => `"${nom.replace(/"/g, '""')}"`;
 /** Liens « à qui appartient cette ligne » que la base met à vide au lieu d'effacer : sans propriétaire, la ligne inventée resterait. */
@@ -154,7 +154,7 @@ export async function retirerDemo(direct: string, o: { pourVrai: boolean; /** Le
 }
 
 async function lancer() {
-  const direct = adresse("DATABASE_URL_DIRECT");
+  const { direct } = choisirBase(process.argv.slice(2));
   const terminal = ouvrirTerminal();
   try {
     console.log(`Base : ${nommerBase(direct)}\nJe compte, sans rien enlever…`);

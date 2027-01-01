@@ -65,8 +65,8 @@ it("un compte existant perd ses sessions et son ancienne application", async () 
 
 it("la commande ne montre aucun secret, même quand elle échoue", async () => {
   await vider();
-  const lancer = (url: string, entree: string) => {
-    const r = spawnSync("pnpm", ["exec", "tsx", "--conditions=react-server", "scripts/premier-administrateur.ts"], { input: entree, encoding: "utf8", env: { ...process.env, DATABASE_URL_DIRECT: url }, timeout: 60_000 });
+  const lancer = (url: string, entree: string, options = ["--dev"]) => {
+    const r = spawnSync("pnpm", ["exec", "tsx", "--conditions=react-server", "scripts/premier-administrateur.ts", ...options], { input: entree, encoding: "utf8", env: { ...process.env, DATABASE_URL_DIRECT: url }, timeout: 60_000 });
     return { code: r.status, sortie: r.stdout + r.stderr };
   };
   const passe = new URL(direct()).password;
@@ -78,5 +78,9 @@ it("la commande ne montre aucun secret, même quand elle échoue", async () => {
   faux.password = "mot-de-passe-invente-1234";
   const echec = lancer(faux.href, "autre@exemple.ca\nAutre Essai\ntrois mots faciles\ntrois mots faciles\nOUI\n");
   expect(echec.code).toBe(1);
-  for (const { sortie } of [non, oui, echec]) for (const secret of [passe, faux.password, "commande@exemple.ca", "trois mots faciles", "postgres://"]) expect(sortie.includes(secret)).toBe(false);
+  // Sans --dev, la commande vise Neon : une adresse locale ou absente l'arrête, et rien n'est écrit.
+  const perdu = lancer(direct(), "ailleurs@exemple.ca\nAilleurs Essai\ntrois mots faciles\ntrois mots faciles\nOUI\n", []);
+  expect([perdu.code, /ne vise pas Neon/.test(perdu.sortie)]).toEqual([1, true]);
+  expect(await p.db.select().from(t.users).where(eq(t.users.email, "ailleurs@exemple.ca"))).toEqual([]);
+  for (const { sortie } of [non, oui, echec, perdu]) for (const secret of [passe, faux.password, "commande@exemple.ca", "trois mots faciles", "postgres://"]) expect(sortie.includes(secret)).toBe(false);
 }, 90_000);

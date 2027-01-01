@@ -1,7 +1,8 @@
-// pnpm db:ou
+// pnpm db:ou          Neon, lu dans `.env`
+// pnpm db:ou --dev    la base de cet ordinateur
 // Dit quelle base les commandes utilisent et ce qu'elle contient, puis vérifie les trois adresses. N'écrit rien, n'affiche jamais une adresse complète, un mot de passe ou un message brut.
 import { Client } from "pg";
-import { nommerBase, resumerBase } from "./terminal";
+import { choisirBase, direEchec, nommerBase, resumerBase } from "./terminal";
 
 const REGLES = [
   { nom: "DATABASE_URL_DIRECT", role: null, pool: false, table: "users" },
@@ -10,6 +11,16 @@ const REGLES = [
 ] as const;
 const LOCAUX = ["localhost", "127.0.0.1", "[::1]"];
 const sansPool = (hote: string) => hote.replace("-pooler.", ".");
+
+if (process.argv.includes("--dev")) {
+  try {
+    const { direct } = choisirBase(process.argv.slice(2));
+    console.log(`Avec --dev, les commandes écrivent dans : ${nommerBase(direct)}\nElle contient : ${await resumerBase(direct)}`);
+  } catch (e) {
+    direEchec(e);
+  }
+  process.exit();
+}
 
 const lues = new Map<string, URL>();
 let fautes = 0;
@@ -47,12 +58,12 @@ for (const { nom, role, pool } of REGLES) {
 
 const visee = lues.get("DATABASE_URL_DIRECT");
 if (visee) {
-  console.log(`\nadmin:creer, demo:creer et demo:retirer écrivent dans : ${nommerBase(visee.href)}`);
+  console.log(`\nSans --dev, admin:creer, demo:creer et demo:retirer écrivent dans : ${nommerBase(visee.href)}`);
   await resumerBase(visee.href).then(
     (r) => console.log(`Elle contient : ${r}\n`),
     (e: unknown) => console.log(e instanceof Error && "code" in e && e.code === "42P01" ? "Elle est vide : aucune table.\n" : "Je n'arrive pas à la lire.\n"),
   );
-} else console.log("\nSans DATABASE_URL_DIRECT dans .env, les commandes écrivent dans la base de cet ordinateur, pas dans Neon.\n");
+} else console.log("\nSans DATABASE_URL_DIRECT dans .env, les commandes refusent d'écrire. Pour la base de cet ordinateur : --dev.\n");
 
 const [direct, app, auth] = REGLES.map((r) => lues.get(r.nom));
 for (const [nom, u] of [["DATABASE_URL", app], ["DATABASE_URL_AUTH", auth]] as const)
