@@ -17,7 +17,7 @@ import { adresse, hoteLocal } from "../src/server/db/adresses";
 import { semer } from "../src/server/db/demo";
 import * as schema from "../src/server/db/schema";
 import { redigerGuide } from "./comptes-essai-guide";
-import { direEchec, nommerBase, ouvrirTerminal } from "./terminal";
+import { direEchec, nommerBase, ouvrirTerminal, resumerBase } from "./terminal";
 
 const MINUTES = 15;
 type Espace = "enseignant" | "famille" | "ecole";
@@ -123,7 +123,7 @@ async function lancer() {
   const { comptes, vraisComptes } = await preparer(direct, site, { neuf: options.includes("neuf"), double: options.includes("double") });
   const fichier = local ? "COMPTES-ESSAI.md" : "COMPTES-ESSAI-EN-LIGNE.md";
   writeFileSync(join(process.cwd(), fichier), redigerGuide({ site, comptes, local }), { mode: 0o600 });
-  console.log(`${comptes.length} comptes prêts. Courriels, mots de passe et parcours : ${fichier}\nConnexion : ${site}/connexion`);
+  console.log(`${comptes.length} comptes prêts. Courriels, mots de passe et parcours : ${fichier}\nConnexion : ${site}/connexion\nRelu dans ${nommerBase(direct)} : ${await resumerBase(direct)}`);
   if (vraisComptes) console.log("Pas de compte admin d'essai : cette base contient de vrais comptes. Utilisez « pnpm admin:creer ».");
 }
 

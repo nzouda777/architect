@@ -1,6 +1,7 @@
-// pnpm exec tsx --env-file=.env scripts/verifier-adresses.ts
-// Vérifie les trois adresses de la base en ligne. N'écrit rien dans la base, n'affiche jamais une adresse, un mot de passe ou un message brut.
+// pnpm db:ou
+// Dit quelle base les commandes utilisent et ce qu'elle contient, puis vérifie les trois adresses. N'écrit rien, n'affiche jamais une adresse complète, un mot de passe ou un message brut.
 import { Client } from "pg";
+import { nommerBase, resumerBase } from "./terminal";
 
 const REGLES = [
   { nom: "DATABASE_URL_DIRECT", role: null, pool: false, table: "users" },
@@ -43,6 +44,15 @@ for (const { nom, role, pool } of REGLES) {
   if (u.pathname.length < 2) dire(nom, "il manque le nom de la base après l'hôte.");
   if (fautes === avant) console.log(`Forme juste ${nom}`);
 }
+
+const visee = lues.get("DATABASE_URL_DIRECT");
+if (visee) {
+  console.log(`\nadmin:creer, demo:creer et demo:retirer écrivent dans : ${nommerBase(visee.href)}`);
+  await resumerBase(visee.href).then(
+    (r) => console.log(`Elle contient : ${r}\n`),
+    (e: unknown) => console.log(e instanceof Error && "code" in e && e.code === "42P01" ? "Elle est vide : aucune table.\n" : "Je n'arrive pas à la lire.\n"),
+  );
+} else console.log("\nSans DATABASE_URL_DIRECT dans .env, les commandes écrivent dans la base de cet ordinateur, pas dans Neon.\n");
 
 const [direct, app, auth] = REGLES.map((r) => lues.get(r.nom));
 for (const [nom, u] of [["DATABASE_URL", app], ["DATABASE_URL_AUTH", auth]] as const)

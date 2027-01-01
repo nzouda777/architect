@@ -18,6 +18,7 @@ Elles lisent le fichier `.env` toutes seules et disent sur quelle base elles tra
 
 | Commande | Base | Effet |
 |---|---|---|
+| `pnpm db:ou` | celle de `.env` | Dit quelle base est utilisée et combien de comptes elle contient. N'écrit rien |
 | `pnpm db:migrate:neon` | Neon | Met les tables à jour. **À lancer avant de mettre une nouvelle version en ligne** |
 | `pnpm admin:creer` | celle de `.env` | Crée votre vrai compte admin |
 | `pnpm demo:creer` | celle de `.env` | Le seed : l'école, les classes, les élèves et les comptes inventés, avec un mot de passe par adulte |
@@ -219,6 +220,8 @@ Il faut encore les clés de Resend, pour que les codes et les accords des parent
 | « Ce courriel ou ce mot de passe ne correspond pas » | Les mots de passe changent à chaque lancement de la commande | Relire le fichier `COMPTES-ESSAI` |
 | Aucune ligne `[CONNEXION]` | Resend est branché, ou le mot de passe est faux | Lire le courriel, ou recommencer |
 | « Code 42P01 » ou « Code 42703 » | La base est en retard | `pnpm db:migrate:neon` |
+| « Cette action n'est pas possible avec ce compte » à la connexion | Le site est ouvert à une autre adresse que `APP_URL` | En local, lancer le site avec `pnpm dev`. En ligne, mettre l'adresse exacte du site dans `APP_URL` sur Vercel |
+| Neon semble vide | Vous regardez une autre branche ou une autre base que celle de `.env` | `pnpm db:ou`, puis choisir dans Neon la branche et la base affichées |
 | Le mauvais compte est ouvert | Un autre compte est dans cette fenêtre | Ouvrir une nouvelle fenêtre privée |
 | Une erreur sur `/connexion` ou `/classe` | La base ne répond pas, ou ses tables manquent | Lancer la vérification dans [previsualisation.md](previsualisation.md) |
 | `ECONNREFUSED 127.0.0.1:54329` | La base de l'ordinateur est arrêtée | `pnpm db:local` |

@@ -7,7 +7,7 @@ import { Client } from "pg";
 import { formeCanonique, masquerCourriel, nettoyerCourriel } from "../src/server/securite/courriel";
 import { motDevinable, MOT_MAX, MOT_MIN } from "../src/server/acces/motdepasse-regles";
 import { adresse } from "../src/server/db/adresses";
-import { direEchec, nommerBase, ouvrirTerminal } from "./terminal";
+import { direEchec, nommerBase, ouvrirTerminal, resumerBase } from "./terminal";
 
 export type Resultat = "cree" | "promu" | "existe" | "adresse" | "nom" | "proche" | "ferme" | "mot";
 
@@ -90,6 +90,7 @@ async function demander() {
     let r = await creerPremier(direct, courriel, nom, { mot });
     if (r === "existe" && (await terminal.lire("Il y a déjà un administrateur. En ajouter un autre ? Écrivez AJOUTER : ")).trim() === "AJOUTER") r = await creerPremier(direct, courriel, nom, { mot, ajouter: true });
     console.log(TEXTES[r]);
+    console.log(`Relu dans ${nommerBase(direct)} : ${await resumerBase(direct)}`);
     if (r === "cree" || r === "promu") console.log("Entrez sur /magicboard avec ce courriel et ce mot de passe. Un code à six chiffres arrive par courriel.\nSans Resend, il s'affiche dans la console du serveur : le terminal de « pnpm dev », ou les journaux de Vercel.");
     else process.exitCode = 1;
   } finally {

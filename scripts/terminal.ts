@@ -1,5 +1,6 @@
 // Questions posées dans le terminal. Une valeur secrète ne s'affiche pas et ne reste pas dans l'historique.
 import { createInterface, type Interface } from "node:readline";
+import { Client } from "pg";
 import { hoteLocal } from "../src/server/db/adresses";
 
 export interface Terminal {
@@ -34,7 +35,7 @@ export function ouvrirTerminal(): Terminal {
 }
 
 /** Quelle base la commande va toucher, sans montrer l'adresse complète. */
-export const nommerBase = (direct: string): string => (hoteLocal(direct) ? "cet ordinateur" : `EN LIGNE (${new URL(direct).hostname.split(".")[0]!.slice(0, 24)}…)`);
+export const nommerBase = (direct: string): string => (hoteLocal(direct) ? "cet ordinateur" : `EN LIGNE (Neon ${new URL(direct).hostname.split(".")[0]!.replace("-pooler", "")}, base « ${new URL(direct).pathname.slice(1)} »)`);
 
 /** Un message de Postgres peut contenir l'adresse de la base ou des données : seulement son code. */
 export function direEchec(e: unknown): void {
@@ -43,4 +44,18 @@ export function direEchec(e: unknown): void {
   const aide: Record<string, string> = { "42P01": " Les tables manquent : lancez d'abord « pnpm db:migrate:neon ».", "42703": " La base est en retard : lancez d'abord « pnpm db:migrate:neon ».", ECONNREFUSED: " La base ne répond pas.", "28P01": " Le mot de passe de DATABASE_URL_DIRECT est refusé." };
   console.error(c ? `Échec, rien n'est écrit. Code ${c}.${aide[c] ?? ""}` : e instanceof Error && /^Refusé|manque/.test(e.message) ? e.message : "Échec, rien n'est écrit.");
   process.exitCode = 1;
+}
+
+/** Ce que contient vraiment une base, relu après coup. Des nombres seulement. */
+export async function resumerBase(direct: string): Promise<string> {
+  const c = new Client({ connectionString: direct, connectionTimeoutMillis: 15_000 });
+  await c.connect();
+  try {
+    const [n] = (await c.query<{ vrais: number; essai: number; admins: number; eleves: number; ecoles: number }>(`select (select count(*)::int from users where email not like '%@exemple.ca') as vrais, (select count(*)::int from users where email like '%@exemple.ca') as essai,
+      (select count(distinct r.user_id)::int from staff_roles r join users u on u.id = r.user_id join accounts a on a.user_id = u.id and a.provider_id = 'credential' where r.role = 'administration' and r.revoked_at is null and u.email not like '%@exemple.ca') as admins,
+      (select count(*)::int from students) as eleves, (select count(*)::int from schools) as ecoles`)).rows;
+    return `${n!.vrais} vrais comptes, dont ${n!.admins} admin avec mot de passe ; ${n!.essai} comptes inventés ; ${n!.eleves} élèves ; ${n!.ecoles} écoles.`;
+  } finally {
+    await c.end();
+  }
 }

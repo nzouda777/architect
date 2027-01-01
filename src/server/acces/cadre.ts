@@ -310,7 +310,11 @@ export function definirAction<A extends Acces, S extends z.ZodType, R>(d: Defini
   if (d.acces.genre === "public" && !d.limite) throw new Error(`${d.nom} : une action publique dit sa limite`);
   const action = async (...args: unknown[]) => {
     const v = await visiteCourante();
-    if (!origineSure(v.entetes)) return { etat: "refuse" } as const;
+    if (!origineSure(v.entetes)) {
+      // Sans cette ligne, la personne lit « pas possible avec ce compte » et cherche du mauvais côté.
+      console.warn(`Formulaire refusé : le site est ouvert à une autre adresse que APP_URL (${reglages().APP_URL}).`);
+      return { etat: "refuse" } as const;
+    }
     const r = await executer(d, enObjet(args.at(-1)), v);
     const but = r.etat === "ok" ? chemin(r.donnees) : d.ecrans ? ecranDe(r.etat, v) : null;
     if (but) redirect(but);

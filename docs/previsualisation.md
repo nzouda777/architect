@@ -26,7 +26,7 @@ Projet, Settings, Environment Variables. Ne jamais écrire une valeur dans Git n
 Stripe et l'IA sont facultatifs. Une clé Stripe d'essai est ignorée, et signalée, si `VERCEL_ENV` vaut `production` : la branche de démonstration doit être une prévisualisation (Settings, Environments, Production : choisir `main`).
 
 ## Base Neon, une seule fois
-`pnpm db:migrate` seul ne lit aucun fichier `.env` : il vise la base locale, à démarrer avant avec `pnpm db:local`. Pour Neon, mettre dans `.env` (hors Git) `DATABASE_URL_DIRECT` (adresse sans pool, rôle propriétaire de Neon), `DATABASE_URL` et `DATABASE_URL_AUTH` (adresses avec pool, rôles `architect_app` et `architect_auth`, avec deux mots de passe de 16 caractères au moins, à inventer). Contrôle, sans rien écrire ni afficher de secret : `pnpm exec tsx --env-file=.env scripts/verifier-adresses.ts`. Puis :
+`pnpm db:migrate` seul ne lit aucun fichier `.env` : il vise la base locale, à démarrer avant avec `pnpm db:local`. Pour Neon, mettre dans `.env` (hors Git) `DATABASE_URL_DIRECT` (adresse sans pool, rôle propriétaire de Neon), `DATABASE_URL` et `DATABASE_URL_AUTH` (adresses avec pool, rôles `architect_app` et `architect_auth`, avec deux mots de passe de 16 caractères au moins, à inventer). Contrôle, sans rien écrire ni afficher de secret : `pnpm db:ou`. Puis :
 1. `pnpm db:migrate:neon` crée les tables et donne ces mots de passe aux deux rôles.
 2. `pnpm admin:creer` : votre compte admin.
 3. `pnpm demo:creer` : la démonstration et ses comptes, seulement pour une base sans vrais utilisateurs.
@@ -37,6 +37,6 @@ Les adresses de démonstration sont inventées : aucun courriel n'arrive. `pnpm 
 Tout est expliqué pas à pas dans [comptes-essai.md](comptes-essai.md). Jamais de données réelles d'élèves dans une prévisualisation.
 
 ## Si la connexion ou les jeux d'un élève affichent une erreur
-Dans les journaux de Vercel, chercher « Base inutilisable » : la ligne dit si le mot de passe est refusé ou si les tables manquent. Puis lancer `scripts/verifier-adresses.ts` et la migration avec `--roles`.
+Dans les journaux de Vercel, chercher « Base inutilisable » : la ligne dit si le mot de passe est refusé ou si les tables manquent. Puis lancer `pnpm db:ou` et la migration avec `--roles`.
 
 Pas encore essayé : Neon, Resend et Vercel eux-mêmes.
